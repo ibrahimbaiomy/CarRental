@@ -481,3 +481,6 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 logs/
+
+# Local data directory (uploads, Data Protection keys)
+**/App_Data/

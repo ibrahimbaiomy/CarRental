@@ -9,6 +9,7 @@ using CarRental.Core.Notifications;
 using Microsoft.AspNetCore.Components.Authorization;
 using CarRental.Web.Infrastructure.Localization;
 using CarRental.Web.Infrastructure.Security;
+using CarRental.Web.Infrastructure.Storage;
 using Microsoft.AspNetCore.Components.Server.Circuits;
 using Microsoft.AspNetCore.Identity;
 using Serilog;
@@ -56,6 +57,10 @@ try
     builder.Services.AddAuthorization();
     builder.Services.AddAppRateLimiting(builder.Configuration);
 
+    // Files (D17): storage roots, upload limits, private-file tokens, persisted Data Protection keys (D18).
+    builder.Services.AddAppStorage(builder.Configuration, builder.Environment);
+    builder.Services.AddControllers();
+
     // Cookies re-check the security stamp every minute, like circuits (D14): deactivation ends sessions quickly.
     builder.Services.Configure<SecurityStampValidatorOptions>(options =>
         options.ValidationInterval = RevalidatingIdentityAuthenticationStateProvider.Interval);
@@ -89,9 +94,11 @@ try
     app.UseAntiforgery();
 
     app.MapStaticAssets();
+    app.UsePublicMedia();
     app.MapRazorComponents<App>()
         .AddInteractiveServerRenderMode();
     app.MapAccountEndpoints();
+    app.MapControllers();
 
     app.Run();
 }

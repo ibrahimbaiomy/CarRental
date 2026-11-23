@@ -21,6 +21,7 @@ public class DependencyInjectionTests
         var services = new ServiceCollection();
         services.AddScoped<ICurrentUser, TestCurrentUser>();
         services.AddSingleton<CarRental.Core.Users.IAccountLinkBuilder, TestAccountLinkBuilder>();
+        services.AddSingleton<CarRental.Core.Attachments.IFileStorage, InMemoryFileStorage>();
         services.AddLogging();
         services.AddDataProtection();
         services.AddSingleton<IConfiguration>(configuration);

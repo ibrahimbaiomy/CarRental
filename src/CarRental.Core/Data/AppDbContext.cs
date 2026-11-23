@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using CarRental.Core.Attachments;
 using CarRental.Core.Common;
 using CarRental.Core.Customers;
 using CarRental.Core.Notifications;
@@ -40,6 +41,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<RentalSettings> RentalSettings => Set<RentalSettings>();
 
     public DbSet<AppSetting> AppSettings => Set<AppSetting>();
+
+    public DbSet<Attachment> Attachments => Set<Attachment>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

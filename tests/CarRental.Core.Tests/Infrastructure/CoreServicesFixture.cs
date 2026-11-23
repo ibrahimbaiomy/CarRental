@@ -25,6 +25,9 @@ public sealed class CoreServicesFixture : IAsyncLifetime
 
     public IServiceProvider Services => _services ?? throw new InvalidOperationException("Fixture not initialized.");
 
+    /// <summary>In-memory file store (the web host uses the local disk).</summary>
+    public InMemoryFileStorage Storage { get; } = new();
+
     /// <summary>Controllable clock; starts at the real current time.</summary>
     public FakeTimeProvider Time { get; } = new(DateTimeOffset.UtcNow);
 
@@ -55,6 +58,7 @@ public sealed class CoreServicesFixture : IAsyncLifetime
         services.AddSingleton<IConfiguration>(configuration);
         services.AddSingleton<TimeProvider>(Time);
         services.AddSingleton<IAccountLinkBuilder, TestAccountLinkBuilder>();
+        services.AddSingleton<CarRental.Core.Attachments.IFileStorage>(Storage);
         services.AddCore(configuration);
         new IdentityBuilder(typeof(ApplicationUser), typeof(ApplicationRole), services).AddDefaultTokenProviders();
         ConfigureServices?.Invoke(services);
