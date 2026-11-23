@@ -7,6 +7,7 @@ namespace CarRental.Core.Users;
 public static class UserErrors
 {
     public const string CannotDeactivateSelf = "Users.CannotDeactivateSelf";
+    public const string InactiveUser = "Users.InactiveUser";
 }
 
 /// <summary>
@@ -52,6 +53,13 @@ public class UserAccountService
         if (user.IsActive == isActive)
         {
             return Result.Success();
+        }
+
+        // D14: at least one active Admin must always remain.
+        if (!isActive && await userManager.IsInRoleAsync(user, AppRoles.Admin)
+            && await UserManagementService.CountActiveAdminsAsync(userManager) <= 1)
+        {
+            return Result.Failure(StaffErrors.LastActiveAdmin);
         }
 
         user.IsActive = isActive;

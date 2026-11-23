@@ -1,0 +1,29 @@
+<span class="d-inline-flex flex-wrap gap-1">
+    @if (IsActive)
+    {
+        <span class="badge text-bg-success">@L["Users_Active"]</span>
+    }
+    else
+    {
+        <span class="badge text-bg-secondary">@L["Users_Inactive"]</span>
+    }
+    @if (IsLockedOut)
+    {
+        <span class="badge text-bg-warning">@L["Users_LockedOut"]</span>
+    }
+    @if (!HasPassword)
+    {
+        <span class="badge text-bg-info">@L["Users_InvitePending"]</span>
+    }
+</span>
+
+@code {
+    [Parameter]
+    public bool IsActive { get; set; }
+
+    [Parameter]
+    public bool IsLockedOut { get; set; }
+
+    [Parameter]
+    public bool HasPassword { get; set; }
+}

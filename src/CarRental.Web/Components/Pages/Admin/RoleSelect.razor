@@ -1,0 +1,23 @@
+@* Staff role picker (one role per staff user, D14). *@
+<div class="mb-3">
+    <label class="form-label" for="@Id">@L["Users_Role"]</label>
+    <select id="@Id" class="form-select" value="@Value" @onchange="OnChangedAsync">
+        @foreach (var role in AppRoles.Staff)
+        {
+            <option value="@role">@L[$"Role_{role}"]</option>
+        }
+    </select>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Value { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    private Task OnChangedAsync(ChangeEventArgs e) => ValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty);
+}

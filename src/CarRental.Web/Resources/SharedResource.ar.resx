@@ -280,8 +280,23 @@
   <data name="Error.Upload.TypeNotAllowed" xml:space="preserve">
     <value>نوع الملف غير مسموح.</value>
   </data>
+  <data name="Error.Users.CannotChangeOwnAdminRole" xml:space="preserve">
+    <value>لا يمكنك إزالة صلاحية المدير من حسابك.</value>
+  </data>
   <data name="Error.Users.CannotDeactivateSelf" xml:space="preserve">
     <value>لا يمكنك إيقاف حسابك.</value>
+  </data>
+  <data name="Error.Users.InactiveUser" xml:space="preserve">
+    <value>الحساب موقوف. أعد تفعيله أولاً.</value>
+  </data>
+  <data name="Error.Users.InvalidRole" xml:space="preserve">
+    <value>اختر صلاحية موظف صحيحة.</value>
+  </data>
+  <data name="Error.Users.LastActiveAdmin" xml:space="preserve">
+    <value>يجب أن يبقى مدير نشط واحد على الأقل.</value>
+  </data>
+  <data name="Error.Users.NotStaff" xml:space="preserve">
+    <value>هذا الحساب ليس حساب موظف.</value>
   </data>
   <data name="Field_ConfirmPassword" xml:space="preserve">
     <value>تأكيد كلمة المرور</value>
@@ -456,6 +471,9 @@
   </data>
   <data name="Nav_Settings" xml:space="preserve">
     <value>الإعدادات</value>
+  </data>
+  <data name="Nav_Users" xml:space="preserve">
+    <value>المستخدمون</value>
   </data>
   <data name="NotFound_Message" xml:space="preserve">
     <value>عذراً، المحتوى الذي تبحث عنه غير موجود.</value>
@@ -675,6 +693,75 @@
   </data>
   <data name="Settings_TurnaroundMinutes" xml:space="preserve">
     <value>وقت التجهيز بين الحجوزات (دقائق)</value>
+  </data>
+  <data name="Users_Active" xml:space="preserve">
+    <value>نشط</value>
+  </data>
+  <data name="Users_CreateAndInvite" xml:space="preserve">
+    <value>إنشاء وإرسال الدعوة</value>
+  </data>
+  <data name="Users_Deactivate" xml:space="preserve">
+    <value>إيقاف الحساب</value>
+  </data>
+  <data name="Users_Deactivate_Confirm" xml:space="preserve">
+    <value>إيقاف هذا الحساب؟ سيُسجَّل خروج المستخدم خلال دقيقة ولن يتمكن من الدخول.</value>
+  </data>
+  <data name="Users_Deactivated" xml:space="preserve">
+    <value>تم إيقاف الحساب.</value>
+  </data>
+  <data name="Users_Edit" xml:space="preserve">
+    <value>تعديل المستخدم</value>
+  </data>
+  <data name="Users_Inactive" xml:space="preserve">
+    <value>موقوف</value>
+  </data>
+  <data name="Users_InviteHint" xml:space="preserve">
+    <value>سيصل للمستخدم بريد لاختيار كلمة المرور. لا يرى المدير كلمات المرور أبداً.</value>
+  </data>
+  <data name="Users_InvitePending" xml:space="preserve">
+    <value>لم يختر كلمة المرور بعد</value>
+  </data>
+  <data name="Users_InviteSent" xml:space="preserve">
+    <value>تم إرسال الدعوة.</value>
+  </data>
+  <data name="Users_LockedOut" xml:space="preserve">
+    <value>مقفل مؤقتاً</value>
+  </data>
+  <data name="Users_New" xml:space="preserve">
+    <value>مستخدم جديد</value>
+  </data>
+  <data name="Users_Reactivate" xml:space="preserve">
+    <value>إعادة تفعيل الحساب</value>
+  </data>
+  <data name="Users_Reactivated" xml:space="preserve">
+    <value>تمت إعادة تفعيل الحساب.</value>
+  </data>
+  <data name="Users_ResendInvite" xml:space="preserve">
+    <value>إعادة إرسال الدعوة</value>
+  </data>
+  <data name="Users_ResetSent" xml:space="preserve">
+    <value>تم إرسال رابط إعادة التعيين.</value>
+  </data>
+  <data name="Users_Role" xml:space="preserve">
+    <value>الصلاحية</value>
+  </data>
+  <data name="Users_Search" xml:space="preserve">
+    <value>بحث بالاسم أو البريد</value>
+  </data>
+  <data name="Users_SendReset" xml:space="preserve">
+    <value>إرسال رابط إعادة تعيين كلمة المرور</value>
+  </data>
+  <data name="Users_ShowInactive" xml:space="preserve">
+    <value>إظهار الحسابات الموقوفة</value>
+  </data>
+  <data name="Users_Title" xml:space="preserve">
+    <value>المستخدمون</value>
+  </data>
+  <data name="Users_Unlock" xml:space="preserve">
+    <value>إلغاء القفل</value>
+  </data>
+  <data name="Users_Unlocked" xml:space="preserve">
+    <value>تم إلغاء القفل.</value>
   </data>
   <data name="Validation_Email" xml:space="preserve">
     <value>البريد الإلكتروني غير صحيح.</value>

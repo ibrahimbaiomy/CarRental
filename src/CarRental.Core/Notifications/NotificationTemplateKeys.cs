@@ -5,4 +5,5 @@ public static class NotificationTemplateKeys
 {
     public const string ConfirmEmail = "Account.ConfirmEmail";
     public const string ResetPassword = "Account.ResetPassword";
+    public const string StaffInvite = "Account.StaffInvite";
 }

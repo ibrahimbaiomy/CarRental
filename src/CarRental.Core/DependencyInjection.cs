@@ -39,6 +39,7 @@ public static class DependencyInjection
         services.AddScoped<UserAccountService>();
         services.AddScoped<CustomerRegistrationService>();
         services.AddScoped<AccountEmailService>();
+        services.AddScoped<UserManagementService>();
 
         services.AddOptions<UploadOptions>();
         services.AddScoped<AttachmentService>();

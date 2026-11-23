@@ -1,0 +1,273 @@
+@page "/admin/users"
+@attribute [Authorize(Roles = AppRoles.Admin)]
+@using CarRental.Core.Common
+@inject UserManagementService UserManagement
+@inject UserAccountService UserAccounts
+
+<PageTitle>@L["Users_Title"]</PageTitle>
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">@L["Users_Title"]</h1>
+    <button type="button" class="btn btn-primary" @onclick="New">@L["Users_New"]</button>
+</div>
+
+<div class="row g-2 mb-3">
+    <div class="col-12 col-md-6">
+        <input type="search" class="form-control" placeholder="@L["Users_Search"]" aria-label="@L["Users_Search"]"
+               @bind="_filter.Search" @bind:event="oninput" @bind:after="SearchAsync" />
+    </div>
+    <div class="col-12 col-md-6 d-flex align-items-center">
+        <div class="form-check">
+            <input id="inactive" type="checkbox" class="form-check-input" @bind="_filter.IncludeInactive" @bind:after="SearchAsync" />
+            <label class="form-check-label" for="inactive">@L["Users_ShowInactive"]</label>
+        </div>
+    </div>
+</div>
+
+<ResultErrors Errors="_listErrors" />
+
+@if (_page is null)
+{
+    <p>@L["Common_Loading"]</p>
+}
+else if (_page.TotalCount == 0)
+{
+    <p class="text-body-secondary">@L["Common_Empty"]</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>@L["Field_FullName"]</th>
+                    <th class="d-none d-md-table-cell">@L["Field_Email"]</th>
+                    <th>@L["Users_Role"]</th>
+                    <th>@L["Fleet_Status"]</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in _page.Items)
+                {
+                    <tr class="@(u.IsActive ? null : "text-body-secondary")">
+                        <td>@u.FullName</td>
+                        <td class="d-none d-md-table-cell" dir="ltr">@u.Email</td>
+                        <td>@L[$"Role_{u.Role}"]</td>
+                        <td><UserStatusBadges IsActive="u.IsActive" IsLockedOut="u.IsLockedOut" HasPassword="u.HasPassword" /></td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => OpenAsync(u.Id)">@L["Common_Edit"]</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <Pager Page="_page" OnPageChanged="GoToPageAsync" />
+}
+
+@* Create *@
+<Popup @bind-IsOpen="_creating" Title="@L["Users_New"]" Kind="PopupKind.SidePanel" Size="PopupSize.Small" CloseOnBackdropClick="false">
+    <ChildContent>
+        <EditForm Model="_create" OnValidSubmit="CreateAsync" FormName="create-user" id="create-user-form">
+            <DataAnnotationsValidator />
+            <ResultErrors Errors="_errors" />
+            <div class="mb-3">
+                <label class="form-label" for="c-name">@L["Field_FullName"]</label>
+                <InputText id="c-name" class="form-control" @bind-Value="_create.FullName" />
+                <ValidationMessage For="() => _create.FullName" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="c-email">@L["Field_Email"]</label>
+                <InputText id="c-email" type="email" class="form-control" dir="ltr" @bind-Value="_create.Email" />
+                <ValidationMessage For="() => _create.Email" class="text-danger" />
+            </div>
+            <RoleSelect Id="c-role" @bind-Value="_create.Role" />
+            <p class="form-text">@L["Users_InviteHint"]</p>
+        </EditForm>
+    </ChildContent>
+    <Footer>
+        <button type="button" class="btn btn-outline-secondary" @onclick="() => _creating = false">@L["Common_Cancel"]</button>
+        <button type="submit" form="create-user-form" class="btn btn-primary" disabled="@_busy">@L["Users_CreateAndInvite"]</button>
+    </Footer>
+</Popup>
+
+@* Edit *@
+<Popup @bind-IsOpen="_editing" Title="@L["Users_Edit"]" Kind="PopupKind.SidePanel" Size="PopupSize.Small" CloseOnBackdropClick="false" OnClosed="LoadAsync">
+    <ChildContent>
+        @if (_edit is not null)
+        {
+            <ResultErrors Errors="_errors" />
+            @if (_message is not null)
+            {
+                <div class="alert alert-success py-2" role="status">@L[_message]</div>
+            }
+            <EditForm Model="_edit" OnValidSubmit="SaveAsync" FormName="edit-user" id="edit-user-form">
+                <DataAnnotationsValidator />
+                <div class="mb-3">
+                    <label class="form-label" for="e-email">@L["Field_Email"]</label>
+                    <input id="e-email" class="form-control" dir="ltr" value="@_edit.Email" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="e-name">@L["Field_FullName"]</label>
+                    <InputText id="e-name" class="form-control" @bind-Value="_edit.FullName" />
+                    <ValidationMessage For="() => _edit.FullName" class="text-danger" />
+                </div>
+                <RoleSelect Id="e-role" @bind-Value="_edit.Role" />
+                <div class="mb-3"><UserStatusBadges IsActive="_edit.IsActive" IsLockedOut="_edit.IsLockedOut" HasPassword="_edit.HasPassword" /></div>
+            </EditForm>
+
+            <hr />
+            <div class="d-flex flex-column gap-2">
+                @if (_edit.IsActive)
+                {
+                    <button type="button" class="btn btn-outline-primary" @onclick="SendPasswordEmailAsync" disabled="@_busy">
+                        @L[_edit.HasPassword ? "Users_SendReset" : "Users_ResendInvite"]
+                    </button>
+                }
+                @if (_edit.IsLockedOut)
+                {
+                    <button type="button" class="btn btn-outline-warning" @onclick="UnlockAsync" disabled="@_busy">@L["Users_Unlock"]</button>
+                }
+                @if (_edit.IsActive)
+                {
+                    <button type="button" class="btn btn-outline-danger" @onclick="() => _confirmDeactivate = true" disabled="@_busy">@L["Users_Deactivate"]</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-success" @onclick="() => SetActiveAsync(true)" disabled="@_busy">@L["Users_Reactivate"]</button>
+                }
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        <button type="button" class="btn btn-outline-secondary" @onclick="() => _editing = false">@L["Common_Close"]</button>
+        <button type="submit" form="edit-user-form" class="btn btn-primary" disabled="@_busy">@L["Common_Save"]</button>
+    </Footer>
+</Popup>
+
+<Popup @bind-IsOpen="_confirmDeactivate" Title="@L["Users_Deactivate"]" Size="PopupSize.Small">
+    <ChildContent><p class="mb-0">@L["Users_Deactivate_Confirm"]</p></ChildContent>
+    <Footer>
+        <button type="button" class="btn btn-outline-secondary" @onclick="() => _confirmDeactivate = false">@L["Common_Cancel"]</button>
+        <button type="button" class="btn btn-danger" @onclick="() => SetActiveAsync(false)" disabled="@_busy">@L["Users_Deactivate"]</button>
+    </Footer>
+</Popup>
+
+@code {
+    private readonly StaffFilterDto _filter = new();
+    private PagedResult<StaffListDto>? _page;
+    private IReadOnlyList<Error>? _listErrors;
+    private IReadOnlyList<Error>? _errors;
+    private StaffCreateDto _create = new();
+    private StaffEditDto? _edit;
+    private string? _message;
+    private bool _creating;
+    private bool _editing;
+    private bool _confirmDeactivate;
+    private bool _busy;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private Task SearchAsync()
+    {
+        _filter.Page = new PageRequest(1);
+        return LoadAsync();
+    }
+
+    private Task GoToPageAsync(int page)
+    {
+        _filter.Page = new PageRequest(page);
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var result = await UserManagement.ListStaffAsync(_filter);
+        _page = result.IsSuccess ? result.Value : null;
+        _listErrors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private void New()
+    {
+        _create = new StaffCreateDto();
+        _errors = null;
+        _creating = true;
+    }
+
+    private async Task CreateAsync()
+    {
+        await RunAsync(async () =>
+        {
+            var result = await UserManagement.CreateStaffAsync(_create, AppCultures.CurrentLanguage);
+            if (result.IsFailure)
+            {
+                return result;
+            }
+
+            _creating = false;
+            await LoadAsync();
+            await OpenAsync(result.Value, "Users_InviteSent");
+            return result;
+        });
+    }
+
+    private async Task OpenAsync(int id) => await OpenAsync(id, null);
+
+    private async Task OpenAsync(int id, string? message)
+    {
+        var result = await UserManagement.GetStaffAsync(id);
+        _errors = null;
+        _message = message;
+        _edit = result.IsSuccess ? result.Value : null;
+        _listErrors = result.IsSuccess ? null : result.Errors;
+        _editing = result.IsSuccess;
+    }
+
+    private Task SaveAsync() => ActionAsync(() => UserManagement.UpdateStaffAsync(_edit!), "Common_Saved");
+
+    private Task SendPasswordEmailAsync() =>
+        ActionAsync(() => UserManagement.SendPasswordEmailAsync(_edit!.Id, AppCultures.CurrentLanguage),
+            _edit!.HasPassword ? "Users_ResetSent" : "Users_InviteSent");
+
+    private Task UnlockAsync() => ActionAsync(() => UserManagement.UnlockAsync(_edit!.Id), "Users_Unlocked");
+
+    private Task SetActiveAsync(bool active)
+    {
+        _confirmDeactivate = false;
+        return ActionAsync(() => UserAccounts.SetActiveAsync(_edit!.Id, active), active ? "Users_Reactivated" : "Users_Deactivated");
+    }
+
+    /// <summary>Runs an action on the open user, then reloads it (fresh concurrency stamp) and shows the message.</summary>
+    private async Task ActionAsync(Func<Task<Result>> action, string successMessage)
+    {
+        await RunAsync(async () =>
+        {
+            var result = await action();
+            if (result.IsSuccess)
+            {
+                await OpenAsync(_edit!.Id, successMessage);
+            }
+
+            return result;
+        });
+    }
+
+    private async Task RunAsync(Func<Task<Result>> action)
+    {
+        _busy = true;
+        try
+        {
+            var result = await action();
+            if (result.IsFailure)
+            {
+                _errors = result.Errors;
+                _message = null;
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}
