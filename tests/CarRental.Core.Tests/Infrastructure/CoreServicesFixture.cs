@@ -44,6 +44,7 @@ public sealed class CoreServicesFixture : IAsyncLifetime
         services.AddLogging();
         services.AddDataProtection();
         services.AddSingleton<ICurrentUser>(CurrentUser);
+        services.AddSingleton<IConfiguration>(configuration);
         services.AddCore(configuration);
         new IdentityBuilder(typeof(ApplicationUser), typeof(ApplicationRole), services).AddDefaultTokenProviders();
 

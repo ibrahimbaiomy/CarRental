@@ -2,6 +2,8 @@ using CarRental.Core;
 using CarRental.Core.Common;
 using CarRental.Core.Users;
 using CarRental.Web.Components;
+using CarRental.Web.Infrastructure;
+using Microsoft.AspNetCore.Components.Authorization;
 using CarRental.Web.Infrastructure.Localization;
 using CarRental.Web.Infrastructure.Security;
 using Microsoft.AspNetCore.Components.Server.Circuits;
@@ -41,6 +43,7 @@ try
         .AddSignInManager()
         .AddDefaultTokenProviders();
     builder.Services.AddCascadingAuthenticationState();
+    builder.Services.AddScoped<AuthenticationStateProvider, RevalidatingIdentityAuthenticationStateProvider>();
     builder.Services.AddAuthentication(options =>
         {
             options.DefaultScheme = IdentityConstants.ApplicationScheme;
@@ -49,7 +52,13 @@ try
         .AddIdentityCookies();
     builder.Services.AddAuthorization();
 
+    // Cookies re-check the security stamp every minute, like circuits (D14): deactivation ends sessions quickly.
+    builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+        options.ValidationInterval = RevalidatingIdentityAuthenticationStateProvider.Interval);
+
     var app = builder.Build();
+
+    await app.InitializeDatabaseAsync();
 
     if (!app.Environment.IsDevelopment())
     {

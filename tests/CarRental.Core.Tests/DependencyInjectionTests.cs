@@ -20,6 +20,9 @@ public class DependencyInjectionTests
             .Build();
         var services = new ServiceCollection();
         services.AddScoped<ICurrentUser, TestCurrentUser>();
+        services.AddLogging();
+        services.AddDataProtection();
+        services.AddSingleton<IConfiguration>(configuration);
         services.AddCore(configuration);
 
         await using var provider = services.BuildServiceProvider(new ServiceProviderOptions

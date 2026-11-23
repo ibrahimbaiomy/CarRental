@@ -1,5 +1,6 @@
 using CarRental.Core.Data;
 using CarRental.Core.Data.Interceptors;
+using CarRental.Core.Data.Seed;
 using CarRental.Core.Common;
 using CarRental.Core.Settings;
 using CarRental.Core.Users;
@@ -28,6 +29,9 @@ public static class DependencyInjection
 
         AddData(services, configuration);
         services.AddCoreIdentity();
+
+        services.AddScoped<IdentitySeeder>();
+        services.AddScoped<UserAccountService>();
 
         return services;
     }
