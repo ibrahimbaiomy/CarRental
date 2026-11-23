@@ -1,0 +1,101 @@
+@* Shared popup for detail and edit screens (D48): the entity stays in component state, never in the URL.
+   Usage (interactive components only):
+   <Popup @bind-IsOpen="editing" Title="@L["Car_Edit"]" Kind="PopupKind.SidePanel"> ... <Footer>...</Footer></Popup> *@
+
+@if (IsOpen)
+{
+    <div class="popup-backdrop" @onclick="OnBackdropClick"></div>
+    <div class="popup @KindClass @SizeClass" role="dialog" aria-modal="true" aria-labelledby="@_titleId"
+         tabindex="-1" @ref="_dialog" @onkeydown="OnKeyDown">
+        <header class="popup-header">
+            <h2 class="popup-title" id="@_titleId">@Title</h2>
+            <button type="button" class="btn-close" aria-label="@L["Common_Close"]" @onclick="CloseAsync"></button>
+        </header>
+        <div class="popup-body">
+            @ChildContent
+        </div>
+        @if (Footer is not null)
+        {
+            <footer class="popup-footer">
+                @Footer
+            </footer>
+        }
+    </div>
+}
+
+@code {
+    private readonly string _titleId = $"popup-title-{Guid.NewGuid():N}";
+    private ElementReference _dialog;
+    private bool _focusPending;
+
+    [Parameter]
+    public bool IsOpen { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsOpenChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public PopupKind Kind { get; set; } = PopupKind.Modal;
+
+    [Parameter]
+    public PopupSize Size { get; set; } = PopupSize.Medium;
+
+    /// <summary>Set to false on edit forms so a stray click does not discard input.</summary>
+    [Parameter]
+    public bool CloseOnBackdropClick { get; set; } = true;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? Footer { get; set; }
+
+    /// <summary>Raised after the popup closes (any way).</summary>
+    [Parameter]
+    public EventCallback OnClosed { get; set; }
+
+    private string KindClass => Kind == PopupKind.SidePanel ? "popup-side" : "popup-modal";
+
+    private string SizeClass => Size switch
+    {
+        PopupSize.Small => "popup-sm",
+        PopupSize.Large => "popup-lg",
+        _ => "popup-md",
+    };
+
+    private bool _wasOpen;
+
+    protected override void OnParametersSet()
+    {
+        if (IsOpen && !_wasOpen)
+        {
+            _focusPending = true;
+        }
+
+        _wasOpen = IsOpen;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusPending && IsOpen)
+        {
+            _focusPending = false;
+            await _dialog.FocusAsync();
+        }
+    }
+
+    public async Task CloseAsync()
+    {
+        IsOpen = false;
+        _wasOpen = false;
+        await IsOpenChanged.InvokeAsync(false);
+        await OnClosed.InvokeAsync();
+    }
+
+    private Task OnBackdropClick() => CloseOnBackdropClick ? CloseAsync() : Task.CompletedTask;
+
+    private Task OnKeyDown(KeyboardEventArgs e) => e.Key == "Escape" ? CloseAsync() : Task.CompletedTask;
+}

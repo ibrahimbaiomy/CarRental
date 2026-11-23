@@ -7,6 +7,15 @@
   <data name="App_Name" xml:space="preserve">
     <value>Car Rental</value>
   </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
   <data name="Error_Message" xml:space="preserve">
     <value>An error occurred while processing your request. Please try again later.</value>
   </data>

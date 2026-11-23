@@ -7,6 +7,15 @@
   <data name="App_Name" xml:space="preserve">
     <value>تأجير السيارات</value>
   </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Common_Save" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
   <data name="Error_Message" xml:space="preserve">
     <value>حدث خطأ أثناء معالجة طلبك. حاول مرة أخرى لاحقاً.</value>
   </data>
