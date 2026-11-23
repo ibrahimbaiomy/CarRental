@@ -22,20 +22,21 @@ Rules:
 | `AppDbContext` via `AddDbContextFactory` (scoped), generic base entity (`int` / `long`), soft delete filter + interceptor, `ICurrentUser`, configurations pattern | done | Named soft-delete filter, FKs Restrict, audit columns; tests on LocalDB |
 | Identity with `int` keys; verify Identity works together with the DbContext factory | done | Factory also registers a scoped context used by the Identity stores, no extra `AddDbContext` needed; D46(g) added |
 | `IClock` (`TimeProvider`), `TimeZoneId` setting with startup validation, `DateTimeOffset` UTC (offset 0) converter | done | `TimeZoneId` and `LanguageSwitcherVisible` read from config (`App` section) through `IRuntimeSettings` until Session 2; DST tests |
-| Shared popup component for detail/edit screens (no ids in URLs) | in progress | Built and used for the admin sign-out confirmation; awaiting visual mobile/RTL check |
+| Shared popup component for detail/edit screens (no ids in URLs) | done | Used for sign-out confirmation and all admin editors; checked in Chrome (ar/en, desktop and 390 px) |
 | Identity + roles + seed first Admin; inactive users cannot sign in and are signed out (security stamp) | done | Admin from `Seed:Admin` secrets; `Dev:SeedRoleUsers` (Development only); revalidation every 1 min verified end to end |
 | `Customer` entity (full, optional unique email) and registration that links an existing unlinked customer by normalized email or creates a new one, in one transaction (phone required, `PreferredLanguage` from page language) | done | `NormalizedEmail` + filtered unique index (D49); email linked to another account rejected |
-| SMTP email sender, email confirmation, password reset, resend confirmation | in progress | Logic and flows verified end to end with smtp4dev; awaiting visual mobile/RTL check of the pages |
+| SMTP email sender, email confirmation, password reset, resend confirmation | done | Flows verified end to end with smtp4dev; pages checked in Chrome (ar/en, 390 px) |
 | Notification outbox + `INotificationSender` (email) + dispatcher BackgroundService; email confirmation and reset go through it | done | Retry 1/5/15/60 min, max 5 attempts; Body/recipient never logged; ar/en templates seeded |
-| Localization infrastructure (ar/en resx, RTL/LTR, switcher component) | in progress | `ar-EG`/`en-US` (D21); verified by HTML; awaiting visual mobile/RTL check |
-| Layouts: public (Static SSR) and admin (Interactive Server), login/register | in progress | Plus customer area `/my`, logout, rate limiting on account forms (D18); verified by HTTP; awaiting visual mobile/RTL check |
+| Localization infrastructure (ar/en resx, RTL/LTR, switcher component) | done | `ar-EG`/`en-US` (D21); checked in Chrome |
+| Layouts: public (Static SSR) and admin (Interactive Server), login/register | done | Plus customer area `/my`, logout, rate limiting on account forms (D18); checked in Chrome (ar/en, 390 px) |
 | Serilog, `Result`, `PagedResult`, error handling | done | Console + rolling file `logs/`; `AppErrorBoundary` |
 
 Acceptance: can register (account + customer created or linked together), confirm email, log in by role, switch language, soft delete verified by test, Identity works with the DbContext factory.
 
 Session 1 notes:
 - Acceptance criteria met and verified end to end over HTTP (register → email in smtp4dev → confirm → login per role → role checks → logout; language switch; soft delete tests; Identity + factory test). 61 tests pass.
-- Open: visual check in a browser (RTL, phone width) of public, account and admin screens. The dev HTTPS certificate is not trusted on this machine, so the browser check was not done. The four `in progress` phases above become `done` after that check.
+- The visual check (RTL and LTR, desktop and 390 px) was done at the start of Session 2 once the dev certificate was trusted; the four phases that waited for it are `done`.
+- Fix after the session: the `#blazor-error-ui` styles were lost with the template layout and are restored globally (commit 0542215).
 - Phase order used: 1, 2, 3, 4, 10, 5, 12, 6, 7, 9, 8, 11 (localization before UI phases; outbox before email pages).
 - Deferred to Session 3: unique indexes / duplicate checks on `NationalId` and `LicenseNumber` (D49).
 - Deferred to Session 11: forwarded headers so rate limiting sees the real client IP behind a proxy.
@@ -44,13 +45,19 @@ Session 1 notes:
 
 | Phase | Status | Notes |
 |---|---|---|
-| `RentalSettings` + `AppSetting` + settings screen with combination validation (incl. turnaround, min hours, lead time, cancellation fee mode/value/taxable, pending expiry, advance percent) | pending | D22, D23, D24, D41, D42, D44 |
-| `Attachment` (long id) + `IFileStorage` (local) + upload limits and checks; private files served via short-lived Data Protection tokens, Guid file names for public images | pending | D12, D17, D48 |
-| Categories (ar/en, `DepositAmount`) and Cars CRUD, images, status | pending | D40 |
-| Public car listing page | pending | |
-| User management screen: create staff, assign role, deactivate, reset password | pending | D14 |
+| `RentalSettings` + `AppSetting` + settings screen with combination validation (incl. turnaround, min hours, lead time, cancellation fee mode/value/taxable, pending expiry, advance percent) | done | D22, D23, D24, D41, D42, D44. Defaults and rules in Instructions §6; `TimeZoneId`/`LanguageSwitcherVisible`/`DefaultLanguage` now from `RentalSettings` via the cached `IRuntimeSettings`; company details and logo |
+| `Attachment` (long id) + `IFileStorage` (local) + upload limits and checks; private files served via short-lived Data Protection tokens, Guid file names for public images | done | D12, D17, D18, D48. Data Protection keys persisted under `App_Data/keys`; private access is staff only until Session 3 |
+| Categories (ar/en, `DepositAmount`) and Cars CRUD, images, status | done | D17, D32, D40. SkiaSharp webp 1600 px + 400 px thumbnail, EXIF orientation applied, metadata removed; `NormalizedPlate` |
+| Public car listing page | done | `/cars`, category filter by English name and paging in the query string (D48) |
+| User management screen: create staff, assign role, deactivate, reset password | done | D14. Invitation email with set-password link (`Account.StaffInvite`), unlock, last-active-Admin guard |
 
 Acceptance: admin manages fleet, settings and staff users; public page shows cars in both languages.
+
+Session 2 notes:
+- Acceptance met: settings, categories, cars with photos and staff users managed from the admin screens; public `/cars` checked in Arabic and English, desktop and 390 px. 152 tests pass.
+- Verified end to end: settings save and combination errors, hidden switcher forcing `DefaultLanguage`, private file token/access/traversal checks and keys surviving a restart, real SkiaSharp output (orientation, size, no EXIF/GPS), staff invitation → set password → sign in, two-tab edit conflict, deactivation.
+- Left for later sessions: `TimeZoneId` change blocked once bookings exist (Session 4, warning shown now); car delete blocked when it has bookings (Session 4); customers opening their own private documents (Session 3); online payment settings take effect in Session 7; forwarded headers for rate limiting behind a proxy (Session 11).
+- Dev database: one deactivated test staff account (`e2e.reception@carrental.local`) remains, since users are never deleted (D8).
 
 ## Session 3 — Customers and accounts
 
