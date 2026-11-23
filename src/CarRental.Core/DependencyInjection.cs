@@ -1,5 +1,6 @@
 using CarRental.Core.Data;
 using CarRental.Core.Data.Interceptors;
+using CarRental.Core.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +23,7 @@ public static class DependencyInjection
         services.TryAddSingleton(TimeProvider.System);
 
         AddData(services, configuration);
+        services.AddCoreIdentity();
 
         return services;
     }

@@ -1,5 +1,7 @@
 using CarRental.Core;
 using CarRental.Core.Common;
+using CarRental.Core.Users;
+using Microsoft.AspNetCore.Identity;
 using CarRental.Web.Components;
 using CarRental.Web.Infrastructure.Security;
 using Microsoft.AspNetCore.Components.Server.Circuits;
@@ -16,6 +18,19 @@ builder.Services.AddScoped<ICurrentUser>(sp => sp.GetRequiredService<CurrentUser
 builder.Services.AddScoped<CircuitHandler, CurrentUserCircuitHandler>();
 
 builder.Services.AddCore(builder.Configuration);
+
+// Identity: Core registers users, roles, stores and rules; the web host adds sign-in, tokens and cookies.
+new IdentityBuilder(typeof(ApplicationUser), typeof(ApplicationRole), builder.Services)
+    .AddSignInManager()
+    .AddDefaultTokenProviders();
+builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultScheme = IdentityConstants.ApplicationScheme;
+        options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
+    })
+    .AddIdentityCookies();
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 

@@ -1,14 +1,18 @@
 using System.Linq.Expressions;
 using CarRental.Core.Common;
+using CarRental.Core.Users;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Core.Data;
 
 /// <summary>
-/// The single EF Core context. Services never inject it directly: they create a short-lived
-/// instance per operation through <c>IDbContextFactory&lt;AppDbContext&gt;</c> (D46).
+/// The single EF Core context, Identity tables included (int keys, D47). Services never inject it
+/// directly: they create a short-lived instance per operation through
+/// <c>IDbContextFactory&lt;AppDbContext&gt;</c> (D46). Identity stores use the scoped instance
+/// registered by <c>AddDbContextFactory</c>.
 /// </summary>
-public class AppDbContext : DbContext
+public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, int>
 {
     /// <summary>Name of the global soft-delete query filter (D8).</summary>
     public const string SoftDeleteFilter = "SoftDelete";
@@ -36,9 +40,15 @@ public class AppDbContext : DbContext
 
     private static void ApplyBaseEntityConventions(ModelBuilder modelBuilder)
     {
-        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes().ToList())
         {
             var clrType = entityType.ClrType;
+            var isOurs = typeof(IHasRowVersion).IsAssignableFrom(clrType) || typeof(ISoftDelete).IsAssignableFrom(clrType);
+            if (!isOurs || entityType.IsOwned())
+            {
+                continue;
+            }
+
             var builder = modelBuilder.Entity(clrType);
 
             if (typeof(IHasRowVersion).IsAssignableFrom(clrType))
