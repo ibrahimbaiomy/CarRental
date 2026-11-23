@@ -3,6 +3,7 @@ using CarRental.Core.Data.Interceptors;
 using CarRental.Core.Data.Seed;
 using CarRental.Core.Common;
 using CarRental.Core.Customers;
+using CarRental.Core.Notifications;
 using CarRental.Core.Settings;
 using CarRental.Core.Users;
 using Microsoft.Extensions.Options;
@@ -34,6 +35,10 @@ public static class DependencyInjection
         services.AddScoped<IdentitySeeder>();
         services.AddScoped<UserAccountService>();
         services.AddScoped<CustomerRegistrationService>();
+
+        services.AddSingleton<NotificationOutbox>();
+        services.AddScoped<NotificationDispatcher>();
+        services.AddScoped<NotificationTemplateSeeder>();
 
         return services;
     }

@@ -23,5 +23,7 @@ public static class StartupTasks
 
         var seeder = scope.ServiceProvider.GetRequiredService<IdentitySeeder>();
         await seeder.SeedAsync(app.Environment.IsDevelopment());
+
+        await scope.ServiceProvider.GetRequiredService<NotificationTemplateSeeder>().SeedAsync();
     }
 }

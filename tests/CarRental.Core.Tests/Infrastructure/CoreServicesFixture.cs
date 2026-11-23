@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 
 namespace CarRental.Core.Tests.Infrastructure;
 
@@ -22,6 +23,12 @@ public sealed class CoreServicesFixture : IAsyncLifetime
     public TestCurrentUser CurrentUser { get; } = new();
 
     public IServiceProvider Services => _services ?? throw new InvalidOperationException("Fixture not initialized.");
+
+    /// <summary>Controllable clock; starts at the real current time.</summary>
+    public FakeTimeProvider Time { get; } = new(DateTimeOffset.UtcNow);
+
+    /// <summary>Extra service registrations (fakes) applied after AddCore.</summary>
+    public Action<IServiceCollection>? ConfigureServices { get; set; }
 
     /// <summary>Extra configuration values for derived fixtures.</summary>
     public Dictionary<string, string?> Settings { get; } = new();
@@ -45,8 +52,10 @@ public sealed class CoreServicesFixture : IAsyncLifetime
         services.AddDataProtection();
         services.AddSingleton<ICurrentUser>(CurrentUser);
         services.AddSingleton<IConfiguration>(configuration);
+        services.AddSingleton<TimeProvider>(Time);
         services.AddCore(configuration);
         new IdentityBuilder(typeof(ApplicationUser), typeof(ApplicationRole), services).AddDefaultTokenProviders();
+        ConfigureServices?.Invoke(services);
 
         _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 

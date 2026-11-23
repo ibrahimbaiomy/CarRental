@@ -3,6 +3,7 @@ using CarRental.Core.Common;
 using CarRental.Core.Users;
 using CarRental.Web.Components;
 using CarRental.Web.Infrastructure;
+using CarRental.Web.Infrastructure.Background;
 using Microsoft.AspNetCore.Components.Authorization;
 using CarRental.Web.Infrastructure.Localization;
 using CarRental.Web.Infrastructure.Security;
@@ -55,6 +56,9 @@ try
     // Cookies re-check the security stamp every minute, like circuits (D14): deactivation ends sessions quickly.
     builder.Services.Configure<SecurityStampValidatorOptions>(options =>
         options.ValidationInterval = RevalidatingIdentityAuthenticationStateProvider.Interval);
+
+    // Notification outbox dispatcher (D33).
+    builder.Services.AddHostedService<NotificationDispatchWorker>();
 
     var app = builder.Build();
 

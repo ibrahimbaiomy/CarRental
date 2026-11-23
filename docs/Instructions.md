@@ -73,8 +73,8 @@ All entities, including child tables, inherit the base entity (D9) and are soft 
 - `Incident`: `CarId`, `BookingId` (nullable), `OccurredAt`, `Location`, `Description`, `Severity`, `Status` (Open, UnderReview, Closed), `EstimatedCost`, `PoliceReportNumber` (photos in `Attachment`)
 
 **Notifications**
-- `Notification` (long id): `Channel` (Email, Sms, WhatsApp), `Recipient`, `Subject`, `Body`, `Status` (Pending, Sent, Failed), `Attempts`, `CreatedAt`, `SentAt`, `Error`, `RelatedEntityType`, `RelatedEntityId` (long)
-- `NotificationTemplate`: `Key`, `Language`, `Subject`, `Body`
+- `Notification` (long id): `Channel` (Email, Sms, WhatsApp), `Recipient`, `Subject`, `Body` (rendered when written; never logged), `TemplateKey`, `Language` (ar/en, chosen when written, D33), `Status` (Pending, Sent, Failed), `Attempts`, `NextAttemptAt` (retry backoff), `CreatedAt`, `SentAt`, `Error`, `RelatedEntityType`, `RelatedEntityId` (long)
+- `NotificationTemplate`: `Key`, `Language`, `Subject`, `Body` (placeholders `{{Name}}`; unique per key and language)
 
 **Shared / Settings**
 - `Attachment` (long id): `EntityType`, `EntityId` (long), `Path`, `ContentType`, `Size`, `IsPrivate`, `UploadedAt`

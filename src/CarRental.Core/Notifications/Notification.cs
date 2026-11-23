@@ -1,0 +1,66 @@
+using CarRental.Core.Common;
+
+namespace CarRental.Core.Notifications;
+
+public enum NotificationChannel
+{
+    Email,
+    Sms,
+    WhatsApp,
+}
+
+public enum NotificationStatus
+{
+    Pending,
+    Sent,
+    Failed,
+}
+
+/// <summary>
+/// Outbox row (D33). Written in the same transaction as the business change, already rendered in the
+/// recipient's language; the dispatcher sends it with retry. <see cref="Body"/> may contain confirmation
+/// or reset links and is never logged.
+/// </summary>
+public class Notification : BaseEntity<long>
+{
+    public NotificationChannel Channel { get; set; }
+
+    public string Recipient { get; set; } = string.Empty;
+
+    public string Subject { get; set; } = string.Empty;
+
+    public string Body { get; set; } = string.Empty;
+
+    public string TemplateKey { get; set; } = string.Empty;
+
+    /// <summary>"ar" or "en", chosen when the row is written.</summary>
+    public string Language { get; set; } = string.Empty;
+
+    public NotificationStatus Status { get; set; } = NotificationStatus.Pending;
+
+    public int Attempts { get; set; }
+
+    /// <summary>Earliest time of the next attempt (retry backoff); null = as soon as possible.</summary>
+    public DateTimeOffset? NextAttemptAt { get; set; }
+
+    public DateTimeOffset? SentAt { get; set; }
+
+    /// <summary>Last failure (exception type and message only).</summary>
+    public string? Error { get; set; }
+
+    public string? RelatedEntityType { get; set; }
+
+    public long? RelatedEntityId { get; set; }
+}
+
+/// <summary>Editable message template per key and language (D21, D33). Placeholders: <c>{{Name}}</c>.</summary>
+public class NotificationTemplate : BaseEntity<int>
+{
+    public string Key { get; set; } = string.Empty;
+
+    public string Language { get; set; } = string.Empty;
+
+    public string Subject { get; set; } = string.Empty;
+
+    public string Body { get; set; } = string.Empty;
+}

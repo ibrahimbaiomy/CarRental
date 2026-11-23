@@ -1,0 +1,59 @@
+using CarRental.Core.Notifications;
+
+namespace CarRental.Web.Infrastructure.Background;
+
+/// <summary>
+/// Runs the outbox dispatcher in a loop (D33). One DI scope per cycle (D46c); a full batch is followed
+/// immediately by the next one, otherwise it waits <c>Notifications:DispatchIntervalSeconds</c>.
+/// </summary>
+public sealed class NotificationDispatchWorker : BackgroundService
+{
+    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly ILogger<NotificationDispatchWorker> _logger;
+    private readonly TimeSpan _interval;
+
+    public NotificationDispatchWorker(
+        IServiceScopeFactory scopeFactory,
+        IConfiguration configuration,
+        ILogger<NotificationDispatchWorker> logger)
+    {
+        _scopeFactory = scopeFactory;
+        _logger = logger;
+        _interval = TimeSpan.FromSeconds(Math.Max(1, configuration.GetValue("Notifications:DispatchIntervalSeconds", 10)));
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            var processed = 0;
+            try
+            {
+                await using var scope = _scopeFactory.CreateAsyncScope();
+                var dispatcher = scope.ServiceProvider.GetRequiredService<NotificationDispatcher>();
+                processed = await dispatcher.DispatchPendingAsync(stoppingToken);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
+            catch (Exception ex)
+            {
+                // Database down or similar: keep the worker alive and try again next cycle.
+                _logger.LogError(ex, "Notification dispatch cycle failed");
+            }
+
+            if (processed < NotificationDispatcher.BatchSize)
+            {
+                try
+                {
+                    await Task.Delay(_interval, stoppingToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
+            }
+        }
+    }
+}
