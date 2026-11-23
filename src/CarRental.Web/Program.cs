@@ -3,10 +3,13 @@ using CarRental.Core.Common;
 using CarRental.Core.Users;
 using Microsoft.AspNetCore.Identity;
 using CarRental.Web.Components;
+using CarRental.Web.Infrastructure.Localization;
 using CarRental.Web.Infrastructure.Security;
 using Microsoft.AspNetCore.Components.Server.Circuits;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddAppLocalization();
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
@@ -41,6 +44,8 @@ if (!app.Environment.IsDevelopment())
 }
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
+
+app.UseAppLocalization();
 
 app.UseAntiforgery();
 

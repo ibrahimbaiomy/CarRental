@@ -1,0 +1,26 @@
+@using CarRental.Core.Settings
+@using CarRental.Web.Infrastructure.Localization
+@inject IRuntimeSettings Settings
+@inject NavigationManager Navigation
+
+@* Plain link with a full page load, so it works in Static SSR and interactive pages alike (D21). *@
+@if (Settings.LanguageSwitcherVisible)
+{
+    <a class="@CssClass" href="@SwitchUrl" data-enhance-nav="false" lang="@TargetLang">@L[TargetLabelKey]</a>
+}
+
+@code {
+    [Parameter]
+    public string CssClass { get; set; } = "nav-link";
+
+    private bool IsArabic => AppCultures.CurrentLanguage == "ar";
+
+    private string TargetCulture => IsArabic ? AppCultures.English : AppCultures.Arabic;
+
+    private string TargetLang => IsArabic ? "en" : "ar";
+
+    private string TargetLabelKey => IsArabic ? "Language_English" : "Language_Arabic";
+
+    private string SwitchUrl =>
+        $"culture/set?culture={Uri.EscapeDataString(TargetCulture)}&redirectUri={Uri.EscapeDataString(Navigation.ToBaseRelativePath(Navigation.Uri))}";
+}
