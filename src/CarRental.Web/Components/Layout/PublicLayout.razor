@@ -1,0 +1,50 @@
+@inherits LayoutComponentBase
+@using CarRental.Core.Users
+
+@* Public pages (Static SSR, D1) and the customer account area. Mobile first: collapsible navbar. *@
+<header>
+    <nav class="navbar navbar-expand-md navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="">@L["App_Name"]</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#public-nav"
+                    aria-controls="public-nav" aria-expanded="false" aria-label="@L["Nav_Menu"]">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="public-nav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><NavLink class="nav-link" href="" Match="NavLinkMatch.All">@L["Nav_Home"]</NavLink></li>
+                </ul>
+                <ul class="navbar-nav align-items-md-center">
+                    <AuthorizeView Roles="@AppRoles.StaffCsv">
+                        <li class="nav-item"><NavLink class="nav-link" href="admin">@L["Nav_Admin"]</NavLink></li>
+                    </AuthorizeView>
+                    <AuthorizeView Roles="@AppRoles.Customer">
+                        <li class="nav-item"><NavLink class="nav-link" href="my">@L["Nav_MyAccount"]</NavLink></li>
+                    </AuthorizeView>
+                    <AuthorizeView>
+                        <Authorized>
+                            <li class="nav-item"><LogoutForm ButtonClass="btn btn-link nav-link" /></li>
+                        </Authorized>
+                        <NotAuthorized>
+                            <li class="nav-item"><NavLink class="nav-link" href="Account/Login">@L["Account_Login_Submit"]</NavLink></li>
+                            <li class="nav-item"><NavLink class="nav-link" href="Account/Register">@L["Account_Register_Title"]</NavLink></li>
+                        </NotAuthorized>
+                    </AuthorizeView>
+                    <li class="nav-item"><LanguageSwitcher /></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<main class="container py-4">
+    <AppErrorBoundary>
+        @Body
+    </AppErrorBoundary>
+</main>
+
+<div id="blazor-error-ui" data-nosnippet>
+    @L["Error_Unhandled"]
+    <a href="." class="reload">@L["Error_Reload"]</a>
+    <span class="dismiss">🗙</span>
+</div>

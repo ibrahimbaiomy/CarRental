@@ -1,0 +1,15 @@
+@page "/admin"
+
+<PageTitle>@L["Nav_Dashboard"]</PageTitle>
+
+<h1 class="h3 mb-3">@L["Nav_Dashboard"]</h1>
+
+<AuthorizeView Context="auth">
+    <p>@string.Format(L["Admin_Welcome"], auth.User.FindFirst(AppClaimTypes.FullName)?.Value)</p>
+    <p class="text-body-secondary">
+        @L["Admin_YourRoles"]
+        @string.Join(", ", AppRoles.Staff.Where(auth.User.IsInRole).Select(r => L[$"Role_{r}"].Value))
+    </p>
+</AuthorizeView>
+
+<p class="text-body-secondary">@L["Admin_Placeholder"]</p>

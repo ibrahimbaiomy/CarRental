@@ -1,3 +1,8 @@
+@* Identity pages: Static SSR (sign-in needs the HTTP response to set the cookie). *@
 @using CarRental.Core.Common
 @using CarRental.Core.Users
 @using CarRental.Core.Customers
+@using CarRental.Web.Infrastructure.Security
+@using Microsoft.AspNetCore.RateLimiting
+@layout AuthLayout
+@attribute [ExcludeFromInteractiveRouting]

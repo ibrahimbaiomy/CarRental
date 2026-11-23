@@ -1,0 +1,17 @@
+@using CarRental.Core.Users
+
+<div class="admin-brand">
+    <a href="admin">@L["App_Name"]</a>
+    <button type="button" class="admin-menu-toggle" aria-label="@L["Nav_Menu"]" aria-expanded="@_open"
+            @onclick="() => _open = !_open">☰</button>
+</div>
+
+<nav class="admin-nav @(_open ? "open" : null)" @onclick="() => _open = false">
+    <NavLink class="admin-nav-link" href="admin" Match="NavLinkMatch.All">@L["Nav_Dashboard"]</NavLink>
+    @* Feature screens are added per session and filtered by role (Instructions §5). *@
+    <NavLink class="admin-nav-link" href="" Match="NavLinkMatch.All">@L["Nav_PublicSite"]</NavLink>
+</nav>
+
+@code {
+    private bool _open;
+}

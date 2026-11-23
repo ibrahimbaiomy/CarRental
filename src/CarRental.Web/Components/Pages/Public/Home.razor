@@ -1,0 +1,16 @@
+﻿@page "/"
+
+<PageTitle>@L["App_Name"]</PageTitle>
+
+<div class="py-4 text-center">
+    <h1>@L["Home_Welcome"]</h1>
+    <p class="lead text-body-secondary">@L["Home_Intro"]</p>
+    <AuthorizeView>
+        <NotAuthorized>
+            <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
+                <a class="btn btn-primary" href="Account/Register">@L["Account_Register_Title"]</a>
+                <a class="btn btn-outline-primary" href="Account/Login">@L["Account_Login_Submit"]</a>
+            </div>
+        </NotAuthorized>
+    </AuthorizeView>
+</div>

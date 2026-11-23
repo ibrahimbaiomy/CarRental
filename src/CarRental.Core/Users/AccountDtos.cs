@@ -3,6 +3,21 @@ using CarRental.Core.Common.Validation;
 
 namespace CarRental.Core.Users;
 
+public class LoginDto
+{
+    [RequiredField]
+    [EmailField]
+    [TextLength(256)]
+    public string Email { get; set; } = string.Empty;
+
+    [RequiredField]
+    [TextLength(100)]
+    [DataType(DataType.Password)]
+    public string Password { get; set; } = string.Empty;
+
+    public bool RememberMe { get; set; }
+}
+
 public class EmailOnlyDto
 {
     [RequiredField]

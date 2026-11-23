@@ -1,0 +1,74 @@
+@page "/Account/Register"
+@attribute [EnableRateLimiting(RateLimitPolicies.AccountForms)]
+@inject CustomerRegistrationService Registration
+@inject NavigationManager Navigation
+
+<PageTitle>@L["Account_Register_Title"]</PageTitle>
+
+<h1 class="h3 mb-3">@L["Account_Register_Title"]</h1>
+
+@if (RateLimited == 1)
+{
+    <div class="alert alert-warning" role="alert">@L["Account_Login_TooManyRequests"]</div>
+}
+<ResultErrors Errors="_errors" />
+
+<EditForm Model="Input" method="post" OnValidSubmit="RegisterAsync" FormName="register">
+    <DataAnnotationsValidator />
+    <div class="mb-3">
+        <label for="fullName" class="form-label">@L["Field_FullName"]</label>
+        <InputText id="fullName" @bind-Value="Input.FullName" class="form-control" autocomplete="name" />
+        <ValidationMessage For="() => Input.FullName" class="text-danger" />
+    </div>
+    <div class="mb-3">
+        <label for="email" class="form-label">@L["Field_Email"]</label>
+        <InputText id="email" type="email" @bind-Value="Input.Email" class="form-control" autocomplete="email" dir="ltr" />
+        <ValidationMessage For="() => Input.Email" class="text-danger" />
+    </div>
+    <div class="mb-3">
+        <label for="phone" class="form-label">@L["Field_Phone"]</label>
+        <InputText id="phone" type="tel" @bind-Value="Input.Phone" class="form-control" autocomplete="tel" dir="ltr" />
+        <ValidationMessage For="() => Input.Phone" class="text-danger" />
+    </div>
+    <div class="mb-3">
+        <label for="password" class="form-label">@L["Field_Password"]</label>
+        <InputText id="password" type="password" @bind-Value="Input.Password" class="form-control" autocomplete="new-password" />
+        <div class="form-text">@L["Account_PasswordHint"]</div>
+        <ValidationMessage For="() => Input.Password" class="text-danger" />
+    </div>
+    <div class="mb-3">
+        <label for="confirm" class="form-label">@L["Field_ConfirmPassword"]</label>
+        <InputText id="confirm" type="password" @bind-Value="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+        <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger" />
+    </div>
+    <button type="submit" class="btn btn-primary w-100">@L["Account_Register_Submit"]</button>
+</EditForm>
+
+<div class="mt-3 small">
+    @L["Account_Register_HaveAccount"] <a href="Account/Login">@L["Account_Login_Submit"]</a>
+</div>
+
+@code {
+    private IReadOnlyList<Error>? _errors;
+
+    [SupplyParameterFromForm]
+    private RegisterCustomerDto Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery(Name = RateLimitPolicies.RejectedQueryFlag)]
+    private int? RateLimited { get; set; }
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task RegisterAsync()
+    {
+        // D15: PreferredLanguage comes from the page language.
+        var result = await Registration.RegisterAsync(Input, AppCultures.CurrentLanguage);
+        if (result.IsSuccess)
+        {
+            Navigation.NavigateTo("Account/RegisterConfirmation");
+            return;
+        }
+
+        _errors = result.Errors;
+    }
+}

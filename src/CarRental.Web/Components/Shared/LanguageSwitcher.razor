@@ -1,5 +1,5 @@
 @using CarRental.Core.Settings
-@using CarRental.Web.Infrastructure.Localization
+@implements IDisposable
 @inject IRuntimeSettings Settings
 @inject NavigationManager Navigation
 
@@ -23,4 +23,11 @@
 
     private string SwitchUrl =>
         $"culture/set?culture={Uri.EscapeDataString(TargetCulture)}&redirectUri={Uri.EscapeDataString(Navigation.ToBaseRelativePath(Navigation.Uri))}";
+
+    // In interactive layouts the switcher outlives page navigations: refresh its return URL.
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
 }

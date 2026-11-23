@@ -17,7 +17,8 @@ public static class IdentitySetup
         return services
             .AddIdentityCore<ApplicationUser>(Configure)
             .AddRoles<ApplicationRole>()
-            .AddEntityFrameworkStores<AppDbContext>();
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddClaimsPrincipalFactory<AppClaimsPrincipalFactory>();
     }
 
     private static void Configure(IdentityOptions options)

@@ -1,0 +1,12 @@
+@page "/my"
+
+<PageTitle>@L["Nav_MyAccount"]</PageTitle>
+
+<h1 class="h3 mb-3">@L["Nav_MyAccount"]</h1>
+
+<AuthorizeView Context="auth">
+    <p>@string.Format(L["Admin_Welcome"], auth.User.FindFirst(AppClaimTypes.FullName)?.Value)</p>
+    <p class="text-body-secondary" dir="ltr">@auth.User.Identity?.Name</p>
+</AuthorizeView>
+
+<p class="text-body-secondary">@L["My_Placeholder"]</p>

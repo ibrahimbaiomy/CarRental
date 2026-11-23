@@ -9,6 +9,9 @@ public static class AppRoles
     public const string Reception = "Reception";
     public const string Customer = "Customer";
 
+    /// <summary>All staff roles, for <c>[Authorize(Roles = AppRoles.StaffCsv)]</c>.</summary>
+    public const string StaffCsv = Admin + "," + Operations + "," + Accountant + "," + Reception;
+
     public static readonly IReadOnlyList<string> All = [Admin, Operations, Accountant, Reception, Customer];
 
     public static readonly IReadOnlyList<string> Staff = [Admin, Operations, Accountant, Reception];

@@ -100,6 +100,15 @@
   <data name="Account_Reset_Title" xml:space="preserve">
     <value>إعادة تعيين كلمة المرور</value>
   </data>
+  <data name="Admin_Placeholder" xml:space="preserve">
+    <value>ستظهر شاشات الأسطول والحجوزات والفواتير هنا في الجلسات القادمة.</value>
+  </data>
+  <data name="Admin_Welcome" xml:space="preserve">
+    <value>مرحباً {0}</value>
+  </data>
+  <data name="Admin_YourRoles" xml:space="preserve">
+    <value>صلاحياتك:</value>
+  </data>
   <data name="App_Name" xml:space="preserve">
     <value>تأجير السيارات</value>
   </data>
@@ -220,17 +229,68 @@
   <data name="Language_English" xml:space="preserve">
     <value>English</value>
   </data>
+  <data name="My_Placeholder" xml:space="preserve">
+    <value>ستظهر حجوزاتك وفواتيرك هنا.</value>
+  </data>
+  <data name="Nav_Admin" xml:space="preserve">
+    <value>لوحة الإدارة</value>
+  </data>
+  <data name="Nav_Dashboard" xml:space="preserve">
+    <value>لوحة التحكم</value>
+  </data>
   <data name="Nav_Home" xml:space="preserve">
     <value>الرئيسية</value>
   </data>
   <data name="Nav_Menu" xml:space="preserve">
     <value>القائمة</value>
   </data>
+  <data name="Nav_MyAccount" xml:space="preserve">
+    <value>حسابي</value>
+  </data>
+  <data name="Nav_PublicSite" xml:space="preserve">
+    <value>الموقع العام</value>
+  </data>
   <data name="NotFound_Message" xml:space="preserve">
     <value>عذراً، المحتوى الذي تبحث عنه غير موجود.</value>
   </data>
   <data name="NotFound_Title" xml:space="preserve">
     <value>الصفحة غير موجودة</value>
+  </data>
+  <data name="Reconnect_Failed" xml:space="preserve">
+    <value>تعذرت إعادة الاتصال. أعد المحاولة أو حدّث الصفحة.</value>
+  </data>
+  <data name="Reconnect_Paused" xml:space="preserve">
+    <value>أوقف الخادم الجلسة مؤقتاً.</value>
+  </data>
+  <data name="Reconnect_Rejoining" xml:space="preserve">
+    <value>جارٍ إعادة الاتصال بالخادم…</value>
+  </data>
+  <data name="Reconnect_Resume" xml:space="preserve">
+    <value>استئناف</value>
+  </data>
+  <data name="Reconnect_ResumeFailed" xml:space="preserve">
+    <value>تعذر استئناف الجلسة. أعد المحاولة أو حدّث الصفحة.</value>
+  </data>
+  <data name="Reconnect_Retry" xml:space="preserve">
+    <value>إعادة المحاولة</value>
+  </data>
+  <data name="Reconnect_RetryIn" xml:space="preserve">
+    <value>فشلت إعادة الاتصال. محاولة جديدة بعد (ثوانٍ):</value>
+  </data>
+  <data name="Role_Accountant" xml:space="preserve">
+    <value>المحاسب</value>
+  </data>
+  <data name="Role_Admin" xml:space="preserve">
+    <value>مدير النظام</value>
+  </data>
+  <data name="Role_Customer" xml:space="preserve">
+    <value>عميل</value>
+  </data>
+  <data name="Role_Operations" xml:space="preserve">
+    <value>العمليات</value>
+  </data>
+  <data name="Role_Reception" xml:space="preserve">
+    <value>الاستقبال</value>
   </data>
   <data name="Validation_Email" xml:space="preserve">
     <value>البريد الإلكتروني غير صحيح.</value>

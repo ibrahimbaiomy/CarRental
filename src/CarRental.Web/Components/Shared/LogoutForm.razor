@@ -1,0 +1,14 @@
+@* Sign-out is a POST with antiforgery; works in Static SSR and interactive pages (full form post). *@
+<form action="Account/Logout" method="post" class="@CssClass">
+    <AntiforgeryToken />
+    <input type="hidden" name="returnUrl" value="" />
+    <button type="submit" class="@ButtonClass">@L["Account_Logout"]</button>
+</form>
+
+@code {
+    [Parameter]
+    public string? CssClass { get; set; }
+
+    [Parameter]
+    public string ButtonClass { get; set; } = "btn btn-link nav-link";
+}

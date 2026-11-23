@@ -54,6 +54,7 @@ try
         })
         .AddIdentityCookies();
     builder.Services.AddAuthorization();
+    builder.Services.AddAppRateLimiting(builder.Configuration);
 
     // Cookies re-check the security stamp every minute, like circuits (D14): deactivation ends sessions quickly.
     builder.Services.Configure<SecurityStampValidatorOptions>(options =>
@@ -83,12 +84,14 @@ try
     app.UseSerilogRequestLogging();
 
     app.UseAppLocalization();
+    app.UseRateLimiter();
 
     app.UseAntiforgery();
 
     app.MapStaticAssets();
     app.MapRazorComponents<App>()
         .AddInteractiveServerRenderMode();
+    app.MapAccountEndpoints();
 
     app.Run();
 }

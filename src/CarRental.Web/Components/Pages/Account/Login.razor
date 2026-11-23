@@ -1,0 +1,125 @@
+@page "/Account/Login"
+@attribute [EnableRateLimiting(RateLimitPolicies.AccountForms)]
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@inject NavigationManager Navigation
+@inject ILogger<Login> Logger
+
+<PageTitle>@L["Account_Login_Title"]</PageTitle>
+
+<h1 class="h3 mb-3">@L["Account_Login_Title"]</h1>
+
+@if (RateLimited == 1)
+{
+    <div class="alert alert-warning" role="alert">@L["Account_Login_TooManyRequests"]</div>
+}
+@if (_errorKey is not null)
+{
+    <div class="alert alert-danger" role="alert">
+        @L[_errorKey]
+        @if (_errorKey == "Account_Login_NotAllowed")
+        {
+            <div class="mt-1"><a href="Account/ResendEmailConfirmation">@L["Account_Resend_Link"]</a></div>
+        }
+    </div>
+}
+
+<EditForm Model="Input" method="post" OnValidSubmit="LoginAsync" FormName="login">
+    <DataAnnotationsValidator />
+    <div class="mb-3">
+        <label for="email" class="form-label">@L["Field_Email"]</label>
+        <InputText id="email" type="email" @bind-Value="Input.Email" class="form-control" autocomplete="username" dir="ltr" />
+        <ValidationMessage For="() => Input.Email" class="text-danger" />
+    </div>
+    <div class="mb-3">
+        <label for="password" class="form-label">@L["Field_Password"]</label>
+        <InputText id="password" type="password" @bind-Value="Input.Password" class="form-control" autocomplete="current-password" />
+        <ValidationMessage For="() => Input.Password" class="text-danger" />
+    </div>
+    <div class="form-check mb-3">
+        <InputCheckbox id="remember" @bind-Value="Input.RememberMe" class="form-check-input" />
+        <label for="remember" class="form-check-label">@L["Account_Login_RememberMe"]</label>
+    </div>
+    <button type="submit" class="btn btn-primary w-100">@L["Account_Login_Submit"]</button>
+</EditForm>
+
+<div class="mt-3 small d-flex flex-column gap-1">
+    <a href="Account/ForgotPassword">@L["Account_Forgot_Title"]</a>
+    <span>@L["Account_Login_NoAccount"] <a href="Account/Register">@L["Account_Register_Title"]</a></span>
+</div>
+
+@code {
+    private string? _errorKey;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private LoginDto Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery(Name = RateLimitPolicies.RejectedQueryFlag)]
+    private int? RateLimited { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+
+        if (HttpMethods.IsGet(HttpContext.Request.Method))
+        {
+            await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+        }
+    }
+
+    private async Task LoginAsync()
+    {
+        var email = Input.Email.Trim();
+
+        // lockoutOnFailure: repeated wrong passwords lock the account (D18).
+        var result = await SignInManager.PasswordSignInAsync(email, Input.Password, Input.RememberMe, lockoutOnFailure: true);
+
+        if (result.Succeeded)
+        {
+            var user = await UserManager.FindByNameAsync(email);
+            var roles = user is null ? [] : await UserManager.GetRolesAsync(user);
+            Logger.LogInformation("User {UserId} signed in", user?.Id);
+            Navigation.NavigateTo(Landing(roles));
+            return;
+        }
+
+        if (result.IsLockedOut)
+        {
+            Logger.LogWarning("Sign-in blocked: account locked out");
+            _errorKey = "Account_Login_LockedOut";
+        }
+        else if (result.IsNotAllowed)
+        {
+            _errorKey = "Account_Login_NotAllowed";
+        }
+        else
+        {
+            _errorKey = "Account_Login_Failed";
+        }
+    }
+
+    /// <summary>A safe local return URL wins; otherwise staff go to the admin area and renters to their account.</summary>
+    private string Landing(IList<string> roles)
+    {
+        var returnUrl = LocalUrl.OrEmpty(ReturnUrl);
+        if (returnUrl.Length > 0)
+        {
+            return returnUrl;
+        }
+
+        if (roles.Any(r => AppRoles.Staff.Contains(r)))
+        {
+            return "admin";
+        }
+
+        return roles.Contains(AppRoles.Customer) ? "my" : string.Empty;
+    }
+}

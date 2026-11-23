@@ -1,0 +1,21 @@
+@using CarRental.Core.Users
+
+@* Interactive (admin area): signed-in user's name and a sign-out confirmation popup. *@
+<AuthorizeView>
+    <span class="text-body-secondary small text-truncate">@(context.User.FindFirst(AppClaimTypes.FullName)?.Value ?? context.User.Identity?.Name)</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => _confirmLogout = true">@L["Account_Logout"]</button>
+
+    <Popup @bind-IsOpen="_confirmLogout" Title="@L["Account_Logout"]" Size="PopupSize.Small">
+        <ChildContent>
+            <p class="mb-0">@L["Account_Logout_Confirm"]</p>
+        </ChildContent>
+        <Footer>
+            <button type="button" class="btn btn-outline-secondary" @onclick="() => _confirmLogout = false">@L["Common_Cancel"]</button>
+            <LogoutForm ButtonClass="btn btn-danger" />
+        </Footer>
+    </Popup>
+</AuthorizeView>
+
+@code {
+    private bool _confirmLogout;
+}
