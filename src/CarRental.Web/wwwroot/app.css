@@ -55,3 +55,31 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+/* Blazor's unhandled-error bar: hidden until blazor.web.js sets display:block on a real circuit error.
+   Global (not scoped) because both PublicLayout and AdminLayout render it. Logical properties keep the
+   dismiss button at the inline end in RTL and LTR. */
+#blazor-error-ui {
+    color-scheme: light only;
+    background: lightyellow;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    display: none;
+    padding-block: 0.6rem 0.7rem;
+    padding-inline: 1.25rem 3rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .reload {
+        margin-inline-start: 0.5rem;
+    }
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        inset-inline-end: 0.75rem;
+        top: 0.5rem;
+    }
