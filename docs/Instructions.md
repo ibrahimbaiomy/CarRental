@@ -1,0 +1,196 @@
+# Instructions
+
+Scope, domain model and rules for the CarRental MVP. Settled decisions are in `decisions.md` (referenced as D#). Where this file and `decisions.md` disagree, `decisions.md` wins and this file must be fixed.
+
+## 1. Product scope (MVP)
+
+Browser-only web app (desktop + mobile), Arabic default with English, for one car rental company.
+
+In scope:
+1. Public car listing (photos, price, category) and booking request
+2. Fleet management
+3. Customers and renter accounts
+4. Bookings (online and by staff) and extension
+5. Pickup / return handovers
+6. Car status tracking and maintenance
+7. Invoices and payments (cash + online)
+8. Incident reports
+9. Users and roles
+10. Basic reports and a simple dashboard
+11. Notifications (email always; SMS/WhatsApp through the sender interface)
+12. Settings screen
+
+Out of scope: mobile app, external system integrations (design allows it later), multi-branch, multi-tenant, official e-invoicing, full audit log, driver management (driver is only a priced add-on), automated refunds.
+
+## 2. Solution layout
+
+```
+src/CarRental.Core/      # all business logic, AppDbContext, migrations
+  Data/ (AppDbContext, Configurations/, Migrations/, Seed/)
+  Fleet/ Customers/ Bookings/ Handovers/ Maintenance/ Billing/
+  Incidents/ Notifications/ Users/ Reports/ Attachments/ Settings/ Common/
+  DependencyInjection.cs   # AddCore
+src/CarRental.Web/       # Blazor Web App
+  Components/ (Layout/, Shared/, Pages/<Feature>/)
+  Controllers/             # webhook, private files, future external API
+  Infrastructure/          # Payments/, Notifications/, Storage/, Background/
+  Resources/               # resx (ar default, en)
+tests/CarRental.Core.Tests/
+```
+
+Each Core feature folder holds its entities, enums, service(s) and Dtos (suffix `Dto`).
+
+## 3. Entities
+
+All entities, including child tables, inherit the base entity (D9) and are soft deleted (D8). Ids are `int`, except `Notification` and `Attachment` (`long`); Identity user and role ids are `int` (D47). Enums are stored as strings or small ints, consistently.
+
+**Fleet**
+- `CarCategory`: `NameAr`, `NameEn`, `DepositAmount` (fixed security deposit, may be 0; D40)
+- `Car`: `PlateNumber` (unique, filtered), `Make`, `Model`, `Year`, `Color`, `CategoryId`, `DailyPrice`, `Mileage`, `Status` (Available, Booked, Rented, Maintenance, OutOfService), `IsActive`
+- `CarImage`: `CarId`, `Path`, `IsPrimary`, `SortOrder` (public gallery with a real FK; every other file is an `Attachment`, D12)
+
+**Customers**
+- `Customer`: `FullName`, `Phone` (required for every customer), `Email` (optional), `NormalizedEmail` (trimmed, upper-invariant; unique when present, filtered on `IsDeleted = 0`, D49), `NationalId`, `LicenseNumber`, `LicenseExpiry`, `DateOfBirth`, `PreferredLanguage` (ar/en), `IsBlacklisted`, `Notes`, `ApplicationUserId` (nullable)
+- Created at registration together with the account, or an existing unlinked staff-created customer with the same normalized email is linked instead (D15, D49); license fields stay empty until the renter completes them
+- Staff creation blocks duplicate email, national ID and license number; duplicate phone is a warning only (D49)
+- License and ID images are `Attachment` rows (private)
+
+**Bookings**
+- `Booking`: `Number`, `CustomerId`, `CarId`, `PickupDate`, `ReturnDate`, `DailyPrice`, `WithDriver`, `DriverDailyFee`, `RentalDays`, `Subtotal`, `TaxPercent`, `TaxAmount`, `TotalAmount`, `DepositAmount` (copied from the category, D40), `Status`, `ExpiredFromStatus` (nullable; `Pending` or `Confirmed`, set when the booking expires, D45), `Source` (Website, Staff), `ExpiresAt` (nullable; set while online payment is awaited, D44, or at confirmation when a payment deadline applies, D51; cleared when the required payment succeeds), `CancelledAt`, `CancellationReason`, `CancellationFeeAmount`, `CancellationFeeTax`, `Notes`
+
+**Handovers**
+- `Handover`: `BookingId`, `Type` (Pickup, Return), `Odometer`, `FuelLevel`, `DamageNotes`, `HandledByUserId`, `HandledAt` (photos in `Attachment`)
+
+**Maintenance**
+- `MaintenanceRecord`: `CarId`, `Type`, `StartDate`, `EndDate` (nullable while open), `Cost`, `Notes`. An open or overlapping record blocks booking. A return handover with damage that needs repair opens one (D31).
+
+**Billing**
+- `Invoice`: `Number`, `Type` (Rental, CancellationFee; D39), `BookingId`, `CustomerId`, `CustomerName`, `CustomerPhone`, `CustomerNationalId` (snapshots), `IssueDate`, `Subtotal`, `TaxAmount`, `Total`, `Status` (Issued, PartiallyPaid, Paid, Void). The deposit is never part of these amounts (D40). A booking has at most one non-void `Rental` invoice (D39).
+- `InvoiceLine`: `InvoiceId`, `Description`, `Quantity`, `UnitPrice` (rental, driver, late fee, cancellation fee, extras)
+- `Payment`: `BookingId` (always), `InvoiceId` (nullable until allocated to an invoice; always null for `Deposit`, D39), `Amount`, `Method` (Cash, Card, Online), `Kind` (Payment, Deposit, DepositApplied, Refund), `Status` (Pending, Succeeded, Failed), `GatewayTransactionId`, `PaidAt`, `NeedsRefund`
+
+**Incidents**
+- `Incident`: `CarId`, `BookingId` (nullable), `OccurredAt`, `Location`, `Description`, `Severity`, `Status` (Open, UnderReview, Closed), `EstimatedCost`, `PoliceReportNumber` (photos in `Attachment`)
+
+**Notifications**
+- `Notification` (long id): `Channel` (Email, Sms, WhatsApp), `Recipient`, `Subject`, `Body`, `Status` (Pending, Sent, Failed), `Attempts`, `CreatedAt`, `SentAt`, `Error`, `RelatedEntityType`, `RelatedEntityId` (long)
+- `NotificationTemplate`: `Key`, `Language`, `Subject`, `Body`
+
+**Shared / Settings**
+- `Attachment` (long id): `EntityType`, `EntityId` (long), `Path`, `ContentType`, `Size`, `IsPrivate`, `UploadedAt`
+- `RentalSettings` (single row): see section 6
+- `AppSetting`: `Key`, `Value`
+
+**Users**
+- `ApplicationUser` (Identity): `FullName`, `IsActive`. Roles: Admin, Operations, Accountant, Reception, Customer.
+
+## 4. Booking lifecycle (D30)
+
+| From | To | Who / when |
+|---|---|---|
+| (new) | Pending | Renter online or staff |
+| Pending | Confirmed | Staff, or automatically per `ConfirmationMode` (D23) |
+| Confirmed | PickedUp | Pickup handover recorded |
+| PickedUp | Completed | Return handover recorded; invoice finalized |
+| Pending | Cancelled | Renter or staff, free, any time; any paid amount is fully refunded (D24) |
+| Confirmed | Cancelled | Renter online until pickup time, or staff; fee per D24 after the free window |
+| Pending | Expired | System only, when online payment is awaited and `PendingExpiryMinutes` passes (D44) |
+| Confirmed | Expired | System only, when a payment deadline (`ConfirmedPaymentDueHours`) passes without the required payment; invoice voided, no fee (D51) |
+| Expired | Confirmed | Late-payment webhook when the booking expired from Confirmed (or from Pending with `AutoOnPayment`) and all confirm rules pass; or staff manually without the lead-time limit (D45) |
+| Expired | Pending | Late-payment webhook when the booking expired from Pending, `ConfirmationMode` is Manual and all confirm rules pass; waits as paid Pending for staff (D50, D45) |
+| Confirmed | NoShow | Staff, after pickup time + `GraceMinutes`; charged like a late cancellation (D24) |
+
+Rules:
+- Confirm requires: customer not blacklisted, license data complete and valid through the return date, minimum age met, car active and not OutOfService, car still available (re-check overlap) (D31).
+- Create, extend and reassign use D31 (transaction + lock + overlap check including the turnaround buffer).
+- Limits (D42): pickup not in the past, `MinRentalHours`, return after pickup, `MinLeadTimeMinutes` for online bookings (staff exempt).
+- Extension (D28): staff only, from Confirmed or PickedUp; `ReturnDate` can only move later; recalculates days and totals using the booking's saved `DailyPrice` and driver fee; blocked on overlap with another booking or maintenance.
+- Reassign car (D43): Pending or Confirmed only, staff only, same overlap check, saved price kept unless staff chooses to recalculate.
+- Cancellation (D24): Pending is free; Confirmed after the free window is charged the fee (fixed or percent, capped at the rental total), shown to the renter before confirming; taken from the amounts already paid first, the remainder refunded, unpaid fee invoiced as a `CancellationFee` invoice (D23, D39). The fee is before tax; tax follows `CancellationFeeTaxable`; fee, tax, deducted and refunded amounts are calculated once at cancellation and stored on the booking.
+- Expiry (D44, D50, D51): `ExpiresAt` is set when online payment is awaited before confirmation, or at confirmation when `ConfirmedPaymentDueHours` is above 0, and cleared when the required payment succeeds (online, or cash/card recorded by staff). A paid Pending booking waits for staff without expiring; operations are notified and the dashboard highlights it. Availability ignores expired bookings; the BackgroundService marks them `Expired` (and voids the invoice of an expired Confirmed booking). Late payment after expiry follows D45.
+- Payment deadline (D51): staff can extend or waive it; pickup is never blocked by an unpaid balance, the handover screen shows it; a reminder is sent at half the window.
+- Pricing: `RentalDays` per D25 (24-hour blocks on company-local wall-clock time, extra day only beyond `GraceMinutes`; D52). Subtotal = days × (`DailyPrice` + driver fee if `WithDriver`); tax per D27 on the subtotal and fee lines only; all snapshotted (D11).
+- Deposit (D40): amount from the car's category, collected by staff at pickup (never online), held separately, excluded from invoice totals and tax; at return it is refunded or applied to unpaid amounts.
+- Online payment amount (D23): `Advance` (`AdvancePercent` of the booking total) or `Total`; both are normal payments allocated to the rental invoice.
+- Invoice (D39): created at Confirmed; lines may be added until Completed; final at Completed.
+- Pickup handover sets the car to Rented; return handover sets it back to Available, or opens a `MaintenanceRecord` when damage needs repair (D31).
+- Availability (D31): a car is bookable only if `IsActive` and not `OutOfService`, with no overlapping booking or maintenance record. A PickedUp booking past its `ReturnDate` occupies the car until now (effective end = later of `ReturnDate` and the current time); the dashboard flags the next booking at risk.
+- NoShow (D24): staff only, after pickup time + `GraceMinutes`. The fee (D24 mode and value, no free window) is calculated once and stored; the rental invoice is voided, the fee is billed as a `CancellationFee` invoice, taken from paid amounts first, the remainder refunded.
+
+## 5. Roles and permissions (D14)
+
+| Capability | Admin | Operations | Accountant | Reception | Customer |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Settings, users and roles | ✔ | | | | |
+| Cars, categories, images | ✔ | ✔ | | view | |
+| Maintenance | ✔ | ✔ | | view | |
+| Customers (view/edit) | ✔ | ✔ | view | ✔ | own profile |
+| Bookings: create / edit / confirm | ✔ | ✔ | | ✔ | create/cancel own |
+| Cancel / no-show | ✔ | ✔ | | ✔ | own, until pickup (fee per D24) |
+| Extend booking (D28) | ✔ | ✔ | | ✔ | |
+| Handovers | ✔ | ✔ | | ✔ | |
+| Invoices & payments (record) | ✔ | | ✔ | record cash | view own |
+| Void invoice, refunds | ✔ | | ✔ | | |
+| Incidents | ✔ | ✔ | view | create | |
+| Reports & dashboard | ✔ | ✔ (ops) | ✔ (financial) | basic | |
+| Notification templates | ✔ | | | | |
+
+Adjust the matrix if the client asks; keep it as the single source of truth and mirror it in code constants.
+
+## 6. Settings (`RentalSettings`) (D22–D27)
+
+- Online advance: `AdvancePercent` (used when `OnlinePaymentAmount = Advance`, D23). The deposit amount is per `CarCategory` (D40).
+- Rental days and late return: `GraceMinutes` (single setting, D25), `LateFeePerHour`
+- Booking limits: `TurnaroundMinutes` (D41), `MinRentalHours`, `MinLeadTimeMinutes` (D42), `PendingExpiryMinutes` (D44)
+- Payment deadline: `ConfirmedPaymentDueHours` (0 = optional, no deadline; default 24; D51)
+- `TimeZoneId` (default `Africa/Cairo`; D52)
+- Cancellation: `FreeCancellationHours`, `CancellationFeeMode` (Fixed | Percent), `CancellationFeeValue`, `CancellationFeeTaxable` (default true)
+- Tax: `TaxPercent`
+- Driver: `DriverEnabled`, `DriverDailyFee`
+- `ConfirmationMode`: Manual | AutoOnPayment
+- `OnlinePaymentTiming`: None | BeforeConfirmation | AfterConfirmation
+- `OnlinePaymentAmount`: Advance | Total (D23)
+- `MinRenterAge`
+- `LanguageSwitcherVisible`, `DefaultLanguage`
+- Ops notification recipients (emails / phones) in `AppSetting`
+- Company name, logo, contact details (invoice header)
+
+Validate combinations (D23) in the settings service and the screen.
+
+## 7. Notifications (D33)
+
+Events: new booking (to operations), booking confirmed / cancelled / expired (to renter), paid booking awaiting confirmation (to operations), payment-deadline reminder (to renter), payment received after expiry that needs a refund (to operations), payment received, return reminder (1 day before), overdue return (to operations), incident created (to operations), email confirmation and password reset (Identity). Rendering uses the template for the recipient's language. Email works from the first session; SMS/WhatsApp are `INotificationSender` implementations added when the client picks a provider. Each session writes the outbox rows for the events it builds, with a template key and default ar/en templates in the seed (D33); Session 8 adds the editor and scheduled reminders.
+
+## 8. Localization (D21)
+
+- `IStringLocalizer` everywhere; resx files `ar` (default) and `en`.
+- RTL/LTR switches with the culture; the choice is remembered (cookie).
+- Hide the switcher when `LanguageSwitcherVisible` is false.
+- Dates and numbers format per culture; times shown in company-local time (D52).
+
+## 9. Conventions
+
+- Services: one per feature area, registered in `AddCore`, injecting `IDbContextFactory<AppDbContext>` (D46): one short-lived context per operation, shared across internal methods of a composite operation.
+- URLs (D48): no entity ids in URLs; detail screens open as popups; filters and paging may use the query string.
+- Customer-facing service methods filter by the current user's `CustomerId` inside the service (D14).
+- Time (D52): `DateTimeOffset` in UTC (offset 0); convert only through `IClock`; no `DateTime.Now` or `ToLocalTime`. Methods are async and return `Result` / `Result<T>` for expected failures.
+- Dtos: suffix `Dto`, next to the feature code. Shape validation with DataAnnotations; business rules in services.
+- Queries: project with `Select` into Dtos, `AsNoTracking` for reads, paging for lists (`PagedResult<T>`).
+- Indexes: composite index on Bookings `(CarId, Status, PickupDate, ReturnDate)` filtered on `IsDeleted = 0` for availability checks; unique indexes always filtered on `IsDeleted = 0`.
+- Row lock for booking: one helper method using `FromSqlInterpolated` with `UPDLOCK, ROWLOCK` (see D31); no other code issues raw locking SQL.
+- Entity configuration in `Data/Configurations` (`IEntityTypeConfiguration<T>`), not data annotations on entities.
+- Blazor: shared components in `Components/Shared`; forms use `EditForm` with validation; no business logic in `.razor` files.
+- Naming: PascalCase, English identifiers; user-facing text only via resources.
+- Never log secrets or personal documents.
+
+## 10. Testing (D37)
+
+Unit/integration tests on Core with a real SQL Server (LocalDB or container) for the booking concurrency test. Required: overlap rules, concurrent booking of the same car (exactly one succeeds), pricing and late fee, tax rounding, invoice totals, lifecycle transitions, settings combination validation, expiry and late-payment rules, DST edge cases (bookings across the spring-forward and fall-back nights, nonexistent local time rejected), late payment by status before expiry (D45), NoShow charges (D24), overdue PickedUp bookings occupying the car and inactive / OutOfService cars blocked (D31).
+
+## 11. Definition of done (per phase)
+
+Code builds, tests for the phase pass, screens work in Arabic RTL and English, mobile layout checked, permissions enforced, `progress.md` updated.
+
+## 12. Demo mode (D53)
+
+The product is also shown publicly. `Demo:Seed` seeds demo categories, cars with photos, customers, bookings in every status, invoices, and one demo account per role. `Demo:ResetDaily` restores that data every night on the public demo. Payments run in Paymob test mode and email goes to a test SMTP inbox until a real client picks providers. Both flags are off by default and never enabled in a client deployment.

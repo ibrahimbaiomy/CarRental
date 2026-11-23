@@ -1,0 +1,17 @@
+<Project>
+  <!-- .NET 10 LTS only (D1): keep Microsoft packages on 10.0.x. -->
+  <PropertyGroup>
+    <NetPackageVersion>10.0.15</NetPackageVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="$(NetPackageVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="$(NetPackageVersion)" />
+    <!-- Tests -->
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="$(NetPackageVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(NetPackageVersion)" />
+    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+</Project>
