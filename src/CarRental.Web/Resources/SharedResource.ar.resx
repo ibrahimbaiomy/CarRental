@@ -4,6 +4,102 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Account_AccessDenied_Message" xml:space="preserve">
+    <value>ليست لديك صلاحية لفتح هذه الصفحة.</value>
+  </data>
+  <data name="Account_AccessDenied_Title" xml:space="preserve">
+    <value>غير مسموح</value>
+  </data>
+  <data name="Account_ConfirmEmail_Success" xml:space="preserve">
+    <value>تم تأكيد بريدك الإلكتروني. يمكنك الآن تسجيل الدخول.</value>
+  </data>
+  <data name="Account_ConfirmEmail_Title" xml:space="preserve">
+    <value>تأكيد البريد الإلكتروني</value>
+  </data>
+  <data name="Account_Forgot_Intro" xml:space="preserve">
+    <value>أدخل بريدك الإلكتروني وسنرسل لك رابطاً لإعادة تعيين كلمة المرور.</value>
+  </data>
+  <data name="Account_Forgot_Sent" xml:space="preserve">
+    <value>إذا كان هناك حساب مؤكد بهذا البريد فستصلك رسالة لإعادة تعيين كلمة المرور خلال دقائق.</value>
+  </data>
+  <data name="Account_Forgot_Submit" xml:space="preserve">
+    <value>إرسال الرابط</value>
+  </data>
+  <data name="Account_Forgot_Title" xml:space="preserve">
+    <value>نسيت كلمة المرور</value>
+  </data>
+  <data name="Account_Login_Failed" xml:space="preserve">
+    <value>البريد الإلكتروني أو كلمة المرور غير صحيحة.</value>
+  </data>
+  <data name="Account_Login_LockedOut" xml:space="preserve">
+    <value>تم إيقاف الحساب مؤقتاً بسبب محاولات دخول فاشلة متكررة. حاول بعد 15 دقيقة.</value>
+  </data>
+  <data name="Account_Login_NoAccount" xml:space="preserve">
+    <value>ليس لديك حساب؟</value>
+  </data>
+  <data name="Account_Login_NotAllowed" xml:space="preserve">
+    <value>لا يمكن تسجيل الدخول: يجب تأكيد البريد الإلكتروني أولاً، أو أن الحساب موقوف.</value>
+  </data>
+  <data name="Account_Login_RememberMe" xml:space="preserve">
+    <value>تذكرني</value>
+  </data>
+  <data name="Account_Login_Submit" xml:space="preserve">
+    <value>تسجيل الدخول</value>
+  </data>
+  <data name="Account_Login_Title" xml:space="preserve">
+    <value>تسجيل الدخول</value>
+  </data>
+  <data name="Account_Login_TooManyRequests" xml:space="preserve">
+    <value>محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.</value>
+  </data>
+  <data name="Account_Logout" xml:space="preserve">
+    <value>تسجيل الخروج</value>
+  </data>
+  <data name="Account_Logout_Confirm" xml:space="preserve">
+    <value>هل تريد تسجيل الخروج؟</value>
+  </data>
+  <data name="Account_PasswordHint" xml:space="preserve">
+    <value>8 أحرف على الأقل، وتشمل حرفاً كبيراً وحرفاً صغيراً ورقماً.</value>
+  </data>
+  <data name="Account_Register_HaveAccount" xml:space="preserve">
+    <value>لديك حساب بالفعل؟</value>
+  </data>
+  <data name="Account_Register_Submit" xml:space="preserve">
+    <value>إنشاء الحساب</value>
+  </data>
+  <data name="Account_Register_Title" xml:space="preserve">
+    <value>إنشاء حساب</value>
+  </data>
+  <data name="Account_RegisterConfirmation_Message" xml:space="preserve">
+    <value>أرسلنا رابط تأكيد إلى بريدك الإلكتروني. افتح الرابط لتفعيل حسابك ثم سجّل الدخول.</value>
+  </data>
+  <data name="Account_RegisterConfirmation_Title" xml:space="preserve">
+    <value>تحقق من بريدك الإلكتروني</value>
+  </data>
+  <data name="Account_Resend_Intro" xml:space="preserve">
+    <value>أدخل بريدك الإلكتروني وسنرسل لك رابط تأكيد جديداً.</value>
+  </data>
+  <data name="Account_Resend_Link" xml:space="preserve">
+    <value>إعادة إرسال رسالة التأكيد</value>
+  </data>
+  <data name="Account_Resend_Sent" xml:space="preserve">
+    <value>إذا كان هناك حساب غير مؤكد بهذا البريد فستصلك رسالة تأكيد خلال دقائق.</value>
+  </data>
+  <data name="Account_Resend_Submit" xml:space="preserve">
+    <value>إرسال</value>
+  </data>
+  <data name="Account_Resend_Title" xml:space="preserve">
+    <value>إعادة إرسال رسالة التأكيد</value>
+  </data>
+  <data name="Account_Reset_Done" xml:space="preserve">
+    <value>تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن.</value>
+  </data>
+  <data name="Account_Reset_Submit" xml:space="preserve">
+    <value>حفظ كلمة المرور</value>
+  </data>
+  <data name="Account_Reset_Title" xml:space="preserve">
+    <value>إعادة تعيين كلمة المرور</value>
+  </data>
   <data name="App_Name" xml:space="preserve">
     <value>تأجير السيارات</value>
   </data>
@@ -12,6 +108,9 @@
   </data>
   <data name="Common_Close" xml:space="preserve">
     <value>إغلاق</value>
+  </data>
+  <data name="Common_Loading" xml:space="preserve">
+    <value>جارٍ التحميل…</value>
   </data>
   <data name="Common_Save" xml:space="preserve">
     <value>حفظ</value>
@@ -34,8 +133,80 @@
   <data name="Error_Unhandled" xml:space="preserve">
     <value>حدث خطأ غير متوقع.</value>
   </data>
+  <data name="Error.Account.InvalidLink" xml:space="preserve">
+    <value>الرابط غير صالح أو منتهي الصلاحية أو مستخدم من قبل.</value>
+  </data>
+  <data name="Error.Common.ConcurrencyConflict" xml:space="preserve">
+    <value>عدّل مستخدم آخر هذه البيانات. أعد التحميل ثم حاول مرة أخرى.</value>
+  </data>
+  <data name="Error.Common.Forbidden" xml:space="preserve">
+    <value>ليست لديك صلاحية لهذه العملية.</value>
+  </data>
+  <data name="Error.Common.NotFound" xml:space="preserve">
+    <value>العنصر غير موجود.</value>
+  </data>
+  <data name="Error.Customers.EmailInUse" xml:space="preserve">
+    <value>هذا البريد الإلكتروني مسجل بالفعل. سجّل الدخول أو استعد كلمة المرور.</value>
+  </data>
+  <data name="Error.Identity.DuplicateEmail" xml:space="preserve">
+    <value>هذا البريد الإلكتروني مسجل بالفعل. سجّل الدخول أو استعد كلمة المرور.</value>
+  </data>
+  <data name="Error.Identity.DuplicateUserName" xml:space="preserve">
+    <value>هذا البريد الإلكتروني مسجل بالفعل. سجّل الدخول أو استعد كلمة المرور.</value>
+  </data>
+  <data name="Error.Identity.InvalidEmail" xml:space="preserve">
+    <value>البريد الإلكتروني غير صحيح.</value>
+  </data>
+  <data name="Error.Identity.InvalidToken" xml:space="preserve">
+    <value>الرابط غير صالح أو منتهي الصلاحية أو مستخدم من قبل.</value>
+  </data>
+  <data name="Error.Identity.InvalidUserName" xml:space="preserve">
+    <value>البريد الإلكتروني غير صحيح.</value>
+  </data>
+  <data name="Error.Identity.PasswordRequiresDigit" xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على رقم.</value>
+  </data>
+  <data name="Error.Identity.PasswordRequiresLower" xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على حرف صغير.</value>
+  </data>
+  <data name="Error.Identity.PasswordRequiresNonAlphanumeric" xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على رمز.</value>
+  </data>
+  <data name="Error.Identity.PasswordRequiresUniqueChars" xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على أحرف مختلفة أكثر.</value>
+  </data>
+  <data name="Error.Identity.PasswordRequiresUpper" xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على حرف كبير.</value>
+  </data>
+  <data name="Error.Identity.PasswordTooShort" xml:space="preserve">
+    <value>كلمة المرور قصيرة جداً.</value>
+  </data>
   <data name="Error.Time.InvalidLocalTime" xml:space="preserve">
     <value>هذا الوقت غير موجود بسبب التوقيت الصيفي. اختر وقتاً آخر.</value>
+  </data>
+  <data name="Error.Unknown" xml:space="preserve">
+    <value>تعذر إتمام العملية. حاول مرة أخرى.</value>
+  </data>
+  <data name="Error.Users.CannotDeactivateSelf" xml:space="preserve">
+    <value>لا يمكنك إيقاف حسابك.</value>
+  </data>
+  <data name="Field_ConfirmPassword" xml:space="preserve">
+    <value>تأكيد كلمة المرور</value>
+  </data>
+  <data name="Field_Email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="Field_FullName" xml:space="preserve">
+    <value>الاسم الكامل</value>
+  </data>
+  <data name="Field_NewPassword" xml:space="preserve">
+    <value>كلمة المرور الجديدة</value>
+  </data>
+  <data name="Field_Password" xml:space="preserve">
+    <value>كلمة المرور</value>
+  </data>
+  <data name="Field_Phone" xml:space="preserve">
+    <value>رقم الهاتف</value>
   </data>
   <data name="Home_Intro" xml:space="preserve">
     <value>احجز سيارتك بسهولة.</value>

@@ -1,5 +1,6 @@
 using CarRental.Core.Customers;
 using CarRental.Core.Data.Seed;
+using CarRental.Core.Notifications;
 using CarRental.Core.Tests.Infrastructure;
 using CarRental.Core.Users;
 using Microsoft.AspNetCore.Identity;
@@ -17,6 +18,7 @@ public sealed class RegistrationFixture : IAsyncLifetime
         await Core.InitializeAsync();
         await using var scope = Core.CreateScope();
         await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAsync(isDevelopment: false);
+        await scope.ServiceProvider.GetRequiredService<NotificationTemplateSeeder>().SeedAsync();
     }
 
     public Task DisposeAsync() => Core.DisposeAsync();
@@ -150,6 +152,51 @@ public class CustomerRegistrationTests : IClassFixture<RegistrationFixture>
         Assert.Equal(CustomerErrors.EmailInUse, result.Errors.Single().Code);
         await using var db = await _core.CreateDbContextAsync();
         Assert.False(await db.Users.AnyAsync(u => u.NormalizedEmail == "MOVED@TEST.LOCAL"));
+    }
+
+    [Fact]
+    public async Task Registration_queues_the_confirmation_email_in_the_customer_language()
+    {
+        var result = await RegisterAsync(Dto("outbox.reg@test.local", "Outbox Renter", "01020304050"), "en");
+
+        await using var db = await _core.CreateDbContextAsync();
+        var row = await db.Notifications.SingleAsync(n => n.RelatedEntityId == result.Value.UserId);
+        Assert.Equal(NotificationTemplateKeys.ConfirmEmail, row.TemplateKey);
+        Assert.Equal("en", row.Language);
+        Assert.Equal("outbox.reg@test.local", row.Recipient);
+        Assert.Contains($"userId={result.Value.UserId}&amp;code=", row.Body);
+    }
+
+    [Fact]
+    public async Task Linked_customer_gets_the_confirmation_in_their_saved_language()
+    {
+        await using (var db = await _core.CreateDbContextAsync())
+        {
+            var staffCustomer = new Customer { FullName = "Arabic Customer", Phone = "01098765432", PreferredLanguage = "ar" };
+            staffCustomer.SetEmail("arabic.linked@test.local");
+            db.Customers.Add(staffCustomer);
+            await db.SaveChangesAsync();
+        }
+
+        var result = await RegisterAsync(Dto("arabic.linked@test.local", "X", "01098765432"), "en");
+
+        await using (var db = await _core.CreateDbContextAsync())
+        {
+            var row = await db.Notifications.SingleAsync(n => n.RelatedEntityId == result.Value.UserId);
+            Assert.Equal("ar", row.Language);
+        }
+    }
+
+    [Fact]
+    public async Task Failed_registration_queues_no_email()
+    {
+        var dto = Dto("no.mail@test.local", "No Mail", "01011111111");
+        dto.Password = dto.ConfirmPassword = "password";
+
+        await RegisterAsync(dto, "ar");
+
+        await using var db = await _core.CreateDbContextAsync();
+        Assert.False(await db.Notifications.AnyAsync(n => n.Recipient == "no.mail@test.local"));
     }
 
     [Fact]

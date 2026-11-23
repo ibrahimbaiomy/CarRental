@@ -20,7 +20,8 @@ public static class DependencyInjection
 
     /// <summary>
     /// Registers all Core services (data access, feature services). Called once from CarRental.Web.
-    /// The host must register an <see cref="Common.ICurrentUser"/> implementation.
+    /// The host must register <see cref="Common.ICurrentUser"/>, <see cref="Users.IAccountLinkBuilder"/>,
+    /// Identity token providers, and one <see cref="Notifications.INotificationSender"/> per channel.
     /// </summary>
     public static IServiceCollection AddCore(this IServiceCollection services, IConfiguration configuration)
     {
@@ -35,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped<IdentitySeeder>();
         services.AddScoped<UserAccountService>();
         services.AddScoped<CustomerRegistrationService>();
+        services.AddScoped<AccountEmailService>();
 
         services.AddSingleton<NotificationOutbox>();
         services.AddScoped<NotificationDispatcher>();

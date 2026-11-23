@@ -53,6 +53,7 @@ public sealed class CoreServicesFixture : IAsyncLifetime
         services.AddSingleton<ICurrentUser>(CurrentUser);
         services.AddSingleton<IConfiguration>(configuration);
         services.AddSingleton<TimeProvider>(Time);
+        services.AddSingleton<IAccountLinkBuilder, TestAccountLinkBuilder>();
         services.AddCore(configuration);
         new IdentityBuilder(typeof(ApplicationUser), typeof(ApplicationRole), services).AddDefaultTokenProviders();
         ConfigureServices?.Invoke(services);

@@ -1,0 +1,41 @@
+@page "/Account/ResendEmailConfirmation"
+@inject AccountEmailService AccountEmails
+
+<PageTitle>@L["Account_Resend_Title"]</PageTitle>
+
+<h1 class="h3 mb-3">@L["Account_Resend_Title"]</h1>
+
+@if (_sent)
+{
+    <div class="alert alert-info" role="status">@L["Account_Resend_Sent"]</div>
+    <a href="Account/Login">@L["Account_Login_Submit"]</a>
+}
+else
+{
+    <p class="text-body-secondary">@L["Account_Resend_Intro"]</p>
+    <EditForm Model="Input" FormName="resend-confirmation" OnValidSubmit="SubmitAsync" method="post">
+        <DataAnnotationsValidator />
+        <div class="mb-3">
+            <label for="email" class="form-label">@L["Field_Email"]</label>
+            <InputText id="email" type="email" @bind-Value="Input.Email" class="form-control" autocomplete="email" dir="ltr" />
+            <ValidationMessage For="() => Input.Email" class="text-danger" />
+        </div>
+        <button type="submit" class="btn btn-primary w-100">@L["Account_Resend_Submit"]</button>
+    </EditForm>
+}
+
+@code {
+    private bool _sent;
+
+    [SupplyParameterFromForm]
+    private EmailOnlyDto Input { get; set; } = default!;
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task SubmitAsync()
+    {
+        // Same answer whether or not the account exists (no account enumeration).
+        await AccountEmails.ResendEmailConfirmationAsync(Input, AppCultures.CurrentLanguage);
+        _sent = true;
+    }
+}

@@ -1,0 +1,39 @@
+@page "/Account/ConfirmEmail"
+@inject AccountEmailService AccountEmails
+
+@* Identity link with userId + token: the documented exception of D48. *@
+<PageTitle>@L["Account_ConfirmEmail_Title"]</PageTitle>
+
+<h1 class="h3 mb-3">@L["Account_ConfirmEmail_Title"]</h1>
+
+@if (_result is null)
+{
+    <p>@L["Common_Loading"]</p>
+}
+else if (_result.IsSuccess)
+{
+    <div class="alert alert-success" role="status">@L["Account_ConfirmEmail_Success"]</div>
+    <a class="btn btn-primary" href="Account/Login">@L["Account_Login_Submit"]</a>
+}
+else
+{
+    <ResultErrors Errors="_result.Errors" />
+    <a href="Account/ResendEmailConfirmation">@L["Account_Resend_Link"]</a>
+}
+
+@code {
+    private Result? _result;
+
+    [SupplyParameterFromQuery]
+    private string? UserId { get; set; }
+
+    [SupplyParameterFromQuery]
+    private string? Code { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _result = int.TryParse(UserId, out var userId)
+            ? await AccountEmails.ConfirmEmailAsync(userId, Code)
+            : Result.Failure(AccountErrors.InvalidLink);
+    }
+}

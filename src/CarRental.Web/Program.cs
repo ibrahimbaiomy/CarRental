@@ -4,6 +4,8 @@ using CarRental.Core.Users;
 using CarRental.Web.Components;
 using CarRental.Web.Infrastructure;
 using CarRental.Web.Infrastructure.Background;
+using CarRental.Web.Infrastructure.Notifications;
+using CarRental.Core.Notifications;
 using Microsoft.AspNetCore.Components.Authorization;
 using CarRental.Web.Infrastructure.Localization;
 using CarRental.Web.Infrastructure.Security;
@@ -57,8 +59,14 @@ try
     builder.Services.Configure<SecurityStampValidatorOptions>(options =>
         options.ValidationInterval = RevalidatingIdentityAuthenticationStateProvider.Interval);
 
-    // Notification outbox dispatcher (D33).
+    // Notifications: SMTP email sender (validated at startup, D15) and the outbox dispatcher (D33).
+    builder.Services.AddOptions<SmtpOptions>()
+        .Bind(builder.Configuration.GetSection(SmtpOptions.SectionName))
+        .ValidateDataAnnotations()
+        .ValidateOnStart();
+    builder.Services.AddSingleton<INotificationSender, SmtpEmailSender>();
     builder.Services.AddHostedService<NotificationDispatchWorker>();
+    builder.Services.AddSingleton<IAccountLinkBuilder, AccountLinkBuilder>();
 
     var app = builder.Build();
 

@@ -20,10 +20,12 @@ public static class CustomerErrors
 public class CustomerRegistrationService
 {
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly AccountEmailService _accountEmails;
 
-    public CustomerRegistrationService(IServiceScopeFactory scopeFactory)
+    public CustomerRegistrationService(IServiceScopeFactory scopeFactory, AccountEmailService accountEmails)
     {
         _scopeFactory = scopeFactory;
+        _accountEmails = accountEmails;
     }
 
     /// <param name="preferredLanguage">Language of the page the renter registered on ("ar"/"en").</param>
@@ -100,6 +102,10 @@ public class CustomerRegistrationService
         }
 
         customer.ApplicationUserId = user.Id;
+
+        // Confirmation email goes into the outbox in the same transaction (D33), in the customer's language.
+        await _accountEmails.EnqueueEmailConfirmationAsync(db, userManager, user, preferredLanguage, customer.PreferredLanguage);
+
         await db.SaveChangesAsync();
 
         await transaction.CommitAsync();
