@@ -1,56 +1,82 @@
 using CarRental.Core;
 using CarRental.Core.Common;
 using CarRental.Core.Users;
-using Microsoft.AspNetCore.Identity;
 using CarRental.Web.Components;
 using CarRental.Web.Infrastructure.Localization;
 using CarRental.Web.Infrastructure.Security;
 using Microsoft.AspNetCore.Components.Server.Circuits;
+using Microsoft.AspNetCore.Identity;
+using Serilog;
 
-var builder = WebApplication.CreateBuilder(args);
+// Bootstrap logger catches startup failures (bad config, unknown time zone) before the host logger exists.
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateBootstrapLogger();
 
-builder.Services.AddAppLocalization();
-
-builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
-
-// Current user (HTTP request or Blazor circuit), consumed by Core.
-builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<CurrentUser>();
-builder.Services.AddScoped<ICurrentUser>(sp => sp.GetRequiredService<CurrentUser>());
-builder.Services.AddScoped<CircuitHandler, CurrentUserCircuitHandler>();
-
-builder.Services.AddCore(builder.Configuration);
-
-// Identity: Core registers users, roles, stores and rules; the web host adds sign-in, tokens and cookies.
-new IdentityBuilder(typeof(ApplicationUser), typeof(ApplicationRole), builder.Services)
-    .AddSignInManager()
-    .AddDefaultTokenProviders();
-builder.Services.AddCascadingAuthenticationState();
-builder.Services.AddAuthentication(options =>
-    {
-        options.DefaultScheme = IdentityConstants.ApplicationScheme;
-        options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
-    })
-    .AddIdentityCookies();
-builder.Services.AddAuthorization();
-
-var app = builder.Build();
-
-if (!app.Environment.IsDevelopment())
+try
 {
-    app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    app.UseHsts();
+    var builder = WebApplication.CreateBuilder(args);
+
+    // Serilog: console + rolling file, configured in the "Serilog" section (D36).
+    builder.Services.AddSerilog((services, configuration) => configuration
+        .ReadFrom.Configuration(builder.Configuration)
+        .ReadFrom.Services(services)
+        .Enrich.FromLogContext());
+
+    builder.Services.AddAppLocalization();
+
+    builder.Services.AddRazorComponents()
+        .AddInteractiveServerComponents();
+
+    // Current user (HTTP request or Blazor circuit), consumed by Core.
+    builder.Services.AddHttpContextAccessor();
+    builder.Services.AddScoped<CurrentUser>();
+    builder.Services.AddScoped<ICurrentUser>(sp => sp.GetRequiredService<CurrentUser>());
+    builder.Services.AddScoped<CircuitHandler, CurrentUserCircuitHandler>();
+
+    builder.Services.AddCore(builder.Configuration);
+
+    // Identity: Core registers users, roles, stores and rules; the web host adds sign-in, tokens and cookies.
+    new IdentityBuilder(typeof(ApplicationUser), typeof(ApplicationRole), builder.Services)
+        .AddSignInManager()
+        .AddDefaultTokenProviders();
+    builder.Services.AddCascadingAuthenticationState();
+    builder.Services.AddAuthentication(options =>
+        {
+            options.DefaultScheme = IdentityConstants.ApplicationScheme;
+            options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
+        })
+        .AddIdentityCookies();
+    builder.Services.AddAuthorization();
+
+    var app = builder.Build();
+
+    if (!app.Environment.IsDevelopment())
+    {
+        app.UseExceptionHandler("/Error", createScopeForErrors: true);
+        app.UseHsts();
+    }
+
+    app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+    app.UseHttpsRedirection();
+    app.UseSerilogRequestLogging();
+
+    app.UseAppLocalization();
+
+    app.UseAntiforgery();
+
+    app.MapStaticAssets();
+    app.MapRazorComponents<App>()
+        .AddInteractiveServerRenderMode();
+
+    app.Run();
 }
-app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-app.UseHttpsRedirection();
-
-app.UseAppLocalization();
-
-app.UseAntiforgery();
-
-app.MapStaticAssets();
-app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
-
-app.Run();
+catch (Exception ex) when (ex is not HostAbortedException)
+{
+    Log.Fatal(ex, "Application terminated unexpectedly");
+    throw;
+}
+finally
+{
+    Log.CloseAndFlush();
+}

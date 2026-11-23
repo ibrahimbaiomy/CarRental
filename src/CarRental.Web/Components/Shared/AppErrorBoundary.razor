@@ -1,0 +1,14 @@
+@inherits ErrorBoundary
+
+@* Catches errors in interactive components so the circuit survives; the error is logged by ErrorBoundary. *@
+@if (CurrentException is null)
+{
+    @ChildContent
+}
+else
+{
+    <div class="alert alert-danger" role="alert">
+        <p class="mb-2">@L["Error_Unhandled"]</p>
+        <button type="button" class="btn btn-sm btn-outline-danger" @onclick="Recover">@L["Error_TryAgain"]</button>
+    </div>
+}
