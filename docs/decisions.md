@@ -6,7 +6,7 @@ Status: **Decided** = agreed explicitly. **Default** = proposed default, accepte
 
 ## Architecture
 
-**D1 — Blazor Web App.** Public pages (car listing, booking form, login/register) use Static SSR so they stay light on mobile networks. The admin area and customer account area use Interactive Server. The availability search (pickup/return dates → available cars with total price) is a plain GET form with a query string, which works in Static SSR without interactivity; the booking form is a normal SSR form post. Use Interactive rendering only where it is really needed. Target framework: .NET 10 (LTS), pinned with `global.json`; do not move to an STS release for client deliveries. *Decided.*
+**D1 — Blazor Web App.** Public pages (car listing, booking form, login/register) use Static SSR so they stay light on mobile networks. The admin area and customer account area use Interactive Server. The availability search (pickup/return dates → available cars with total price) is a plain GET form with a query string, which works in Static SSR without interactivity; the booking form is a normal SSR form post. Use Interactive rendering only where it is really needed. Mechanism: `Routes` renders with Interactive Server only when the page accepts interactive routing; public pages and the `Account/*` (Identity) pages are marked `[ExcludeFromInteractiveRouting]` through their folder `_Imports.razor` and stay Static SSR, so the admin and customer-account layouts are interactive too. Target framework: .NET 10 (LTS), pinned with `global.json`; do not move to an STS release for client deliveries. *Decided.*
 
 **D2 — Solution layout.** `CarRental.Core` (class library, all business logic + `AppDbContext` + migrations), `CarRental.Web` (Blazor UI, Controllers, Infrastructure implementations, BackgroundService), `CarRental.Core.Tests`. *Decided.*
 
@@ -44,7 +44,7 @@ Status: **Decided** = agreed explicitly. **Default** = proposed default, accepte
 
 **D17 — Private files.** License and ID images and incident photos are stored outside `wwwroot` and served by a Controller after an authorization check. Only public car images are served directly. Uploads: allowed types jpg/png/webp (and pdf for documents), size limit, content-type verified, not extension only. *Default.*
 
-**D18 — Other security basics.** HTTPS only, rate limiting on login (ASP.NET Core `AddRateLimiter`, built together with login), password policy and lockout, antiforgery on forms, no secrets in source (connection string, gateway keys, SMTP via environment/user-secrets). *Default.*
+**D18 — Other security basics.** HTTPS only, rate limiting on login and the other account forms that send email or change passwords (register, forgot password, resend confirmation, reset password) with ASP.NET Core `AddRateLimiter`, POSTs only, per client IP and page (behind a proxy, forwarded headers must be configured), password policy and lockout, antiforgery on forms, no secrets in source (connection string, gateway keys, SMTP via environment/user-secrets). *Default.*
 
 ## Product and deployment
 
@@ -52,7 +52,7 @@ Status: **Decided** = agreed explicitly. **Default** = proposed default, accepte
 
 **D20 — Single branch.** No `BranchId` now. Adding branches later is acceptable and will touch Car, Booking, Handover, User, Reports and Settings. Rule: do not hardcode branch-specific state as a global singleton. *Decided.*
 
-**D21 — Languages.** Arabic default, English supported, via `IStringLocalizer` and resx. The language switcher is shown or hidden by a setting (Arabic-only clients). `CarCategory` has `NameAr` and `NameEn`; `Customer.PreferredLanguage` drives the language of emails and messages. Notification templates are stored per language. *Decided.*
+**D21 — Languages.** Arabic default, English supported, via `IStringLocalizer` and resx (`.ar` / `.en`). Request cultures are `ar-EG` and `en-US`: neutral `ar` formats dates with the Hijri (Umm al-Qura) calendar, `ar-EG` uses the Gregorian calendar. The choice is kept in the culture cookie only (no Accept-Language). The language switcher is shown or hidden by a setting (Arabic-only clients). `CarCategory` has `NameAr` and `NameEn`; `Customer.PreferredLanguage` drives the language of emails and messages. Notification templates are stored per language. *Decided.*
 
 **D22 — Settings screen.** `RentalSettings` is a single-row typed table. `AppSetting` is a small key/value table for general values. Covers: pricing rules, late-return handling, deposit, tax, driver fee, confirmation mode, online payment timing and amount, cancellation window and fee, minimum renter age, language switcher, ops notification recipients, turnaround minutes, minimum rental hours, online booking lead time, cancellation fee mode, value and taxable flag (default true), pending expiry minutes, confirmed-payment due hours, time zone, advance percent. The deposit amount lives on `CarCategory` (D40). *Decided.*
 

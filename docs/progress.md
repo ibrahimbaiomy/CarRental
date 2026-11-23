@@ -18,20 +18,27 @@ Rules:
 
 | Phase | Status | Notes |
 |---|---|---|
-| Create solution on .NET 10 LTS (`global.json` pins the SDK), projects, test project, `AddCore` wiring | pending | D1 |
-| `AppDbContext` via `AddDbContextFactory` (scoped), generic base entity (`int` / `long`), soft delete filter + interceptor, `ICurrentUser`, configurations pattern | pending | D8, D9, D46, D47 |
-| Identity with `int` keys; verify Identity works together with the DbContext factory | pending | D46, D47 |
-| `IClock` (`TimeProvider`), `TimeZoneId` setting with startup validation, `DateTimeOffset` UTC (offset 0) converter | pending | D52 |
-| Shared popup component for detail/edit screens (no ids in URLs) | pending | D48 |
-| Identity + roles + seed first Admin; inactive users cannot sign in and are signed out (security stamp) | pending | D14 |
-| `Customer` entity (full, optional unique email) and registration that links an existing unlinked customer by normalized email or creates a new one, in one transaction (phone required, `PreferredLanguage` from page language) | pending | D13, D15, D49 |
-| SMTP email sender, email confirmation, password reset, resend confirmation | pending | D15 |
-| Notification outbox + `INotificationSender` (email) + dispatcher BackgroundService; email confirmation and reset go through it | pending | D15, D33 |
-| Localization infrastructure (ar/en resx, RTL/LTR, switcher component) | pending | D21 |
-| Layouts: public (Static SSR) and admin (Interactive Server), login/register | pending | D1 |
-| Serilog, `Result`, `PagedResult`, error handling | pending | D36 |
+| Create solution on .NET 10 LTS (`global.json` pins the SDK), projects, test project, `AddCore` wiring | done | SDK 10.0.401; central package versions pinned to 10.0.x (`Directory.Packages.props`); local tools `dotnet-ef`, `smtp4dev` |
+| `AppDbContext` via `AddDbContextFactory` (scoped), generic base entity (`int` / `long`), soft delete filter + interceptor, `ICurrentUser`, configurations pattern | done | Named soft-delete filter, FKs Restrict, audit columns; tests on LocalDB |
+| Identity with `int` keys; verify Identity works together with the DbContext factory | done | Factory also registers a scoped context used by the Identity stores, no extra `AddDbContext` needed; D46(g) added |
+| `IClock` (`TimeProvider`), `TimeZoneId` setting with startup validation, `DateTimeOffset` UTC (offset 0) converter | done | `TimeZoneId` and `LanguageSwitcherVisible` read from config (`App` section) through `IRuntimeSettings` until Session 2; DST tests |
+| Shared popup component for detail/edit screens (no ids in URLs) | in progress | Built and used for the admin sign-out confirmation; awaiting visual mobile/RTL check |
+| Identity + roles + seed first Admin; inactive users cannot sign in and are signed out (security stamp) | done | Admin from `Seed:Admin` secrets; `Dev:SeedRoleUsers` (Development only); revalidation every 1 min verified end to end |
+| `Customer` entity (full, optional unique email) and registration that links an existing unlinked customer by normalized email or creates a new one, in one transaction (phone required, `PreferredLanguage` from page language) | done | `NormalizedEmail` + filtered unique index (D49); email linked to another account rejected |
+| SMTP email sender, email confirmation, password reset, resend confirmation | in progress | Logic and flows verified end to end with smtp4dev; awaiting visual mobile/RTL check of the pages |
+| Notification outbox + `INotificationSender` (email) + dispatcher BackgroundService; email confirmation and reset go through it | done | Retry 1/5/15/60 min, max 5 attempts; Body/recipient never logged; ar/en templates seeded |
+| Localization infrastructure (ar/en resx, RTL/LTR, switcher component) | in progress | `ar-EG`/`en-US` (D21); verified by HTML; awaiting visual mobile/RTL check |
+| Layouts: public (Static SSR) and admin (Interactive Server), login/register | in progress | Plus customer area `/my`, logout, rate limiting on account forms (D18); verified by HTTP; awaiting visual mobile/RTL check |
+| Serilog, `Result`, `PagedResult`, error handling | done | Console + rolling file `logs/`; `AppErrorBoundary` |
 
 Acceptance: can register (account + customer created or linked together), confirm email, log in by role, switch language, soft delete verified by test, Identity works with the DbContext factory.
+
+Session 1 notes:
+- Acceptance criteria met and verified end to end over HTTP (register → email in smtp4dev → confirm → login per role → role checks → logout; language switch; soft delete tests; Identity + factory test). 61 tests pass.
+- Open: visual check in a browser (RTL, phone width) of public, account and admin screens. The dev HTTPS certificate is not trusted on this machine, so the browser check was not done. The four `in progress` phases above become `done` after that check.
+- Phase order used: 1, 2, 3, 4, 10, 5, 12, 6, 7, 9, 8, 11 (localization before UI phases; outbox before email pages).
+- Deferred to Session 3: unique indexes / duplicate checks on `NationalId` and `LicenseNumber` (D49).
+- Deferred to Session 11: forwarded headers so rate limiting sees the real client IP behind a proxy.
 
 ## Session 2 — Settings and Fleet
 
