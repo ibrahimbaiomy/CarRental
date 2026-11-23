@@ -12,6 +12,8 @@ public class SampleItem : BaseEntity<int>
     public int? ParentId { get; set; }
 
     public SampleItem? Parent { get; set; }
+
+    public DateTimeOffset? DueAt { get; set; }
 }
 
 public class TestAppDbContext : AppDbContext

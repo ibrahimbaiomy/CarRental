@@ -147,6 +147,31 @@ public class BaseEntityConventionsTests : IClassFixture<BaseEntityDatabaseFixtur
         await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => second.SaveChangesAsync());
     }
 
+    [Fact]
+    public async Task DateTimeOffset_values_are_stored_as_utc_with_offset_zero()
+    {
+        var cairoTime = new DateTimeOffset(2026, 1, 15, 10, 0, 0, TimeSpan.FromHours(2));
+        int id;
+        await using (var db = _fixture.CreateContext())
+        {
+            var item = new SampleItem { Name = "utc", DueAt = cairoTime };
+            db.SampleItems.Add(item);
+            await db.SaveChangesAsync();
+            id = item.Id;
+        }
+
+        await using (var db = _fixture.CreateContext())
+        {
+            var stored = await db.SampleItems.SingleAsync(x => x.Id == id);
+            Assert.Equal(TimeSpan.Zero, stored.DueAt!.Value.Offset);
+            Assert.Equal(cairoTime, stored.DueAt.Value); // same instant
+            Assert.Equal(TimeSpan.Zero, stored.CreatedAt.Offset);
+
+            // Query parameters are converted too.
+            Assert.True(await db.SampleItems.AnyAsync(x => x.Id == id && x.DueAt == cairoTime));
+        }
+    }
+
     private async Task<int> AddItemAsync(string name)
     {
         await using var db = _fixture.CreateContext();

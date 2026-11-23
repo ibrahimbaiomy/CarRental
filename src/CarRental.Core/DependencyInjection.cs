@@ -1,6 +1,9 @@
 using CarRental.Core.Data;
 using CarRental.Core.Data.Interceptors;
+using CarRental.Core.Common;
+using CarRental.Core.Settings;
 using CarRental.Core.Users;
+using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,11 +24,22 @@ public static class DependencyInjection
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.TryAddSingleton(TimeProvider.System);
+        AddSettingsAndClock(services, configuration);
 
         AddData(services, configuration);
         services.AddCoreIdentity();
 
         return services;
+    }
+
+    private static void AddSettingsAndClock(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<AppOptions>()
+            .Bind(configuration.GetSection(AppOptions.SectionName))
+            .ValidateOnStart();
+        services.AddSingleton<IValidateOptions<AppOptions>, AppOptionsValidator>();
+        services.AddSingleton<IRuntimeSettings, ConfigurationRuntimeSettings>();
+        services.AddSingleton<IClock, Clock>();
     }
 
     private static void AddData(IServiceCollection services, IConfiguration configuration)
