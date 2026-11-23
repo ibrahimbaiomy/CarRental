@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using CarRental.Core.Common;
+using CarRental.Core.Customers;
 using CarRental.Core.Users;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -27,6 +28,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
         : base(options)
     {
     }
+
+    public DbSet<Customer> Customers => Set<Customer>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

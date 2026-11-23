@@ -1,0 +1,109 @@
+using CarRental.Core.Common;
+using CarRental.Core.Data;
+using CarRental.Core.Users;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace CarRental.Core.Customers;
+
+public static class CustomerErrors
+{
+    /// <summary>A customer with this email is already linked to another account.</summary>
+    public const string EmailInUse = "Customers.EmailInUse";
+}
+
+/// <summary>
+/// Renter self-registration (D15, D49): creates the account (role Customer) and links an existing
+/// unlinked customer with the same normalized email, or creates a new customer, in one transaction.
+/// </summary>
+public class CustomerRegistrationService
+{
+    private readonly IServiceScopeFactory _scopeFactory;
+
+    public CustomerRegistrationService(IServiceScopeFactory scopeFactory)
+    {
+        _scopeFactory = scopeFactory;
+    }
+
+    /// <param name="preferredLanguage">Language of the page the renter registered on ("ar"/"en").</param>
+    public async Task<Result<RegistrationResultDto>> RegisterAsync(RegisterCustomerDto dto, string preferredLanguage)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+
+        // D46(g): Identity and business rows share the scope's context, so one transaction covers both.
+        await using var scope = _scopeFactory.CreateAsyncScope();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var email = dto.Email.Trim();
+        var normalizedEmail = Customer.NormalizeEmail(email);
+
+        await using var transaction = await db.Database.BeginTransactionAsync();
+
+        var sameEmail = await db.Customers
+            .Where(c => c.NormalizedEmail == normalizedEmail)
+            .OrderBy(c => c.Id)
+            .ToListAsync();
+
+        if (sameEmail.Any(c => c.ApplicationUserId is not null))
+        {
+            return Result<RegistrationResultDto>.Failure(CustomerErrors.EmailInUse, nameof(dto.Email));
+        }
+
+        var user = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            FullName = dto.FullName.Trim(),
+            PhoneNumber = dto.Phone.Trim(),
+            IsActive = true,
+        };
+
+        var created = await userManager.CreateAsync(user, dto.Password);
+        if (!created.Succeeded)
+        {
+            return Result<RegistrationResultDto>.FromFailure(created.ToResult());
+        }
+
+        var role = await userManager.AddToRoleAsync(user, AppRoles.Customer);
+        if (!role.Succeeded)
+        {
+            return Result<RegistrationResultDto>.FromFailure(role.ToResult());
+        }
+
+        var customer = sameEmail.FirstOrDefault();
+        var linked = customer is not null;
+        if (customer is null)
+        {
+            customer = new Customer
+            {
+                FullName = dto.FullName.Trim(),
+                Phone = dto.Phone.Trim(),
+                PreferredLanguage = Languages.OrDefault(preferredLanguage),
+            };
+            customer.SetEmail(email);
+            db.Customers.Add(customer);
+        }
+        else
+        {
+            // D49: staff-entered data wins; registration only fills empty fields.
+            if (string.IsNullOrWhiteSpace(customer.FullName))
+            {
+                customer.FullName = dto.FullName.Trim();
+            }
+
+            if (string.IsNullOrWhiteSpace(customer.Phone))
+            {
+                customer.Phone = dto.Phone.Trim();
+            }
+        }
+
+        customer.ApplicationUserId = user.Id;
+        await db.SaveChangesAsync();
+
+        await transaction.CommitAsync();
+
+        return new RegistrationResultDto(user.Id, customer.Id, linked);
+    }
+}
