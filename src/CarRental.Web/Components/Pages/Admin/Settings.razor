@@ -4,6 +4,7 @@
 @using CarRental.Core.Settings
 @inject SettingsService SettingsService
 @inject NavigationManager Navigation
+@inject Microsoft.Extensions.Options.IOptions<CarRental.Core.Attachments.UploadOptions> UploadOptions
 
 <PageTitle>@L["Settings_Title"]</PageTitle>
 
@@ -19,6 +20,21 @@
 }
 else
 {
+    <section class="card mb-3">
+        <div class="card-header fw-semibold">@L["Settings_Logo"]</div>
+        <div class="card-body d-flex flex-wrap align-items-center gap-3">
+            @if (!string.IsNullOrEmpty(_model.LogoPath))
+            {
+                <img src="@MediaUrl.For(_model.LogoPath)" alt="@L["Settings_Logo"]" style="max-height:64px;max-width:200px" />
+                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="RemoveLogoAsync" disabled="@_saving">@L["Common_Delete"]</button>
+            }
+            <div class="flex-grow-1">
+                <InputFile class="form-control" accept="image/jpeg,image/png,image/webp" OnChange="UploadLogoAsync" disabled="@_saving" aria-label="@L["Settings_Logo"]" />
+                <div class="form-text">@L["Settings_Logo_Hint"]</div>
+            </div>
+        </div>
+    </section>
+
     <EditForm Model="_model" OnValidSubmit="SaveAsync" FormName="settings">
         <DataAnnotationsValidator />
         <ResultErrors Errors="_errors" />
@@ -220,6 +236,50 @@ else
         {
             _loadErrors = result.Errors;
         }
+    }
+
+    private async Task UploadLogoAsync(InputFileChangeEventArgs e)
+    {
+        _saving = true;
+        try
+        {
+            var maxBytes = UploadOptions.Value.ImageMaxBytes;
+            if (e.File.Size > maxBytes)
+            {
+                _errors = [new Error(CarRental.Core.Attachments.UploadErrors.TooLarge)];
+                return;
+            }
+
+            await using var source = e.File.OpenReadStream(maxBytes);
+            using var buffer = new MemoryStream();
+            await source.CopyToAsync(buffer);
+            buffer.Position = 0;
+
+            var result = await SettingsService.UploadLogoAsync(buffer);
+            if (result.IsSuccess)
+            {
+                Navigation.NavigateTo("admin/settings?saved=1", forceLoad: true);
+                return;
+            }
+
+            _errors = result.Errors;
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task RemoveLogoAsync()
+    {
+        var result = await SettingsService.RemoveLogoAsync();
+        if (result.IsSuccess)
+        {
+            Navigation.NavigateTo("admin/settings?saved=1", forceLoad: true);
+            return;
+        }
+
+        _errors = result.Errors;
     }
 
     private async Task SaveAsync()

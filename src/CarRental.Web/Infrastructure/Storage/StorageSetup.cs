@@ -44,6 +44,7 @@ public static class StorageSetup
 
         services.AddSingleton(paths);
         services.AddSingleton<IFileStorage, LocalFileStorage>();
+        services.AddSingleton<CarRental.Core.Fleet.IImageProcessor, SkiaImageProcessor>();
         services.AddSingleton<FileTokenService>();
         services.Configure<UploadOptions>(configuration.GetSection(UploadOptions.SectionName));
 

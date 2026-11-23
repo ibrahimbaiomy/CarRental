@@ -9,6 +9,10 @@
 <nav class="admin-nav @(_open ? "open" : null)" @onclick="() => _open = false">
     <NavLink class="admin-nav-link" href="admin" Match="NavLinkMatch.All">@L["Nav_Dashboard"]</NavLink>
     @* Feature screens are added per session and filtered by role (Instructions §5). *@
+    <AuthorizeView Roles="@(AppRoles.Admin + "," + AppRoles.Operations + "," + AppRoles.Reception)">
+        <NavLink class="admin-nav-link" href="admin/cars">@L["Fleet_Cars"]</NavLink>
+        <NavLink class="admin-nav-link" href="admin/categories">@L["Fleet_Categories"]</NavLink>
+    </AuthorizeView>
     <AuthorizeView Roles="@AppRoles.Admin">
         <NavLink class="admin-nav-link" href="admin/settings">@L["Nav_Settings"]</NavLink>
     </AuthorizeView>

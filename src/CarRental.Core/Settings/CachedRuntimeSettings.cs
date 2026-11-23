@@ -25,6 +25,8 @@ public sealed class CachedRuntimeSettings : IRuntimeSettings
 
     public string DefaultLanguage => Current.DefaultLanguage;
 
+    public string? LogoPath => Current.LogoPath;
+
     private RuntimeSettingsSnapshot Current =>
         _current ?? throw new InvalidOperationException("Runtime settings are not loaded. Call ReloadAsync at startup.");
 

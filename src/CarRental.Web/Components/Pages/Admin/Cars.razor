@@ -1,0 +1,187 @@
+@page "/admin/cars"
+@attribute [Authorize(Roles = AppRoles.Admin + "," + AppRoles.Operations + "," + AppRoles.Reception)]
+@using CarRental.Core.Common
+@using CarRental.Core.Fleet
+@inject FleetService Fleet
+
+<PageTitle>@L["Fleet_Cars"]</PageTitle>
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">@L["Fleet_Cars"]</h1>
+    @if (Fleet.CanManage)
+    {
+        <button type="button" class="btn btn-primary" @onclick="New">@L["Fleet_NewCar"]</button>
+    }
+</div>
+
+<div class="row g-2 mb-3">
+    <div class="col-12 col-md-4">
+        <input type="search" class="form-control" placeholder="@L["Fleet_Search"]" aria-label="@L["Fleet_Search"]"
+               @bind="_filter.Search" @bind:event="oninput" @bind:after="SearchAsync" />
+    </div>
+    <div class="col-6 col-md-3">
+        <select class="form-select" aria-label="@L["Fleet_Category"]" @bind="_categoryFilter" @bind:after="SearchAsync">
+            <option value="0">@L["Fleet_AllCategories"]</option>
+            @foreach (var c in _categories)
+            {
+                <option value="@c.Id">@CategoryName(c.NameAr, c.NameEn)</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-3">
+        <select class="form-select" aria-label="@L["Fleet_Status"]" @bind="_statusFilter" @bind:after="SearchAsync">
+            <option value="">@L["Fleet_AllStatuses"]</option>
+            @foreach (var s in Enum.GetValues<CarStatus>())
+            {
+                <option value="@s">@L[$"CarStatus_{s}"]</option>
+            }
+        </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex align-items-center">
+        <div class="form-check">
+            <input id="retired" type="checkbox" class="form-check-input" @bind="_filter.IncludeRetired" @bind:after="SearchAsync" />
+            <label class="form-check-label" for="retired">@L["Fleet_ShowRetired"]</label>
+        </div>
+    </div>
+</div>
+
+<ResultErrors Errors="_listErrors" />
+
+@if (_page is null)
+{
+    <p>@L["Common_Loading"]</p>
+}
+else if (_page.TotalCount == 0)
+{
+    <p class="text-body-secondary">@L["Common_Empty"]</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th style="width:72px"></th>
+                    <th>@L["Fleet_Plate"]</th>
+                    <th>@L["Fleet_Car"]</th>
+                    <th class="d-none d-md-table-cell">@L["Fleet_Category"]</th>
+                    <th class="text-end">@L["Fleet_DailyPrice"]</th>
+                    <th>@L["Fleet_Status"]</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var car in _page.Items)
+                {
+                    <tr class="@(car.IsActive ? null : "text-body-secondary")">
+                        <td>
+                            @if (car.ThumbnailPath is not null)
+                            {
+                                <img src="@MediaUrl.For(car.ThumbnailPath)" alt="" class="rounded" width="64" height="48" style="object-fit:cover" loading="lazy" />
+                            }
+                        </td>
+                        <td dir="ltr" class="text-start text-nowrap">@car.PlateNumber</td>
+                        <td>@car.Make @car.Model <span class="text-body-secondary">@car.Year</span></td>
+                        <td class="d-none d-md-table-cell">@CategoryName(car.CategoryNameAr, car.CategoryNameEn)</td>
+                        <td class="text-end"><Money Value="car.DailyPrice" /></td>
+                        <td>
+                            <CarStatusBadge Status="car.Status" />
+                            @if (!car.IsActive)
+                            {
+                                <span class="badge text-bg-secondary">@L["Fleet_Retired"]</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => OpenAsync(car.Id)">
+                                @(Fleet.CanManage ? L["Common_Edit"] : L["Common_View"])
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <Pager Page="_page" OnPageChanged="GoToPageAsync" />
+}
+
+<Popup @bind-IsOpen="_editing" Title="@(_model?.Id > 0 ? L["Fleet_EditCar"] : L["Fleet_NewCar"])" Kind="PopupKind.SidePanel"
+       Size="PopupSize.Large" CloseOnBackdropClick="false" OnClosed="LoadAsync">
+    <ChildContent>
+        @if (_model is not null)
+        {
+            <CarEditor @key="_model.Id" Model="_model" Categories="_categories" OnSaved="OnSavedAsync" OnDeleted="OnDeletedAsync" />
+        }
+    </ChildContent>
+</Popup>
+
+@code {
+    private readonly CarFilterDto _filter = new();
+    private IReadOnlyList<CategoryOptionDto> _categories = [];
+    private PagedResult<CarListDto>? _page;
+    private IReadOnlyList<Error>? _listErrors;
+    private int _categoryFilter;
+    private string _statusFilter = string.Empty;
+    private CarEditDto? _model;
+    private bool _editing;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _categories = await Fleet.CategoryOptionsAsync();
+        await LoadAsync();
+    }
+
+    private string CategoryName(string ar, string en) => AppCultures.CurrentLanguage == "en" ? en : ar;
+
+    private Task SearchAsync()
+    {
+        _filter.Page = new PageRequest(1);
+        return LoadAsync();
+    }
+
+    private Task GoToPageAsync(int page)
+    {
+        _filter.Page = new PageRequest(page);
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _filter.CategoryId = _categoryFilter > 0 ? _categoryFilter : null;
+        _filter.Status = Enum.TryParse<CarStatus>(_statusFilter, out var status) ? status : null;
+        var result = await Fleet.ListCarsAsync(_filter);
+        _page = result.IsSuccess ? result.Value : null;
+        _listErrors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private void New()
+    {
+        _model = new CarEditDto { Year = DateTime.UtcNow.Year, CategoryId = _categories.FirstOrDefault()?.Id ?? 0 };
+        _editing = true;
+    }
+
+    private async Task OpenAsync(int id)
+    {
+        var result = await Fleet.GetCarAsync(id);
+        _listErrors = result.IsSuccess ? null : result.Errors;
+        _model = result.IsSuccess ? result.Value : null;
+        _editing = result.IsSuccess;
+    }
+
+    /// <summary>After the first save the editor stays open on the saved car so images can be added.</summary>
+    private async Task OnSavedAsync(int id)
+    {
+        var result = await Fleet.GetCarAsync(id);
+        if (result.IsSuccess)
+        {
+            _model = result.Value;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task OnDeletedAsync()
+    {
+        _editing = false;
+        await LoadAsync();
+    }
+}

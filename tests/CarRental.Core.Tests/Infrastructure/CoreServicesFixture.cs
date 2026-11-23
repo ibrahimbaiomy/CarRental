@@ -28,6 +28,9 @@ public sealed class CoreServicesFixture : IAsyncLifetime
     /// <summary>In-memory file store (the web host uses the local disk).</summary>
     public InMemoryFileStorage Storage { get; } = new();
 
+    /// <summary>Fake image re-encoder (the web host uses SkiaSharp).</summary>
+    public FakeImageProcessor Images { get; } = new();
+
     /// <summary>Controllable clock; starts at the real current time.</summary>
     public FakeTimeProvider Time { get; } = new(DateTimeOffset.UtcNow);
 
@@ -59,6 +62,7 @@ public sealed class CoreServicesFixture : IAsyncLifetime
         services.AddSingleton<TimeProvider>(Time);
         services.AddSingleton<IAccountLinkBuilder, TestAccountLinkBuilder>();
         services.AddSingleton<CarRental.Core.Attachments.IFileStorage>(Storage);
+        services.AddSingleton<CarRental.Core.Fleet.IImageProcessor>(Images);
         services.AddCore(configuration);
         new IdentityBuilder(typeof(ApplicationUser), typeof(ApplicationRole), services).AddDefaultTokenProviders();
         ConfigureServices?.Invoke(services);

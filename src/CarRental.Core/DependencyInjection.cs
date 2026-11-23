@@ -4,6 +4,7 @@ using CarRental.Core.Data.Seed;
 using CarRental.Core.Attachments;
 using CarRental.Core.Common;
 using CarRental.Core.Customers;
+using CarRental.Core.Fleet;
 using CarRental.Core.Notifications;
 using CarRental.Core.Settings;
 using CarRental.Core.Users;
@@ -22,7 +23,7 @@ public static class DependencyInjection
     /// Registers all Core services (data access, feature services). Called once from CarRental.Web.
     /// The host must register <see cref="Common.ICurrentUser"/>, <see cref="Users.IAccountLinkBuilder"/>,
     /// Identity token providers, one <see cref="Notifications.INotificationSender"/> per channel,
-    /// and <see cref="Attachments.IFileStorage"/>.
+    /// <see cref="Attachments.IFileStorage"/> and <see cref="Fleet.IImageProcessor"/>.
     /// </summary>
     public static IServiceCollection AddCore(this IServiceCollection services, IConfiguration configuration)
     {
@@ -41,6 +42,7 @@ public static class DependencyInjection
 
         services.AddOptions<UploadOptions>();
         services.AddScoped<AttachmentService>();
+        services.AddScoped<FleetService>();
 
         services.AddSingleton<NotificationOutbox>();
         services.AddScoped<NotificationDispatcher>();

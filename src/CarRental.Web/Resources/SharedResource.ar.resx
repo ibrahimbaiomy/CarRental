@@ -112,11 +112,35 @@
   <data name="App_Name" xml:space="preserve">
     <value>تأجير السيارات</value>
   </data>
+  <data name="CarStatus_Available" xml:space="preserve">
+    <value>متاحة</value>
+  </data>
+  <data name="CarStatus_Booked" xml:space="preserve">
+    <value>محجوزة</value>
+  </data>
+  <data name="CarStatus_Maintenance" xml:space="preserve">
+    <value>في الصيانة</value>
+  </data>
+  <data name="CarStatus_OutOfService" xml:space="preserve">
+    <value>خارج الخدمة</value>
+  </data>
+  <data name="CarStatus_Rented" xml:space="preserve">
+    <value>مؤجرة</value>
+  </data>
   <data name="Common_Cancel" xml:space="preserve">
     <value>إلغاء</value>
   </data>
   <data name="Common_Close" xml:space="preserve">
     <value>إغلاق</value>
+  </data>
+  <data name="Common_Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="Common_Edit" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="Common_Empty" xml:space="preserve">
+    <value>لا توجد بيانات.</value>
   </data>
   <data name="Common_Loading" xml:space="preserve">
     <value>جارٍ التحميل…</value>
@@ -129,6 +153,12 @@
   </data>
   <data name="Common_Saved" xml:space="preserve">
     <value>تم الحفظ.</value>
+  </data>
+  <data name="Common_View" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="Currency_EGP" xml:space="preserve">
+    <value>ج.م</value>
   </data>
   <data name="Error_Message" xml:space="preserve">
     <value>حدث خطأ أثناء معالجة طلبك. حاول مرة أخرى لاحقاً.</value>
@@ -162,6 +192,21 @@
   </data>
   <data name="Error.Customers.EmailInUse" xml:space="preserve">
     <value>هذا البريد الإلكتروني مسجل بالفعل. سجّل الدخول أو استعد كلمة المرور.</value>
+  </data>
+  <data name="Error.Fleet.CategoryInUse" xml:space="preserve">
+    <value>لا يمكن حذف فئة بها سيارات.</value>
+  </data>
+  <data name="Error.Fleet.CategoryNotFound" xml:space="preserve">
+    <value>اختر فئة.</value>
+  </data>
+  <data name="Error.Fleet.DuplicatePlate" xml:space="preserve">
+    <value>توجد سيارة أخرى بنفس رقم اللوحة.</value>
+  </data>
+  <data name="Error.Fleet.StatusNotEditable" xml:space="preserve">
+    <value>يمكن اختيار "متاحة" أو "خارج الخدمة" فقط.</value>
+  </data>
+  <data name="Error.Fleet.YearOutOfRange" xml:space="preserve">
+    <value>سنة الصنع يجب أن تكون من 1990 حتى العام القادم.</value>
   </data>
   <data name="Error.Identity.DuplicateEmail" xml:space="preserve">
     <value>هذا البريد الإلكتروني مسجل بالفعل. سجّل الدخول أو استعد كلمة المرور.</value>
@@ -220,6 +265,21 @@
   <data name="Error.Unknown" xml:space="preserve">
     <value>تعذر إتمام العملية. حاول مرة أخرى.</value>
   </data>
+  <data name="Error.Upload.Empty" xml:space="preserve">
+    <value>الملف فارغ.</value>
+  </data>
+  <data name="Error.Upload.InvalidImage" xml:space="preserve">
+    <value>تعذرت قراءة الصورة.</value>
+  </data>
+  <data name="Error.Upload.TooLarge" xml:space="preserve">
+    <value>حجم الملف أكبر من المسموح.</value>
+  </data>
+  <data name="Error.Upload.TooManyImages" xml:space="preserve">
+    <value>وصلت السيارة للحد الأقصى من الصور.</value>
+  </data>
+  <data name="Error.Upload.TypeNotAllowed" xml:space="preserve">
+    <value>نوع الملف غير مسموح.</value>
+  </data>
   <data name="Error.Users.CannotDeactivateSelf" xml:space="preserve">
     <value>لا يمكنك إيقاف حسابك.</value>
   </data>
@@ -240,6 +300,126 @@
   </data>
   <data name="Field_Phone" xml:space="preserve">
     <value>رقم الهاتف</value>
+  </data>
+  <data name="Fleet_Active" xml:space="preserve">
+    <value>نشطة</value>
+  </data>
+  <data name="Fleet_Active_Hint" xml:space="preserve">
+    <value>إلغاء التفعيل يعني استبعاد السيارة نهائياً من كل الشاشات.</value>
+  </data>
+  <data name="Fleet_ActiveCars" xml:space="preserve">
+    <value>السيارات النشطة</value>
+  </data>
+  <data name="Fleet_AddImages" xml:space="preserve">
+    <value>إضافة صور</value>
+  </data>
+  <data name="Fleet_AllCategories" xml:space="preserve">
+    <value>كل الفئات</value>
+  </data>
+  <data name="Fleet_AllStatuses" xml:space="preserve">
+    <value>كل الحالات</value>
+  </data>
+  <data name="Fleet_Car" xml:space="preserve">
+    <value>السيارة</value>
+  </data>
+  <data name="Fleet_Cars" xml:space="preserve">
+    <value>السيارات</value>
+  </data>
+  <data name="Fleet_Categories" xml:space="preserve">
+    <value>الفئات</value>
+  </data>
+  <data name="Fleet_Category" xml:space="preserve">
+    <value>الفئة</value>
+  </data>
+  <data name="Fleet_Color" xml:space="preserve">
+    <value>اللون</value>
+  </data>
+  <data name="Fleet_DailyPrice" xml:space="preserve">
+    <value>السعر اليومي (ج.م)</value>
+  </data>
+  <data name="Fleet_DeleteCar_Confirm" xml:space="preserve">
+    <value>حذف هذه السيارة؟</value>
+  </data>
+  <data name="Fleet_DeleteCategory_Confirm" xml:space="preserve">
+    <value>حذف هذه الفئة؟ لا يمكن حذف فئة بها سيارات.</value>
+  </data>
+  <data name="Fleet_Deposit" xml:space="preserve">
+    <value>مبلغ التأمين (ج.م)</value>
+  </data>
+  <data name="Fleet_Deposit_Hint" xml:space="preserve">
+    <value>يُحصّل عند الاستلام ويُرد عند الإرجاع، ولا يدخل في الفاتورة. يمكن أن يكون 0.</value>
+  </data>
+  <data name="Fleet_EditCar" xml:space="preserve">
+    <value>تعديل السيارة</value>
+  </data>
+  <data name="Fleet_EditCategory" xml:space="preserve">
+    <value>تعديل الفئة</value>
+  </data>
+  <data name="Fleet_Images" xml:space="preserve">
+    <value>الصور</value>
+  </data>
+  <data name="Fleet_Images_Hint" xml:space="preserve">
+    <value>JPG أو PNG أو WebP، حتى 5 ميجابايت للصورة و12 صورة للسيارة. تُصغّر الصور تلقائياً وتُحذف بيانات الموقع منها.</value>
+  </data>
+  <data name="Fleet_Images_SaveFirst" xml:space="preserve">
+    <value>احفظ السيارة أولاً ثم أضف الصور.</value>
+  </data>
+  <data name="Fleet_Make" xml:space="preserve">
+    <value>الماركة</value>
+  </data>
+  <data name="Fleet_Mileage" xml:space="preserve">
+    <value>عداد الكيلومترات</value>
+  </data>
+  <data name="Fleet_Model" xml:space="preserve">
+    <value>الموديل</value>
+  </data>
+  <data name="Fleet_MoveEarlier" xml:space="preserve">
+    <value>تقديم</value>
+  </data>
+  <data name="Fleet_MoveLater" xml:space="preserve">
+    <value>تأخير</value>
+  </data>
+  <data name="Fleet_NameAr" xml:space="preserve">
+    <value>الاسم (عربي)</value>
+  </data>
+  <data name="Fleet_NameEn" xml:space="preserve">
+    <value>الاسم (إنجليزي)</value>
+  </data>
+  <data name="Fleet_NewCar" xml:space="preserve">
+    <value>سيارة جديدة</value>
+  </data>
+  <data name="Fleet_NewCategory" xml:space="preserve">
+    <value>فئة جديدة</value>
+  </data>
+  <data name="Fleet_Plate" xml:space="preserve">
+    <value>رقم اللوحة</value>
+  </data>
+  <data name="Fleet_PrimaryImage" xml:space="preserve">
+    <value>الصورة الرئيسية</value>
+  </data>
+  <data name="Fleet_Retired" xml:space="preserve">
+    <value>مستبعدة</value>
+  </data>
+  <data name="Fleet_Search" xml:space="preserve">
+    <value>بحث بالرقم أو الماركة أو الموديل</value>
+  </data>
+  <data name="Fleet_SetPrimary" xml:space="preserve">
+    <value>اجعلها رئيسية</value>
+  </data>
+  <data name="Fleet_ShowRetired" xml:space="preserve">
+    <value>إظهار السيارات المستبعدة</value>
+  </data>
+  <data name="Fleet_Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Fleet_Status_Hint" xml:space="preserve">
+    <value>"خارج الخدمة" = غير متاحة مؤقتاً: تظهر للموظفين فقط ولا يمكن حجزها.</value>
+  </data>
+  <data name="Fleet_Status_System_Hint" xml:space="preserve">
+    <value>هذه الحالة يحددها النظام (حجز أو تسليم أو صيانة).</value>
+  </data>
+  <data name="Fleet_Year" xml:space="preserve">
+    <value>سنة الصنع</value>
   </data>
   <data name="Home_Intro" xml:space="preserve">
     <value>احجز سيارتك بسهولة.</value>
@@ -282,6 +462,18 @@
   </data>
   <data name="NotFound_Title" xml:space="preserve">
     <value>الصفحة غير موجودة</value>
+  </data>
+  <data name="Pager_Label" xml:space="preserve">
+    <value>الصفحات</value>
+  </data>
+  <data name="Pager_Next" xml:space="preserve">
+    <value>التالي</value>
+  </data>
+  <data name="Pager_Previous" xml:space="preserve">
+    <value>السابق</value>
+  </data>
+  <data name="Pager_Status" xml:space="preserve">
+    <value>صفحة {0} من {1} ({2} عنصر)</value>
   </data>
   <data name="Reconnect_Failed" xml:space="preserve">
     <value>تعذرت إعادة الاتصال. أعد المحاولة أو حدّث الصفحة.</value>
@@ -387,6 +579,12 @@
   </data>
   <data name="Settings_LateFeePerHour" xml:space="preserve">
     <value>رسوم التأخير لكل ساعة (ج.م)</value>
+  </data>
+  <data name="Settings_Logo" xml:space="preserve">
+    <value>شعار الشركة</value>
+  </data>
+  <data name="Settings_Logo_Hint" xml:space="preserve">
+    <value>JPG أو PNG أو WebP حتى 5 ميجابايت. يظهر في الموقع وعلى الفواتير.</value>
   </data>
   <data name="Settings_MinLeadTimeMinutes" xml:space="preserve">
     <value>أقل وقت قبل الاستلام للحجز الإلكتروني (دقائق)</value>

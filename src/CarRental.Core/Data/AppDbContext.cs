@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using CarRental.Core.Attachments;
 using CarRental.Core.Common;
 using CarRental.Core.Customers;
+using CarRental.Core.Fleet;
 using CarRental.Core.Notifications;
 using CarRental.Core.Settings;
 using CarRental.Core.Users;
@@ -43,6 +44,12 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<AppSetting> AppSettings => Set<AppSetting>();
 
     public DbSet<Attachment> Attachments => Set<Attachment>();
+
+    public DbSet<CarCategory> CarCategories => Set<CarCategory>();
+
+    public DbSet<Car> Cars => Set<Car>();
+
+    public DbSet<CarImage> CarImages => Set<CarImage>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

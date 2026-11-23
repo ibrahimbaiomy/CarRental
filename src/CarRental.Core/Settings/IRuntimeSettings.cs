@@ -20,6 +20,9 @@ public interface IRuntimeSettings
     /// <summary>"ar" or "en"; used without a culture cookie and always when the switcher is hidden (D21).</summary>
     string DefaultLanguage { get; }
 
+    /// <summary>Public storage path of the company logo, or null.</summary>
+    string? LogoPath { get; }
+
     /// <summary>Company name in the given language, falling back to the other language; null when unset.</summary>
     string? CompanyName(string language);
 }
@@ -30,8 +33,9 @@ public sealed record RuntimeSettingsSnapshot(
     bool LanguageSwitcherVisible,
     string DefaultLanguage,
     string? CompanyNameAr,
-    string? CompanyNameEn)
+    string? CompanyNameEn,
+    string? LogoPath)
 {
     public static RuntimeSettingsSnapshot From(RentalSettings s) =>
-        new(s.TimeZoneId, s.LanguageSwitcherVisible, Languages.OrDefault(s.DefaultLanguage), s.CompanyNameAr, s.CompanyNameEn);
+        new(s.TimeZoneId, s.LanguageSwitcherVisible, Languages.OrDefault(s.DefaultLanguage), s.CompanyNameAr, s.CompanyNameEn, s.LogoPath);
 }

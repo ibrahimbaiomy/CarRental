@@ -1,0 +1,86 @@
+using CarRental.Core.Common;
+
+namespace CarRental.Core.Fleet;
+
+public enum CarStatus
+{
+    Available,
+    Booked,
+    Rented,
+    Maintenance,
+    OutOfService,
+}
+
+/// <summary>Car category with names in both languages (D21) and its fixed security deposit (D40).</summary>
+public class CarCategory : BaseEntity<int>
+{
+    public string NameAr { get; set; } = string.Empty;
+
+    public string NameEn { get; set; } = string.Empty;
+
+    /// <summary>Held security deposit, may be 0; copied to the booking at creation (D11, D40).</summary>
+    public decimal DepositAmount { get; set; }
+
+    public List<Car> Cars { get; set; } = [];
+}
+
+/// <summary>
+/// A fleet car (D32). <see cref="IsActive"/> = false means retired (hidden everywhere);
+/// <see cref="CarStatus.OutOfService"/> means temporarily unavailable (staff only, not bookable).
+/// </summary>
+public class Car : BaseEntity<int>
+{
+    public string PlateNumber { get; private set; } = string.Empty;
+
+    /// <summary>Trimmed, spaces removed, upper-invariant; carries the filtered unique index.</summary>
+    public string NormalizedPlate { get; private set; } = string.Empty;
+
+    public string Make { get; set; } = string.Empty;
+
+    public string Model { get; set; } = string.Empty;
+
+    public int Year { get; set; }
+
+    public string? Color { get; set; }
+
+    public int CategoryId { get; set; }
+
+    public CarCategory? Category { get; set; }
+
+    public decimal DailyPrice { get; set; }
+
+    public int Mileage { get; set; }
+
+    public CarStatus Status { get; set; } = CarStatus.Available;
+
+    public bool IsActive { get; set; } = true;
+
+    public List<CarImage> Images { get; set; } = [];
+
+    public void SetPlate(string plate)
+    {
+        PlateNumber = plate.Trim();
+        NormalizedPlate = NormalizePlate(plate);
+    }
+
+    public static string NormalizePlate(string? plate) =>
+        string.Concat((plate ?? string.Empty).Where(c => !char.IsWhiteSpace(c))).ToUpperInvariant();
+}
+
+/// <summary>Public gallery image (D12): webp re-encoded at most 1600 px plus a 400 px thumbnail (D17).</summary>
+public class CarImage : BaseEntity<int>
+{
+    public int CarId { get; set; }
+
+    public Car? Car { get; set; }
+
+    /// <summary>Public storage path of the large image.</summary>
+    public string Path { get; set; } = string.Empty;
+
+    /// <summary>Public storage path of the listing thumbnail.</summary>
+    public string ThumbnailPath { get; set; } = string.Empty;
+
+    public bool IsPrimary { get; set; }
+
+    public int SortOrder { get; set; }
+}

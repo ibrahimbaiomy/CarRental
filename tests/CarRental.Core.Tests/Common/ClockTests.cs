@@ -145,6 +145,8 @@ public class ClockTests
 
         public string DefaultLanguage => "ar";
 
+        public string? LogoPath => null;
+
         public string? CompanyName(string language) => null;
     }
 }

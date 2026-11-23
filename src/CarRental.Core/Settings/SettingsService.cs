@@ -1,7 +1,10 @@
+using CarRental.Core.Attachments;
 using CarRental.Core.Common;
 using CarRental.Core.Data;
+using CarRental.Core.Fleet;
 using CarRental.Core.Users;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace CarRental.Core.Settings;
 
@@ -11,15 +14,73 @@ public class SettingsService
     private readonly IDbContextFactory<AppDbContext> _contextFactory;
     private readonly ICurrentUser _currentUser;
     private readonly CachedRuntimeSettings _runtimeSettings;
+    private readonly IFileStorage _storage;
+    private readonly IImageProcessor _images;
+    private readonly UploadOptions _uploadOptions;
 
     public SettingsService(
         IDbContextFactory<AppDbContext> contextFactory,
         ICurrentUser currentUser,
-        CachedRuntimeSettings runtimeSettings)
+        CachedRuntimeSettings runtimeSettings,
+        IFileStorage storage,
+        IImageProcessor images,
+        IOptions<UploadOptions> uploadOptions)
     {
         _contextFactory = contextFactory;
         _currentUser = currentUser;
         _runtimeSettings = runtimeSettings;
+        _storage = storage;
+        _images = images;
+        _uploadOptions = uploadOptions.Value;
+    }
+
+    /// <summary>Replaces the company logo (Admin only): validated, re-encoded to webp at most 600 px, public (D17, D22).</summary>
+    /// <param name="content">Seekable stream with the whole upload.</param>
+    public async Task<Result<string>> UploadLogoAsync(Stream content, CancellationToken cancellationToken = default)
+    {
+        if (!_currentUser.IsInRole(AppRoles.Admin))
+        {
+            return Result<string>.Failure(CommonErrors.Forbidden);
+        }
+
+        var header = await UploadRules.ReadHeaderAsync(content, cancellationToken);
+        var check = UploadRules.Validate(UploadKind.Logo, content.Length, header, _uploadOptions);
+        if (check.IsFailure)
+        {
+            return Result<string>.FromFailure(check);
+        }
+
+        var webp = await _images.ToWebpAsync(content, ImageSizes.LogoMax, cancellationToken);
+        if (webp.IsFailure)
+        {
+            return Result<string>.FromFailure(webp);
+        }
+
+        var path = await _storage.SaveAsync(StorageArea.Public, new MemoryStream(webp.Value), ".webp", cancellationToken);
+
+        await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
+        var s = await db.RentalSettings.SingleAsync(x => x.Id == RentalSettings.SingletonId, cancellationToken);
+        s.LogoPath = path;
+        await db.SaveChangesAsync(cancellationToken);
+
+        await _runtimeSettings.ReloadAsync(cancellationToken);
+        return path;
+    }
+
+    /// <summary>Removes the logo from the settings (the file stays on disk, D8).</summary>
+    public async Task<Result> RemoveLogoAsync()
+    {
+        if (!_currentUser.IsInRole(AppRoles.Admin))
+        {
+            return Result.Failure(CommonErrors.Forbidden);
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var s = await db.RentalSettings.SingleAsync(x => x.Id == RentalSettings.SingletonId);
+        s.LogoPath = null;
+        await db.SaveChangesAsync();
+        await _runtimeSettings.ReloadAsync();
+        return Result.Success();
     }
 
     public async Task<Result<RentalSettingsDto>> GetAsync()

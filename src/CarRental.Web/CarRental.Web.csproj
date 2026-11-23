@@ -13,6 +13,9 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
     <PackageReference Include="MailKit" />
     <PackageReference Include="Serilog.AspNetCore" />
+    <!-- D17: image re-encoding (MIT). Linux native assets for deployment on Linux hosts. -->
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
   </ItemGroup>
 
 </Project>

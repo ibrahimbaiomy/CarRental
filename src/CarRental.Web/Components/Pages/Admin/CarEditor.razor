@@ -1,0 +1,270 @@
+@using CarRental.Core.Common
+@using CarRental.Core.Fleet
+@using Microsoft.Extensions.Options
+@inject FleetService Fleet
+
+@* Car form + gallery inside the cars side panel (D48: the car id stays in component state). *@
+<EditForm Model="Model" OnValidSubmit="SaveAsync" FormName="car">
+    <DataAnnotationsValidator />
+    <ResultErrors Errors="_errors" />
+    @if (_saved)
+    {
+        <div class="alert alert-success py-2" role="status">@L["Common_Saved"]</div>
+    }
+
+    <fieldset disabled="@(!Fleet.CanManage)" class="row g-3">
+        <div class="col-sm-6">
+            <label class="form-label" for="plate">@L["Fleet_Plate"]</label>
+            <InputText id="plate" class="form-control" @bind-Value="Model.PlateNumber" />
+            <ValidationMessage For="() => Model.PlateNumber" class="text-danger" />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="category">@L["Fleet_Category"]</label>
+            <InputSelect id="category" class="form-select" @bind-Value="Model.CategoryId">
+                <option value="0">—</option>
+                @foreach (var c in Categories)
+                {
+                    <option value="@c.Id">@(AppCultures.CurrentLanguage == "en" ? c.NameEn : c.NameAr)</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="() => Model.CategoryId" class="text-danger" />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="make">@L["Fleet_Make"]</label>
+            <InputText id="make" class="form-control" @bind-Value="Model.Make" />
+            <ValidationMessage For="() => Model.Make" class="text-danger" />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="model">@L["Fleet_Model"]</label>
+            <InputText id="model" class="form-control" @bind-Value="Model.Model" />
+            <ValidationMessage For="() => Model.Model" class="text-danger" />
+        </div>
+        <NumberField Label="@L["Fleet_Year"]" @bind-Value="Model.Year" For="() => Model.Year" CssClass="col-sm-4" />
+        <div class="col-sm-4">
+            <label class="form-label" for="color">@L["Fleet_Color"]</label>
+            <InputText id="color" class="form-control" @bind-Value="Model.Color" />
+            <ValidationMessage For="() => Model.Color" class="text-danger" />
+        </div>
+        <NumberField Label="@L["Fleet_Mileage"]" @bind-Value="Model.Mileage" For="() => Model.Mileage" CssClass="col-sm-4" />
+        <NumberField Label="@L["Fleet_DailyPrice"]" @bind-Value="Model.DailyPrice" For="() => Model.DailyPrice" CssClass="col-sm-4" />
+        <div class="col-sm-4">
+            <label class="form-label" for="status">@L["Fleet_Status"]</label>
+            <InputSelect id="status" class="form-select" @bind-Value="Model.Status" disabled="@_systemStatus">
+                @if (_systemStatus)
+                {
+                    <option value="@Model.Status">@L[$"CarStatus_{Model.Status}"]</option>
+                }
+                <option value="@CarStatus.Available">@L["CarStatus_Available"]</option>
+                <option value="@CarStatus.OutOfService">@L["CarStatus_OutOfService"]</option>
+            </InputSelect>
+            <div class="form-text">@L[_systemStatus ? "Fleet_Status_System_Hint" : "Fleet_Status_Hint"]</div>
+        </div>
+        <div class="col-sm-4 d-flex align-items-center">
+            <div class="form-check">
+                <InputCheckbox id="active" class="form-check-input" @bind-Value="Model.IsActive" />
+                <label class="form-check-label" for="active">@L["Fleet_Active"]</label>
+                <div class="form-text">@L["Fleet_Active_Hint"]</div>
+            </div>
+        </div>
+    </fieldset>
+
+    @if (Fleet.CanManage)
+    {
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <button type="submit" class="btn btn-primary" disabled="@_busy">@L["Common_Save"]</button>
+            @if (Model.Id > 0)
+            {
+                <button type="button" class="btn btn-outline-danger ms-auto" @onclick="() => _confirmDelete = true">@L["Common_Delete"]</button>
+            }
+        </div>
+    }
+</EditForm>
+
+<hr class="my-4" />
+
+<h2 class="h5">@L["Fleet_Images"]</h2>
+@if (Model.Id == 0)
+{
+    <p class="text-body-secondary">@L["Fleet_Images_SaveFirst"]</p>
+}
+else
+{
+    <ResultErrors Errors="_imageErrors" />
+    @if (Fleet.CanManage)
+    {
+        <div class="mb-3">
+            <label class="form-label" for="images">@L["Fleet_AddImages"]</label>
+            <InputFile id="images" class="form-control" multiple accept="image/jpeg,image/png,image/webp" OnChange="UploadAsync" disabled="@_busy" />
+            <div class="form-text">@L["Fleet_Images_Hint"]</div>
+        </div>
+    }
+    @if (_busy)
+    {
+        <p class="text-body-secondary">@L["Common_Loading"]</p>
+    }
+
+    <div class="row g-2">
+        @foreach (var (image, index) in Model.Images.Select((img, i) => (img, i)))
+        {
+            <div class="col-6 col-md-4">
+                <div class="card h-100 @(image.IsPrimary ? "border-primary" : null)">
+                    <img src="@MediaUrl.For(image.ThumbnailPath)" class="card-img-top" alt="" style="aspect-ratio:4/3;object-fit:cover" loading="lazy" />
+                    <div class="card-body p-2 d-flex flex-wrap gap-1 align-items-center">
+                        @if (image.IsPrimary)
+                        {
+                            <span class="badge text-bg-primary">@L["Fleet_PrimaryImage"]</span>
+                        }
+                        @if (Fleet.CanManage)
+                        {
+                            @if (!image.IsPrimary)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-primary" @onclick="() => ImageActionAsync(Fleet.SetPrimaryImageAsync(image.Id))">@L["Fleet_SetPrimary"]</button>
+                            }
+                            <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@(index == 0)" aria-label="@L["Fleet_MoveEarlier"]"
+                                    @onclick="() => ImageActionAsync(Fleet.MoveImageAsync(image.Id, -1))">@(AppCultures.IsRightToLeft ? "→" : "←")</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@(index == Model.Images.Count - 1)" aria-label="@L["Fleet_MoveLater"]"
+                                    @onclick="() => ImageActionAsync(Fleet.MoveImageAsync(image.Id, 1))">@(AppCultures.IsRightToLeft ? "←" : "→")</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger ms-auto" aria-label="@L["Common_Delete"]"
+                                    @onclick="() => ImageActionAsync(Fleet.DeleteImageAsync(image.Id))">✕</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<Popup @bind-IsOpen="_confirmDelete" Title="@L["Common_Delete"]" Size="PopupSize.Small">
+    <ChildContent><p class="mb-0">@L["Fleet_DeleteCar_Confirm"]</p></ChildContent>
+    <Footer>
+        <button type="button" class="btn btn-outline-secondary" @onclick="() => _confirmDelete = false">@L["Common_Cancel"]</button>
+        <button type="button" class="btn btn-danger" @onclick="DeleteAsync" disabled="@_busy">@L["Common_Delete"]</button>
+    </Footer>
+</Popup>
+
+@code {
+    private IReadOnlyList<Error>? _errors;
+    private IReadOnlyList<Error>? _imageErrors;
+    private bool _busy;
+    private bool _saved;
+    private bool _confirmDelete;
+    private bool _systemStatus;
+
+    [Parameter, EditorRequired]
+    public CarEditDto Model { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<CategoryOptionDto> Categories { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<int> OnSaved { get; set; }
+
+    [Parameter]
+    public EventCallback OnDeleted { get; set; }
+
+    [Inject]
+    private IOptions<CarRental.Core.Attachments.UploadOptions> UploadOptions { get; set; } = default!;
+
+    protected override void OnParametersSet()
+    {
+        // D32: Booked / Rented / Maintenance are set by the system, not on this form.
+        _systemStatus = Model.Id > 0 && Model.Status is not (CarStatus.Available or CarStatus.OutOfService);
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        _saved = false;
+        try
+        {
+            var result = await Fleet.SaveCarAsync(Model);
+            _errors = result.IsSuccess ? null : result.Errors;
+            if (result.IsSuccess)
+            {
+                _saved = true;
+                await OnSaved.InvokeAsync(result.Value);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task UploadAsync(InputFileChangeEventArgs e)
+    {
+        _busy = true;
+        _imageErrors = null;
+        var errors = new List<Error>();
+        try
+        {
+            var maxBytes = UploadOptions.Value.ImageMaxBytes;
+            foreach (var file in e.GetMultipleFiles(UploadOptions.Value.MaxImagesPerCar))
+            {
+                if (file.Size > maxBytes)
+                {
+                    errors.Add(new Error(CarRental.Core.Attachments.UploadErrors.TooLarge));
+                    continue;
+                }
+
+                // Copy to a seekable buffer: the service reads the signature, then re-encodes twice.
+                await using var source = file.OpenReadStream(maxBytes);
+                using var buffer = new MemoryStream();
+                await source.CopyToAsync(buffer);
+                buffer.Position = 0;
+
+                var result = await Fleet.AddImageAsync(Model.Id, buffer);
+                if (result.IsFailure)
+                {
+                    errors.AddRange(result.Errors);
+                }
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+
+        _imageErrors = errors.Count > 0 ? errors : null;
+        await ReloadImagesAsync();
+    }
+
+    private async Task ImageActionAsync(Task<Result> action)
+    {
+        var result = await action;
+        _imageErrors = result.IsSuccess ? null : result.Errors;
+        await ReloadImagesAsync();
+    }
+
+    private async Task ReloadImagesAsync()
+    {
+        var fresh = await Fleet.GetCarAsync(Model.Id);
+        if (fresh.IsSuccess)
+        {
+            Model.Images = fresh.Value.Images;
+            Model.RowVersion = fresh.Value.RowVersion;
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        _busy = true;
+        try
+        {
+            var result = await Fleet.DeleteCarAsync(Model.Id);
+            _confirmDelete = false;
+            if (result.IsSuccess)
+            {
+                await OnDeleted.InvokeAsync();
+            }
+            else
+            {
+                _errors = result.Errors;
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

@@ -1,0 +1,9 @@
+@using System.Globalization
+
+@* Money in EGP (D10), formatted for the current culture. *@
+<span class="text-nowrap">@Value.ToString("N2", CultureInfo.CurrentCulture) @L["Currency_EGP"]</span>
+
+@code {
+    [Parameter]
+    public decimal Value { get; set; }
+}
