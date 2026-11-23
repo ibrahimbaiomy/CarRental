@@ -1,0 +1,6 @@
+* text=auto
+*.cs text eol=crlf
+*.razor text eol=crlf
+*.png binary
+*.jpg binary
+*.webp binary
