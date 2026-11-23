@@ -26,6 +26,8 @@ public static class ValidationMessages
 
     public static string PasswordMismatch => Get("Validation_PasswordMismatch");
 
+    public static string Range => Get("Validation_Range");
+
     private static string Get(string key) => _localize?.Invoke(key) ?? key;
 }
 
@@ -94,5 +96,23 @@ public sealed class MatchesAttribute : CompareAttribute
     {
         ErrorMessageResourceType = typeof(ValidationMessages);
         ErrorMessageResourceName = nameof(ValidationMessages.PasswordMismatch);
+    }
+}
+
+/// <summary>[Range] with a localized message ({1} = minimum, {2} = maximum).</summary>
+public sealed class RangeFieldAttribute : RangeAttribute
+{
+    public RangeFieldAttribute(int minimum, int maximum)
+        : base(minimum, maximum)
+    {
+        ErrorMessageResourceType = typeof(ValidationMessages);
+        ErrorMessageResourceName = nameof(ValidationMessages.Range);
+    }
+
+    public RangeFieldAttribute(double minimum, double maximum)
+        : base(minimum, maximum)
+    {
+        ErrorMessageResourceType = typeof(ValidationMessages);
+        ErrorMessageResourceName = nameof(ValidationMessages.Range);
     }
 }

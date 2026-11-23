@@ -121,8 +121,14 @@
   <data name="Common_Loading" xml:space="preserve">
     <value>Loading…</value>
   </data>
+  <data name="Common_Reload" xml:space="preserve">
+    <value>Reload</value>
+  </data>
   <data name="Common_Save" xml:space="preserve">
     <value>Save</value>
+  </data>
+  <data name="Common_Saved" xml:space="preserve">
+    <value>Saved.</value>
   </data>
   <data name="Error_Message" xml:space="preserve">
     <value>An error occurred while processing your request. Please try again later.</value>
@@ -190,6 +196,24 @@
   <data name="Error.Identity.PasswordTooShort" xml:space="preserve">
     <value>The password is too short.</value>
   </data>
+  <data name="Error.Settings.AdvancePercentRequired" xml:space="preserve">
+    <value>Enter an advance percent between 1 and 100.</value>
+  </data>
+  <data name="Error.Settings.AutoOnPaymentNeedsBeforeConfirmation" xml:space="preserve">
+    <value>Automatic confirmation requires online payment before confirmation.</value>
+  </data>
+  <data name="Error.Settings.InvalidLanguage" xml:space="preserve">
+    <value>The language must be Arabic or English.</value>
+  </data>
+  <data name="Error.Settings.InvalidOpsEmail" xml:space="preserve">
+    <value>One of the operations emails is not valid.</value>
+  </data>
+  <data name="Error.Settings.PercentFeeOver100" xml:space="preserve">
+    <value>A percent cancellation fee cannot exceed 100%.</value>
+  </data>
+  <data name="Error.Settings.UnknownTimeZone" xml:space="preserve">
+    <value>The time zone is not known on this server.</value>
+  </data>
   <data name="Error.Time.InvalidLocalTime" xml:space="preserve">
     <value>This time does not exist because of daylight saving time. Choose another time.</value>
   </data>
@@ -250,6 +274,9 @@
   <data name="Nav_PublicSite" xml:space="preserve">
     <value>Public site</value>
   </data>
+  <data name="Nav_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
   <data name="NotFound_Message" xml:space="preserve">
     <value>Sorry, the content you are looking for does not exist.</value>
   </data>
@@ -292,6 +319,147 @@
   <data name="Role_Reception" xml:space="preserve">
     <value>Reception</value>
   </data>
+  <data name="Settings_AdvancePercent" xml:space="preserve">
+    <value>Advance %</value>
+  </data>
+  <data name="Settings_Amount_Advance" xml:space="preserve">
+    <value>Advance (percent)</value>
+  </data>
+  <data name="Settings_Amount_Total" xml:space="preserve">
+    <value>Booking total</value>
+  </data>
+  <data name="Settings_CancellationFeeMode" xml:space="preserve">
+    <value>Cancellation fee type</value>
+  </data>
+  <data name="Settings_CancellationFeeTaxable" xml:space="preserve">
+    <value>Cancellation fee is taxable</value>
+  </data>
+  <data name="Settings_CancellationFeeValue" xml:space="preserve">
+    <value>Cancellation fee value</value>
+  </data>
+  <data name="Settings_CompanyAddress" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Settings_CompanyNameAr" xml:space="preserve">
+    <value>Company name (Arabic)</value>
+  </data>
+  <data name="Settings_CompanyNameEn" xml:space="preserve">
+    <value>Company name (English)</value>
+  </data>
+  <data name="Settings_Confirmation_AutoOnPayment" xml:space="preserve">
+    <value>Automatically on payment</value>
+  </data>
+  <data name="Settings_Confirmation_Manual" xml:space="preserve">
+    <value>Manually by staff</value>
+  </data>
+  <data name="Settings_ConfirmationMode" xml:space="preserve">
+    <value>Booking confirmation</value>
+  </data>
+  <data name="Settings_ConfirmedPaymentDueHours" xml:space="preserve">
+    <value>Payment deadline after confirmation (hours)</value>
+  </data>
+  <data name="Settings_ConfirmedPaymentDueHours_Hint" xml:space="preserve">
+    <value>0 = online payment is optional, no deadline.</value>
+  </data>
+  <data name="Settings_DefaultLanguage" xml:space="preserve">
+    <value>Default language</value>
+  </data>
+  <data name="Settings_DriverDailyFee" xml:space="preserve">
+    <value>Driver daily fee (EGP)</value>
+  </data>
+  <data name="Settings_DriverEnabled" xml:space="preserve">
+    <value>Offer a driver</value>
+  </data>
+  <data name="Settings_FeeMode_Fixed" xml:space="preserve">
+    <value>Fixed amount</value>
+  </data>
+  <data name="Settings_FeeMode_Percent" xml:space="preserve">
+    <value>Percent of rental total</value>
+  </data>
+  <data name="Settings_FreeCancellationHours" xml:space="preserve">
+    <value>Free cancellation up to (hours before pickup)</value>
+  </data>
+  <data name="Settings_GraceMinutes" xml:space="preserve">
+    <value>Grace period (minutes)</value>
+  </data>
+  <data name="Settings_LanguageSwitcherVisible" xml:space="preserve">
+    <value>Show the language switcher</value>
+  </data>
+  <data name="Settings_LateFeePerHour" xml:space="preserve">
+    <value>Late fee per hour (EGP)</value>
+  </data>
+  <data name="Settings_MinLeadTimeMinutes" xml:space="preserve">
+    <value>Minimum lead time for online bookings (minutes)</value>
+  </data>
+  <data name="Settings_MinRentalHours" xml:space="preserve">
+    <value>Minimum rental (hours)</value>
+  </data>
+  <data name="Settings_MinRenterAge" xml:space="preserve">
+    <value>Minimum renter age</value>
+  </data>
+  <data name="Settings_OnlinePayment_Note" xml:space="preserve">
+    <value>These settings are saved now and take effect when online payments are added (Session 7).</value>
+  </data>
+  <data name="Settings_OnlinePaymentAmount" xml:space="preserve">
+    <value>Amount paid online</value>
+  </data>
+  <data name="Settings_OnlinePaymentTiming" xml:space="preserve">
+    <value>Online payment timing</value>
+  </data>
+  <data name="Settings_OpsEmails" xml:space="preserve">
+    <value>Operations alert emails</value>
+  </data>
+  <data name="Settings_OpsEmails_Hint" xml:space="preserve">
+    <value>Separate addresses with commas.</value>
+  </data>
+  <data name="Settings_PendingExpiryMinutes" xml:space="preserve">
+    <value>Payment window for pending bookings (minutes)</value>
+  </data>
+  <data name="Settings_Section_Booking" xml:space="preserve">
+    <value>Booking and return</value>
+  </data>
+  <data name="Settings_Section_Cancellation" xml:space="preserve">
+    <value>Cancellation</value>
+  </data>
+  <data name="Settings_Section_Company" xml:space="preserve">
+    <value>Company</value>
+  </data>
+  <data name="Settings_Section_OnlinePayment" xml:space="preserve">
+    <value>Online payment and confirmation</value>
+  </data>
+  <data name="Settings_Section_Pricing" xml:space="preserve">
+    <value>Tax and driver</value>
+  </data>
+  <data name="Settings_Section_Regional" xml:space="preserve">
+    <value>Region and language</value>
+  </data>
+  <data name="Settings_TaxPercent" xml:space="preserve">
+    <value>Tax %</value>
+  </data>
+  <data name="Settings_TaxRegistrationNumber" xml:space="preserve">
+    <value>Tax registration number</value>
+  </data>
+  <data name="Settings_TimeZone" xml:space="preserve">
+    <value>Time zone</value>
+  </data>
+  <data name="Settings_TimeZone_Warning" xml:space="preserve">
+    <value>Do not change the time zone once bookings exist: pickup and return times and rental days are computed in it. The change will be blocked automatically once bookings are added.</value>
+  </data>
+  <data name="Settings_Timing_AfterConfirmation" xml:space="preserve">
+    <value>After confirmation</value>
+  </data>
+  <data name="Settings_Timing_BeforeConfirmation" xml:space="preserve">
+    <value>Before confirmation</value>
+  </data>
+  <data name="Settings_Timing_None" xml:space="preserve">
+    <value>No online payment</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_TurnaroundMinutes" xml:space="preserve">
+    <value>Turnaround between bookings (minutes)</value>
+  </data>
   <data name="Validation_Email" xml:space="preserve">
     <value>The email address is not valid.</value>
   </data>
@@ -306,6 +474,9 @@
   </data>
   <data name="Validation_Phone" xml:space="preserve">
     <value>The phone number is not valid.</value>
+  </data>
+  <data name="Validation_Range" xml:space="preserve">
+    <value>Must be between {1} and {2}.</value>
   </data>
   <data name="Validation_Required" xml:space="preserve">
     <value>This field is required.</value>

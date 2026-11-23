@@ -1,59 +1,37 @@
-using System.ComponentModel.DataAnnotations;
-using Microsoft.Extensions.Options;
+using CarRental.Core.Customers;
 
 namespace CarRental.Core.Settings;
 
 /// <summary>
-/// Client settings needed before the settings screen exists. Session 1 reads them from configuration
-/// (section <c>App</c>); Session 2 switches the implementation to <c>RentalSettings</c> (D22) without
-/// changing callers. Reads are synchronous: the Session 2 implementation keeps a cached copy.
+/// Settings read on every request (time zone, language, company name). Backed by a cached copy of
+/// <see cref="RentalSettings"/>, loaded at startup and refreshed when the settings are saved, so reads
+/// are synchronous and cheap. Business operations that must snapshot values (pricing, D11) read
+/// <see cref="RentalSettings"/> from their own context instead.
+/// Single-instance deployment (D19): the cache is per process.
 /// </summary>
 public interface IRuntimeSettings
 {
-    /// <summary>Company time zone, IANA or Windows id (D52). Default <c>Africa/Cairo</c>.</summary>
+    /// <summary>Company time zone (D52). Validated at startup and on save.</summary>
     string TimeZoneId { get; }
 
     /// <summary>Show the ar/en switcher (D21).</summary>
     bool LanguageSwitcherVisible { get; }
+
+    /// <summary>"ar" or "en"; used without a culture cookie and always when the switcher is hidden (D21).</summary>
+    string DefaultLanguage { get; }
+
+    /// <summary>Company name in the given language, falling back to the other language; null when unset.</summary>
+    string? CompanyName(string language);
 }
 
-public sealed class AppOptions
+/// <summary>Immutable copy of the values <see cref="IRuntimeSettings"/> serves.</summary>
+public sealed record RuntimeSettingsSnapshot(
+    string TimeZoneId,
+    bool LanguageSwitcherVisible,
+    string DefaultLanguage,
+    string? CompanyNameAr,
+    string? CompanyNameEn)
 {
-    public const string SectionName = "App";
-
-    [Required]
-    public string TimeZoneId { get; set; } = "Africa/Cairo";
-
-    public bool LanguageSwitcherVisible { get; set; } = true;
-}
-
-/// <summary>Startup validation of the time zone id (D52): the app refuses to start with an unknown zone.</summary>
-public sealed class AppOptionsValidator : IValidateOptions<AppOptions>
-{
-    public ValidateOptionsResult Validate(string? name, AppOptions options)
-    {
-        if (string.IsNullOrWhiteSpace(options.TimeZoneId))
-        {
-            return ValidateOptionsResult.Fail("App:TimeZoneId is required.");
-        }
-
-        return TimeZoneInfo.TryFindSystemTimeZoneById(options.TimeZoneId, out _)
-            ? ValidateOptionsResult.Success
-            : ValidateOptionsResult.Fail(
-                $"App:TimeZoneId '{options.TimeZoneId}' is not a known time zone on this server (check ICU / tzdata).");
-    }
-}
-
-internal sealed class ConfigurationRuntimeSettings : IRuntimeSettings
-{
-    private readonly IOptionsMonitor<AppOptions> _options;
-
-    public ConfigurationRuntimeSettings(IOptionsMonitor<AppOptions> options)
-    {
-        _options = options;
-    }
-
-    public string TimeZoneId => _options.CurrentValue.TimeZoneId;
-
-    public bool LanguageSwitcherVisible => _options.CurrentValue.LanguageSwitcherVisible;
+    public static RuntimeSettingsSnapshot From(RentalSettings s) =>
+        new(s.TimeZoneId, s.LanguageSwitcherVisible, Languages.OrDefault(s.DefaultLanguage), s.CompanyNameAr, s.CompanyNameEn);
 }

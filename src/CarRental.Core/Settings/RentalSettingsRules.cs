@@ -1,0 +1,67 @@
+using System.ComponentModel.DataAnnotations;
+using CarRental.Core.Common;
+using CarRental.Core.Customers;
+
+namespace CarRental.Core.Settings;
+
+public static class SettingsErrors
+{
+    public const string AutoOnPaymentNeedsBeforeConfirmation = "Settings.AutoOnPaymentNeedsBeforeConfirmation";
+    public const string AdvancePercentRequired = "Settings.AdvancePercentRequired";
+    public const string PercentFeeOver100 = "Settings.PercentFeeOver100";
+    public const string UnknownTimeZone = "Settings.UnknownTimeZone";
+    public const string InvalidLanguage = "Settings.InvalidLanguage";
+    public const string InvalidOpsEmail = "Settings.InvalidOpsEmail";
+}
+
+/// <summary>Business rules for settings combinations (D22, D23, D24; Instructions §6). Pure: no database.</summary>
+public static class RentalSettingsRules
+{
+    public static IReadOnlyList<Error> Validate(RentalSettingsDto dto)
+    {
+        var errors = new List<Error>();
+
+        // D23: automatic confirmation needs the payment before confirmation.
+        if (dto.ConfirmationMode == ConfirmationMode.AutoOnPayment && dto.OnlinePaymentTiming != OnlinePaymentTiming.BeforeConfirmation)
+        {
+            errors.Add(new Error(SettingsErrors.AutoOnPaymentNeedsBeforeConfirmation, nameof(dto.ConfirmationMode)));
+        }
+
+        if (dto.OnlinePaymentAmount == OnlinePaymentAmount.Advance && dto.AdvancePercent is < 1 or > 100)
+        {
+            errors.Add(new Error(SettingsErrors.AdvancePercentRequired, nameof(dto.AdvancePercent)));
+        }
+
+        if (dto.CancellationFeeMode == CancellationFeeMode.Percent && dto.CancellationFeeValue > 100)
+        {
+            errors.Add(new Error(SettingsErrors.PercentFeeOver100, nameof(dto.CancellationFeeValue)));
+        }
+
+        if (!IsKnownTimeZone(dto.TimeZoneId))
+        {
+            errors.Add(new Error(SettingsErrors.UnknownTimeZone, nameof(dto.TimeZoneId)));
+        }
+
+        if (dto.DefaultLanguage is not (Languages.Arabic or Languages.English))
+        {
+            errors.Add(new Error(SettingsErrors.InvalidLanguage, nameof(dto.DefaultLanguage)));
+        }
+
+        var emailCheck = new EmailAddressAttribute();
+        if (SplitEmails(dto.OpsEmails).Any(e => !emailCheck.IsValid(e)))
+        {
+            errors.Add(new Error(SettingsErrors.InvalidOpsEmail, nameof(dto.OpsEmails)));
+        }
+
+        return errors;
+    }
+
+    public static bool IsKnownTimeZone(string? id) =>
+        !string.IsNullOrWhiteSpace(id) && TimeZoneInfo.TryFindSystemTimeZoneById(id, out _);
+
+    public static IReadOnlyList<string> SplitEmails(string? value) =>
+        (value ?? string.Empty)
+            .Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+}

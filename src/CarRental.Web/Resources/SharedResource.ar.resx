@@ -121,8 +121,14 @@
   <data name="Common_Loading" xml:space="preserve">
     <value>جارٍ التحميل…</value>
   </data>
+  <data name="Common_Reload" xml:space="preserve">
+    <value>إعادة التحميل</value>
+  </data>
   <data name="Common_Save" xml:space="preserve">
     <value>حفظ</value>
+  </data>
+  <data name="Common_Saved" xml:space="preserve">
+    <value>تم الحفظ.</value>
   </data>
   <data name="Error_Message" xml:space="preserve">
     <value>حدث خطأ أثناء معالجة طلبك. حاول مرة أخرى لاحقاً.</value>
@@ -190,6 +196,24 @@
   <data name="Error.Identity.PasswordTooShort" xml:space="preserve">
     <value>كلمة المرور قصيرة جداً.</value>
   </data>
+  <data name="Error.Settings.AdvancePercentRequired" xml:space="preserve">
+    <value>أدخل نسبة مقدم بين 1 و100.</value>
+  </data>
+  <data name="Error.Settings.AutoOnPaymentNeedsBeforeConfirmation" xml:space="preserve">
+    <value>التأكيد التلقائي يتطلب أن يكون الدفع الإلكتروني قبل التأكيد.</value>
+  </data>
+  <data name="Error.Settings.InvalidLanguage" xml:space="preserve">
+    <value>اللغة يجب أن تكون العربية أو الإنجليزية.</value>
+  </data>
+  <data name="Error.Settings.InvalidOpsEmail" xml:space="preserve">
+    <value>أحد عناوين بريد العمليات غير صحيح.</value>
+  </data>
+  <data name="Error.Settings.PercentFeeOver100" xml:space="preserve">
+    <value>نسبة رسوم الإلغاء لا تتجاوز 100%.</value>
+  </data>
+  <data name="Error.Settings.UnknownTimeZone" xml:space="preserve">
+    <value>المنطقة الزمنية غير معروفة على الخادم.</value>
+  </data>
   <data name="Error.Time.InvalidLocalTime" xml:space="preserve">
     <value>هذا الوقت غير موجود بسبب التوقيت الصيفي. اختر وقتاً آخر.</value>
   </data>
@@ -250,6 +274,9 @@
   <data name="Nav_PublicSite" xml:space="preserve">
     <value>الموقع العام</value>
   </data>
+  <data name="Nav_Settings" xml:space="preserve">
+    <value>الإعدادات</value>
+  </data>
   <data name="NotFound_Message" xml:space="preserve">
     <value>عذراً، المحتوى الذي تبحث عنه غير موجود.</value>
   </data>
@@ -292,6 +319,147 @@
   <data name="Role_Reception" xml:space="preserve">
     <value>الاستقبال</value>
   </data>
+  <data name="Settings_AdvancePercent" xml:space="preserve">
+    <value>نسبة المقدم %</value>
+  </data>
+  <data name="Settings_Amount_Advance" xml:space="preserve">
+    <value>مقدم (نسبة)</value>
+  </data>
+  <data name="Settings_Amount_Total" xml:space="preserve">
+    <value>كامل قيمة الحجز</value>
+  </data>
+  <data name="Settings_CancellationFeeMode" xml:space="preserve">
+    <value>نوع رسوم الإلغاء</value>
+  </data>
+  <data name="Settings_CancellationFeeTaxable" xml:space="preserve">
+    <value>تخضع رسوم الإلغاء للضريبة</value>
+  </data>
+  <data name="Settings_CancellationFeeValue" xml:space="preserve">
+    <value>قيمة رسوم الإلغاء</value>
+  </data>
+  <data name="Settings_CompanyAddress" xml:space="preserve">
+    <value>العنوان</value>
+  </data>
+  <data name="Settings_CompanyNameAr" xml:space="preserve">
+    <value>اسم الشركة (عربي)</value>
+  </data>
+  <data name="Settings_CompanyNameEn" xml:space="preserve">
+    <value>اسم الشركة (إنجليزي)</value>
+  </data>
+  <data name="Settings_Confirmation_AutoOnPayment" xml:space="preserve">
+    <value>تلقائياً عند الدفع</value>
+  </data>
+  <data name="Settings_Confirmation_Manual" xml:space="preserve">
+    <value>يدوياً بواسطة الموظفين</value>
+  </data>
+  <data name="Settings_ConfirmationMode" xml:space="preserve">
+    <value>تأكيد الحجز</value>
+  </data>
+  <data name="Settings_ConfirmedPaymentDueHours" xml:space="preserve">
+    <value>مهلة الدفع بعد التأكيد (ساعات)</value>
+  </data>
+  <data name="Settings_ConfirmedPaymentDueHours_Hint" xml:space="preserve">
+    <value>0 = الدفع الإلكتروني اختياري بلا مهلة.</value>
+  </data>
+  <data name="Settings_DefaultLanguage" xml:space="preserve">
+    <value>اللغة الافتراضية</value>
+  </data>
+  <data name="Settings_DriverDailyFee" xml:space="preserve">
+    <value>أجر السائق اليومي (ج.م)</value>
+  </data>
+  <data name="Settings_DriverEnabled" xml:space="preserve">
+    <value>تفعيل خدمة السائق</value>
+  </data>
+  <data name="Settings_FeeMode_Fixed" xml:space="preserve">
+    <value>مبلغ ثابت</value>
+  </data>
+  <data name="Settings_FeeMode_Percent" xml:space="preserve">
+    <value>نسبة من قيمة الإيجار</value>
+  </data>
+  <data name="Settings_FreeCancellationHours" xml:space="preserve">
+    <value>الإلغاء المجاني قبل الاستلام بـ (ساعات)</value>
+  </data>
+  <data name="Settings_GraceMinutes" xml:space="preserve">
+    <value>فترة السماح (دقائق)</value>
+  </data>
+  <data name="Settings_LanguageSwitcherVisible" xml:space="preserve">
+    <value>إظهار زر تغيير اللغة</value>
+  </data>
+  <data name="Settings_LateFeePerHour" xml:space="preserve">
+    <value>رسوم التأخير لكل ساعة (ج.م)</value>
+  </data>
+  <data name="Settings_MinLeadTimeMinutes" xml:space="preserve">
+    <value>أقل وقت قبل الاستلام للحجز الإلكتروني (دقائق)</value>
+  </data>
+  <data name="Settings_MinRentalHours" xml:space="preserve">
+    <value>أقل مدة إيجار (ساعات)</value>
+  </data>
+  <data name="Settings_MinRenterAge" xml:space="preserve">
+    <value>أقل عمر للمستأجر</value>
+  </data>
+  <data name="Settings_OnlinePayment_Note" xml:space="preserve">
+    <value>هذه الإعدادات تُحفظ الآن وتعمل عند إضافة الدفع الإلكتروني (الجلسة 7).</value>
+  </data>
+  <data name="Settings_OnlinePaymentAmount" xml:space="preserve">
+    <value>المبلغ المدفوع إلكترونياً</value>
+  </data>
+  <data name="Settings_OnlinePaymentTiming" xml:space="preserve">
+    <value>توقيت الدفع الإلكتروني</value>
+  </data>
+  <data name="Settings_OpsEmails" xml:space="preserve">
+    <value>بريد فريق العمليات للتنبيهات</value>
+  </data>
+  <data name="Settings_OpsEmails_Hint" xml:space="preserve">
+    <value>افصل بين العناوين بفاصلة.</value>
+  </data>
+  <data name="Settings_PendingExpiryMinutes" xml:space="preserve">
+    <value>مهلة الدفع قبل إلغاء الحجز المعلق (دقائق)</value>
+  </data>
+  <data name="Settings_Section_Booking" xml:space="preserve">
+    <value>الحجز والإرجاع</value>
+  </data>
+  <data name="Settings_Section_Cancellation" xml:space="preserve">
+    <value>الإلغاء</value>
+  </data>
+  <data name="Settings_Section_Company" xml:space="preserve">
+    <value>بيانات الشركة</value>
+  </data>
+  <data name="Settings_Section_OnlinePayment" xml:space="preserve">
+    <value>الدفع الإلكتروني والتأكيد</value>
+  </data>
+  <data name="Settings_Section_Pricing" xml:space="preserve">
+    <value>الضريبة والسائق</value>
+  </data>
+  <data name="Settings_Section_Regional" xml:space="preserve">
+    <value>المنطقة واللغة</value>
+  </data>
+  <data name="Settings_TaxPercent" xml:space="preserve">
+    <value>نسبة الضريبة %</value>
+  </data>
+  <data name="Settings_TaxRegistrationNumber" xml:space="preserve">
+    <value>رقم التسجيل الضريبي</value>
+  </data>
+  <data name="Settings_TimeZone" xml:space="preserve">
+    <value>المنطقة الزمنية</value>
+  </data>
+  <data name="Settings_TimeZone_Warning" xml:space="preserve">
+    <value>لا تغيّر المنطقة الزمنية بعد وجود حجوزات: أوقات الاستلام والإرجاع وعدد الأيام تُحسب بها. سيُمنع التغيير تلقائياً عند إضافة الحجوزات.</value>
+  </data>
+  <data name="Settings_Timing_AfterConfirmation" xml:space="preserve">
+    <value>بعد التأكيد</value>
+  </data>
+  <data name="Settings_Timing_BeforeConfirmation" xml:space="preserve">
+    <value>قبل التأكيد</value>
+  </data>
+  <data name="Settings_Timing_None" xml:space="preserve">
+    <value>لا يوجد دفع إلكتروني</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>الإعدادات</value>
+  </data>
+  <data name="Settings_TurnaroundMinutes" xml:space="preserve">
+    <value>وقت التجهيز بين الحجوزات (دقائق)</value>
+  </data>
   <data name="Validation_Email" xml:space="preserve">
     <value>البريد الإلكتروني غير صحيح.</value>
   </data>
@@ -306,6 +474,9 @@
   </data>
   <data name="Validation_Phone" xml:space="preserve">
     <value>رقم الهاتف غير صحيح.</value>
+  </data>
+  <data name="Validation_Range" xml:space="preserve">
+    <value>يجب أن تكون القيمة بين {1} و{2}.</value>
   </data>
   <data name="Validation_Required" xml:space="preserve">
     <value>هذا الحقل مطلوب.</value>

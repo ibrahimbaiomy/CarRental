@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using CarRental.Core.Common;
 using CarRental.Core.Customers;
 using CarRental.Core.Notifications;
+using CarRental.Core.Settings;
 using CarRental.Core.Users;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -35,6 +36,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<Notification> Notifications => Set<Notification>();
 
     public DbSet<NotificationTemplate> NotificationTemplates => Set<NotificationTemplate>();
+
+    public DbSet<RentalSettings> RentalSettings => Set<RentalSettings>();
+
+    public DbSet<AppSetting> AppSettings => Set<AppSetting>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

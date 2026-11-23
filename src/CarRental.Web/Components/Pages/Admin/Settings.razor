@@ -1,0 +1,248 @@
+@page "/admin/settings"
+@attribute [Authorize(Roles = AppRoles.Admin)]
+@using CarRental.Core.Common
+@using CarRental.Core.Settings
+@inject SettingsService SettingsService
+@inject NavigationManager Navigation
+
+<PageTitle>@L["Settings_Title"]</PageTitle>
+
+<h1 class="h3 mb-3">@L["Settings_Title"]</h1>
+
+@if (_model is null)
+{
+    <ResultErrors Errors="_loadErrors" />
+    @if (_loadErrors is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+}
+else
+{
+    <EditForm Model="_model" OnValidSubmit="SaveAsync" FormName="settings">
+        <DataAnnotationsValidator />
+        <ResultErrors Errors="_errors" />
+        @if (_saved)
+        {
+            <div class="alert alert-success" role="status">@L["Common_Saved"]</div>
+        }
+
+        <section class="card mb-3">
+            <div class="card-header fw-semibold">@L["Settings_Section_Company"]</div>
+            <div class="card-body row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="nameAr">@L["Settings_CompanyNameAr"]</label>
+                    <InputText id="nameAr" class="form-control" dir="rtl" @bind-Value="_model.CompanyNameAr" />
+                    <ValidationMessage For="() => _model.CompanyNameAr" class="text-danger" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="nameEn">@L["Settings_CompanyNameEn"]</label>
+                    <InputText id="nameEn" class="form-control" dir="ltr" @bind-Value="_model.CompanyNameEn" />
+                    <ValidationMessage For="() => _model.CompanyNameEn" class="text-danger" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="phone">@L["Field_Phone"]</label>
+                    <InputText id="phone" type="tel" class="form-control" dir="ltr" @bind-Value="_model.CompanyPhone" />
+                    <ValidationMessage For="() => _model.CompanyPhone" class="text-danger" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="email">@L["Field_Email"]</label>
+                    <InputText id="email" type="email" class="form-control" dir="ltr" @bind-Value="_model.CompanyEmail" />
+                    <ValidationMessage For="() => _model.CompanyEmail" class="text-danger" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="trn">@L["Settings_TaxRegistrationNumber"]</label>
+                    <InputText id="trn" class="form-control" dir="ltr" @bind-Value="_model.TaxRegistrationNumber" />
+                    <ValidationMessage For="() => _model.TaxRegistrationNumber" class="text-danger" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="address">@L["Settings_CompanyAddress"]</label>
+                    <InputText id="address" class="form-control" @bind-Value="_model.CompanyAddress" />
+                    <ValidationMessage For="() => _model.CompanyAddress" class="text-danger" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="ops">@L["Settings_OpsEmails"]</label>
+                    <InputText id="ops" class="form-control" dir="ltr" @bind-Value="_model.OpsEmails" />
+                    <div class="form-text">@L["Settings_OpsEmails_Hint"]</div>
+                    <ValidationMessage For="() => _model.OpsEmails" class="text-danger" />
+                </div>
+            </div>
+        </section>
+
+        <section class="card mb-3">
+            <div class="card-header fw-semibold">@L["Settings_Section_Regional"]</div>
+            <div class="card-body row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="tz">@L["Settings_TimeZone"]</label>
+                    <InputSelect id="tz" class="form-select" dir="ltr" @bind-Value="_model.TimeZoneId">
+                        @if (!TimeZoneChoices.All.Any(z => z.Id == _model.TimeZoneId))
+                        {
+                            <option value="@_model.TimeZoneId">@_model.TimeZoneId</option>
+                        }
+                        @foreach (var zone in TimeZoneChoices.All)
+                        {
+                            <option value="@zone.Id">@zone.Label</option>
+                        }
+                    </InputSelect>
+                    <div class="form-text text-warning-emphasis">@L["Settings_TimeZone_Warning"]</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="lang">@L["Settings_DefaultLanguage"]</label>
+                    <InputSelect id="lang" class="form-select" @bind-Value="_model.DefaultLanguage">
+                        <option value="ar">@L["Language_Arabic"]</option>
+                        <option value="en">@L["Language_English"]</option>
+                    </InputSelect>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <div class="form-check">
+                        <InputCheckbox id="switcher" class="form-check-input" @bind-Value="_model.LanguageSwitcherVisible" />
+                        <label class="form-check-label" for="switcher">@L["Settings_LanguageSwitcherVisible"]</label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card mb-3">
+            <div class="card-header fw-semibold">@L["Settings_Section_Booking"]</div>
+            <div class="card-body row g-3">
+                <NumberField Label="@L["Settings_MinRentalHours"]" @bind-Value="_model.MinRentalHours" For="() => _model.MinRentalHours" />
+                <NumberField Label="@L["Settings_GraceMinutes"]" @bind-Value="_model.GraceMinutes" For="() => _model.GraceMinutes" />
+                <NumberField Label="@L["Settings_TurnaroundMinutes"]" @bind-Value="_model.TurnaroundMinutes" For="() => _model.TurnaroundMinutes" />
+                <NumberField Label="@L["Settings_MinLeadTimeMinutes"]" @bind-Value="_model.MinLeadTimeMinutes" For="() => _model.MinLeadTimeMinutes" />
+                <NumberField Label="@L["Settings_MinRenterAge"]" @bind-Value="_model.MinRenterAge" For="() => _model.MinRenterAge" />
+                <NumberField Label="@L["Settings_LateFeePerHour"]" @bind-Value="_model.LateFeePerHour" For="() => _model.LateFeePerHour" />
+            </div>
+        </section>
+
+        <section class="card mb-3">
+            <div class="card-header fw-semibold">@L["Settings_Section_Pricing"]</div>
+            <div class="card-body row g-3">
+                <NumberField Label="@L["Settings_TaxPercent"]" @bind-Value="_model.TaxPercent" For="() => _model.TaxPercent" />
+                <div class="col-sm-6 col-lg-4 d-flex align-items-end">
+                    <div class="form-check">
+                        <InputCheckbox id="driver" class="form-check-input" @bind-Value="_model.DriverEnabled" />
+                        <label class="form-check-label" for="driver">@L["Settings_DriverEnabled"]</label>
+                    </div>
+                </div>
+                <NumberField Label="@L["Settings_DriverDailyFee"]" @bind-Value="_model.DriverDailyFee" For="() => _model.DriverDailyFee" Disabled="!_model.DriverEnabled" />
+            </div>
+        </section>
+
+        <section class="card mb-3">
+            <div class="card-header fw-semibold">@L["Settings_Section_Cancellation"]</div>
+            <div class="card-body row g-3">
+                <NumberField Label="@L["Settings_FreeCancellationHours"]" @bind-Value="_model.FreeCancellationHours" For="() => _model.FreeCancellationHours" />
+                <div class="col-sm-6 col-lg-4">
+                    <label class="form-label" for="feeMode">@L["Settings_CancellationFeeMode"]</label>
+                    <InputSelect id="feeMode" class="form-select" @bind-Value="_model.CancellationFeeMode">
+                        <option value="@CancellationFeeMode.Percent">@L["Settings_FeeMode_Percent"]</option>
+                        <option value="@CancellationFeeMode.Fixed">@L["Settings_FeeMode_Fixed"]</option>
+                    </InputSelect>
+                </div>
+                <NumberField Label="@L["Settings_CancellationFeeValue"]" @bind-Value="_model.CancellationFeeValue" For="() => _model.CancellationFeeValue" />
+                <div class="col-12">
+                    <div class="form-check">
+                        <InputCheckbox id="feeTax" class="form-check-input" @bind-Value="_model.CancellationFeeTaxable" />
+                        <label class="form-check-label" for="feeTax">@L["Settings_CancellationFeeTaxable"]</label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card mb-3">
+            <div class="card-header fw-semibold">@L["Settings_Section_OnlinePayment"]</div>
+            <div class="card-body row g-3">
+                <div class="col-12"><div class="alert alert-info mb-0">@L["Settings_OnlinePayment_Note"]</div></div>
+                <div class="col-sm-6 col-lg-4">
+                    <label class="form-label" for="confirm">@L["Settings_ConfirmationMode"]</label>
+                    <InputSelect id="confirm" class="form-select" @bind-Value="_model.ConfirmationMode">
+                        <option value="@ConfirmationMode.Manual">@L["Settings_Confirmation_Manual"]</option>
+                        <option value="@ConfirmationMode.AutoOnPayment">@L["Settings_Confirmation_AutoOnPayment"]</option>
+                    </InputSelect>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <label class="form-label" for="timing">@L["Settings_OnlinePaymentTiming"]</label>
+                    <InputSelect id="timing" class="form-select" @bind-Value="_model.OnlinePaymentTiming">
+                        <option value="@OnlinePaymentTiming.None">@L["Settings_Timing_None"]</option>
+                        <option value="@OnlinePaymentTiming.BeforeConfirmation">@L["Settings_Timing_BeforeConfirmation"]</option>
+                        <option value="@OnlinePaymentTiming.AfterConfirmation">@L["Settings_Timing_AfterConfirmation"]</option>
+                    </InputSelect>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <label class="form-label" for="amount">@L["Settings_OnlinePaymentAmount"]</label>
+                    <InputSelect id="amount" class="form-select" @bind-Value="_model.OnlinePaymentAmount">
+                        <option value="@OnlinePaymentAmount.Total">@L["Settings_Amount_Total"]</option>
+                        <option value="@OnlinePaymentAmount.Advance">@L["Settings_Amount_Advance"]</option>
+                    </InputSelect>
+                </div>
+                <NumberField Label="@L["Settings_AdvancePercent"]" @bind-Value="_model.AdvancePercent" For="() => _model.AdvancePercent"
+                             Disabled="_model.OnlinePaymentAmount != OnlinePaymentAmount.Advance" />
+                <NumberField Label="@L["Settings_PendingExpiryMinutes"]" @bind-Value="_model.PendingExpiryMinutes" For="() => _model.PendingExpiryMinutes"
+                             Disabled="_model.OnlinePaymentTiming != OnlinePaymentTiming.BeforeConfirmation" />
+                <NumberField Label="@L["Settings_ConfirmedPaymentDueHours"]" @bind-Value="_model.ConfirmedPaymentDueHours" For="() => _model.ConfirmedPaymentDueHours"
+                             Disabled="_model.OnlinePaymentTiming != OnlinePaymentTiming.AfterConfirmation" Hint="@L["Settings_ConfirmedPaymentDueHours_Hint"]" />
+            </div>
+        </section>
+
+        <div class="d-flex gap-2 sticky-bottom bg-body py-2">
+            <button type="submit" class="btn btn-primary" disabled="@_saving">@L["Common_Save"]</button>
+            <button type="button" class="btn btn-outline-secondary" @onclick="LoadAsync" disabled="@_saving">@L["Common_Reload"]</button>
+        </div>
+    </EditForm>
+}
+
+@code {
+    private RentalSettingsDto? _model;
+    private IReadOnlyList<Error>? _loadErrors;
+    private IReadOnlyList<Error>? _errors;
+    private bool _saving;
+    private bool _saved;
+
+    [SupplyParameterFromQuery(Name = "saved")]
+    private int? SavedFlag { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+        _saved = SavedFlag == 1;
+    }
+
+    private async Task LoadAsync()
+    {
+        _errors = null;
+        _saved = false;
+        var result = await SettingsService.GetAsync();
+        if (result.IsSuccess)
+        {
+            _model = result.Value;
+        }
+        else
+        {
+            _loadErrors = result.Errors;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        _saved = false;
+        try
+        {
+            var result = await SettingsService.SaveAsync(_model!);
+            if (result.IsSuccess)
+            {
+                // Full reload so the layout picks up the new company name, language and switcher (D21, D22).
+                Navigation.NavigateTo("admin/settings?saved=1", forceLoad: true);
+                return;
+            }
+            else
+            {
+                _errors = result.Errors;
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

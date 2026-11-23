@@ -120,11 +120,10 @@ public class ClockTests
     [InlineData("Egypt Standard Time", true)]
     [InlineData("Mars/Olympus_Mons", false)]
     [InlineData("", false)]
-    public void Options_validator_accepts_only_known_time_zones(string zoneId, bool valid)
+    public void Only_known_time_zones_are_accepted(string zoneId, bool valid)
     {
-        var result = new AppOptionsValidator().Validate(null, new AppOptions { TimeZoneId = zoneId });
+        Assert.Equal(valid, RentalSettingsRules.IsKnownTimeZone(zoneId));
 
-        Assert.Equal(valid, result.Succeeded);
     }
 
     private static Clock CreateClock(string zoneId, DateTimeOffset? now = null)
@@ -143,5 +142,9 @@ public class ClockTests
         public string TimeZoneId { get; }
 
         public bool LanguageSwitcherVisible => true;
+
+        public string DefaultLanguage => "ar";
+
+        public string? CompanyName(string language) => null;
     }
 }

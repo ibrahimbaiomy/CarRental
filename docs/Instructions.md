@@ -46,8 +46,9 @@ All entities, including child tables, inherit the base entity (D9) and are soft 
 
 **Fleet**
 - `CarCategory`: `NameAr`, `NameEn`, `DepositAmount` (fixed security deposit, may be 0; D40)
-- `Car`: `PlateNumber` (unique, filtered), `Make`, `Model`, `Year`, `Color`, `CategoryId`, `DailyPrice`, `Mileage`, `Status` (Available, Booked, Rented, Maintenance, OutOfService), `IsActive`
-- `CarImage`: `CarId`, `Path`, `IsPrimary`, `SortOrder` (public gallery with a real FK; every other file is an `Attachment`, D12)
+- `Car`: `PlateNumber`, `NormalizedPlate` (trimmed, spaces removed, upper-invariant; unique, filtered on `IsDeleted = 0`, D32), `Make`, `Model`, `Year` (1990 to next year), `Color`, `CategoryId`, `DailyPrice` (> 0), `Mileage` (≥ 0), `Status` (Available, Booked, Rented, Maintenance, OutOfService; staff set only Available/OutOfService, D32), `IsActive` (false = retired, hidden everywhere)
+- `CarImage`: `CarId`, `Path` (webp, max 1600 px), `ThumbnailPath` (webp, 400 px), `IsPrimary`, `SortOrder` (public gallery with a real FK; every other file is an `Attachment`, D12, D17)
+- A category with non-deleted cars cannot be deleted.
 
 **Customers**
 - `Customer`: `FullName`, `Phone` (required for every customer), `Email` (optional), `NormalizedEmail` (trimmed, upper-invariant; unique when present, filtered on `IsDeleted = 0`, D49), `NationalId`, `LicenseNumber`, `LicenseExpiry`, `DateOfBirth`, `PreferredLanguage` (ar/en), `IsBlacklisted`, `Notes`, `ApplicationUserId` (nullable)
@@ -139,23 +140,34 @@ Adjust the matrix if the client asks; keep it as the single source of truth and 
 
 ## 6. Settings (`RentalSettings`) (D22–D27)
 
-- Online advance: `AdvancePercent` (used when `OnlinePaymentAmount = Advance`, D23). The deposit amount is per `CarCategory` (D40).
-- Rental days and late return: `GraceMinutes` (single setting, D25), `LateFeePerHour`
-- Booking limits: `TurnaroundMinutes` (D41), `MinRentalHours`, `MinLeadTimeMinutes` (D42), `PendingExpiryMinutes` (D44)
-- Payment deadline: `ConfirmedPaymentDueHours` (0 = optional, no deadline; default 24; D51)
-- `TimeZoneId` (default `Africa/Cairo`; D52)
-- Cancellation: `FreeCancellationHours`, `CancellationFeeMode` (Fixed | Percent), `CancellationFeeValue`, `CancellationFeeTaxable` (default true)
-- Tax: `TaxPercent`
-- Driver: `DriverEnabled`, `DriverDailyFee`
-- `ConfirmationMode`: Manual | AutoOnPayment
-- `OnlinePaymentTiming`: None | BeforeConfirmation | AfterConfirmation
-- `OnlinePaymentAmount`: Advance | Total (D23)
-- `MinRenterAge`
-- `LanguageSwitcherVisible`, `DefaultLanguage`
-- Ops notification recipients (emails / phones) in `AppSetting`
-- Company name, logo, contact details (invoice header)
+Single row, created by the migration with the defaults below. The deposit amount is per `CarCategory` (D40). Business values (tax, fees) default to 0 and are set per client.
 
-Validate combinations (D23) in the settings service and the screen.
+| Setting | Default | Validation |
+|---|---|---|
+| `GraceMinutes` (D25) | 60 | 0 – 1439 |
+| `LateFeePerHour` | 0 | ≥ 0 |
+| `TurnaroundMinutes` (D41) | 60 | ≥ 0 |
+| `MinRentalHours` (D42) | 24 | ≥ 1 |
+| `MinLeadTimeMinutes` (D42) | 120 | ≥ 0 |
+| `PendingExpiryMinutes` (D44) | 30 | 5 – 1440 |
+| `ConfirmedPaymentDueHours` (D51) | 24 | ≥ 0 (0 = no deadline); only used with `OnlinePaymentTiming = AfterConfirmation` (the screen disables it otherwise) |
+| `TimeZoneId` (D52) | `Africa/Cairo` | must exist on the server; changeable only while no bookings exist (enforced from Session 4) |
+| `FreeCancellationHours` (D24) | 24 | ≥ 0 |
+| `CancellationFeeMode` (D24) | Percent | Fixed \| Percent |
+| `CancellationFeeValue` (D24) | 0 | ≥ 0; ≤ 100 when Percent |
+| `CancellationFeeTaxable` (D24) | true | |
+| `TaxPercent` (D27) | 0 | 0 – 100 |
+| `DriverEnabled`, `DriverDailyFee` (D26) | false, 0 | fee ≥ 0 |
+| `ConfirmationMode` (D23) | Manual | `AutoOnPayment` requires `OnlinePaymentTiming = BeforeConfirmation` |
+| `OnlinePaymentTiming` (D23) | None | takes effect in Session 7 |
+| `OnlinePaymentAmount` (D23) | Total | Advance \| Total |
+| `AdvancePercent` (D23) | 0 | 1 – 100 when `OnlinePaymentAmount = Advance`, else 0 – 100 |
+| `MinRenterAge` (D16) | 21 | 18 – 99 |
+| `DefaultLanguage` (D21) | ar | ar \| en |
+| `LanguageSwitcherVisible` (D21) | true | |
+| Company: `CompanyNameAr`, `CompanyNameEn`, `CompanyPhone`, `CompanyEmail`, `CompanyAddress`, `TaxRegistrationNumber`, `LogoPath` | empty | email format; logo is a public image (D17) |
+
+Ops notification recipients: `AppSetting` key `Notifications.OpsEmails` (comma-separated, each a valid email). Validation runs in the settings service (`Result` errors) and the screen shows them.
 
 ## 7. Notifications (D33)
 

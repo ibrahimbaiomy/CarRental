@@ -1,5 +1,6 @@
 using CarRental.Core.Common;
 using CarRental.Core.Data;
+using CarRental.Core.Settings;
 using CarRental.Core.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -60,8 +61,13 @@ public sealed class CoreServicesFixture : IAsyncLifetime
 
         _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 
-        await using var db = await CreateDbContextAsync();
-        await db.Database.MigrateAsync();
+        await using (var db = await CreateDbContextAsync())
+        {
+            await db.Database.MigrateAsync();
+        }
+
+        // Same as web startup: runtime settings come from the RentalSettings row.
+        await Services.GetRequiredService<CachedRuntimeSettings>().ReloadAsync();
     }
 
     public async Task DisposeAsync()

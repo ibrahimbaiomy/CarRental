@@ -1,0 +1,5 @@
+@using CarRental.Core.Settings
+@inject IRuntimeSettings Settings
+
+@* Company name from settings in the current language (D22), else the resource App_Name. *@
+@(Settings.CompanyName(AppCultures.CurrentLanguage) ?? L["App_Name"])

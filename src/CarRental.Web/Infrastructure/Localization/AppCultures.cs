@@ -3,6 +3,7 @@ using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using Microsoft.Extensions.WebEncoders;
 using CarRental.Core.Common.Validation;
+using CarRental.Core.Settings;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Localization;
 
@@ -41,11 +42,32 @@ public static class AppCultures
                 .AddSupportedCultures(Supported)
                 .AddSupportedUICultures(Supported);
 
-            // Cookie only: Arabic stays the default unless the user picks English (no Accept-Language).
-            options.RequestCultureProviders = [new CookieRequestCultureProvider()];
+            // D21: the cookie when the switcher is visible, otherwise (and without a cookie) DefaultLanguage.
+            // Never Accept-Language.
+            options.RequestCultureProviders = [new CustomRequestCultureProvider(ResolveCultureAsync)];
         });
 
         return services;
+    }
+
+    public static string CultureFor(string language) => language == "en" ? English : Arabic;
+
+    private static Task<ProviderCultureResult?> ResolveCultureAsync(HttpContext context)
+    {
+        var settings = context.RequestServices.GetRequiredService<IRuntimeSettings>();
+
+        if (settings.LanguageSwitcherVisible)
+        {
+            var cookie = context.Request.Cookies[CookieRequestCultureProvider.DefaultCookieName];
+            var fromCookie = cookie is null ? null : CookieRequestCultureProvider.ParseCookieValue(cookie);
+            var culture = fromCookie?.UICultures.FirstOrDefault().Value;
+            if (IsSupported(culture))
+            {
+                return Task.FromResult<ProviderCultureResult?>(new ProviderCultureResult(culture!));
+            }
+        }
+
+        return Task.FromResult<ProviderCultureResult?>(new ProviderCultureResult(CultureFor(settings.DefaultLanguage)));
     }
 
     public static WebApplication UseAppLocalization(this WebApplication app)
@@ -60,11 +82,17 @@ public static class AppCultures
         });
 
         // Language switch: remembers the choice in the culture cookie, then goes back to a local page.
-        app.MapGet("/culture/set", (string culture, string? redirectUri, HttpContext context) =>
+        app.MapGet("/culture/set", (string culture, string? redirectUri, HttpContext context, IRuntimeSettings settings) =>
         {
             if (!IsSupported(culture))
             {
                 return Results.BadRequest();
+            }
+
+            // Arabic-only (or English-only) clients: switching is off, the cookie would be ignored anyway.
+            if (!settings.LanguageSwitcherVisible)
+            {
+                return Results.LocalRedirect(ToLocalPath(redirectUri));
             }
 
             context.Response.Cookies.Append(

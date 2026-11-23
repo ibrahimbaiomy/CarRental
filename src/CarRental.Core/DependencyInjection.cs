@@ -6,7 +6,6 @@ using CarRental.Core.Customers;
 using CarRental.Core.Notifications;
 using CarRental.Core.Settings;
 using CarRental.Core.Users;
-using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,7 +27,7 @@ public static class DependencyInjection
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.TryAddSingleton(TimeProvider.System);
-        AddSettingsAndClock(services, configuration);
+        AddSettingsAndClock(services);
 
         AddData(services, configuration);
         services.AddCoreIdentity();
@@ -45,14 +44,13 @@ public static class DependencyInjection
         return services;
     }
 
-    private static void AddSettingsAndClock(IServiceCollection services, IConfiguration configuration)
+    private static void AddSettingsAndClock(IServiceCollection services)
     {
-        services.AddOptions<AppOptions>()
-            .Bind(configuration.GetSection(AppOptions.SectionName))
-            .ValidateOnStart();
-        services.AddSingleton<IValidateOptions<AppOptions>, AppOptionsValidator>();
-        services.AddSingleton<IRuntimeSettings, ConfigurationRuntimeSettings>();
+        // Cached RentalSettings; the host calls ReloadAsync at startup (fails on an unknown time zone, D52).
+        services.AddSingleton<CachedRuntimeSettings>();
+        services.AddSingleton<IRuntimeSettings>(sp => sp.GetRequiredService<CachedRuntimeSettings>());
         services.AddSingleton<IClock, Clock>();
+        services.AddScoped<SettingsService>();
     }
 
     private static void AddData(IServiceCollection services, IConfiguration configuration)

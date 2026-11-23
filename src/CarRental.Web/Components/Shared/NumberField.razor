@@ -1,0 +1,39 @@
+@using System.Linq.Expressions
+@typeparam TValue
+
+@* Labelled number input with validation, laid out for the admin forms' grid. *@
+<div class="@CssClass">
+    <label class="form-label" for="@_id">@Label</label>
+    <InputNumber id="@_id" class="form-control" dir="ltr" TValue="TValue" Value="Value" ValueChanged="ValueChanged"
+                 ValueExpression="For" disabled="@Disabled" />
+    @if (!string.IsNullOrEmpty(Hint))
+    {
+        <div class="form-text">@Hint</div>
+    }
+    <ValidationMessage For="For" class="text-danger" />
+</div>
+
+@code {
+    private readonly string _id = $"num-{Guid.NewGuid():N}";
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter]
+    public TValue Value { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<TValue> ValueChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public Expression<Func<TValue>> For { get; set; } = default!;
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public string? Hint { get; set; }
+
+    [Parameter]
+    public string CssClass { get; set; } = "col-sm-6 col-lg-4";
+}
