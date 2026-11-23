@@ -61,7 +61,7 @@ else
         <table class="table table-hover align-middle">
             <thead>
                 <tr>
-                    <th style="width:72px"></th>
+                    <th class="d-none d-sm-table-cell" style="width:72px"></th>
                     <th>@L["Fleet_Plate"]</th>
                     <th>@L["Fleet_Car"]</th>
                     <th class="d-none d-md-table-cell">@L["Fleet_Category"]</th>
@@ -74,7 +74,7 @@ else
                 @foreach (var car in _page.Items)
                 {
                     <tr class="@(car.IsActive ? null : "text-body-secondary")">
-                        <td>
+                        <td class="d-none d-sm-table-cell">
                             @if (car.ThumbnailPath is not null)
                             {
                                 <img src="@MediaUrl.For(car.ThumbnailPath)" alt="" class="rounded" width="64" height="48" style="object-fit:cover" loading="lazy" />

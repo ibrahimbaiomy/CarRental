@@ -43,6 +43,7 @@ public static class DependencyInjection
         services.AddOptions<UploadOptions>();
         services.AddScoped<AttachmentService>();
         services.AddScoped<FleetService>();
+        services.AddScoped<CarCatalogService>();
 
         services.AddSingleton<NotificationOutbox>();
         services.AddScoped<NotificationDispatcher>();

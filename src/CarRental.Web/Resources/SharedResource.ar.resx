@@ -475,6 +475,24 @@
   <data name="Pager_Status" xml:space="preserve">
     <value>صفحة {0} من {1} ({2} عنصر)</value>
   </data>
+  <data name="Public_Cars_Browse" xml:space="preserve">
+    <value>تصفح السيارات</value>
+  </data>
+  <data name="Public_Cars_Deposit" xml:space="preserve">
+    <value>مبلغ تأمين مسترد:</value>
+  </data>
+  <data name="Public_Cars_None" xml:space="preserve">
+    <value>لا توجد سيارات متاحة للعرض حالياً.</value>
+  </data>
+  <data name="Public_Cars_NoPhoto" xml:space="preserve">
+    <value>لا توجد صورة</value>
+  </data>
+  <data name="Public_Cars_PerDay" xml:space="preserve">
+    <value>/ يوم</value>
+  </data>
+  <data name="Public_Cars_Title" xml:space="preserve">
+    <value>سياراتنا</value>
+  </data>
   <data name="Reconnect_Failed" xml:space="preserve">
     <value>تعذرت إعادة الاتصال. أعد المحاولة أو حدّث الصفحة.</value>
   </data>

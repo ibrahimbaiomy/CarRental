@@ -475,6 +475,24 @@
   <data name="Pager_Status" xml:space="preserve">
     <value>Page {0} of {1} ({2} items)</value>
   </data>
+  <data name="Public_Cars_Browse" xml:space="preserve">
+    <value>Browse cars</value>
+  </data>
+  <data name="Public_Cars_Deposit" xml:space="preserve">
+    <value>Refundable deposit:</value>
+  </data>
+  <data name="Public_Cars_None" xml:space="preserve">
+    <value>No cars to show right now.</value>
+  </data>
+  <data name="Public_Cars_NoPhoto" xml:space="preserve">
+    <value>No photo</value>
+  </data>
+  <data name="Public_Cars_PerDay" xml:space="preserve">
+    <value>/ day</value>
+  </data>
+  <data name="Public_Cars_Title" xml:space="preserve">
+    <value>Our cars</value>
+  </data>
   <data name="Reconnect_Failed" xml:space="preserve">
     <value>Failed to rejoin. Retry or reload the page.</value>
   </data>
