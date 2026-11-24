@@ -67,7 +67,7 @@ else
 }
 
 @* Create *@
-<Popup @bind-IsOpen="_creating" Title="@L["Users_New"]" Kind="PopupKind.SidePanel" Size="PopupSize.Small" CloseOnBackdropClick="false">
+<Popup @bind-IsOpen="_creating" Title="@L["Users_New"]" Size="PopupSize.Small" CloseOnBackdropClick="false">
     <ChildContent>
         <EditForm Model="_create" OnValidSubmit="CreateAsync" FormName="create-user" id="create-user-form">
             <DataAnnotationsValidator />
@@ -93,7 +93,7 @@ else
 </Popup>
 
 @* Edit *@
-<Popup @bind-IsOpen="_editing" Title="@L["Users_Edit"]" Kind="PopupKind.SidePanel" Size="PopupSize.Small" CloseOnBackdropClick="false" OnClosed="LoadAsync">
+<Popup @bind-IsOpen="_editing" Title="@L["Users_Edit"]" Size="PopupSize.Small" CloseOnBackdropClick="false" OnClosed="LoadAsync">
     <ChildContent>
         @if (_edit is not null)
         {

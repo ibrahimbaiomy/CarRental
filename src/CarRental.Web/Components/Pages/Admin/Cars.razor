@@ -3,6 +3,7 @@
 @using CarRental.Core.Common
 @using CarRental.Core.Fleet
 @inject FleetService Fleet
+@inject IClock Clock
 
 <PageTitle>@L["Fleet_Cars"]</PageTitle>
 
@@ -91,10 +92,14 @@ else
                                 <span class="badge text-bg-secondary">@L["Fleet_Retired"]</span>
                             }
                         </td>
-                        <td class="text-end">
+                        <td class="text-end text-nowrap">
                             <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => OpenAsync(car.Id)">
                                 @(Fleet.CanManage ? L["Common_Edit"] : L["Common_View"])
                             </button>
+                            @if (Fleet.CanManage)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => AskDelete(car)">@L["Common_Delete"]</button>
+                            }
                         </td>
                     </tr>
                 }
@@ -104,18 +109,28 @@ else
     <Pager Page="_page" OnPageChanged="GoToPageAsync" />
 }
 
-<Popup @bind-IsOpen="_editing" Title="@(_model?.Id > 0 ? L["Fleet_EditCar"] : L["Fleet_NewCar"])" Kind="PopupKind.SidePanel"
+<Popup @bind-IsOpen="_editing" Title="@(_model?.Id > 0 ? L["Fleet_EditCar"] : L["Fleet_NewCar"])"
        Size="PopupSize.Large" CloseOnBackdropClick="false" OnClosed="LoadAsync">
     <ChildContent>
         @if (_model is not null)
         {
-            <CarEditor @key="_model.Id" Model="_model" Categories="_categories" OnSaved="OnSavedAsync" OnDeleted="OnDeletedAsync" />
+            @* Keyed per opening, not per car id: a new car keeps its editor (and photo errors) after it is created. *@
+            <CarEditor @key="_editorKey" Model="_model" Categories="_categories" OnSaved="OnSavedAsync" OnClose="() => _editing = false" />
         }
     </ChildContent>
 </Popup>
 
+<ConfirmDialog @bind-IsOpen="_confirmDelete" Title="@L["Common_Delete"]"
+               Message="@string.Format(L["Fleet_DeleteCar_Confirm"], _deleteTarget?.PlateNumber)"
+               ConfirmText="@L["Common_Delete"]" Busy="_deleting" Errors="_deleteErrors" OnConfirm="DeleteAsync" />
+
 @code {
     private readonly CarFilterDto _filter = new();
+    private int _editorKey;
+    private CarListDto? _deleteTarget;
+    private IReadOnlyList<Error>? _deleteErrors;
+    private bool _confirmDelete;
+    private bool _deleting;
     private IReadOnlyList<CategoryOptionDto> _categories = [];
     private PagedResult<CarListDto>? _page;
     private IReadOnlyList<Error>? _listErrors;
@@ -155,7 +170,8 @@ else
 
     private void New()
     {
-        _model = new CarEditDto { Year = DateTime.UtcNow.Year, CategoryId = _categories.FirstOrDefault()?.Id ?? 0 };
+        _model = new CarEditDto { Year = Clock.Today.Year, CategoryId = _categories.FirstOrDefault()?.Id ?? 0 };
+        _editorKey++;
         _editing = true;
     }
 
@@ -164,24 +180,59 @@ else
         var result = await Fleet.GetCarAsync(id);
         _listErrors = result.IsSuccess ? null : result.Errors;
         _model = result.IsSuccess ? result.Value : null;
+        _editorKey++;
         _editing = result.IsSuccess;
     }
 
-    /// <summary>After the first save the editor stays open on the saved car so images can be added.</summary>
-    private async Task OnSavedAsync(int id)
+    /// <summary>
+    /// Complete save: close and refresh the list. Car saved but some photos failed: stay open on the
+    /// saved car (now in edit mode) so the errors stay visible and photos can be retried.
+    /// </summary>
+    private async Task OnSavedAsync((int CarId, bool Complete) saved)
     {
-        var result = await Fleet.GetCarAsync(id);
-        if (result.IsSuccess)
+        if (saved.Complete)
         {
-            _model = result.Value;
+            _editing = false;
+        }
+        else
+        {
+            var result = await Fleet.GetCarAsync(saved.CarId);
+            if (result.IsSuccess)
+            {
+                _model = result.Value;
+            }
         }
 
         await LoadAsync();
     }
 
-    private async Task OnDeletedAsync()
+    private void AskDelete(CarListDto car)
     {
-        _editing = false;
-        await LoadAsync();
+        _deleteTarget = car;
+        _deleteErrors = null;
+        _confirmDelete = true;
+    }
+
+    /// <summary>Soft delete of the car and its photos (D8).</summary>
+    private async Task DeleteAsync()
+    {
+        _deleting = true;
+        try
+        {
+            var result = await Fleet.DeleteCarAsync(_deleteTarget!.Id);
+            if (result.IsSuccess)
+            {
+                _confirmDelete = false;
+                await LoadAsync();
+            }
+            else
+            {
+                _deleteErrors = result.Errors;
+            }
+        }
+        finally
+        {
+            _deleting = false;
+        }
     }
 }

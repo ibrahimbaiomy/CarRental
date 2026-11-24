@@ -796,4 +796,19 @@
   <data name="Error.Fleet.DuplicateSlug" xml:space="preserve">
     <value>هذا المعرّف مستخدم لفئة أخرى.</value>
   </data>
+  <data name="Fleet_DeleteCategory_Confirm" xml:space="preserve">
+    <value>حذف الفئة «{0}» ({1})؟ لا يمكن حذف فئة بها سيارات.</value>
+  </data>
+  <data name="Fleet_DeleteCar_Confirm" xml:space="preserve">
+    <value>حذف السيارة {0}؟ تُحذف صورها معها.</value>
+  </data>
+  <data name="Fleet_PhotosPending" xml:space="preserve">
+    <value>{0} صورة سترفع عند الحفظ:</value>
+  </data>
+  <data name="Fleet_SavedWithPhotoErrors" xml:space="preserve">
+    <value>تم حفظ السيارة، لكن بعض الصور لم ترفع. يمكنك اختيارها مرة أخرى:</value>
+  </data>
+  <data name="Fleet_PhotoErrors" xml:space="preserve">
+    <value>بعض الصور لم ترفع:</value>
+  </data>
 </root>

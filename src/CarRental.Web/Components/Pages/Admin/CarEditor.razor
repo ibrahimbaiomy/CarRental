@@ -3,14 +3,12 @@
 @using Microsoft.Extensions.Options
 @inject FleetService Fleet
 
-@* Car form + gallery inside the cars side panel (D48: the car id stays in component state). *@
+@* Car form + photos inside the cars modal (D48: the car id stays in component state).
+   New car: picked photos wait here; Save creates the car, then uploads them in the same step.
+   Existing car: photos upload as soon as they are picked. *@
 <EditForm Model="Model" OnValidSubmit="SaveAsync" FormName="car">
     <DataAnnotationsValidator />
     <ResultErrors Errors="_errors" />
-    @if (_saved)
-    {
-        <div class="alert alert-success py-2" role="status">@L["Common_Saved"]</div>
-    }
 
     <fieldset disabled="@(!Fleet.CanManage)" class="row g-3">
         <div class="col-sm-6">
@@ -68,87 +66,103 @@
         </div>
     </fieldset>
 
-    @if (Fleet.CanManage)
+    <hr class="my-4" />
+
+    <h2 class="h5">@L["Fleet_Images"]</h2>
+
+    @if (_uploadErrors.Count > 0)
     {
-        <div class="d-flex flex-wrap gap-2 mt-3">
-            <button type="submit" class="btn btn-primary" disabled="@_busy">@L["Common_Save"]</button>
-            @if (Model.Id > 0)
-            {
-                <button type="button" class="btn btn-outline-danger ms-auto" @onclick="() => _confirmDelete = true">@L["Common_Delete"]</button>
-            }
+        <div class="alert alert-warning" role="alert">
+            <p class="mb-1">@L[_savedWithUploadErrors ? "Fleet_SavedWithPhotoErrors" : "Fleet_PhotoErrors"]</p>
+            <ul class="mb-0">
+                @foreach (var (file, error) in _uploadErrors)
+                {
+                    <li>
+                        @if (!string.IsNullOrEmpty(file))
+                        {
+                            <span dir="ltr">@file</span><text>: </text>
+                        }
+                        @L.ErrorText(error)
+                    </li>
+                }
+            </ul>
         </div>
     }
-</EditForm>
 
-<hr class="my-4" />
-
-<h2 class="h5">@L["Fleet_Images"]</h2>
-@if (Model.Id == 0)
-{
-    <p class="text-body-secondary">@L["Fleet_Images_SaveFirst"]</p>
-}
-else
-{
-    <ResultErrors Errors="_imageErrors" />
     @if (Fleet.CanManage)
     {
         <div class="mb-3">
             <label class="form-label" for="images">@L["Fleet_AddImages"]</label>
-            <InputFile id="images" class="form-control" multiple accept="image/jpeg,image/png,image/webp" OnChange="UploadAsync" disabled="@_busy" />
+            <InputFile id="images" class="form-control" multiple accept="image/jpeg,image/png,image/webp" OnChange="OnFilesPickedAsync" disabled="@_busy" />
             <div class="form-text">@L["Fleet_Images_Hint"]</div>
         </div>
     }
+
+    @if (Model.Id == 0 && _pending.Count > 0)
+    {
+        <p class="small mb-2">@string.Format(L["Fleet_PhotosPending"], _pending.Count)</p>
+        <ul class="small text-body-secondary">
+            @foreach (var file in _pending)
+            {
+                <li dir="ltr">@file.Name</li>
+            }
+        </ul>
+    }
+
+    @if (Model.Images.Count > 0)
+    {
+        <div class="row g-2 mb-3">
+            @foreach (var (image, index) in Model.Images.Select((img, i) => (img, i)))
+            {
+                <div class="col-6 col-md-4">
+                    <div class="card h-100 @(image.IsPrimary ? "border-primary" : null)">
+                        <img src="@MediaUrl.For(image.ThumbnailPath)" class="card-img-top" alt="" style="aspect-ratio:4/3;object-fit:cover" loading="lazy" />
+                        <div class="card-body p-2 d-flex flex-wrap gap-1 align-items-center">
+                            @if (image.IsPrimary)
+                            {
+                                <span class="badge text-bg-primary">@L["Fleet_PrimaryImage"]</span>
+                            }
+                            @if (Fleet.CanManage)
+                            {
+                                @if (!image.IsPrimary)
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-primary" @onclick="() => ImageActionAsync(Fleet.SetPrimaryImageAsync(image.Id))">@L["Fleet_SetPrimary"]</button>
+                                }
+                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@(index == 0)" aria-label="@L["Fleet_MoveEarlier"]"
+                                        @onclick="() => ImageActionAsync(Fleet.MoveImageAsync(image.Id, -1))">@(AppCultures.IsRightToLeft ? "→" : "←")</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@(index == Model.Images.Count - 1)" aria-label="@L["Fleet_MoveLater"]"
+                                        @onclick="() => ImageActionAsync(Fleet.MoveImageAsync(image.Id, 1))">@(AppCultures.IsRightToLeft ? "←" : "→")</button>
+                                <button type="button" class="btn btn-sm btn-outline-danger ms-auto" aria-label="@L["Common_Delete"]"
+                                        @onclick="() => ImageActionAsync(Fleet.DeleteImageAsync(image.Id))">✕</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
     @if (_busy)
     {
         <p class="text-body-secondary">@L["Common_Loading"]</p>
     }
 
-    <div class="row g-2">
-        @foreach (var (image, index) in Model.Images.Select((img, i) => (img, i)))
-        {
-            <div class="col-6 col-md-4">
-                <div class="card h-100 @(image.IsPrimary ? "border-primary" : null)">
-                    <img src="@MediaUrl.For(image.ThumbnailPath)" class="card-img-top" alt="" style="aspect-ratio:4/3;object-fit:cover" loading="lazy" />
-                    <div class="card-body p-2 d-flex flex-wrap gap-1 align-items-center">
-                        @if (image.IsPrimary)
-                        {
-                            <span class="badge text-bg-primary">@L["Fleet_PrimaryImage"]</span>
-                        }
-                        @if (Fleet.CanManage)
-                        {
-                            @if (!image.IsPrimary)
-                            {
-                                <button type="button" class="btn btn-sm btn-outline-primary" @onclick="() => ImageActionAsync(Fleet.SetPrimaryImageAsync(image.Id))">@L["Fleet_SetPrimary"]</button>
-                            }
-                            <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@(index == 0)" aria-label="@L["Fleet_MoveEarlier"]"
-                                    @onclick="() => ImageActionAsync(Fleet.MoveImageAsync(image.Id, -1))">@(AppCultures.IsRightToLeft ? "→" : "←")</button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@(index == Model.Images.Count - 1)" aria-label="@L["Fleet_MoveLater"]"
-                                    @onclick="() => ImageActionAsync(Fleet.MoveImageAsync(image.Id, 1))">@(AppCultures.IsRightToLeft ? "←" : "→")</button>
-                            <button type="button" class="btn btn-sm btn-outline-danger ms-auto" aria-label="@L["Common_Delete"]"
-                                    @onclick="() => ImageActionAsync(Fleet.DeleteImageAsync(image.Id))">✕</button>
-                        }
-                    </div>
-                </div>
-            </div>
-        }
-    </div>
-}
-
-<Popup @bind-IsOpen="_confirmDelete" Title="@L["Common_Delete"]" Size="PopupSize.Small">
-    <ChildContent><p class="mb-0">@L["Fleet_DeleteCar_Confirm"]</p></ChildContent>
-    <Footer>
-        <button type="button" class="btn btn-outline-secondary" @onclick="() => _confirmDelete = false">@L["Common_Cancel"]</button>
-        <button type="button" class="btn btn-danger" @onclick="DeleteAsync" disabled="@_busy">@L["Common_Delete"]</button>
-    </Footer>
-</Popup>
+    @if (Fleet.CanManage)
+    {
+        <div class="d-flex flex-wrap gap-2 justify-content-end">
+            <button type="button" class="btn btn-outline-secondary" @onclick="OnClose" disabled="@_busy">@L["Common_Close"]</button>
+            <button type="submit" class="btn btn-primary" disabled="@_busy">@L["Common_Save"]</button>
+        </div>
+    }
+</EditForm>
 
 @code {
+    private readonly List<IBrowserFile> _pending = [];
+    private readonly List<(string File, Error Error)> _uploadErrors = [];
     private IReadOnlyList<Error>? _errors;
-    private IReadOnlyList<Error>? _imageErrors;
     private bool _busy;
-    private bool _saved;
-    private bool _confirmDelete;
     private bool _systemStatus;
+    private bool _savedWithUploadErrors;
 
     [Parameter, EditorRequired]
     public CarEditDto Model { get; set; } = default!;
@@ -156,11 +170,12 @@ else
     [Parameter, EditorRequired]
     public IReadOnlyList<CategoryOptionDto> Categories { get; set; } = [];
 
+    /// <summary>Raised after a save. Complete = true when the car and every photo were saved.</summary>
     [Parameter]
-    public EventCallback<int> OnSaved { get; set; }
+    public EventCallback<(int CarId, bool Complete)> OnSaved { get; set; }
 
     [Parameter]
-    public EventCallback OnDeleted { get; set; }
+    public EventCallback OnClose { get; set; }
 
     [Inject]
     private IOptions<CarRental.Core.Attachments.UploadOptions> UploadOptions { get; set; } = default!;
@@ -171,19 +186,60 @@ else
         _systemStatus = Model.Id > 0 && Model.Status is not (CarStatus.Available or CarStatus.OutOfService);
     }
 
+    private async Task OnFilesPickedAsync(InputFileChangeEventArgs e)
+    {
+        _uploadErrors.Clear();
+        _savedWithUploadErrors = false;
+
+        IReadOnlyList<IBrowserFile> files;
+        try
+        {
+            files = e.GetMultipleFiles(UploadOptions.Value.MaxImagesPerCar);
+        }
+        catch (InvalidOperationException)
+        {
+            _uploadErrors.Add((string.Empty, new Error(CarRental.Core.Attachments.UploadErrors.TooManyImages)));
+            return;
+        }
+
+        if (Model.Id == 0)
+        {
+            // New car: keep the picked photos until Save.
+            _pending.Clear();
+            _pending.AddRange(files);
+            return;
+        }
+
+        await UploadAsync(Model.Id, files);
+        await ReloadImagesAsync();
+    }
+
     private async Task SaveAsync()
     {
         _busy = true;
-        _saved = false;
+        _uploadErrors.Clear();
+        _savedWithUploadErrors = false;
         try
         {
             var result = await Fleet.SaveCarAsync(Model);
-            _errors = result.IsSuccess ? null : result.Errors;
-            if (result.IsSuccess)
+            if (result.IsFailure)
             {
-                _saved = true;
-                await OnSaved.InvokeAsync(result.Value);
+                _errors = result.Errors;
+                return;
             }
+
+            _errors = null;
+            var carId = result.Value;
+
+            // One step for the user: the car is saved first, then the photos picked with it.
+            if (_pending.Count > 0)
+            {
+                await UploadAsync(carId, _pending);
+                _pending.Clear();
+                _savedWithUploadErrors = _uploadErrors.Count > 0;
+            }
+
+            await OnSaved.InvokeAsync((carId, _uploadErrors.Count == 0));
         }
         finally
         {
@@ -191,32 +247,31 @@ else
         }
     }
 
-    private async Task UploadAsync(InputFileChangeEventArgs e)
+    /// <summary>Uploads photos one by one; a failed photo is listed and the others continue.</summary>
+    private async Task UploadAsync(int carId, IReadOnlyList<IBrowserFile> files)
     {
         _busy = true;
-        _imageErrors = null;
-        var errors = new List<Error>();
         try
         {
             var maxBytes = UploadOptions.Value.ImageMaxBytes;
-            foreach (var file in e.GetMultipleFiles(UploadOptions.Value.MaxImagesPerCar))
+            foreach (var file in files)
             {
                 if (file.Size > maxBytes)
                 {
-                    errors.Add(new Error(CarRental.Core.Attachments.UploadErrors.TooLarge));
+                    _uploadErrors.Add((file.Name, new Error(CarRental.Core.Attachments.UploadErrors.TooLarge)));
                     continue;
                 }
 
-                // Copy to a seekable buffer: the service reads the signature, then re-encodes twice.
+                // Seekable copy: the service reads the signature, then re-encodes twice.
                 await using var source = file.OpenReadStream(maxBytes);
                 using var buffer = new MemoryStream();
                 await source.CopyToAsync(buffer);
                 buffer.Position = 0;
 
-                var result = await Fleet.AddImageAsync(Model.Id, buffer);
+                var result = await Fleet.AddImageAsync(carId, buffer);
                 if (result.IsFailure)
                 {
-                    errors.AddRange(result.Errors);
+                    _uploadErrors.AddRange(result.Errors.Select(error => (file.Name, error)));
                 }
             }
         }
@@ -224,15 +279,17 @@ else
         {
             _busy = false;
         }
-
-        _imageErrors = errors.Count > 0 ? errors : null;
-        await ReloadImagesAsync();
     }
 
     private async Task ImageActionAsync(Task<Result> action)
     {
         var result = await action;
-        _imageErrors = result.IsSuccess ? null : result.Errors;
+        _uploadErrors.Clear();
+        if (result.IsFailure)
+        {
+            _uploadErrors.AddRange(result.Errors.Select(error => (string.Empty, error)));
+        }
+
         await ReloadImagesAsync();
     }
 
@@ -243,28 +300,6 @@ else
         {
             Model.Images = fresh.Value.Images;
             Model.RowVersion = fresh.Value.RowVersion;
-        }
-    }
-
-    private async Task DeleteAsync()
-    {
-        _busy = true;
-        try
-        {
-            var result = await Fleet.DeleteCarAsync(Model.Id);
-            _confirmDelete = false;
-            if (result.IsSuccess)
-            {
-                await OnDeleted.InvokeAsync();
-            }
-            else
-            {
-                _errors = result.Errors;
-            }
-        }
-        finally
-        {
-            _busy = false;
         }
     }
 }

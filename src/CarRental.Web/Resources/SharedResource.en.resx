@@ -796,4 +796,19 @@
   <data name="Error.Fleet.DuplicateSlug" xml:space="preserve">
     <value>This slug is already used by another category.</value>
   </data>
+  <data name="Fleet_DeleteCategory_Confirm" xml:space="preserve">
+    <value>Delete the category "{1}" ({0})? A category that has cars cannot be deleted.</value>
+  </data>
+  <data name="Fleet_DeleteCar_Confirm" xml:space="preserve">
+    <value>Delete the car {0}? Its photos are removed with it.</value>
+  </data>
+  <data name="Fleet_PhotosPending" xml:space="preserve">
+    <value>{0} photo(s) will be uploaded when you save:</value>
+  </data>
+  <data name="Fleet_SavedWithPhotoErrors" xml:space="preserve">
+    <value>The car was saved, but some photos were not uploaded. You can pick them again:</value>
+  </data>
+  <data name="Fleet_PhotoErrors" xml:space="preserve">
+    <value>Some photos were not uploaded:</value>
+  </data>
 </root>

@@ -10,7 +10,7 @@
     <h1 class="h3 mb-0">@L["Fleet_Categories"]</h1>
     @if (Fleet.CanManage)
     {
-        <button type="button" class="btn btn-primary" @onclick="NewAsync">@L["Fleet_NewCategory"]</button>
+        <button type="button" class="btn btn-primary" @onclick="New">@L["Fleet_NewCategory"]</button>
     }
 </div>
 
@@ -34,7 +34,7 @@ else
                     <th>@L["Fleet_NameEn"]</th>
                     <th class="d-none d-md-table-cell">@L["Fleet_Slug"]</th>
                     <th class="text-end">@L["Fleet_Deposit"]</th>
-                    <th class="text-end">@L["Fleet_ActiveCars"]</th>
+                    <th class="text-end d-none d-sm-table-cell">@L["Fleet_ActiveCars"]</th>
                     <th></th>
                 </tr>
             </thead>
@@ -46,11 +46,15 @@ else
                         <td dir="ltr" class="text-start">@item.NameEn</td>
                         <td dir="ltr" class="text-start d-none d-md-table-cell"><code>@item.Slug</code></td>
                         <td class="text-end"><Money Value="item.DepositAmount" /></td>
-                        <td class="text-end">@item.CarCount</td>
-                        <td class="text-end">
+                        <td class="text-end d-none d-sm-table-cell">@item.CarCount</td>
+                        <td class="text-end text-nowrap">
                             <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => OpenAsync(item.Id)">
                                 @(Fleet.CanManage ? L["Common_Edit"] : L["Common_View"])
                             </button>
+                            @if (Fleet.CanManage)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => AskDelete(item)">@L["Common_Delete"]</button>
+                            }
                         </td>
                     </tr>
                 }
@@ -59,42 +63,38 @@ else
     </div>
 }
 
-<Popup @bind-IsOpen="_editing" Title="@(_model?.Id > 0 ? L["Fleet_EditCategory"] : L["Fleet_NewCategory"])" Kind="PopupKind.SidePanel"
+<Popup @bind-IsOpen="_editing" Title="@(_model?.Id > 0 ? L["Fleet_EditCategory"] : L["Fleet_NewCategory"])"
        Size="PopupSize.Small" CloseOnBackdropClick="false">
     <ChildContent>
-    @if (_model is not null)
-    {
-        <EditForm Model="_model" OnValidSubmit="SaveAsync" FormName="category" id="category-form">
-            <DataAnnotationsValidator />
-            <ResultErrors Errors="_errors" />
-            <fieldset disabled="@(!Fleet.CanManage)">
-                <div class="mb-3">
-                    <label class="form-label" for="nameAr">@L["Fleet_NameAr"]</label>
-                    <InputText id="nameAr" class="form-control" dir="rtl" @bind-Value="_model.NameAr" />
-                    <ValidationMessage For="() => _model.NameAr" class="text-danger" />
-                </div>
-                <div class="mb-3">
-                    <label class="form-label" for="nameEn">@L["Fleet_NameEn"]</label>
-                    <InputText id="nameEn" class="form-control" dir="ltr" @bind-Value="_model.NameEn" />
-                    <ValidationMessage For="() => _model.NameEn" class="text-danger" />
-                </div>
-                <div class="mb-3">
-                    <label class="form-label" for="slug">@L["Fleet_Slug"]</label>
-                    <InputText id="slug" class="form-control" dir="ltr" @bind-Value="_model.Slug" placeholder="economy" />
-                    <div class="form-text">@L["Fleet_Slug_Hint"]</div>
-                    <ValidationMessage For="() => _model.Slug" class="text-danger" />
-                </div>
-                <NumberField Label="@L["Fleet_Deposit"]" @bind-Value="_model.DepositAmount" For="() => _model.DepositAmount"
-                             CssClass="mb-3" Hint="@L["Fleet_Deposit_Hint"]" />
-            </fieldset>
-        </EditForm>
-    }
+        @if (_model is not null)
+        {
+            <EditForm Model="_model" OnValidSubmit="SaveAsync" FormName="category" id="category-form">
+                <DataAnnotationsValidator />
+                <ResultErrors Errors="_errors" />
+                <fieldset disabled="@(!Fleet.CanManage)">
+                    <div class="mb-3">
+                        <label class="form-label" for="nameAr">@L["Fleet_NameAr"]</label>
+                        <InputText id="nameAr" class="form-control" dir="rtl" @bind-Value="_model.NameAr" />
+                        <ValidationMessage For="() => _model.NameAr" class="text-danger" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="nameEn">@L["Fleet_NameEn"]</label>
+                        <InputText id="nameEn" class="form-control" dir="ltr" @bind-Value="_model.NameEn" />
+                        <ValidationMessage For="() => _model.NameEn" class="text-danger" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="slug">@L["Fleet_Slug"]</label>
+                        <InputText id="slug" class="form-control" dir="ltr" @bind-Value="_model.Slug" placeholder="economy" />
+                        <div class="form-text">@L["Fleet_Slug_Hint"]</div>
+                        <ValidationMessage For="() => _model.Slug" class="text-danger" />
+                    </div>
+                    <NumberField Label="@L["Fleet_Deposit"]" @bind-Value="_model.DepositAmount" For="() => _model.DepositAmount"
+                                 CssClass="mb-3" Hint="@L["Fleet_Deposit_Hint"]" />
+                </fieldset>
+            </EditForm>
+        }
     </ChildContent>
     <Footer>
-        @if (Fleet.CanManage && _model?.Id > 0)
-        {
-            <button type="button" class="btn btn-outline-danger me-auto" @onclick="() => _confirmDelete = true">@L["Common_Delete"]</button>
-        }
         <button type="button" class="btn btn-outline-secondary" @onclick="() => _editing = false">@L["Common_Close"]</button>
         @if (Fleet.CanManage)
         {
@@ -103,19 +103,17 @@ else
     </Footer>
 </Popup>
 
-<Popup @bind-IsOpen="_confirmDelete" Title="@L["Common_Delete"]" Size="PopupSize.Small">
-    <ChildContent><p class="mb-0">@L["Fleet_DeleteCategory_Confirm"]</p></ChildContent>
-    <Footer>
-        <button type="button" class="btn btn-outline-secondary" @onclick="() => _confirmDelete = false">@L["Common_Cancel"]</button>
-        <button type="button" class="btn btn-danger" @onclick="DeleteAsync" disabled="@_busy">@L["Common_Delete"]</button>
-    </Footer>
-</Popup>
+<ConfirmDialog @bind-IsOpen="_confirmDelete" Title="@L["Common_Delete"]"
+               Message="@string.Format(L["Fleet_DeleteCategory_Confirm"], _deleteTarget?.NameAr, _deleteTarget?.NameEn)"
+               ConfirmText="@L["Common_Delete"]" Busy="_busy" Errors="_deleteErrors" OnConfirm="DeleteAsync" />
 
 @code {
     private IReadOnlyList<CategoryListDto>? _items;
     private IReadOnlyList<Error>? _listErrors;
     private CategoryEditDto? _model;
     private IReadOnlyList<Error>? _errors;
+    private CategoryListDto? _deleteTarget;
+    private IReadOnlyList<Error>? _deleteErrors;
     private bool _editing;
     private bool _confirmDelete;
     private bool _busy;
@@ -129,18 +127,17 @@ else
         _listErrors = result.IsSuccess ? null : result.Errors;
     }
 
-    private Task NewAsync()
+    private void New()
     {
         _model = new CategoryEditDto();
         _errors = null;
         _editing = true;
-        return Task.CompletedTask;
     }
 
     private async Task OpenAsync(int id)
     {
         var result = await Fleet.GetCategoryAsync(id);
-        _errors = result.IsSuccess ? null : result.Errors;
+        _errors = null;
         _model = result.IsSuccess ? result.Value : null;
         _editing = result.IsSuccess;
         _listErrors = result.IsSuccess ? null : result.Errors;
@@ -168,21 +165,28 @@ else
         }
     }
 
+    private void AskDelete(CategoryListDto item)
+    {
+        _deleteTarget = item;
+        _deleteErrors = null;
+        _confirmDelete = true;
+    }
+
+    /// <summary>Soft delete (D8); a category in use stays and the reason shows in the dialog.</summary>
     private async Task DeleteAsync()
     {
         _busy = true;
         try
         {
-            var result = await Fleet.DeleteCategoryAsync(_model!.Id);
-            _confirmDelete = false;
+            var result = await Fleet.DeleteCategoryAsync(_deleteTarget!.Id);
             if (result.IsSuccess)
             {
-                _editing = false;
+                _confirmDelete = false;
                 await LoadAsync();
             }
             else
             {
-                _errors = result.Errors;
+                _deleteErrors = result.Errors;
             }
         }
         finally

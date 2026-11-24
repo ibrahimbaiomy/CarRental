@@ -1,4 +1,5 @@
-/* Logical properties (inset-inline-*) so the side panel follows RTL/LTR automatically. */
+/* D48: every popup is a centered modal. On phones it takes the full width (small margin) and the body
+   scrolls, so long forms stay usable; header and footer stay visible. */
 .popup-backdrop {
     position: fixed;
     inset: 0;
@@ -9,44 +10,31 @@
 .popup {
     position: fixed;
     z-index: 1055;
-    display: flex;
-    flex-direction: column;
-    background: var(--bs-body-bg, #fff);
-    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.25);
-    max-height: 100dvh;
-    outline: none;
-}
-
-.popup-modal {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: calc(100% - 1.5rem);
-    max-height: calc(100dvh - 1.5rem);
+    display: flex;
+    flex-direction: column;
+    width: calc(100% - 1rem);
+    max-height: calc(100dvh - 1rem);
+    background: var(--bs-body-bg, #fff);
     border-radius: 0.5rem;
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.25);
+    outline: none;
 }
 
-.popup-modal.popup-sm { max-width: 26rem; }
-.popup-modal.popup-md { max-width: 38rem; }
-.popup-modal.popup-lg { max-width: 60rem; }
-
-.popup-side {
-    top: 0;
-    bottom: 0;
-    inset-inline-end: 0;
-    width: 100%;
-}
-
-.popup-side.popup-sm { max-width: 24rem; }
-.popup-side.popup-md { max-width: 34rem; }
-.popup-side.popup-lg { max-width: 52rem; }
+.popup-sm { max-width: 26rem; }
+.popup-md { max-width: 38rem; }
+.popup-lg { max-width: 60rem; }
 
 .popup-header,
 .popup-footer {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 0.5rem;
     padding: 0.75rem 1rem;
+    flex-shrink: 0;
 }
 
 .popup-header {
@@ -63,9 +51,17 @@
     padding: 1rem;
     overflow-y: auto;
     flex: 1 1 auto;
+    min-height: 0;
 }
 
 .popup-footer {
     justify-content: flex-end;
     border-top: 1px solid var(--bs-border-color, #dee2e6);
+}
+
+@media (min-width: 576px) {
+    .popup {
+        width: calc(100% - 2rem);
+        max-height: calc(100dvh - 2rem);
+    }
 }
