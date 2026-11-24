@@ -55,8 +55,17 @@ else
                         <td class="d-none d-md-table-cell" dir="ltr">@u.Email</td>
                         <td>@L[$"Role_{u.Role}"]</td>
                         <td><UserStatusBadges IsActive="u.IsActive" IsLockedOut="u.IsLockedOut" HasPassword="u.HasPassword" /></td>
-                        <td class="text-end">
+                        <td class="text-end text-nowrap">
                             <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => OpenAsync(u.Id)">@L["Common_Edit"]</button>
+                            @* D8/D14: staff accounts are never deleted; the row action is Deactivate / Reactivate. *@
+                            @if (u.IsActive)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => AskSetActive(u, false)">@L["Users_Deactivate"]</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-success" @onclick="() => AskSetActive(u, true)">@L["Users_Reactivate"]</button>
+                            }
                         </td>
                     </tr>
                 }
@@ -129,14 +138,6 @@ else
                 {
                     <button type="button" class="btn btn-outline-warning" @onclick="UnlockAsync" disabled="@_busy">@L["Users_Unlock"]</button>
                 }
-                @if (_edit.IsActive)
-                {
-                    <button type="button" class="btn btn-outline-danger" @onclick="() => _confirmDeactivate = true" disabled="@_busy">@L["Users_Deactivate"]</button>
-                }
-                else
-                {
-                    <button type="button" class="btn btn-outline-success" @onclick="() => SetActiveAsync(true)" disabled="@_busy">@L["Users_Reactivate"]</button>
-                }
             </div>
         }
     </ChildContent>
@@ -146,13 +147,11 @@ else
     </Footer>
 </Popup>
 
-<Popup @bind-IsOpen="_confirmDeactivate" Title="@L["Users_Deactivate"]" Size="PopupSize.Small">
-    <ChildContent><p class="mb-0">@L["Users_Deactivate_Confirm"]</p></ChildContent>
-    <Footer>
-        <button type="button" class="btn btn-outline-secondary" @onclick="() => _confirmDeactivate = false">@L["Common_Cancel"]</button>
-        <button type="button" class="btn btn-danger" @onclick="() => SetActiveAsync(false)" disabled="@_busy">@L["Users_Deactivate"]</button>
-    </Footer>
-</Popup>
+<ConfirmDialog @bind-IsOpen="_confirmActive" Title="@L[_activeTarget?.Activate == true ? "Users_Reactivate" : "Users_Deactivate"]"
+               Message="@string.Format(L[_activeTarget?.Activate == true ? "Users_Reactivate_Confirm" : "Users_Deactivate_Confirm"], _activeTarget?.User.FullName)"
+               ConfirmText="@L[_activeTarget?.Activate == true ? "Users_Reactivate" : "Users_Deactivate"]"
+               ConfirmCss="@(_activeTarget?.Activate == true ? "btn-success" : "btn-danger")"
+               Busy="_busy" Errors="_activeErrors" OnConfirm="SetActiveAsync" />
 
 @code {
     private readonly StaffFilterDto _filter = new();
@@ -164,7 +163,9 @@ else
     private string? _message;
     private bool _creating;
     private bool _editing;
-    private bool _confirmDeactivate;
+    private bool _confirmActive;
+    private (StaffListDto User, bool Activate)? _activeTarget;
+    private IReadOnlyList<Error>? _activeErrors;
     private bool _busy;
 
     protected override Task OnInitializedAsync() => LoadAsync();
@@ -232,10 +233,35 @@ else
 
     private Task UnlockAsync() => ActionAsync(() => UserManagement.UnlockAsync(_edit!.Id), "Users_Unlocked");
 
-    private Task SetActiveAsync(bool active)
+    private void AskSetActive(StaffListDto user, bool activate)
     {
-        _confirmDeactivate = false;
-        return ActionAsync(() => UserAccounts.SetActiveAsync(_edit!.Id, active), active ? "Users_Reactivated" : "Users_Deactivated");
+        _activeTarget = (user, activate);
+        _activeErrors = null;
+        _confirmActive = true;
+    }
+
+    /// <summary>Row action (D8): deactivation ends the user's sessions within a minute (D14).</summary>
+    private async Task SetActiveAsync()
+    {
+        _busy = true;
+        try
+        {
+            var target = _activeTarget!.Value;
+            var result = await UserAccounts.SetActiveAsync(target.User.Id, target.Activate);
+            if (result.IsSuccess)
+            {
+                _confirmActive = false;
+                await LoadAsync();
+            }
+            else
+            {
+                _activeErrors = result.Errors;
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
     }
 
     /// <summary>Runs an action on the open user, then reloads it (fresh concurrency stamp) and shows the message.</summary>

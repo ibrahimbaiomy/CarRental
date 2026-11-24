@@ -694,12 +694,6 @@
   <data name="Users_Deactivate" xml:space="preserve">
     <value>إيقاف الحساب</value>
   </data>
-  <data name="Users_Deactivate_Confirm" xml:space="preserve">
-    <value>إيقاف هذا الحساب؟ سيُسجَّل خروج المستخدم خلال دقيقة ولن يتمكن من الدخول.</value>
-  </data>
-  <data name="Users_Deactivated" xml:space="preserve">
-    <value>تم إيقاف الحساب.</value>
-  </data>
   <data name="Users_Edit" xml:space="preserve">
     <value>تعديل المستخدم</value>
   </data>
@@ -723,9 +717,6 @@
   </data>
   <data name="Users_Reactivate" xml:space="preserve">
     <value>إعادة تفعيل الحساب</value>
-  </data>
-  <data name="Users_Reactivated" xml:space="preserve">
-    <value>تمت إعادة تفعيل الحساب.</value>
   </data>
   <data name="Users_ResendInvite" xml:space="preserve">
     <value>إعادة إرسال الدعوة</value>
@@ -801,5 +792,11 @@
   </data>
   <data name="Fleet_PhotoErrors" xml:space="preserve">
     <value>بعض الصور لم ترفع:</value>
+  </data>
+  <data name="Users_Deactivate_Confirm" xml:space="preserve">
+    <value>إيقاف حساب {0}؟ سيُسجَّل خروجه خلال دقيقة ولن يتمكن من الدخول. لا تُحذف الحسابات، ويمكن إعادة تفعيله لاحقاً.</value>
+  </data>
+  <data name="Users_Reactivate_Confirm" xml:space="preserve">
+    <value>إعادة تفعيل حساب {0}؟ سيتمكن من تسجيل الدخول مرة أخرى.</value>
   </data>
 </root>

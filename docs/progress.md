@@ -61,7 +61,7 @@ Session 2 notes:
 - Left for later sessions: `TimeZoneId` change blocked once bookings exist (Session 4, warning shown now); car delete blocked when it has bookings (Session 4); customers opening their own private documents (Session 3); online payment settings take effect in Session 7; forwarded headers for rate limiting behind a proxy (Session 11).
 - Dev database: one deactivated test staff account (`e2e.reception@carrental.local`) remains, since users are never deleted (D8).
 - Fixes after acceptance: category `Slug` (unique, stable, editable) used by the public filter; every list table has Delete next to Edit with a confirmation dialog (soft delete), and Delete is not inside the edit popups; all popups are centered modals that fit phone width (D48); a new car takes its photos in the same popup (car saved first, photo errors shown without losing it); browser checks run against a throwaway `CarRental_E2E` database via `scripts/e2e.ps1` (D54). 168 tests pass.
-- Open question: the users table has no row Delete, because Identity users are never deleted, only deactivated (D8, D14).
+- Users table: the row action is Deactivate / Reactivate with the confirmation dialog (no Delete: users are never deleted, D8, D14); it is no longer inside the edit popup.
 
 ## Session 3 — Customers and accounts
 

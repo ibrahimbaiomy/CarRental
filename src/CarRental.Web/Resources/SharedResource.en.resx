@@ -694,12 +694,6 @@
   <data name="Users_Deactivate" xml:space="preserve">
     <value>Deactivate</value>
   </data>
-  <data name="Users_Deactivate_Confirm" xml:space="preserve">
-    <value>Deactivate this account? The user is signed out within a minute and cannot sign in.</value>
-  </data>
-  <data name="Users_Deactivated" xml:space="preserve">
-    <value>Account deactivated.</value>
-  </data>
   <data name="Users_Edit" xml:space="preserve">
     <value>Edit user</value>
   </data>
@@ -723,9 +717,6 @@
   </data>
   <data name="Users_Reactivate" xml:space="preserve">
     <value>Reactivate</value>
-  </data>
-  <data name="Users_Reactivated" xml:space="preserve">
-    <value>Account reactivated.</value>
   </data>
   <data name="Users_ResendInvite" xml:space="preserve">
     <value>Resend invitation</value>
@@ -801,5 +792,11 @@
   </data>
   <data name="Fleet_PhotoErrors" xml:space="preserve">
     <value>Some photos were not uploaded:</value>
+  </data>
+  <data name="Users_Deactivate_Confirm" xml:space="preserve">
+    <value>Deactivate {0}? They are signed out within a minute and cannot sign in. Accounts are never deleted; you can reactivate it later.</value>
+  </data>
+  <data name="Users_Reactivate_Confirm" xml:space="preserve">
+    <value>Reactivate {0}? They will be able to sign in again.</value>
   </data>
 </root>
