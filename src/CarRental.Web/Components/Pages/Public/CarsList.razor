@@ -14,9 +14,9 @@
         <a class="btn btn-sm @(string.IsNullOrEmpty(Category) ? "btn-primary" : "btn-outline-primary")" href="cars">@L["Fleet_AllCategories"]</a>
         @foreach (var c in _categories)
         {
-            var selected = string.Equals(Category, c.NameEn, StringComparison.OrdinalIgnoreCase);
+            var selected = string.Equals(Category, c.Slug, StringComparison.OrdinalIgnoreCase);
             <a class="btn btn-sm @(selected ? "btn-primary" : "btn-outline-primary")"
-               href="@($"cars?category={Uri.EscapeDataString(c.NameEn)}")">@Name(c.NameAr, c.NameEn) <span class="opacity-75">(@c.CarCount)</span></a>
+               href="@($"cars?category={Uri.EscapeDataString(c.Slug)}")">@Name(c.NameAr, c.NameEn) <span class="opacity-75">(@c.CarCount)</span></a>
         }
     </nav>
 }

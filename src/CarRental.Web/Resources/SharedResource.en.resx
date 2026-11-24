@@ -784,4 +784,16 @@
   <data name="Validation_Required" xml:space="preserve">
     <value>This field is required.</value>
   </data>
+  <data name="Fleet_Slug" xml:space="preserve">
+    <value>URL key (slug)</value>
+  </data>
+  <data name="Fleet_Slug_Hint" xml:space="preserve">
+    <value>Lowercase letters, digits and hyphens, e.g. economy. Leave empty to generate it from the English name. It does not change when the name changes.</value>
+  </data>
+  <data name="Error.Fleet.InvalidSlug" xml:space="preserve">
+    <value>The slug accepts only lowercase letters, digits and hyphens, e.g. economy or suv-4x4.</value>
+  </data>
+  <data name="Error.Fleet.DuplicateSlug" xml:space="preserve">
+    <value>This slug is already used by another category.</value>
+  </data>
 </root>

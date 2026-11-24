@@ -32,6 +32,7 @@ else
                 <tr>
                     <th>@L["Fleet_NameAr"]</th>
                     <th>@L["Fleet_NameEn"]</th>
+                    <th class="d-none d-md-table-cell">@L["Fleet_Slug"]</th>
                     <th class="text-end">@L["Fleet_Deposit"]</th>
                     <th class="text-end">@L["Fleet_ActiveCars"]</th>
                     <th></th>
@@ -43,6 +44,7 @@ else
                     <tr>
                         <td>@item.NameAr</td>
                         <td dir="ltr" class="text-start">@item.NameEn</td>
+                        <td dir="ltr" class="text-start d-none d-md-table-cell"><code>@item.Slug</code></td>
                         <td class="text-end"><Money Value="item.DepositAmount" /></td>
                         <td class="text-end">@item.CarCount</td>
                         <td class="text-end">
@@ -75,6 +77,12 @@ else
                     <label class="form-label" for="nameEn">@L["Fleet_NameEn"]</label>
                     <InputText id="nameEn" class="form-control" dir="ltr" @bind-Value="_model.NameEn" />
                     <ValidationMessage For="() => _model.NameEn" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="slug">@L["Fleet_Slug"]</label>
+                    <InputText id="slug" class="form-control" dir="ltr" @bind-Value="_model.Slug" placeholder="economy" />
+                    <div class="form-text">@L["Fleet_Slug_Hint"]</div>
+                    <ValidationMessage For="() => _model.Slug" class="text-danger" />
                 </div>
                 <NumberField Label="@L["Fleet_Deposit"]" @bind-Value="_model.DepositAmount" For="() => _model.DepositAmount"
                              CssClass="mb-3" Hint="@L["Fleet_Deposit_Hint"]" />

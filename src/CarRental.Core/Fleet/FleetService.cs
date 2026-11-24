@@ -12,6 +12,8 @@ public static class FleetErrors
     public const string DuplicatePlate = "Fleet.DuplicatePlate";
     public const string CategoryNotFound = "Fleet.CategoryNotFound";
     public const string CategoryInUse = "Fleet.CategoryInUse";
+    public const string InvalidSlug = "Fleet.InvalidSlug";
+    public const string DuplicateSlug = "Fleet.DuplicateSlug";
     public const string YearOutOfRange = "Fleet.YearOutOfRange";
     public const string StatusNotEditable = "Fleet.StatusNotEditable";
 }
@@ -64,7 +66,7 @@ public class FleetService
         await using var db = await _contextFactory.CreateDbContextAsync();
         var list = await db.CarCategories.AsNoTracking()
             .OrderBy(c => c.NameEn)
-            .Select(c => new CategoryListDto(c.Id, c.NameAr, c.NameEn, c.DepositAmount, c.Cars.Count(car => car.IsActive)))
+            .Select(c => new CategoryListDto(c.Id, c.NameAr, c.NameEn, c.Slug, c.DepositAmount, c.Cars.Count(car => car.IsActive)))
             .ToListAsync();
         return list;
     }
@@ -93,6 +95,7 @@ public class FleetService
                 Id = c.Id,
                 NameAr = c.NameAr,
                 NameEn = c.NameEn,
+                Slug = c.Slug,
                 DepositAmount = c.DepositAmount,
                 RowVersion = c.RowVersion,
             })
@@ -122,11 +125,59 @@ public class FleetService
             db.Entry(category).Property(c => c.RowVersion).OriginalValue = dto.RowVersion;
         }
 
+        // D48: stable slug. Empty on create = generated from the English name (made unique);
+        // empty on edit = unchanged, so renaming a category never breaks shared links.
+        var requested = dto.Slug?.Trim().ToLowerInvariant();
+        string slug;
+        if (string.IsNullOrEmpty(requested))
+        {
+            slug = dto.Id == 0
+                ? await UniqueSlugAsync(db, Slugs.FromName(dto.NameEn, "category"))
+                : category.Slug;
+        }
+        else
+        {
+            if (!Slugs.IsValid(requested))
+            {
+                return Result<int>.Failure(FleetErrors.InvalidSlug, nameof(dto.Slug));
+            }
+
+            if (await db.CarCategories.AnyAsync(c => c.Slug == requested && c.Id != dto.Id))
+            {
+                return Result<int>.Failure(FleetErrors.DuplicateSlug, nameof(dto.Slug));
+            }
+
+            slug = requested;
+        }
+
         category.NameAr = dto.NameAr.Trim();
         category.NameEn = dto.NameEn.Trim();
+        category.Slug = slug;
         category.DepositAmount = dto.DepositAmount;
 
-        return await SaveAsync(db, () => category.Id);
+        return await SaveAsync(db, () => category.Id, onUniqueViolation: FleetErrors.DuplicateSlug);
+    }
+
+    /// <summary>"economy", then "economy-2", "economy-3"... among non-deleted categories.</summary>
+    private static async Task<string> UniqueSlugAsync(AppDbContext db, string baseSlug)
+    {
+        var taken = await db.CarCategories
+            .Where(c => c.Slug == baseSlug || c.Slug.StartsWith(baseSlug + "-"))
+            .Select(c => c.Slug)
+            .ToListAsync();
+
+        if (!taken.Contains(baseSlug))
+        {
+            return baseSlug;
+        }
+
+        var n = 2;
+        while (taken.Contains($"{baseSlug}-{n}"))
+        {
+            n++;
+        }
+
+        return $"{baseSlug}-{n}";
     }
 
     /// <summary>Soft delete; blocked while non-deleted cars use the category.</summary>

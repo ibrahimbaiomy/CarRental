@@ -3,7 +3,7 @@ using CarRental.Core.Common.Validation;
 
 namespace CarRental.Core.Fleet;
 
-public sealed record CategoryListDto(int Id, string NameAr, string NameEn, decimal DepositAmount, int CarCount);
+public sealed record CategoryListDto(int Id, string NameAr, string NameEn, string Slug, decimal DepositAmount, int CarCount);
 
 public class CategoryEditDto
 {
@@ -17,6 +17,10 @@ public class CategoryEditDto
     [RequiredField]
     [TextLength(100)]
     public string NameEn { get; set; } = string.Empty;
+
+    /// <summary>Empty = generated from the English name on create, kept unchanged on edit.</summary>
+    [TextLength(100)]
+    public string? Slug { get; set; }
 
     [RangeField(0d, 10_000_000d)]
     public decimal DepositAmount { get; set; }

@@ -10,6 +10,10 @@ public class CarCategoryConfiguration : IEntityTypeConfiguration<CarCategory>
     {
         builder.Property(x => x.NameAr).HasMaxLength(100).IsRequired();
         builder.Property(x => x.NameEn).HasMaxLength(100).IsRequired();
+        builder.Property(x => x.Slug).HasMaxLength(100).IsUnicode(false).IsRequired();
+
+        // D48: the public filter uses the slug. Unique among non-deleted categories (D8).
+        builder.HasIndex(x => x.Slug).IsUnique().HasFilter("[IsDeleted] = 0");
     }
 }
 

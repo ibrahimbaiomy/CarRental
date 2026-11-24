@@ -4,12 +4,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Core.Fleet;
 
-public sealed record PublicCategoryDto(string NameAr, string NameEn, int CarCount);
+public sealed record PublicCategoryDto(string Slug, string NameAr, string NameEn, int CarCount);
 
 /// <summary>
 /// Public car listing (anonymous). Shows active cars that are not <see cref="CarStatus.OutOfService"/>
-/// (D32). Date availability arrives with bookings (Session 4). The category filter uses the English
-/// name, not the id, because ids never appear in URLs (D48).
+/// (D32). Date availability arrives with bookings (Session 4). The category filter uses the category
+/// slug, not the id, because ids never appear in URLs (D48).
 /// </summary>
 public class CarCatalogService
 {
@@ -22,15 +22,15 @@ public class CarCatalogService
         _contextFactory = contextFactory;
     }
 
-    public async Task<PagedResult<PublicCarDto>> ListAsync(string? categoryNameEn, int page)
+    public async Task<PagedResult<PublicCarDto>> ListAsync(string? categorySlug, int page)
     {
         await using var db = await _contextFactory.CreateDbContextAsync();
         var query = Visible(db);
 
-        if (!string.IsNullOrWhiteSpace(categoryNameEn))
+        if (!string.IsNullOrWhiteSpace(categorySlug))
         {
-            var name = categoryNameEn.Trim();
-            query = query.Where(c => c.Category!.NameEn == name);
+            var slug = categorySlug.Trim().ToLowerInvariant();
+            query = query.Where(c => c.Category!.Slug == slug);
         }
 
         return await query
@@ -55,13 +55,14 @@ public class CarCatalogService
         return await db.CarCategories.AsNoTracking()
             .Select(c => new
             {
+                c.Slug,
                 c.NameAr,
                 c.NameEn,
                 Count = c.Cars.Count(car => car.IsActive && car.Status != CarStatus.OutOfService),
             })
             .Where(c => c.Count > 0)
             .OrderBy(c => c.NameEn)
-            .Select(c => new PublicCategoryDto(c.NameAr, c.NameEn, c.Count))
+            .Select(c => new PublicCategoryDto(c.Slug, c.NameAr, c.NameEn, c.Count))
             .ToListAsync();
     }
 

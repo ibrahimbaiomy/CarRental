@@ -18,6 +18,9 @@ public class CarCategory : BaseEntity<int>
 
     public string NameEn { get; set; } = string.Empty;
 
+    /// <summary>Stable, unique URL key for the public filter (D48); generated from the English name, editable.</summary>
+    public string Slug { get; set; } = string.Empty;
+
     /// <summary>Held security deposit, may be 0; copied to the booking at creation (D11, D40).</summary>
     public decimal DepositAmount { get; set; }
 

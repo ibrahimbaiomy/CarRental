@@ -784,4 +784,16 @@
   <data name="Validation_Required" xml:space="preserve">
     <value>هذا الحقل مطلوب.</value>
   </data>
+  <data name="Fleet_Slug" xml:space="preserve">
+    <value>المعرّف في الرابط (Slug)</value>
+  </data>
+  <data name="Fleet_Slug_Hint" xml:space="preserve">
+    <value>حروف إنجليزية صغيرة وأرقام وشرطات، مثل economy. اتركه فارغاً لإنشائه من الاسم الإنجليزي. لا يتغير عند تغيير الاسم.</value>
+  </data>
+  <data name="Error.Fleet.InvalidSlug" xml:space="preserve">
+    <value>المعرّف يقبل حروفاً إنجليزية صغيرة وأرقاماً وشرطات فقط، مثل economy أو suv-4x4.</value>
+  </data>
+  <data name="Error.Fleet.DuplicateSlug" xml:space="preserve">
+    <value>هذا المعرّف مستخدم لفئة أخرى.</value>
+  </data>
 </root>

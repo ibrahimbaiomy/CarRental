@@ -36,20 +36,20 @@ public class CarCatalogServiceTests : IClassFixture<CoreServicesFixture>
         Assert.Equal(all.Items.OrderBy(i => i.DailyPrice).Select(i => i.Id), all.Items.Select(i => i.Id));
 
         var categories = await Catalog().CategoriesAsync();
-        Assert.Equal(2, categories.Single(c => c.NameEn == economy).CarCount);
-        Assert.Equal(1, categories.Single(c => c.NameEn == suv).CarCount);
+        Assert.Equal(2, categories.Single(c => c.Slug == economy).CarCount);
+        Assert.Equal(1, categories.Single(c => c.Slug == suv).CarCount);
     }
 
     [Fact]
-    public async Task Filter_by_category_english_name_and_paging()
+    public async Task Filter_by_category_slug_and_paging()
     {
         var (economy, _) = await SeedAsync();
 
         var filtered = await Catalog().ListAsync(economy, 1);
-        Assert.All(filtered.Items, i => Assert.Equal(economy, i.CategoryNameEn));
+        Assert.All(filtered.Items, i => Assert.Equal("Economy", i.CategoryNameEn));
         Assert.Equal(2, filtered.TotalCount);
 
-        Assert.Empty((await Catalog().ListAsync("No Such Category", 1)).Items);
+        Assert.Empty((await Catalog().ListAsync("no-such-category", 1)).Items);
 
         var page99 = await Catalog().ListAsync(economy, 99);
         Assert.Empty(page99.Items);
@@ -79,9 +79,9 @@ public class CarCatalogServiceTests : IClassFixture<CoreServicesFixture>
 
         // This class shares one database: reuse the seed if it already ran.
         var existing = await Catalog().CategoriesAsync();
-        if (existing.Any(c => c.NameEn == "Economy"))
+        if (existing.Any(c => c.Slug == "economy"))
         {
-            return ("Economy", "SUV");
+            return ("economy", "suv");
         }
 
         var economy = (await Fleet().SaveCategoryAsync(new CategoryEditDto { NameAr = "اقتصادية", NameEn = "Economy", DepositAmount = 1500 })).Value;
@@ -94,7 +94,7 @@ public class CarCatalogServiceTests : IClassFixture<CoreServicesFixture>
         await AddCarAsync(suv, "SUV RETIRED", "Nissan", 2000, isActive: false);
         await AddCarAsync(economy, "ECO OOS", "Fiat", 800, status: CarStatus.OutOfService);
 
-        return ("Economy", "SUV");
+        return ("economy", "suv");
     }
 
     private async Task<int> AddCarAsync(int category, string plate, string make, decimal price, bool isActive = true, CarStatus status = CarStatus.Available) =>

@@ -45,7 +45,7 @@ Each Core feature folder holds its entities, enums, service(s) and Dtos (suffix 
 All entities, including child tables, inherit the base entity (D9) and are soft deleted (D8). Ids are `int`, except `Notification` and `Attachment` (`long`); Identity user and role ids are `int` (D47). Enums are stored as strings or small ints, consistently.
 
 **Fleet**
-- `CarCategory`: `NameAr`, `NameEn`, `DepositAmount` (fixed security deposit, may be 0; D40)
+- `CarCategory`: `NameAr`, `NameEn`, `Slug` (unique among non-deleted, lowercase a-z/0-9/hyphens; generated from `NameEn` on create, editable, unchanged when the name changes; used by the public filter, D48), `DepositAmount` (fixed security deposit, may be 0; D40)
 - `Car`: `PlateNumber`, `NormalizedPlate` (trimmed, spaces removed, upper-invariant; unique, filtered on `IsDeleted = 0`, D32), `Make`, `Model`, `Year` (1990 to next year), `Color`, `CategoryId`, `DailyPrice` (> 0), `Mileage` (≥ 0), `Status` (Available, Booked, Rented, Maintenance, OutOfService; staff set only Available/OutOfService, D32), `IsActive` (false = retired, hidden everywhere)
 - `CarImage`: `CarId`, `Path` (webp, max 1600 px), `ThumbnailPath` (webp, 400 px), `IsPrimary`, `SortOrder` (public gallery with a real FK; every other file is an `Attachment`, D12, D17)
 - A category with non-deleted cars cannot be deleted.
