@@ -43,6 +43,8 @@ Session 1 notes:
 
 ## Session 2 — Settings and Fleet
 
+Status: **done** (accepted by the user, with the fixes below).
+
 | Phase | Status | Notes |
 |---|---|---|
 | `RentalSettings` + `AppSetting` + settings screen with combination validation (incl. turnaround, min hours, lead time, cancellation fee mode/value/taxable, pending expiry, advance percent) | done | D22, D23, D24, D41, D42, D44. Defaults and rules in Instructions §6; `TimeZoneId`/`LanguageSwitcherVisible`/`DefaultLanguage` now from `RentalSettings` via the cached `IRuntimeSettings`; company details and logo |
@@ -58,6 +60,8 @@ Session 2 notes:
 - Verified end to end: settings save and combination errors, hidden switcher forcing `DefaultLanguage`, private file token/access/traversal checks and keys surviving a restart, real SkiaSharp output (orientation, size, no EXIF/GPS), staff invitation → set password → sign in, two-tab edit conflict, deactivation.
 - Left for later sessions: `TimeZoneId` change blocked once bookings exist (Session 4, warning shown now); car delete blocked when it has bookings (Session 4); customers opening their own private documents (Session 3); online payment settings take effect in Session 7; forwarded headers for rate limiting behind a proxy (Session 11).
 - Dev database: one deactivated test staff account (`e2e.reception@carrental.local`) remains, since users are never deleted (D8).
+- Fixes after acceptance: category `Slug` (unique, stable, editable) used by the public filter; every list table has Delete next to Edit with a confirmation dialog (soft delete), and Delete is not inside the edit popups; all popups are centered modals that fit phone width (D48); a new car takes its photos in the same popup (car saved first, photo errors shown without losing it); browser checks run against a throwaway `CarRental_E2E` database via `scripts/e2e.ps1` (D54). 168 tests pass.
+- Open question: the users table has no row Delete, because Identity users are never deleted, only deactivated (D8, D14).
 
 ## Session 3 — Customers and accounts
 
