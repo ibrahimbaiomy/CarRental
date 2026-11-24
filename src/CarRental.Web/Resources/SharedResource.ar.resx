@@ -352,12 +352,6 @@
   <data name="Fleet_DailyPrice" xml:space="preserve">
     <value>السعر اليومي (ج.م)</value>
   </data>
-  <data name="Fleet_DeleteCar_Confirm" xml:space="preserve">
-    <value>حذف هذه السيارة؟</value>
-  </data>
-  <data name="Fleet_DeleteCategory_Confirm" xml:space="preserve">
-    <value>حذف هذه الفئة؟ لا يمكن حذف فئة بها سيارات.</value>
-  </data>
   <data name="Fleet_Deposit" xml:space="preserve">
     <value>مبلغ التأمين (ج.م)</value>
   </data>
@@ -375,9 +369,6 @@
   </data>
   <data name="Fleet_Images_Hint" xml:space="preserve">
     <value>JPG أو PNG أو WebP، حتى 5 ميجابايت للصورة و12 صورة للسيارة. تُصغّر الصور تلقائياً وتُحذف بيانات الموقع منها.</value>
-  </data>
-  <data name="Fleet_Images_SaveFirst" xml:space="preserve">
-    <value>احفظ السيارة أولاً ثم أضف الصور.</value>
   </data>
   <data name="Fleet_Make" xml:space="preserve">
     <value>الماركة</value>

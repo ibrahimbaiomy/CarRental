@@ -352,12 +352,6 @@
   <data name="Fleet_DailyPrice" xml:space="preserve">
     <value>Daily price (EGP)</value>
   </data>
-  <data name="Fleet_DeleteCar_Confirm" xml:space="preserve">
-    <value>Delete this car?</value>
-  </data>
-  <data name="Fleet_DeleteCategory_Confirm" xml:space="preserve">
-    <value>Delete this category? A category that has cars cannot be deleted.</value>
-  </data>
   <data name="Fleet_Deposit" xml:space="preserve">
     <value>Security deposit (EGP)</value>
   </data>
@@ -375,9 +369,6 @@
   </data>
   <data name="Fleet_Images_Hint" xml:space="preserve">
     <value>JPG, PNG or WebP, up to 5 MB each and 12 per car. Photos are resized and location data is removed.</value>
-  </data>
-  <data name="Fleet_Images_SaveFirst" xml:space="preserve">
-    <value>Save the car first, then add photos.</value>
   </data>
   <data name="Fleet_Make" xml:space="preserve">
     <value>Make</value>

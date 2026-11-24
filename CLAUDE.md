@@ -50,4 +50,5 @@ dotnet test
 dotnet ef migrations add <Name> --project src/CarRental.Core --startup-project src/CarRental.Web
 dotnet ef database update --project src/CarRental.Core --startup-project src/CarRental.Web
 dotnet run --project src/CarRental.Web
+./scripts/e2e.ps1          # browser checks: throwaway CarRental_E2E database, dropped on exit (D54)
 ```

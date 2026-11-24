@@ -15,7 +15,12 @@ public static class StartupTasks
     {
         await using var scope = app.Services.CreateAsyncScope();
 
-        if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+        if (!string.IsNullOrWhiteSpace(E2EDatabase.Name(app.Configuration)))
+        {
+            // D54: fresh throwaway database for browser checks, dropped when the app stops.
+            await E2EDatabase.RecreateAndDropOnShutdownAsync(app);
+        }
+        else if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
         {
             var factory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<AppDbContext>>();
             await using var db = await factory.CreateDbContextAsync();
