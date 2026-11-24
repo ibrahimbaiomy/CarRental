@@ -50,7 +50,7 @@ Status: **done** (accepted by the user, with the fixes below).
 | `RentalSettings` + `AppSetting` + settings screen with combination validation (incl. turnaround, min hours, lead time, cancellation fee mode/value/taxable, pending expiry, advance percent) | done | D22, D23, D24, D41, D42, D44. Defaults and rules in Instructions §6; `TimeZoneId`/`LanguageSwitcherVisible`/`DefaultLanguage` now from `RentalSettings` via the cached `IRuntimeSettings`; company details and logo |
 | `Attachment` (long id) + `IFileStorage` (local) + upload limits and checks; private files served via short-lived Data Protection tokens, Guid file names for public images | done | D12, D17, D18, D48. Data Protection keys persisted under `App_Data/keys`; private access is staff only until Session 3 |
 | Categories (ar/en, `DepositAmount`) and Cars CRUD, images, status | done | D17, D32, D40. SkiaSharp webp 1600 px + 400 px thumbnail, EXIF orientation applied, metadata removed; `NormalizedPlate` |
-| Public car listing page | done | `/cars`, category filter by English name and paging in the query string (D48) |
+| Public car listing page | done | `/cars`, category filter by slug (`?category=economy`) and paging in the query string (D48) |
 | User management screen: create staff, assign role, deactivate, reset password | done | D14. Invitation email with set-password link (`Account.StaffInvite`), unlock, last-active-Admin guard |
 
 Acceptance: admin manages fleet, settings and staff users; public page shows cars in both languages.
