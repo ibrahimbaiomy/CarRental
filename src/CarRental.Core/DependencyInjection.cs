@@ -2,6 +2,7 @@ using CarRental.Core.Data;
 using CarRental.Core.Data.Interceptors;
 using CarRental.Core.Data.Seed;
 using CarRental.Core.Attachments;
+using CarRental.Core.Bookings;
 using CarRental.Core.Common;
 using CarRental.Core.Customers;
 using CarRental.Core.Fleet;
@@ -47,6 +48,7 @@ public static class DependencyInjection
         services.AddScoped<AttachmentService>();
         services.AddScoped<FleetService>();
         services.AddScoped<CarCatalogService>();
+        services.AddScoped<BookingService>();
 
         services.AddSingleton<NotificationOutbox>();
         services.AddScoped<NotificationDispatcher>();

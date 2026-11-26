@@ -37,6 +37,13 @@ public static class BookingPricing
         return (int)Math.Max(1, days);
     }
 
+    /// <summary>
+    /// Rental length in hours on company-local wall-clock time, for <c>MinRentalHours</c> (D42, D52):
+    /// 10:00 to 10:00 next day is 24 hours on both DST nights. Late-fee hours use real elapsed time (D25).
+    /// </summary>
+    public static double WallClockHours(DateTime pickupLocal, DateTime returnLocal) =>
+        (returnLocal - pickupLocal).TotalHours;
+
     /// <summary>Subtotal = days × (daily price + driver fee when chosen); tax on the subtotal (D26, D27).</summary>
     public static PriceQuote Quote(int rentalDays, decimal dailyPrice, bool withDriver, decimal driverDailyFee, decimal taxPercent)
     {

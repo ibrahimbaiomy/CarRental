@@ -12,6 +12,7 @@ public static class SettingsErrors
     public const string UnknownTimeZone = "Settings.UnknownTimeZone";
     public const string InvalidLanguage = "Settings.InvalidLanguage";
     public const string InvalidOpsEmail = "Settings.InvalidOpsEmail";
+    public const string TimeZoneLockedByBookings = "Settings.TimeZoneLockedByBookings";
 }
 
 /// <summary>Business rules for settings combinations (D22, D23, D24; Instructions §6). Pure: no database.</summary>

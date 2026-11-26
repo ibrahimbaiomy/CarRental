@@ -313,6 +313,42 @@
   <data name="Error.Account.InvalidLink" xml:space="preserve">
     <value>The link is invalid, expired or already used.</value>
   </data>
+  <data name="Error.Bookings.CarNotAvailable" xml:space="preserve">
+    <value>The car is booked for these dates. Choose other dates or another car.</value>
+  </data>
+  <data name="Error.Bookings.CarNotBookable" xml:space="preserve">
+    <value>This car cannot be booked at the moment.</value>
+  </data>
+  <data name="Error.Bookings.CarNotFound" xml:space="preserve">
+    <value>The car was not found.</value>
+  </data>
+  <data name="Error.Bookings.CustomerNotFound" xml:space="preserve">
+    <value>Choose the customer.</value>
+  </data>
+  <data name="Error.Bookings.DriverNotOffered" xml:space="preserve">
+    <value>A driver is not offered.</value>
+  </data>
+  <data name="Error.Bookings.InvalidTimeStep" xml:space="preserve">
+    <value>Choose pickup and return times in 30-minute steps (e.g. 10:00 or 10:30).</value>
+  </data>
+  <data name="Error.Bookings.NoCustomerProfile" xml:space="preserve">
+    <value>No customer profile is linked to your account. Please contact us.</value>
+  </data>
+  <data name="Error.Bookings.PickupInPast" xml:space="preserve">
+    <value>The pickup time is in the past.</value>
+  </data>
+  <data name="Error.Bookings.ReturnNotAfterPickup" xml:space="preserve">
+    <value>The return must be after the pickup.</value>
+  </data>
+  <data name="Error.Bookings.TooManyPending" xml:space="preserve">
+    <value>You already have the maximum number of pending requests. Wait for them to be confirmed or cancel one.</value>
+  </data>
+  <data name="Error.Bookings.TooShort" xml:space="preserve">
+    <value>The rental is shorter than the minimum.</value>
+  </data>
+  <data name="Error.Bookings.TooSoon" xml:space="preserve">
+    <value>The pickup is too soon for an online booking. Choose a later time or contact us.</value>
+  </data>
   <data name="Error.Common.ConcurrencyConflict" xml:space="preserve">
     <value>Someone else changed this data. Reload and try again.</value>
   </data>
@@ -340,6 +376,9 @@
   <data name="Error.Customers.HasAccount" xml:space="preserve">
     <value>A customer with a login account cannot be deleted. Deactivate the account instead.</value>
   </data>
+  <data name="Error.Customers.HasBookings" xml:space="preserve">
+    <value>A customer with bookings cannot be deleted.</value>
+  </data>
   <data name="Error.Customers.InvalidDateOfBirth" xml:space="preserve">
     <value>The date of birth is not valid.</value>
   </data>
@@ -363,6 +402,9 @@
   </data>
   <data name="Error.Customers.PhoneInUse" xml:space="preserve">
     <value>Another customer has this phone number.</value>
+  </data>
+  <data name="Error.Fleet.CarHasBookings" xml:space="preserve">
+    <value>A car with bookings cannot be deleted. Make it inactive instead.</value>
   </data>
   <data name="Error.Fleet.CategoryInUse" xml:space="preserve">
     <value>A category that has cars cannot be deleted.</value>
@@ -432,6 +474,9 @@
   </data>
   <data name="Error.Settings.PercentFeeOver100" xml:space="preserve">
     <value>A percent cancellation fee cannot exceed 100%.</value>
+  </data>
+  <data name="Error.Settings.TimeZoneLockedByBookings" xml:space="preserve">
+    <value>The time zone cannot be changed once bookings exist.</value>
   </data>
   <data name="Error.Settings.UnknownTimeZone" xml:space="preserve">
     <value>The time zone is not known on this server.</value>

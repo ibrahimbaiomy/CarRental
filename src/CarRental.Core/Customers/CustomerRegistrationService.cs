@@ -29,6 +29,7 @@ public static class CustomerErrors
     public const string InvalidDateOfBirth = "Customers.InvalidDateOfBirth";
     public const string InvalidLanguage = "Customers.InvalidLanguage";
     public const string HasAccount = "Customers.HasAccount";
+    public const string HasBookings = "Customers.HasBookings";
     public const string NoAccount = "Customers.NoAccount";
     public const string BlacklistReasonRequired = "Customers.BlacklistReasonRequired";
 }

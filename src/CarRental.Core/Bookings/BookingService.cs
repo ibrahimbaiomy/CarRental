@@ -1,0 +1,202 @@
+using CarRental.Core.Common;
+using CarRental.Core.Data;
+using CarRental.Core.Settings;
+using CarRental.Core.Users;
+using Microsoft.EntityFrameworkCore;
+
+namespace CarRental.Core.Bookings;
+
+/// <summary>
+/// Booking creation and lifecycle (D30, D31). Staff (Admin, Operations, Reception) book for any
+/// customer; a renter books for their own customer record only (D14). Every change that can take a car
+/// runs inside a transaction with the car row locked (D31).
+/// </summary>
+public class BookingService
+{
+    internal static readonly string[] StaffRoles = [AppRoles.Admin, AppRoles.Operations, AppRoles.Reception];
+
+    private readonly IDbContextFactory<AppDbContext> _contextFactory;
+    private readonly ICurrentUser _currentUser;
+    private readonly IClock _clock;
+
+    public BookingService(IDbContextFactory<AppDbContext> contextFactory, ICurrentUser currentUser, IClock clock)
+    {
+        _contextFactory = contextFactory;
+        _currentUser = currentUser;
+        _clock = clock;
+    }
+
+    public bool IsStaff => StaffRoles.Any(_currentUser.IsInRole);
+
+    /// <summary>Price that would be saved for these dates (no reservation, no lock).</summary>
+    public async Task<Result<BookingQuoteDto>> QuoteAsync(int carId, DateTime pickupLocal, DateTime returnLocal, bool withDriver)
+    {
+        var pickup = _clock.ToUtc(pickupLocal);
+        var ret = _clock.ToUtc(returnLocal);
+        if (pickup.IsFailure || ret.IsFailure)
+        {
+            return Result<BookingQuoteDto>.Failure(ClockErrors.InvalidLocalTime);
+        }
+
+        if (returnLocal <= pickupLocal)
+        {
+            return Result<BookingQuoteDto>.Failure(BookingErrors.ReturnNotAfterPickup);
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var settings = await SettingsAsync(db);
+        var car = await db.Cars.AsNoTracking()
+            .Where(c => c.Id == carId)
+            .Select(c => new { c.DailyPrice, c.Category!.DepositAmount })
+            .SingleOrDefaultAsync();
+        if (car is null)
+        {
+            return Result<BookingQuoteDto>.Failure(BookingErrors.CarNotFound);
+        }
+
+        if (withDriver && !settings.DriverEnabled)
+        {
+            return Result<BookingQuoteDto>.Failure(BookingErrors.DriverNotOffered);
+        }
+
+        var days = BookingPricing.RentalDays(pickupLocal, returnLocal, settings.GraceMinutes);
+        var quote = BookingPricing.Quote(days, car.DailyPrice, withDriver, settings.DriverDailyFee, settings.TaxPercent);
+        return new BookingQuoteDto(days, car.DailyPrice, withDriver ? settings.DriverDailyFee : 0m,
+            quote.Subtotal, settings.TaxPercent, quote.TaxAmount, quote.TotalAmount, car.DepositAmount);
+    }
+
+    /// <summary>
+    /// Creates a Pending booking (D30). Staff: for <see cref="BookingRequestDto.CustomerId"/>, exempt from
+    /// the lead time and the pending limit. Renter: for their own customer record, online rules apply.
+    /// </summary>
+    public async Task<Result<BookingCreatedDto>> CreateAsync(BookingRequestDto dto, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+
+        var staff = IsStaff;
+        if (!staff && !_currentUser.IsInRole(AppRoles.Customer))
+        {
+            return Result<BookingCreatedDto>.Failure(CommonErrors.Forbidden);
+        }
+
+        var pickup = _clock.ToUtc(dto.PickupLocal);
+        var ret = _clock.ToUtc(dto.ReturnLocal);
+        if (pickup.IsFailure || ret.IsFailure)
+        {
+            return Result<BookingCreatedDto>.Failure(ClockErrors.InvalidLocalTime);
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
+        var settings = await SettingsAsync(db, cancellationToken);
+        var now = _clock.UtcNow;
+
+        var errors = BookingRules.CheckLimits(dto.PickupLocal, dto.ReturnLocal, pickup.Value, now,
+            settings.MinRentalHours, settings.MinLeadTimeMinutes, online: !staff);
+        if (dto.WithDriver && !settings.DriverEnabled)
+        {
+            errors.Add(new Error(BookingErrors.DriverNotOffered, nameof(dto.WithDriver)));
+        }
+
+        if (errors.Count > 0)
+        {
+            return Result<BookingCreatedDto>.Failure(errors);
+        }
+
+        int customerId;
+        if (staff)
+        {
+            if (!await db.Customers.AnyAsync(c => c.Id == dto.CustomerId, cancellationToken))
+            {
+                return Result<BookingCreatedDto>.Failure(BookingErrors.CustomerNotFound, nameof(dto.CustomerId));
+            }
+
+            customerId = dto.CustomerId;
+        }
+        else
+        {
+            var own = await db.Customers
+                .Where(c => c.ApplicationUserId == _currentUser.UserId)
+                .Select(c => (int?)c.Id)
+                .FirstOrDefaultAsync(cancellationToken);
+            if (own is null)
+            {
+                return Result<BookingCreatedDto>.Failure(BookingErrors.NoCustomerProfile);
+            }
+
+            customerId = own.Value;
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
+        var car = await CarAvailability.LockCarAsync(db, dto.CarId, cancellationToken);
+        if (car is null)
+        {
+            return Result<BookingCreatedDto>.Failure(BookingErrors.CarNotFound, nameof(dto.CarId));
+        }
+
+        if (!CarAvailability.IsBookable(car))
+        {
+            return Result<BookingCreatedDto>.Failure(BookingErrors.CarNotBookable, nameof(dto.CarId));
+        }
+
+        // D42: online renters may hold only a few Pending online requests at once; expired requests and
+        // bookings made by staff do not count (staff bookings are exempt).
+        if (!staff)
+        {
+            var pending = await db.Bookings.CountAsync(
+                b => b.CustomerId == customerId && b.Source == BookingSource.Website && b.Status == BookingStatus.Pending
+                    && (b.ExpiresAt == null || b.ExpiresAt > now),
+                cancellationToken);
+            if (pending >= settings.MaxPendingPerCustomer)
+            {
+                return Result<BookingCreatedDto>.Failure(BookingErrors.TooManyPending);
+            }
+        }
+
+        if (await CarAvailability.HasConflictAsync(db, car.Id, pickup.Value, ret.Value, settings.TurnaroundMinutes, now, cancellationToken: cancellationToken))
+        {
+            return Result<BookingCreatedDto>.Failure(BookingErrors.CarNotAvailable);
+        }
+
+        var deposit = await db.CarCategories.Where(c => c.Id == car.CategoryId).Select(c => c.DepositAmount).SingleAsync(cancellationToken);
+        var days = BookingPricing.RentalDays(dto.PickupLocal, dto.ReturnLocal, settings.GraceMinutes);
+        var quote = BookingPricing.Quote(days, car.DailyPrice, dto.WithDriver, settings.DriverDailyFee, settings.TaxPercent);
+
+        var booking = new Booking
+        {
+            Number = await BookingNumbers.NextAsync(db, _clock.Today.Year, cancellationToken),
+            CustomerId = customerId,
+            CarId = car.Id,
+            PickupDate = pickup.Value,
+            ReturnDate = ret.Value,
+            DailyPrice = car.DailyPrice,
+            WithDriver = dto.WithDriver,
+            DriverDailyFee = dto.WithDriver ? settings.DriverDailyFee : 0m,
+            RentalDays = days,
+            Subtotal = quote.Subtotal,
+            TaxPercent = settings.TaxPercent,
+            TaxAmount = quote.TaxAmount,
+            TotalAmount = quote.TotalAmount,
+            DepositAmount = deposit,
+            CancellationFeeMode = settings.CancellationFeeMode,
+            CancellationFeeValue = settings.CancellationFeeValue,
+            FreeCancellationHours = settings.FreeCancellationHours,
+            CancellationFeeTaxable = settings.CancellationFeeTaxable,
+            Status = BookingStatus.Pending,
+            Source = staff ? BookingSource.Staff : BookingSource.Website,
+            // D44: an online booking waiting for payment before confirmation expires if unpaid.
+            ExpiresAt = !staff && settings.OnlinePaymentTiming == OnlinePaymentTiming.BeforeConfirmation
+                ? now.AddMinutes(settings.PendingExpiryMinutes)
+                : null,
+            Notes = string.IsNullOrWhiteSpace(dto.Notes) ? null : dto.Notes.Trim(),
+        };
+        db.Bookings.Add(booking);
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return new BookingCreatedDto(booking.Id, booking.Number);
+    }
+
+    internal static Task<RentalSettings> SettingsAsync(AppDbContext db, CancellationToken cancellationToken = default) =>
+        db.RentalSettings.AsNoTracking().SingleAsync(s => s.Id == RentalSettings.SingletonId, cancellationToken);
+}

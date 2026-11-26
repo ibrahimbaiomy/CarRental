@@ -241,6 +241,12 @@ public class CustomerService
             return Result.Failure(CustomerErrors.HasAccount);
         }
 
+        // Bookings are history: a customer with any booking is kept.
+        if (await db.Bookings.AnyAsync(b => b.CustomerId == id))
+        {
+            return Result.Failure(CustomerErrors.HasBookings);
+        }
+
         await AttachmentService.SoftDeleteAllAsync(db, AttachmentEntityTypes.Customer, customer.Id);
         db.Customers.Remove(customer);
         await db.SaveChangesAsync();

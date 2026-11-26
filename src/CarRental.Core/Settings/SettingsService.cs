@@ -118,6 +118,13 @@ public class SettingsService
         await using var db = await _contextFactory.CreateDbContextAsync();
         var s = await db.RentalSettings.SingleAsync(x => x.Id == RentalSettings.SingletonId);
 
+        // D22: local times of existing bookings were entered in this zone; it cannot change once bookings exist.
+        if (!string.Equals(s.TimeZoneId, dto.TimeZoneId.Trim(), StringComparison.Ordinal)
+            && await db.Bookings.IgnoreQueryFilters().AnyAsync())
+        {
+            return Result<RentalSettingsDto>.Failure(SettingsErrors.TimeZoneLockedByBookings, nameof(dto.TimeZoneId));
+        }
+
         // D46(e): the form's RowVersion is the original value, so a concurrent save is detected.
         db.Entry(s).Property(x => x.RowVersion).OriginalValue = dto.RowVersion;
 

@@ -16,6 +16,7 @@ public static class FleetErrors
     public const string DuplicateSlug = "Fleet.DuplicateSlug";
     public const string YearOutOfRange = "Fleet.YearOutOfRange";
     public const string StatusNotEditable = "Fleet.StatusNotEditable";
+    public const string CarHasBookings = "Fleet.CarHasBookings";
 }
 
 /// <summary>
@@ -358,7 +359,7 @@ public class FleetService
         return await SaveAsync(db, () => car.Id, onUniqueViolation: FleetErrors.DuplicatePlate);
     }
 
-    /// <summary>Soft delete. Session 4 adds the block for cars with bookings.</summary>
+    /// <summary>Soft delete with the images (D8); blocked when the car has any booking.</summary>
     public async Task<Result> DeleteCarAsync(int id)
     {
         if (!CanManage)
@@ -371,6 +372,12 @@ public class FleetService
         if (car is null)
         {
             return Result.Failure(CommonErrors.NotFound);
+        }
+
+        // Bookings are history: a car with any booking is kept (retire it with IsActive = false instead).
+        if (await db.Bookings.AnyAsync(b => b.CarId == id))
+        {
+            return Result.Failure(FleetErrors.CarHasBookings);
         }
 
         // D8: child rows are soft deleted too.
