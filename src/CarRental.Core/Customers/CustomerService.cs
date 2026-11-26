@@ -176,7 +176,7 @@ public class CustomerService
         var licenseNumber = Customer.NormalizeDocumentNumber(dto.LicenseNumber);
         var phone = Customer.NormalizePhone(dto.Phone);
 
-        var errors = ValidateFields(nationalId, licenseNumber, dto.DateOfBirth, dto.PreferredLanguage);
+        var errors = ValidateFields(nationalId, licenseNumber, dto.DateOfBirth, dto.PreferredLanguage, _clock.Today);
         if (errors.Count > 0)
         {
             return Result<int>.Failure(errors);
@@ -320,7 +320,7 @@ public class CustomerService
     // ---------- shared with the renter's self-service ----------
 
     /// <summary>Format and date rules shared by staff and renter edits.</summary>
-    internal List<Error> ValidateFields(string? nationalId, string? licenseNumber, DateOnly? dateOfBirth, string? language)
+    internal static List<Error> ValidateFields(string? nationalId, string? licenseNumber, DateOnly? dateOfBirth, string? language, DateOnly today)
     {
         var errors = new List<Error>();
         if (nationalId is not null && !IsDocumentNumber(nationalId))
@@ -333,7 +333,7 @@ public class CustomerService
             errors.Add(new Error(CustomerErrors.InvalidLicenseNumber, nameof(CustomerEditDto.LicenseNumber)));
         }
 
-        if (dateOfBirth is { } dob && (dob > _clock.Today || dob.Year < 1900))
+        if (dateOfBirth is { } dob && (dob > today || dob.Year < 1900))
         {
             errors.Add(new Error(CustomerErrors.InvalidDateOfBirth, nameof(CustomerEditDto.DateOfBirth)));
         }

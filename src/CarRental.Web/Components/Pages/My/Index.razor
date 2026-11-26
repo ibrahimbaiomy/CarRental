@@ -1,4 +1,6 @@
 @page "/my"
+@using CarRental.Core.Customers
+@inject CustomerSelfService SelfService
 
 <PageTitle>@L["Nav_MyAccount"]</PageTitle>
 
@@ -9,4 +11,27 @@
     <p class="text-body-secondary" dir="ltr">@auth.User.Identity?.Name</p>
 </AuthorizeView>
 
+@if (_license is not null)
+{
+    <section class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5">@L["Profile_LicenseSection"]</h2>
+            <LicenseStatusPanel Status="_license" />
+            <a class="btn btn-primary" href="my/profile">
+                @L[_license.IsComplete ? "Profile_Open" : "Profile_Complete"]
+            </a>
+        </div>
+    </section>
+}
+
 <p class="text-body-secondary">@L["My_Placeholder"]</p>
+
+@code {
+    private LicenseStatusDto? _license;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await SelfService.GetAsync();
+        _license = result.IsSuccess ? result.Value.License : null;
+    }
+}

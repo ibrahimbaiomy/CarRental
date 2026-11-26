@@ -1,0 +1,168 @@
+@page "/my/profile"
+@using CarRental.Core.Attachments
+@using CarRental.Core.Common
+@using CarRental.Core.Customers
+@using Microsoft.Extensions.Options
+@inject CustomerSelfService SelfService
+@inject IOptions<UploadOptions> UploadOptions
+
+@* The renter completes license data and uploads documents (D15, D16). Their own record only (D14). *@
+<PageTitle>@L["Profile_Title"]</PageTitle>
+
+<h1 class="h3 mb-3">@L["Profile_Title"]</h1>
+
+@if (_loadErrors is not null)
+{
+    <ResultErrors Errors="_loadErrors" />
+}
+else if (_view is null)
+{
+    <p>@L["Common_Loading"]</p>
+}
+else
+{
+    <LicenseStatusPanel Status="_view.License" />
+    <p class="text-body-secondary small">@L["Profile_LicenseHint"]</p>
+
+    <EditForm Model="_view.Form" OnValidSubmit="SaveAsync" FormName="profile">
+        <DataAnnotationsValidator />
+        <ResultErrors Errors="_errors" />
+        @if (_saved)
+        {
+            <div class="alert alert-success py-2" role="status">@L["Common_Saved"]</div>
+        }
+
+        <div class="row g-3">
+            <div class="col-sm-6">
+                <label class="form-label" for="p-name">@L["Field_FullName"]</label>
+                <InputText id="p-name" class="form-control" @bind-Value="_view.Form.FullName" autocomplete="name" />
+                <ValidationMessage For="() => _view.Form.FullName" class="text-danger" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="p-email">@L["Field_Email"]</label>
+                <input id="p-email" class="form-control" dir="ltr" value="@_view.Email" readonly />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="p-phone">@L["Field_Phone"]</label>
+                <InputText id="p-phone" type="tel" class="form-control" dir="ltr" @bind-Value="_view.Form.Phone" autocomplete="tel" />
+                <ValidationMessage For="() => _view.Form.Phone" class="text-danger" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="p-lang">@L["Customers_PreferredLanguage"]</label>
+                <InputSelect id="p-lang" class="form-select" @bind-Value="_view.Form.PreferredLanguage">
+                    <option value="ar">@L["Language_Arabic"]</option>
+                    <option value="en">@L["Language_English"]</option>
+                </InputSelect>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="p-nid">@L["Customers_NationalId"]</label>
+                <InputText id="p-nid" class="form-control" dir="ltr" @bind-Value="_view.Form.NationalId" />
+                <div class="form-text">@L["Customers_NumberHint"]</div>
+                <ValidationMessage For="() => _view.Form.NationalId" class="text-danger" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="p-dob">@L["Customers_DateOfBirth"]</label>
+                <InputDate id="p-dob" class="form-control" @bind-Value="_view.Form.DateOfBirth" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="p-lic">@L["Customers_LicenseNumber"]</label>
+                <InputText id="p-lic" class="form-control" dir="ltr" @bind-Value="_view.Form.LicenseNumber" />
+                <ValidationMessage For="() => _view.Form.LicenseNumber" class="text-danger" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="p-exp">@L["Customers_LicenseExpiry"]</label>
+                <InputDate id="p-exp" class="form-control" @bind-Value="_view.Form.LicenseExpiry" />
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end mt-3">
+            <button type="submit" class="btn btn-primary" disabled="@_busy">@L["Common_Save"]</button>
+        </div>
+    </EditForm>
+
+    <hr class="my-4" />
+    <h2 class="h5">@L["Documents_Title"]</h2>
+    <DocumentsPanel Documents="_view.Documents" UploadErrors="_uploadErrors" DeleteErrors="_deleteErrors" CanEdit="true" Busy="_busy"
+                    OnFilesPicked="UploadAsync" OnDelete="DeleteDocumentAsync" />
+}
+
+@code {
+    private readonly List<(string File, Error Error)> _uploadErrors = [];
+    private MyProfileViewDto? _view;
+    private IReadOnlyList<Error>? _loadErrors;
+    private IReadOnlyList<Error>? _errors;
+    private IReadOnlyList<Error>? _deleteErrors;
+    private bool _busy;
+    private bool _saved;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        var result = await SelfService.GetAsync();
+        _view = result.IsSuccess ? result.Value : null;
+        _loadErrors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        _saved = false;
+        try
+        {
+            var result = await SelfService.UpdateAsync(_view!.Form);
+            _errors = result.IsSuccess ? null : result.Errors;
+            if (result.IsSuccess)
+            {
+                _saved = true;
+                await LoadAsync(); // fresh license status and row version
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task UploadAsync((AttachmentKind Kind, IReadOnlyList<IBrowserFile> Files) picked)
+    {
+        _busy = true;
+        _uploadErrors.Clear();
+        try
+        {
+            foreach (var file in picked.Files)
+            {
+                using var buffer = await BrowserFiles.ReadAsync(file, UploadOptions.Value.DocumentMaxBytes);
+                if (buffer is null)
+                {
+                    _uploadErrors.Add((file.Name, new Error(UploadErrors.TooLarge)));
+                    continue;
+                }
+
+                var result = await SelfService.UploadDocumentAsync(picked.Kind, file.Name, buffer);
+                if (result.IsFailure)
+                {
+                    _uploadErrors.AddRange(result.Errors.Select(e => (file.Name, e)));
+                }
+            }
+
+            await LoadAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task<bool> DeleteDocumentAsync(long attachmentId)
+    {
+        var result = await SelfService.DeleteDocumentAsync(attachmentId);
+        _deleteErrors = result.IsSuccess ? null : result.Errors;
+        if (result.IsSuccess)
+        {
+            await LoadAsync();
+        }
+
+        return result.IsSuccess;
+    }
+}

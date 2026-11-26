@@ -682,6 +682,9 @@
   <data name="Nav_MyAccount" xml:space="preserve">
     <value>My account</value>
   </data>
+  <data name="Nav_MyProfile" xml:space="preserve">
+    <value>My profile</value>
+  </data>
   <data name="Nav_PublicSite" xml:space="preserve">
     <value>Public site</value>
   </data>
@@ -708,6 +711,21 @@
   </data>
   <data name="Pager_Status" xml:space="preserve">
     <value>Page {0} of {1} ({2} items)</value>
+  </data>
+  <data name="Profile_Complete" xml:space="preserve">
+    <value>Complete your license data</value>
+  </data>
+  <data name="Profile_LicenseHint" xml:space="preserve">
+    <value>We need your national ID or passport, license number, license expiry and date of birth before any booking can be confirmed. Uploading photos of the documents speeds up pickup.</value>
+  </data>
+  <data name="Profile_LicenseSection" xml:space="preserve">
+    <value>License data</value>
+  </data>
+  <data name="Profile_Open" xml:space="preserve">
+    <value>View my profile</value>
+  </data>
+  <data name="Profile_Title" xml:space="preserve">
+    <value>My profile</value>
   </data>
   <data name="Public_Cars_Browse" xml:space="preserve">
     <value>Browse cars</value>
