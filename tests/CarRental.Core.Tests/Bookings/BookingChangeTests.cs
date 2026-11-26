@@ -35,7 +35,7 @@ public class BookingChangeTests : IClassFixture<BookingFixture>
         await _data.UpdateSettingsAsync(s => { s.TaxPercent = 20; s.DriverDailyFee = 999; });
         try
         {
-            var result = await _data.Bookings().ExtendAsync(id, _data.LocalAt(7, 10));
+            var result = await Extend(id, _data.LocalAt(7, 10));
 
             Assert.True(result.IsSuccess, Codes(result));
             var b = await _data.LoadAsync(id);
@@ -60,17 +60,17 @@ public class BookingChangeTests : IClassFixture<BookingFixture>
         var id = await ConfirmedAsync(car, customer, _data.LocalAt(3, 10), _data.LocalAt(5, 10));
         var bookings = _data.Bookings();
 
-        Assert.Equal(BookingErrors.ExtendNotLater, (await bookings.ExtendAsync(id, _data.LocalAt(5, 10))).Errors.Single().Code);
-        Assert.Equal(BookingErrors.ExtendNotLater, (await bookings.ExtendAsync(id, _data.LocalAt(4, 10))).Errors.Single().Code);
-        Assert.Equal(BookingErrors.InvalidTimeStep, (await bookings.ExtendAsync(id, _data.LocalAt(6, 10, 15))).Errors.Single().Code);
+        Assert.Equal(BookingErrors.ExtendNotLater, (await Extend(id, _data.LocalAt(5, 10))).Errors.Single().Code);
+        Assert.Equal(BookingErrors.ExtendNotLater, (await Extend(id, _data.LocalAt(4, 10))).Errors.Single().Code);
+        Assert.Equal(BookingErrors.InvalidTimeStep, (await Extend(id, _data.LocalAt(6, 10, 15))).Errors.Single().Code);
 
         var pending = await _data.RawBookingAsync(await _data.CarAsync(), customer, _data.Utc(_data.LocalAt(3, 10)), _data.Utc(_data.LocalAt(4, 10)), BookingStatus.Pending);
-        Assert.Equal(BookingErrors.InvalidTransition, (await bookings.ExtendAsync(pending, _data.LocalAt(6, 10))).Errors.Single().Code);
-        Assert.Equal(CommonErrors.NotFound, (await bookings.ExtendAsync(987_654, _data.LocalAt(6, 10))).Errors.Single().Code);
+        Assert.Equal(BookingErrors.InvalidTransition, (await Extend(pending, _data.LocalAt(6, 10))).Errors.Single().Code);
+        Assert.Equal(CommonErrors.NotFound, (await Extend(987_654, _data.LocalAt(6, 10))).Errors.Single().Code);
 
         var (_, userId) = await _data.RenterAsync();
         _data.ActAsRenter(userId);
-        Assert.Equal(CommonErrors.Forbidden, (await _data.Bookings().ExtendAsync(id, _data.LocalAt(6, 10))).Errors.Single().Code);
+        Assert.Equal(CommonErrors.Forbidden, (await Extend(id, _data.LocalAt(6, 10))).Errors.Single().Code);
     }
 
     [Fact]
@@ -81,9 +81,9 @@ public class BookingChangeTests : IClassFixture<BookingFixture>
         var id = await _data.RawBookingAsync(car, customer, _data.Utc(_data.LocalAt(-3, 10)), _data.Utc(_data.LocalAt(-1, 10)), BookingStatus.PickedUp,
             change: b => { b.DailyPrice = 500m; b.TaxPercent = 14m; });
 
-        Assert.Equal(BookingErrors.ReturnInPast, (await _data.Bookings().ExtendAsync(id, _data.LocalAt(-1, 12))).Errors.Single().Code);
+        Assert.Equal(BookingErrors.ReturnInPast, (await Extend(id, _data.LocalAt(-1, 12))).Errors.Single().Code);
 
-        Assert.True((await _data.Bookings().ExtendAsync(id, _data.LocalAt(2, 10))).IsSuccess);
+        Assert.True((await Extend(id, _data.LocalAt(2, 10))).IsSuccess);
         var b = await _data.LoadAsync(id);
         Assert.Equal(5, b.RentalDays);
         Assert.Equal((2500m, 350m, 2850m), (b.Subtotal, b.TaxAmount, b.TotalAmount));
@@ -98,9 +98,9 @@ public class BookingChangeTests : IClassFixture<BookingFixture>
         await ConfirmedAsync(car, customer, _data.LocalAt(5, 12), _data.LocalAt(6, 12));
 
         // Next pickup 12:00 with a 60-minute turnaround: 11:30 conflicts, 11:00 fits exactly.
-        Assert.Equal(BookingErrors.CarNotAvailable, (await _data.Bookings().ExtendAsync(id, _data.LocalAt(5, 11, 30))).Errors.Single().Code);
-        Assert.True((await _data.Bookings().ExtendAsync(id, _data.LocalAt(5, 11))).IsSuccess);
-        Assert.Equal(BookingErrors.CarNotAvailable, (await _data.Bookings().ExtendAsync(id, _data.LocalAt(7, 10))).Errors.Single().Code);
+        Assert.Equal(BookingErrors.CarNotAvailable, (await Extend(id, _data.LocalAt(5, 11, 30))).Errors.Single().Code);
+        Assert.True((await Extend(id, _data.LocalAt(5, 11))).IsSuccess);
+        Assert.Equal(BookingErrors.CarNotAvailable, (await Extend(id, _data.LocalAt(7, 10))).Errors.Single().Code);
     }
 
     [Fact]
@@ -112,12 +112,63 @@ public class BookingChangeTests : IClassFixture<BookingFixture>
             var customer = await _data.LicensedCustomerAsync();
             var id = await ConfirmedAsync(car, customer, _data.LocalAt(3, 10), _data.LocalAt(5, 10));
 
-            var extend = Task.Run(() => _data.Bookings().ExtendAsync(id, _data.LocalAt(8, 10)));
+            var extend = Task.Run(() => Extend(id, _data.LocalAt(8, 10)));
             var create = Task.Run(async () => (Result)await _data.Bookings().CreateAsync(Request(car, customer, _data.LocalAt(6, 10), _data.LocalAt(7, 10))));
             var results = await Task.WhenAll(extend, create);
 
             Assert.Single(results, r => r.IsSuccess);
             Assert.Equal(BookingErrors.CarNotAvailable, results.Single(r => r.IsFailure).Errors.Single().Code);
+        }
+    }
+
+    [Fact]
+    public async Task Stale_version_is_refused_without_changes()
+    {
+        var car = await _data.CarAsync();
+        var id = await ConfirmedAsync(car, await _data.LicensedCustomerAsync(), _data.LocalAt(3, 10), _data.LocalAt(5, 10));
+        var seen = await VersionAsync(id);
+        Assert.True((await Extend(id, _data.LocalAt(6, 10))).IsSuccess); // someone else changed it
+
+        Assert.Equal(CommonErrors.ConcurrencyConflict, (await _data.Bookings().ExtendAsync(id, _data.LocalAt(7, 10), seen)).Errors.Single().Code);
+        Assert.Equal(CommonErrors.ConcurrencyConflict, (await _data.Bookings().ReassignAsync(id, await _data.CarAsync(), false, seen)).Errors.Single().Code);
+        var b = await _data.LoadAsync(id);
+        Assert.Equal((car, _data.Utc(_data.LocalAt(6, 10))), (b.CarId, b.ReturnDate));
+    }
+
+    [Fact]
+    public async Task Reassign_and_extend_of_the_same_booking_at_once_let_exactly_one_win_and_keep_data_consistent()
+    {
+        for (var round = 0; round < 8; round++)
+        {
+            var from = await _data.CarAsync(dailyPrice: 1000m);
+            var to = await _data.CarAsync(dailyPrice: 1000m);
+            var id = await ConfirmedAsync(from, await _data.LicensedCustomerAsync(), _data.LocalAt(3, 10), _data.LocalAt(5, 10));
+            var before = await _data.LoadAsync(id);
+            var seen = before.RowVersion; // both staff members opened the same booking
+
+            var results = await Task.WhenAll(
+                Task.Run(() => _data.Bookings().ReassignAsync(id, to, false, seen)),
+                Task.Run(() => _data.Bookings().ExtendAsync(id, _data.LocalAt(7, 10), seen)));
+
+            Assert.Single(results, r => r.IsSuccess);
+            Assert.Equal(CommonErrors.ConcurrencyConflict, results.Single(r => r.IsFailure).Errors.Single().Code);
+
+            // Exactly one change is stored, never a mix of both.
+            var b = await _data.LoadAsync(id);
+            if (results[0].IsSuccess)
+            {
+                Assert.Equal((to, before.ReturnDate, before.RentalDays, before.TotalAmount), (b.CarId, b.ReturnDate, b.RentalDays, b.TotalAmount));
+                Assert.False(await HasEmailAsync(id, NotificationTemplateKeys.BookingExtended));
+            }
+            else
+            {
+                Assert.Equal((from, _data.Utc(_data.LocalAt(7, 10)), 4), (b.CarId, b.ReturnDate, b.RentalDays));
+                Assert.Equal(4560m, b.TotalAmount); // 4 x 1000 + 14%
+                Assert.False(await HasEmailAsync(id, NotificationTemplateKeys.BookingReassigned));
+            }
+
+            await using var db = await _data.DbAsync();
+            Assert.Equal(1, await db.Bookings.CountAsync(x => x.CarId == from || x.CarId == to));
         }
     }
 
@@ -131,7 +182,7 @@ public class BookingChangeTests : IClassFixture<BookingFixture>
         var id = await ConfirmedAsync(from, await _data.LicensedCustomerAsync(email: Email()), _data.LocalAt(3, 10), _data.LocalAt(5, 10));
         var before = await _data.LoadAsync(id);
 
-        var result = await _data.Bookings().ReassignAsync(id, to, recalculatePrice: false);
+        var result = await Reassign(id, to, recalculatePrice: false);
 
         Assert.True(result.IsSuccess, Codes(result));
         var b = await _data.LoadAsync(id);
@@ -150,7 +201,7 @@ public class BookingChangeTests : IClassFixture<BookingFixture>
         await _data.UpdateSettingsAsync(s => { s.TaxPercent = 20; s.DriverDailyFee = 999; s.CancellationFeeValue = 50; });
         try
         {
-            Assert.True((await _data.Bookings().ReassignAsync(id, to, recalculatePrice: true)).IsSuccess);
+            Assert.True((await Reassign(id, to, recalculatePrice: true)).IsSuccess);
         }
         finally
         {
@@ -175,19 +226,19 @@ public class BookingChangeTests : IClassFixture<BookingFixture>
         await ConfirmedAsync(busy, customer, _data.LocalAt(4, 10), _data.LocalAt(6, 10));
         var bookings = _data.Bookings();
 
-        Assert.Equal(BookingErrors.SameCar, (await bookings.ReassignAsync(id, from, false)).Errors.Single().Code);
-        Assert.Equal(BookingErrors.CarNotFound, (await bookings.ReassignAsync(id, 987_654, false)).Errors.Single().Code);
-        Assert.Equal(BookingErrors.CarNotBookable, (await bookings.ReassignAsync(id, await _data.CarAsync(status: CarStatus.OutOfService), false)).Errors.Single().Code);
-        Assert.Equal(BookingErrors.CarNotBookable, (await bookings.ReassignAsync(id, await _data.CarAsync(isActive: false), false)).Errors.Single().Code);
-        Assert.Equal(BookingErrors.CarNotAvailable, (await bookings.ReassignAsync(id, busy, false)).Errors.Single().Code);
+        Assert.Equal(BookingErrors.SameCar, (await Reassign(id, from, false)).Errors.Single().Code);
+        Assert.Equal(BookingErrors.CarNotFound, (await Reassign(id, 987_654, false)).Errors.Single().Code);
+        Assert.Equal(BookingErrors.CarNotBookable, (await Reassign(id, await _data.CarAsync(status: CarStatus.OutOfService), false)).Errors.Single().Code);
+        Assert.Equal(BookingErrors.CarNotBookable, (await Reassign(id, await _data.CarAsync(isActive: false), false)).Errors.Single().Code);
+        Assert.Equal(BookingErrors.CarNotAvailable, (await Reassign(id, busy, false)).Errors.Single().Code);
         Assert.Equal(from, (await _data.LoadAsync(id)).CarId);
 
         var pickedUp = await _data.RawBookingAsync(await _data.CarAsync(), customer, _data.Utc(_data.LocalAt(-1, 10)), _data.Utc(_data.LocalAt(1, 10)), BookingStatus.PickedUp);
-        Assert.Equal(BookingErrors.InvalidTransition, (await bookings.ReassignAsync(pickedUp, await _data.CarAsync(), false)).Errors.Single().Code);
+        Assert.Equal(BookingErrors.InvalidTransition, (await Reassign(pickedUp, await _data.CarAsync(), false)).Errors.Single().Code);
 
         var (_, userId) = await _data.RenterAsync();
         _data.ActAsRenter(userId);
-        Assert.Equal(CommonErrors.Forbidden, (await _data.Bookings().ReassignAsync(id, await _data.CarAsync(), false)).Errors.Single().Code);
+        Assert.Equal(CommonErrors.Forbidden, (await Reassign(id, await _data.CarAsync(), false)).Errors.Single().Code);
     }
 
     [Fact]
@@ -201,8 +252,8 @@ public class BookingChangeTests : IClassFixture<BookingFixture>
             var second = await ConfirmedAsync(await _data.CarAsync(), customer, _data.LocalAt(4, 10), _data.LocalAt(6, 10));
 
             var results = await Task.WhenAll(
-                Task.Run(() => _data.Bookings().ReassignAsync(first, target, false)),
-                Task.Run(() => _data.Bookings().ReassignAsync(second, target, false)),
+                Task.Run(() => Reassign(first, target, false)),
+                Task.Run(() => Reassign(second, target, false)),
                 Task.Run(async () => (Result)await _data.Bookings().CreateAsync(Request(target, customer, _data.LocalAt(4, 12), _data.LocalAt(5, 12)))));
 
             Assert.Single(results, r => r.IsSuccess);
@@ -213,6 +264,19 @@ public class BookingChangeTests : IClassFixture<BookingFixture>
     }
 
     // ---------- helpers ----------
+
+    /// <summary>Extend as a staff screen would: with the version it loaded.</summary>
+    private async Task<Result> Extend(int bookingId, DateTime newReturnLocal) =>
+        await _data.Bookings().ExtendAsync(bookingId, newReturnLocal, await VersionAsync(bookingId));
+
+    private async Task<Result> Reassign(int bookingId, int newCarId, bool recalculatePrice) =>
+        await _data.Bookings().ReassignAsync(bookingId, newCarId, recalculatePrice, await VersionAsync(bookingId));
+
+    private async Task<byte[]> VersionAsync(int bookingId)
+    {
+        await using var db = await _data.DbAsync();
+        return await db.Bookings.Where(b => b.Id == bookingId).Select(b => b.RowVersion).SingleOrDefaultAsync() ?? [];
+    }
 
     private async Task<int> ConfirmedAsync(int carId, int customerId, DateTime pickup, DateTime ret, bool withDriver = false)
     {

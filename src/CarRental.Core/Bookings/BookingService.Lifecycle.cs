@@ -36,8 +36,14 @@ public partial class BookingService
         await using var transaction = await db.Database.BeginTransactionAsync();
         var car = await CarAvailability.LockCarAsync(db, carId.Value);
 
-        // Read the booking after the lock so its state is current.
+        // Read the booking after the lock so its state is current. If it was moved to another car in
+        // between, the lock held is the wrong one: report a conflict instead of checking unlocked.
         var booking = await db.Bookings.SingleAsync(b => b.Id == bookingId);
+        if (booking.CarId != carId)
+        {
+            return Result.Failure(CommonErrors.ConcurrencyConflict);
+        }
+
         var now = _clock.UtcNow;
         var expired = booking.Status == BookingStatus.Expired
             || (booking.Status == BookingStatus.Pending && booking.ExpiresAt <= now);
