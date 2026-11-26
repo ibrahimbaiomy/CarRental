@@ -65,20 +65,22 @@ Session 2 notes:
 
 ## Session 3 — Customers and accounts
 
+Status: **done** (accepted by the user after their browser check).
+
 | Phase | Status | Notes |
 |---|---|---|
-| Customer screens: license data, private document upload, edit | in progress | D12, D13, D16. Staff `/admin/customers` and renter `/my/profile`; license completeness and warnings; document kinds, private links. Build and tests pass; awaiting your browser check |
-| Staff-created customers without account; duplicate checks (email, national ID, license number block; phone warning) | in progress | D49. Normalized numbers with unique indexes; existing customer shown with Open; phone "save anyway"; renter gets the "please contact us" message. Awaiting your browser check |
-| Customer profile page, blacklist | in progress | Renter profile edits own data only (D14); blacklist Admin/Operations with reason; renter login activation Admin; delete blocked for customers with a login. Awaiting your browser check |
+| Customer screens: license data, private document upload, edit | done | D12, D13, D16. Staff `/admin/customers` and renter `/my/profile`; license completeness and warnings; document kinds, private links |
+| Staff-created customers without account; duplicate checks (email, national ID, license number block; phone warning) | done | D49. Normalized numbers with unique indexes; existing customer shown with Open; phone "save anyway"; renter gets the "please contact us" message |
+| Customer profile page, blacklist | done | Renter profile edits own data only (D14); blacklist Admin/Operations with reason; renter login activation Admin; delete blocked for customers with a login |
 
 Acceptance: renter registers and completes license data; staff can create a customer without account.
 
 Session 3 notes:
 - Rules covered by Core tests (196 pass): duplicates and matches, phone warning, normalization, completeness and age, formats, permissions per role, concurrency, delete rules, document access (own vs another customer), renter service limited to the signed-in renter.
-- Not run in a browser (working rule: you do the browser checks with `scripts/e2e.ps1`). The three phases become `done` after that check.
+- Browser check done by the user; Session 3 accepted.
 - For Session 4: confirmation must block blacklisted customers, incomplete license data, a license expiring before the return date and age below `MinRenterAge` (D16); deleting a customer with bookings must be blocked.
 - Added `scripts/resx-upsert.mjs` to add UI strings in both languages at once.
-- Changes after review: blacklist moved out of the edit window to its own row button and popup (Admin/Operations), with a blacklisted badge and highlighted row; date of birth filled from an Egyptian national ID (D16), covered by parsing tests. 215 tests pass. Still awaiting your browser check.
+- Changes after review: blacklist moved out of the edit window to its own row button and popup (Admin/Operations), with a blacklisted badge and highlighted row; date of birth filled from an Egyptian national ID (D16), covered by parsing tests. 215 tests pass.
 
 ## Session 4 — Bookings
 
