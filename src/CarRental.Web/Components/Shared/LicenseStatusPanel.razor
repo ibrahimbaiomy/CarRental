@@ -1,0 +1,30 @@
+@using CarRental.Core.Customers
+
+@* License data status (D16): complete / missing fields, plus expired and under-age warnings. *@
+@if (Status is not null)
+{
+    @if (Status.IsComplete)
+    {
+        <div class="alert alert-success py-2 mb-2" role="status">@L["License_Complete"]</div>
+    }
+    else
+    {
+        <div class="alert alert-warning py-2 mb-2" role="status">
+            @L["License_Incomplete"]
+            <span>@string.Join(L["List_Separator"].Value, Status.Missing.Select(f => L[$"License_Field_{f}"].Value))</span>
+        </div>
+    }
+    @if (Status.IsExpired)
+    {
+        <div class="alert alert-danger py-2 mb-2" role="alert">@L["License_Expired"]</div>
+    }
+    @if (Status.IsUnderMinimumAge)
+    {
+        <div class="alert alert-danger py-2 mb-2" role="alert">@string.Format(L["License_UnderAge"], Status.MinimumAge)</div>
+    }
+}
+
+@code {
+    [Parameter]
+    public LicenseStatusDto? Status { get; set; }
+}

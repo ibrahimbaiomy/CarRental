@@ -51,4 +51,5 @@ dotnet ef migrations add <Name> --project src/CarRental.Core --startup-project s
 dotnet ef database update --project src/CarRental.Core --startup-project src/CarRental.Web
 dotnet run --project src/CarRental.Web
 ./scripts/e2e.ps1          # browser checks: throwaway CarRental_E2E database, dropped on exit (D54)
+node scripts/resx-upsert.mjs < strings.json   # add/update UI strings in ar + en together: {"Key": ["ar", "en"], "Old": null}
 ```

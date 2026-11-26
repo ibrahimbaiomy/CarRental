@@ -160,6 +160,138 @@
   <data name="Currency_EGP" xml:space="preserve">
     <value>EGP</value>
   </data>
+  <data name="Customers_Account" xml:space="preserve">
+    <value>Login account</value>
+  </data>
+  <data name="Customers_Blacklist" xml:space="preserve">
+    <value>Blacklist</value>
+  </data>
+  <data name="Customers_BlacklistAction" xml:space="preserve">
+    <value>Blacklist customer</value>
+  </data>
+  <data name="Customers_Blacklisted" xml:space="preserve">
+    <value>Blacklisted</value>
+  </data>
+  <data name="Customers_BlacklistedOnly" xml:space="preserve">
+    <value>Blacklisted only</value>
+  </data>
+  <data name="Customers_BlacklistReason" xml:space="preserve">
+    <value>Reason (required)</value>
+  </data>
+  <data name="Customers_DateOfBirth" xml:space="preserve">
+    <value>Date of birth</value>
+  </data>
+  <data name="Customers_Delete_Confirm" xml:space="preserve">
+    <value>Delete the customer {0}? Their documents are removed with them. A customer with an account cannot be deleted.</value>
+  </data>
+  <data name="Customers_Edit" xml:space="preserve">
+    <value>Customer details</value>
+  </data>
+  <data name="Customers_EmailIsLogin" xml:space="preserve">
+    <value>This email is the customer's login and cannot be changed here.</value>
+  </data>
+  <data name="Customers_ExistingCustomers" xml:space="preserve">
+    <value>An existing customer has the same details:</value>
+  </data>
+  <data name="Customers_HasAccount" xml:space="preserve">
+    <value>Has account</value>
+  </data>
+  <data name="Customers_LicenseComplete" xml:space="preserve">
+    <value>License data complete</value>
+  </data>
+  <data name="Customers_LicenseExpiry" xml:space="preserve">
+    <value>License expiry date</value>
+  </data>
+  <data name="Customers_LicenseIncomplete" xml:space="preserve">
+    <value>License data missing</value>
+  </data>
+  <data name="Customers_LicenseNumber" xml:space="preserve">
+    <value>Driving license number</value>
+  </data>
+  <data name="Customers_Match_Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Customers_Match_LicenseNumber" xml:space="preserve">
+    <value>License number</value>
+  </data>
+  <data name="Customers_Match_NationalId" xml:space="preserve">
+    <value>National ID</value>
+  </data>
+  <data name="Customers_Match_Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="Customers_NationalId" xml:space="preserve">
+    <value>National ID / passport number</value>
+  </data>
+  <data name="Customers_New" xml:space="preserve">
+    <value>New customer</value>
+  </data>
+  <data name="Customers_NotBlacklisted" xml:space="preserve">
+    <value>This customer is not blacklisted.</value>
+  </data>
+  <data name="Customers_Notes" xml:space="preserve">
+    <value>Internal notes</value>
+  </data>
+  <data name="Customers_NumberHint" xml:space="preserve">
+    <value>5 to 20 letters and digits; spaces and hyphens are removed automatically.</value>
+  </data>
+  <data name="Customers_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Customers_PhoneWarning" xml:space="preserve">
+    <value>Another customer has the same phone number. Check it is not the same person, or save anyway.</value>
+  </data>
+  <data name="Customers_PreferredLanguage" xml:space="preserve">
+    <value>Language for messages</value>
+  </data>
+  <data name="Customers_SaveAnyway" xml:space="preserve">
+    <value>Save anyway</value>
+  </data>
+  <data name="Customers_Search" xml:space="preserve">
+    <value>Search name, phone, email, ID or license number</value>
+  </data>
+  <data name="Customers_Title" xml:space="preserve">
+    <value>Customers</value>
+  </data>
+  <data name="Customers_Unblacklist" xml:space="preserve">
+    <value>Remove from blacklist</value>
+  </data>
+  <data name="Documents_Add" xml:space="preserve">
+    <value>Add files</value>
+  </data>
+  <data name="Documents_Delete_Confirm" xml:space="preserve">
+    <value>Delete the document {0}?</value>
+  </data>
+  <data name="Documents_Errors" xml:space="preserve">
+    <value>Some files were not uploaded:</value>
+  </data>
+  <data name="Documents_Hint" xml:space="preserve">
+    <value>JPG, PNG, WebP or PDF up to 10 MB each. They stay private: only staff and the customer can open them.</value>
+  </data>
+  <data name="Documents_Kind" xml:space="preserve">
+    <value>Document type</value>
+  </data>
+  <data name="Documents_Kind_License" xml:space="preserve">
+    <value>Driving license</value>
+  </data>
+  <data name="Documents_Kind_NationalId" xml:space="preserve">
+    <value>ID / passport</value>
+  </data>
+  <data name="Documents_Kind_Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Documents_None" xml:space="preserve">
+    <value>No documents yet.</value>
+  </data>
+  <data name="Documents_Pending" xml:space="preserve">
+    <value>{0} file(s) will be uploaded when you save:</value>
+  </data>
+  <data name="Documents_SavedWithErrors" xml:space="preserve">
+    <value>Saved, but some files were not uploaded. You can pick them again:</value>
+  </data>
+  <data name="Documents_Title" xml:space="preserve">
+    <value>Documents</value>
+  </data>
   <data name="Error_Message" xml:space="preserve">
     <value>An error occurred while processing your request. Please try again later.</value>
   </data>
@@ -190,8 +322,47 @@
   <data name="Error.Common.NotFound" xml:space="preserve">
     <value>The item was not found.</value>
   </data>
+  <data name="Error.Customers.BlacklistReasonRequired" xml:space="preserve">
+    <value>Enter the reason for the blacklist.</value>
+  </data>
+  <data name="Error.Customers.DuplicateDocument" xml:space="preserve">
+    <value>Another customer has the same email, national ID or license number.</value>
+  </data>
+  <data name="Error.Customers.DuplicateDocumentContactUs" xml:space="preserve">
+    <value>This national ID or license number is already registered with us. Please contact us so we can sort it out.</value>
+  </data>
   <data name="Error.Customers.EmailInUse" xml:space="preserve">
     <value>This email is already registered. Sign in or reset your password.</value>
+  </data>
+  <data name="Error.Customers.EmailUsedByCustomer" xml:space="preserve">
+    <value>Another customer has this email.</value>
+  </data>
+  <data name="Error.Customers.HasAccount" xml:space="preserve">
+    <value>A customer with a login account cannot be deleted. Deactivate the account instead.</value>
+  </data>
+  <data name="Error.Customers.InvalidDateOfBirth" xml:space="preserve">
+    <value>The date of birth is not valid.</value>
+  </data>
+  <data name="Error.Customers.InvalidLanguage" xml:space="preserve">
+    <value>Choose Arabic or English.</value>
+  </data>
+  <data name="Error.Customers.InvalidLicenseNumber" xml:space="preserve">
+    <value>License number: 5 to 20 letters and digits.</value>
+  </data>
+  <data name="Error.Customers.InvalidNationalId" xml:space="preserve">
+    <value>National ID / passport: 5 to 20 letters and digits.</value>
+  </data>
+  <data name="Error.Customers.LicenseNumberInUse" xml:space="preserve">
+    <value>Another customer has this license number.</value>
+  </data>
+  <data name="Error.Customers.NationalIdInUse" xml:space="preserve">
+    <value>Another customer has this national ID / passport number.</value>
+  </data>
+  <data name="Error.Customers.NoAccount" xml:space="preserve">
+    <value>This customer has no login account.</value>
+  </data>
+  <data name="Error.Customers.PhoneInUse" xml:space="preserve">
+    <value>Another customer has this phone number.</value>
   </data>
   <data name="Error.Fleet.CategoryInUse" xml:space="preserve">
     <value>A category that has cars cannot be deleted.</value>
@@ -201,6 +372,12 @@
   </data>
   <data name="Error.Fleet.DuplicatePlate" xml:space="preserve">
     <value>Another car has the same plate number.</value>
+  </data>
+  <data name="Error.Fleet.DuplicateSlug" xml:space="preserve">
+    <value>This slug is already used by another category.</value>
+  </data>
+  <data name="Error.Fleet.InvalidSlug" xml:space="preserve">
+    <value>The slug accepts only lowercase letters, digits and hyphens, e.g. economy or suv-4x4.</value>
   </data>
   <data name="Error.Fleet.StatusNotEditable" xml:space="preserve">
     <value>Only "Available" or "Out of service" can be chosen.</value>
@@ -352,6 +529,12 @@
   <data name="Fleet_DailyPrice" xml:space="preserve">
     <value>Daily price (EGP)</value>
   </data>
+  <data name="Fleet_DeleteCar_Confirm" xml:space="preserve">
+    <value>Delete the car {0}? Its photos are removed with it.</value>
+  </data>
+  <data name="Fleet_DeleteCategory_Confirm" xml:space="preserve">
+    <value>Delete the category "{1}" ({0})? A category that has cars cannot be deleted.</value>
+  </data>
   <data name="Fleet_Deposit" xml:space="preserve">
     <value>Security deposit (EGP)</value>
   </data>
@@ -397,6 +580,12 @@
   <data name="Fleet_NewCategory" xml:space="preserve">
     <value>New category</value>
   </data>
+  <data name="Fleet_PhotoErrors" xml:space="preserve">
+    <value>Some photos were not uploaded:</value>
+  </data>
+  <data name="Fleet_PhotosPending" xml:space="preserve">
+    <value>{0} photo(s) will be uploaded when you save:</value>
+  </data>
   <data name="Fleet_Plate" xml:space="preserve">
     <value>Plate number</value>
   </data>
@@ -406,6 +595,9 @@
   <data name="Fleet_Retired" xml:space="preserve">
     <value>Retired</value>
   </data>
+  <data name="Fleet_SavedWithPhotoErrors" xml:space="preserve">
+    <value>The car was saved, but some photos were not uploaded. You can pick them again:</value>
+  </data>
   <data name="Fleet_Search" xml:space="preserve">
     <value>Search plate, make or model</value>
   </data>
@@ -414,6 +606,12 @@
   </data>
   <data name="Fleet_ShowRetired" xml:space="preserve">
     <value>Show retired cars</value>
+  </data>
+  <data name="Fleet_Slug" xml:space="preserve">
+    <value>URL key (slug)</value>
+  </data>
+  <data name="Fleet_Slug_Hint" xml:space="preserve">
+    <value>Lowercase letters, digits and hyphens, e.g. economy. Leave empty to generate it from the English name. It does not change when the name changes.</value>
   </data>
   <data name="Fleet_Status" xml:space="preserve">
     <value>Status</value>
@@ -438,6 +636,33 @@
   </data>
   <data name="Language_English" xml:space="preserve">
     <value>English</value>
+  </data>
+  <data name="License_Complete" xml:space="preserve">
+    <value>License data is complete.</value>
+  </data>
+  <data name="License_Expired" xml:space="preserve">
+    <value>The license has expired.</value>
+  </data>
+  <data name="License_Field_DateOfBirth" xml:space="preserve">
+    <value>date of birth</value>
+  </data>
+  <data name="License_Field_LicenseExpiry" xml:space="preserve">
+    <value>license expiry</value>
+  </data>
+  <data name="License_Field_LicenseNumber" xml:space="preserve">
+    <value>license number</value>
+  </data>
+  <data name="License_Field_NationalId" xml:space="preserve">
+    <value>national ID</value>
+  </data>
+  <data name="License_Incomplete" xml:space="preserve">
+    <value>License data is missing:</value>
+  </data>
+  <data name="License_UnderAge" xml:space="preserve">
+    <value>Age is below the minimum rental age ({0} years).</value>
+  </data>
+  <data name="List_Separator" xml:space="preserve">
+    <value>, </value>
   </data>
   <data name="My_Placeholder" xml:space="preserve">
     <value>Your bookings and invoices will appear here.</value>
@@ -694,6 +919,9 @@
   <data name="Users_Deactivate" xml:space="preserve">
     <value>Deactivate</value>
   </data>
+  <data name="Users_Deactivate_Confirm" xml:space="preserve">
+    <value>Deactivate {0}? They are signed out within a minute and cannot sign in. Accounts are never deleted; you can reactivate it later.</value>
+  </data>
   <data name="Users_Edit" xml:space="preserve">
     <value>Edit user</value>
   </data>
@@ -717,6 +945,9 @@
   </data>
   <data name="Users_Reactivate" xml:space="preserve">
     <value>Reactivate</value>
+  </data>
+  <data name="Users_Reactivate_Confirm" xml:space="preserve">
+    <value>Reactivate {0}? They will be able to sign in again.</value>
   </data>
   <data name="Users_ResendInvite" xml:space="preserve">
     <value>Resend invitation</value>
@@ -765,38 +996,5 @@
   </data>
   <data name="Validation_Required" xml:space="preserve">
     <value>This field is required.</value>
-  </data>
-  <data name="Fleet_Slug" xml:space="preserve">
-    <value>URL key (slug)</value>
-  </data>
-  <data name="Fleet_Slug_Hint" xml:space="preserve">
-    <value>Lowercase letters, digits and hyphens, e.g. economy. Leave empty to generate it from the English name. It does not change when the name changes.</value>
-  </data>
-  <data name="Error.Fleet.InvalidSlug" xml:space="preserve">
-    <value>The slug accepts only lowercase letters, digits and hyphens, e.g. economy or suv-4x4.</value>
-  </data>
-  <data name="Error.Fleet.DuplicateSlug" xml:space="preserve">
-    <value>This slug is already used by another category.</value>
-  </data>
-  <data name="Fleet_DeleteCategory_Confirm" xml:space="preserve">
-    <value>Delete the category "{1}" ({0})? A category that has cars cannot be deleted.</value>
-  </data>
-  <data name="Fleet_DeleteCar_Confirm" xml:space="preserve">
-    <value>Delete the car {0}? Its photos are removed with it.</value>
-  </data>
-  <data name="Fleet_PhotosPending" xml:space="preserve">
-    <value>{0} photo(s) will be uploaded when you save:</value>
-  </data>
-  <data name="Fleet_SavedWithPhotoErrors" xml:space="preserve">
-    <value>The car was saved, but some photos were not uploaded. You can pick them again:</value>
-  </data>
-  <data name="Fleet_PhotoErrors" xml:space="preserve">
-    <value>Some photos were not uploaded:</value>
-  </data>
-  <data name="Users_Deactivate_Confirm" xml:space="preserve">
-    <value>Deactivate {0}? They are signed out within a minute and cannot sign in. Accounts are never deleted; you can reactivate it later.</value>
-  </data>
-  <data name="Users_Reactivate_Confirm" xml:space="preserve">
-    <value>Reactivate {0}? They will be able to sign in again.</value>
   </data>
 </root>

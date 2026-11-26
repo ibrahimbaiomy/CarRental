@@ -160,6 +160,138 @@
   <data name="Currency_EGP" xml:space="preserve">
     <value>ج.م</value>
   </data>
+  <data name="Customers_Account" xml:space="preserve">
+    <value>حساب الدخول</value>
+  </data>
+  <data name="Customers_Blacklist" xml:space="preserve">
+    <value>الحظر</value>
+  </data>
+  <data name="Customers_BlacklistAction" xml:space="preserve">
+    <value>حظر العميل</value>
+  </data>
+  <data name="Customers_Blacklisted" xml:space="preserve">
+    <value>محظور</value>
+  </data>
+  <data name="Customers_BlacklistedOnly" xml:space="preserve">
+    <value>المحظورون فقط</value>
+  </data>
+  <data name="Customers_BlacklistReason" xml:space="preserve">
+    <value>سبب الحظر (مطلوب)</value>
+  </data>
+  <data name="Customers_DateOfBirth" xml:space="preserve">
+    <value>تاريخ الميلاد</value>
+  </data>
+  <data name="Customers_Delete_Confirm" xml:space="preserve">
+    <value>حذف العميل {0}؟ تُحذف مستنداته معه. لا يمكن حذف عميل له حساب.</value>
+  </data>
+  <data name="Customers_Edit" xml:space="preserve">
+    <value>بيانات العميل</value>
+  </data>
+  <data name="Customers_EmailIsLogin" xml:space="preserve">
+    <value>هذا البريد هو بريد تسجيل دخول العميل ولا يمكن تغييره هنا.</value>
+  </data>
+  <data name="Customers_ExistingCustomers" xml:space="preserve">
+    <value>يوجد عميل مسجل بنفس البيانات:</value>
+  </data>
+  <data name="Customers_HasAccount" xml:space="preserve">
+    <value>له حساب</value>
+  </data>
+  <data name="Customers_LicenseComplete" xml:space="preserve">
+    <value>بيانات الرخصة مكتملة</value>
+  </data>
+  <data name="Customers_LicenseExpiry" xml:space="preserve">
+    <value>تاريخ انتهاء الرخصة</value>
+  </data>
+  <data name="Customers_LicenseIncomplete" xml:space="preserve">
+    <value>بيانات الرخصة ناقصة</value>
+  </data>
+  <data name="Customers_LicenseNumber" xml:space="preserve">
+    <value>رقم رخصة القيادة</value>
+  </data>
+  <data name="Customers_Match_Email" xml:space="preserve">
+    <value>البريد</value>
+  </data>
+  <data name="Customers_Match_LicenseNumber" xml:space="preserve">
+    <value>رقم الرخصة</value>
+  </data>
+  <data name="Customers_Match_NationalId" xml:space="preserve">
+    <value>الرقم القومي</value>
+  </data>
+  <data name="Customers_Match_Phone" xml:space="preserve">
+    <value>الهاتف</value>
+  </data>
+  <data name="Customers_NationalId" xml:space="preserve">
+    <value>الرقم القومي / رقم جواز السفر</value>
+  </data>
+  <data name="Customers_New" xml:space="preserve">
+    <value>عميل جديد</value>
+  </data>
+  <data name="Customers_NotBlacklisted" xml:space="preserve">
+    <value>العميل غير محظور.</value>
+  </data>
+  <data name="Customers_Notes" xml:space="preserve">
+    <value>ملاحظات داخلية</value>
+  </data>
+  <data name="Customers_NumberHint" xml:space="preserve">
+    <value>من 5 إلى 20 حرفاً إنجليزياً أو رقماً؛ المسافات والشرطات تُحذف تلقائياً.</value>
+  </data>
+  <data name="Customers_Open" xml:space="preserve">
+    <value>فتح</value>
+  </data>
+  <data name="Customers_PhoneWarning" xml:space="preserve">
+    <value>يوجد عميل آخر بنفس رقم الهاتف. تأكد أنه ليس نفس الشخص، أو احفظ على أي حال.</value>
+  </data>
+  <data name="Customers_PreferredLanguage" xml:space="preserve">
+    <value>لغة الرسائل</value>
+  </data>
+  <data name="Customers_SaveAnyway" xml:space="preserve">
+    <value>الحفظ على أي حال</value>
+  </data>
+  <data name="Customers_Search" xml:space="preserve">
+    <value>بحث بالاسم أو الهاتف أو البريد أو رقم الهوية أو الرخصة</value>
+  </data>
+  <data name="Customers_Title" xml:space="preserve">
+    <value>العملاء</value>
+  </data>
+  <data name="Customers_Unblacklist" xml:space="preserve">
+    <value>إلغاء الحظر</value>
+  </data>
+  <data name="Documents_Add" xml:space="preserve">
+    <value>إضافة ملفات</value>
+  </data>
+  <data name="Documents_Delete_Confirm" xml:space="preserve">
+    <value>حذف المستند {0}؟</value>
+  </data>
+  <data name="Documents_Errors" xml:space="preserve">
+    <value>بعض الملفات لم ترفع:</value>
+  </data>
+  <data name="Documents_Hint" xml:space="preserve">
+    <value>JPG أو PNG أو WebP أو PDF حتى 10 ميجابايت للملف. تبقى خاصة ولا تظهر إلا للموظفين وصاحبها.</value>
+  </data>
+  <data name="Documents_Kind" xml:space="preserve">
+    <value>نوع المستند</value>
+  </data>
+  <data name="Documents_Kind_License" xml:space="preserve">
+    <value>رخصة القيادة</value>
+  </data>
+  <data name="Documents_Kind_NationalId" xml:space="preserve">
+    <value>الهوية / جواز السفر</value>
+  </data>
+  <data name="Documents_Kind_Other" xml:space="preserve">
+    <value>أخرى</value>
+  </data>
+  <data name="Documents_None" xml:space="preserve">
+    <value>لا توجد مستندات.</value>
+  </data>
+  <data name="Documents_Pending" xml:space="preserve">
+    <value>{0} ملف سيُرفع عند الحفظ:</value>
+  </data>
+  <data name="Documents_SavedWithErrors" xml:space="preserve">
+    <value>تم الحفظ، لكن بعض الملفات لم ترفع. يمكنك اختيارها مرة أخرى:</value>
+  </data>
+  <data name="Documents_Title" xml:space="preserve">
+    <value>المستندات</value>
+  </data>
   <data name="Error_Message" xml:space="preserve">
     <value>حدث خطأ أثناء معالجة طلبك. حاول مرة أخرى لاحقاً.</value>
   </data>
@@ -190,8 +322,47 @@
   <data name="Error.Common.NotFound" xml:space="preserve">
     <value>العنصر غير موجود.</value>
   </data>
+  <data name="Error.Customers.BlacklistReasonRequired" xml:space="preserve">
+    <value>اكتب سبب الحظر.</value>
+  </data>
+  <data name="Error.Customers.DuplicateDocument" xml:space="preserve">
+    <value>يوجد عميل آخر بنفس البريد أو الرقم القومي أو رقم الرخصة.</value>
+  </data>
+  <data name="Error.Customers.DuplicateDocumentContactUs" xml:space="preserve">
+    <value>الرقم القومي أو رقم الرخصة مسجل لدينا بالفعل. يرجى التواصل معنا لحل المشكلة.</value>
+  </data>
   <data name="Error.Customers.EmailInUse" xml:space="preserve">
     <value>هذا البريد الإلكتروني مسجل بالفعل. سجّل الدخول أو استعد كلمة المرور.</value>
+  </data>
+  <data name="Error.Customers.EmailUsedByCustomer" xml:space="preserve">
+    <value>يوجد عميل آخر بنفس البريد الإلكتروني.</value>
+  </data>
+  <data name="Error.Customers.HasAccount" xml:space="preserve">
+    <value>لا يمكن حذف عميل له حساب دخول. أوقف الحساب بدلاً من ذلك.</value>
+  </data>
+  <data name="Error.Customers.InvalidDateOfBirth" xml:space="preserve">
+    <value>تاريخ الميلاد غير صحيح.</value>
+  </data>
+  <data name="Error.Customers.InvalidLanguage" xml:space="preserve">
+    <value>اختر العربية أو الإنجليزية.</value>
+  </data>
+  <data name="Error.Customers.InvalidLicenseNumber" xml:space="preserve">
+    <value>رقم الرخصة: من 5 إلى 20 حرفاً إنجليزياً أو رقماً.</value>
+  </data>
+  <data name="Error.Customers.InvalidNationalId" xml:space="preserve">
+    <value>الرقم القومي / جواز السفر: من 5 إلى 20 حرفاً إنجليزياً أو رقماً.</value>
+  </data>
+  <data name="Error.Customers.LicenseNumberInUse" xml:space="preserve">
+    <value>يوجد عميل آخر بنفس رقم الرخصة.</value>
+  </data>
+  <data name="Error.Customers.NationalIdInUse" xml:space="preserve">
+    <value>يوجد عميل آخر بنفس الرقم القومي / جواز السفر.</value>
+  </data>
+  <data name="Error.Customers.NoAccount" xml:space="preserve">
+    <value>هذا العميل ليس له حساب دخول.</value>
+  </data>
+  <data name="Error.Customers.PhoneInUse" xml:space="preserve">
+    <value>يوجد عميل آخر بنفس رقم الهاتف.</value>
   </data>
   <data name="Error.Fleet.CategoryInUse" xml:space="preserve">
     <value>لا يمكن حذف فئة بها سيارات.</value>
@@ -201,6 +372,12 @@
   </data>
   <data name="Error.Fleet.DuplicatePlate" xml:space="preserve">
     <value>توجد سيارة أخرى بنفس رقم اللوحة.</value>
+  </data>
+  <data name="Error.Fleet.DuplicateSlug" xml:space="preserve">
+    <value>هذا المعرّف مستخدم لفئة أخرى.</value>
+  </data>
+  <data name="Error.Fleet.InvalidSlug" xml:space="preserve">
+    <value>المعرّف يقبل حروفاً إنجليزية صغيرة وأرقاماً وشرطات فقط، مثل economy أو suv-4x4.</value>
   </data>
   <data name="Error.Fleet.StatusNotEditable" xml:space="preserve">
     <value>يمكن اختيار "متاحة" أو "خارج الخدمة" فقط.</value>
@@ -352,6 +529,12 @@
   <data name="Fleet_DailyPrice" xml:space="preserve">
     <value>السعر اليومي (ج.م)</value>
   </data>
+  <data name="Fleet_DeleteCar_Confirm" xml:space="preserve">
+    <value>حذف السيارة {0}؟ تُحذف صورها معها.</value>
+  </data>
+  <data name="Fleet_DeleteCategory_Confirm" xml:space="preserve">
+    <value>حذف الفئة «{0}» ({1})؟ لا يمكن حذف فئة بها سيارات.</value>
+  </data>
   <data name="Fleet_Deposit" xml:space="preserve">
     <value>مبلغ التأمين (ج.م)</value>
   </data>
@@ -397,6 +580,12 @@
   <data name="Fleet_NewCategory" xml:space="preserve">
     <value>فئة جديدة</value>
   </data>
+  <data name="Fleet_PhotoErrors" xml:space="preserve">
+    <value>بعض الصور لم ترفع:</value>
+  </data>
+  <data name="Fleet_PhotosPending" xml:space="preserve">
+    <value>{0} صورة سترفع عند الحفظ:</value>
+  </data>
   <data name="Fleet_Plate" xml:space="preserve">
     <value>رقم اللوحة</value>
   </data>
@@ -406,6 +595,9 @@
   <data name="Fleet_Retired" xml:space="preserve">
     <value>مستبعدة</value>
   </data>
+  <data name="Fleet_SavedWithPhotoErrors" xml:space="preserve">
+    <value>تم حفظ السيارة، لكن بعض الصور لم ترفع. يمكنك اختيارها مرة أخرى:</value>
+  </data>
   <data name="Fleet_Search" xml:space="preserve">
     <value>بحث بالرقم أو الماركة أو الموديل</value>
   </data>
@@ -414,6 +606,12 @@
   </data>
   <data name="Fleet_ShowRetired" xml:space="preserve">
     <value>إظهار السيارات المستبعدة</value>
+  </data>
+  <data name="Fleet_Slug" xml:space="preserve">
+    <value>المعرّف في الرابط (Slug)</value>
+  </data>
+  <data name="Fleet_Slug_Hint" xml:space="preserve">
+    <value>حروف إنجليزية صغيرة وأرقام وشرطات، مثل economy. اتركه فارغاً لإنشائه من الاسم الإنجليزي. لا يتغير عند تغيير الاسم.</value>
   </data>
   <data name="Fleet_Status" xml:space="preserve">
     <value>الحالة</value>
@@ -438,6 +636,33 @@
   </data>
   <data name="Language_English" xml:space="preserve">
     <value>English</value>
+  </data>
+  <data name="License_Complete" xml:space="preserve">
+    <value>بيانات الرخصة مكتملة.</value>
+  </data>
+  <data name="License_Expired" xml:space="preserve">
+    <value>الرخصة منتهية الصلاحية.</value>
+  </data>
+  <data name="License_Field_DateOfBirth" xml:space="preserve">
+    <value>تاريخ الميلاد</value>
+  </data>
+  <data name="License_Field_LicenseExpiry" xml:space="preserve">
+    <value>تاريخ انتهاء الرخصة</value>
+  </data>
+  <data name="License_Field_LicenseNumber" xml:space="preserve">
+    <value>رقم الرخصة</value>
+  </data>
+  <data name="License_Field_NationalId" xml:space="preserve">
+    <value>الرقم القومي</value>
+  </data>
+  <data name="License_Incomplete" xml:space="preserve">
+    <value>بيانات الرخصة ناقصة:</value>
+  </data>
+  <data name="License_UnderAge" xml:space="preserve">
+    <value>العمر أقل من الحد الأدنى للإيجار ({0} سنة).</value>
+  </data>
+  <data name="List_Separator" xml:space="preserve">
+    <value>، </value>
   </data>
   <data name="My_Placeholder" xml:space="preserve">
     <value>ستظهر حجوزاتك وفواتيرك هنا.</value>
@@ -694,6 +919,9 @@
   <data name="Users_Deactivate" xml:space="preserve">
     <value>إيقاف الحساب</value>
   </data>
+  <data name="Users_Deactivate_Confirm" xml:space="preserve">
+    <value>إيقاف حساب {0}؟ سيُسجَّل خروجه خلال دقيقة ولن يتمكن من الدخول. لا تُحذف الحسابات، ويمكن إعادة تفعيله لاحقاً.</value>
+  </data>
   <data name="Users_Edit" xml:space="preserve">
     <value>تعديل المستخدم</value>
   </data>
@@ -717,6 +945,9 @@
   </data>
   <data name="Users_Reactivate" xml:space="preserve">
     <value>إعادة تفعيل الحساب</value>
+  </data>
+  <data name="Users_Reactivate_Confirm" xml:space="preserve">
+    <value>إعادة تفعيل حساب {0}؟ سيتمكن من تسجيل الدخول مرة أخرى.</value>
   </data>
   <data name="Users_ResendInvite" xml:space="preserve">
     <value>إعادة إرسال الدعوة</value>
@@ -765,38 +996,5 @@
   </data>
   <data name="Validation_Required" xml:space="preserve">
     <value>هذا الحقل مطلوب.</value>
-  </data>
-  <data name="Fleet_Slug" xml:space="preserve">
-    <value>المعرّف في الرابط (Slug)</value>
-  </data>
-  <data name="Fleet_Slug_Hint" xml:space="preserve">
-    <value>حروف إنجليزية صغيرة وأرقام وشرطات، مثل economy. اتركه فارغاً لإنشائه من الاسم الإنجليزي. لا يتغير عند تغيير الاسم.</value>
-  </data>
-  <data name="Error.Fleet.InvalidSlug" xml:space="preserve">
-    <value>المعرّف يقبل حروفاً إنجليزية صغيرة وأرقاماً وشرطات فقط، مثل economy أو suv-4x4.</value>
-  </data>
-  <data name="Error.Fleet.DuplicateSlug" xml:space="preserve">
-    <value>هذا المعرّف مستخدم لفئة أخرى.</value>
-  </data>
-  <data name="Fleet_DeleteCategory_Confirm" xml:space="preserve">
-    <value>حذف الفئة «{0}» ({1})؟ لا يمكن حذف فئة بها سيارات.</value>
-  </data>
-  <data name="Fleet_DeleteCar_Confirm" xml:space="preserve">
-    <value>حذف السيارة {0}؟ تُحذف صورها معها.</value>
-  </data>
-  <data name="Fleet_PhotosPending" xml:space="preserve">
-    <value>{0} صورة سترفع عند الحفظ:</value>
-  </data>
-  <data name="Fleet_SavedWithPhotoErrors" xml:space="preserve">
-    <value>تم حفظ السيارة، لكن بعض الصور لم ترفع. يمكنك اختيارها مرة أخرى:</value>
-  </data>
-  <data name="Fleet_PhotoErrors" xml:space="preserve">
-    <value>بعض الصور لم ترفع:</value>
-  </data>
-  <data name="Users_Deactivate_Confirm" xml:space="preserve">
-    <value>إيقاف حساب {0}؟ سيُسجَّل خروجه خلال دقيقة ولن يتمكن من الدخول. لا تُحذف الحسابات، ويمكن إعادة تفعيله لاحقاً.</value>
-  </data>
-  <data name="Users_Reactivate_Confirm" xml:space="preserve">
-    <value>إعادة تفعيل حساب {0}؟ سيتمكن من تسجيل الدخول مرة أخرى.</value>
   </data>
 </root>

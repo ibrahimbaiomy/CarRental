@@ -1,0 +1,150 @@
+@using CarRental.Core.Attachments
+@using CarRental.Core.Common
+@using CarRental.Web.Infrastructure.Storage
+@inject FileTokenService Tokens
+@inject IClock Clock
+
+@* Private customer documents (D17): links carry a 10-minute token, never the id (D48). The parent does
+   the uploads (immediately, or after the first save for a new customer) and the deletes. *@
+@if (UploadErrors.Count > 0)
+{
+    <div class="alert alert-warning" role="alert">
+        <p class="mb-1">@L[SavedWithErrors ? "Documents_SavedWithErrors" : "Documents_Errors"]</p>
+        <ul class="mb-0">
+            @foreach (var (file, error) in UploadErrors)
+            {
+                <li>
+                    @if (!string.IsNullOrEmpty(file))
+                    {
+                        <span dir="ltr">@file</span><text>: </text>
+                    }
+                    @L.ErrorText(error)
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@if (CanEdit)
+{
+    <div class="row g-2 align-items-end mb-3">
+        <div class="col-sm-4">
+            <label class="form-label" for="@($"{_id}-kind")">@L["Documents_Kind"]</label>
+            <select id="@($"{_id}-kind")" class="form-select" @bind="_kind">
+                @foreach (var kind in Enum.GetValues<AttachmentKind>())
+                {
+                    <option value="@kind">@L[$"Documents_Kind_{kind}"]</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-8">
+            <label class="form-label" for="@($"{_id}-file")">@L["Documents_Add"]</label>
+            <InputFile id="@($"{_id}-file")" class="form-control" multiple accept="image/jpeg,image/png,image/webp,application/pdf"
+                       OnChange="OnChangeAsync" disabled="@Busy" />
+        </div>
+        <div class="col-12 form-text mt-1">@L["Documents_Hint"]</div>
+    </div>
+}
+
+@if (Pending.Count > 0)
+{
+    <p class="small mb-1">@string.Format(L["Documents_Pending"], Pending.Count)</p>
+    <ul class="small text-body-secondary">
+        @foreach (var (kind, file) in Pending)
+        {
+            <li><span>@L[$"Documents_Kind_{kind}"]</span>: <span dir="ltr">@file.Name</span></li>
+        }
+    </ul>
+}
+
+@if (Documents.Count == 0 && Pending.Count == 0)
+{
+    <p class="text-body-secondary small">@L["Documents_None"]</p>
+}
+else if (Documents.Count > 0)
+{
+    <ul class="list-group mb-2">
+        @foreach (var doc in Documents)
+        {
+            <li class="list-group-item d-flex flex-wrap align-items-center gap-2">
+                <span class="badge text-bg-secondary">@L[$"Documents_Kind_{doc.Kind}"]</span>
+                <a href="@Tokens.CreateUrl(doc.Id)" target="_blank" rel="noopener" dir="ltr" class="text-break">@doc.FileName</a>
+                <span class="small text-body-secondary">@BrowserFiles.FormatSize(doc.Size) · @Clock.ToLocal(doc.UploadedAt).ToString("g")</span>
+                @if (CanEdit)
+                {
+                    <button type="button" class="btn btn-sm btn-outline-danger ms-auto" @onclick="() => AskDelete(doc)" disabled="@Busy">@L["Common_Delete"]</button>
+                }
+            </li>
+        }
+    </ul>
+}
+
+<ConfirmDialog @bind-IsOpen="_confirmDelete" Title="@L["Common_Delete"]"
+               Message="@string.Format(L["Documents_Delete_Confirm"], _deleteTarget?.FileName)"
+               ConfirmText="@L["Common_Delete"]" Busy="Busy" Errors="DeleteErrors" OnConfirm="ConfirmDeleteAsync" />
+
+@code {
+    private readonly string _id = $"docs-{Guid.NewGuid():N}";
+    private AttachmentKind _kind = AttachmentKind.License;
+    private AttachmentDto? _deleteTarget;
+    private bool _confirmDelete;
+
+    [Parameter]
+    public IReadOnlyList<AttachmentDto> Documents { get; set; } = [];
+
+    [Parameter]
+    public IReadOnlyList<(AttachmentKind Kind, IBrowserFile File)> Pending { get; set; } = [];
+
+    [Parameter]
+    public IReadOnlyList<(string File, Error Error)> UploadErrors { get; set; } = [];
+
+    [Parameter]
+    public IReadOnlyList<Error>? DeleteErrors { get; set; }
+
+    /// <summary>True when the errors come from the save that created the customer.</summary>
+    [Parameter]
+    public bool SavedWithErrors { get; set; }
+
+    [Parameter]
+    public bool CanEdit { get; set; }
+
+    [Parameter]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    public EventCallback<(AttachmentKind Kind, IReadOnlyList<IBrowserFile> Files)> OnFilesPicked { get; set; }
+
+    /// <summary>Returns true when the document was deleted (the dialog then closes).</summary>
+    [Parameter]
+    public Func<long, Task<bool>>? OnDelete { get; set; }
+
+    private async Task OnChangeAsync(InputFileChangeEventArgs e)
+    {
+        // A handful of documents per pick is plenty; the per-file size limit is checked when reading.
+        IReadOnlyList<IBrowserFile> files;
+        try
+        {
+            files = e.GetMultipleFiles(10);
+        }
+        catch (InvalidOperationException)
+        {
+            files = [];
+        }
+
+        await OnFilesPicked.InvokeAsync((_kind, files));
+    }
+
+    private void AskDelete(AttachmentDto doc)
+    {
+        _deleteTarget = doc;
+        _confirmDelete = true;
+    }
+
+    private async Task ConfirmDeleteAsync()
+    {
+        if (OnDelete is not null && await OnDelete(_deleteTarget!.Id))
+        {
+            _confirmDelete = false;
+        }
+    }
+}

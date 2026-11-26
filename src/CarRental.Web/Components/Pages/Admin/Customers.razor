@@ -1,0 +1,193 @@
+@page "/admin/customers"
+@attribute [Authorize(Roles = AppRoles.StaffCsv)]
+@using CarRental.Core.Common
+@using CarRental.Core.Customers
+@inject CustomerService CustomerService
+
+<PageTitle>@L["Customers_Title"]</PageTitle>
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">@L["Customers_Title"]</h1>
+    @if (CustomerService.CanEdit)
+    {
+        <button type="button" class="btn btn-primary" @onclick="New">@L["Customers_New"]</button>
+    }
+</div>
+
+<div class="row g-2 mb-3">
+    <div class="col-12 col-md-6">
+        <input type="search" class="form-control" placeholder="@L["Customers_Search"]" aria-label="@L["Customers_Search"]"
+               @bind="_filter.Search" @bind:event="oninput" @bind:after="SearchAsync" />
+    </div>
+    <div class="col-12 col-md-6 d-flex align-items-center">
+        <div class="form-check">
+            <input id="blacklisted" type="checkbox" class="form-check-input" @bind="_filter.BlacklistedOnly" @bind:after="SearchAsync" />
+            <label class="form-check-label" for="blacklisted">@L["Customers_BlacklistedOnly"]</label>
+        </div>
+    </div>
+</div>
+
+<ResultErrors Errors="_listErrors" />
+
+@if (_page is null)
+{
+    <p>@L["Common_Loading"]</p>
+}
+else if (_page.TotalCount == 0)
+{
+    <p class="text-body-secondary">@L["Common_Empty"]</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>@L["Field_FullName"]</th>
+                    <th>@L["Field_Phone"]</th>
+                    <th class="d-none d-md-table-cell">@L["Field_Email"]</th>
+                    <th class="d-none d-lg-table-cell">@L["Customers_NationalId"]</th>
+                    <th>@L["Fleet_Status"]</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in _page.Items)
+                {
+                    <tr>
+                        <td>@c.FullName</td>
+                        <td dir="ltr" class="text-start text-nowrap">@c.Phone</td>
+                        <td dir="ltr" class="text-start d-none d-md-table-cell">@c.Email</td>
+                        <td dir="ltr" class="text-start d-none d-lg-table-cell">@c.NationalId</td>
+                        <td>
+                            <span class="d-inline-flex flex-wrap gap-1">
+                                @if (c.IsBlacklisted)
+                                {
+                                    <span class="badge text-bg-danger">@L["Customers_Blacklisted"]</span>
+                                }
+                                <span class="badge @(c.LicenseComplete ? "text-bg-success" : "text-bg-warning")">
+                                    @L[c.LicenseComplete ? "Customers_LicenseComplete" : "Customers_LicenseIncomplete"]
+                                </span>
+                                @if (c.HasAccount)
+                                {
+                                    <span class="badge text-bg-info">@L["Customers_HasAccount"]</span>
+                                }
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => Open(c.Id)">
+                                @(CustomerService.CanEdit ? L["Common_Edit"] : L["Common_View"])
+                            </button>
+                            @if (CustomerService.CanEdit)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => AskDelete(c)">@L["Common_Delete"]</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <Pager Page="_page" OnPageChanged="GoToPageAsync" />
+}
+
+<Popup @bind-IsOpen="_editing" Title="@(_customerId > 0 ? L["Customers_Edit"] : L["Customers_New"])"
+       Size="PopupSize.Large" CloseOnBackdropClick="false" OnClosed="LoadAsync">
+    <ChildContent>
+        @* Keyed per opening: a new customer keeps its editor (and document errors) after it is created. *@
+        <CustomerEditor @key="_editorKey" CustomerId="_customerId" OnSaved="OnSavedAsync" OnOpenOther="Open"
+                        OnClose="() => _editing = false" />
+    </ChildContent>
+</Popup>
+
+<ConfirmDialog @bind-IsOpen="_confirmDelete" Title="@L["Common_Delete"]"
+               Message="@string.Format(L["Customers_Delete_Confirm"], _deleteTarget?.FullName)"
+               ConfirmText="@L["Common_Delete"]" Busy="_deleting" Errors="_deleteErrors" OnConfirm="DeleteAsync" />
+
+@code {
+    private readonly CustomerFilterDto _filter = new();
+    private PagedResult<CustomerListDto>? _page;
+    private IReadOnlyList<Error>? _listErrors;
+    private int _customerId;
+    private int _editorKey;
+    private bool _editing;
+    private CustomerListDto? _deleteTarget;
+    private IReadOnlyList<Error>? _deleteErrors;
+    private bool _confirmDelete;
+    private bool _deleting;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private Task SearchAsync()
+    {
+        _filter.Page = new PageRequest(1);
+        return LoadAsync();
+    }
+
+    private Task GoToPageAsync(int page)
+    {
+        _filter.Page = new PageRequest(page);
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var result = await CustomerService.ListAsync(_filter);
+        _page = result.IsSuccess ? result.Value : null;
+        _listErrors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private void New() => Open(0);
+
+    private void Open(int customerId)
+    {
+        _customerId = customerId;
+        _editorKey++;
+        _editing = true;
+    }
+
+    /// <summary>Complete save closes; a save with document errors stays open on the saved customer.</summary>
+    private async Task OnSavedAsync((int CustomerId, bool Complete) saved)
+    {
+        if (saved.Complete)
+        {
+            _editing = false;
+        }
+        else
+        {
+            _customerId = saved.CustomerId;
+        }
+
+        await LoadAsync();
+    }
+
+    private void AskDelete(CustomerListDto customer)
+    {
+        _deleteTarget = customer;
+        _deleteErrors = null;
+        _confirmDelete = true;
+    }
+
+    /// <summary>Soft delete (D8); blocked for customers with a login account, the reason shows in the dialog.</summary>
+    private async Task DeleteAsync()
+    {
+        _deleting = true;
+        try
+        {
+            var result = await CustomerService.DeleteAsync(_deleteTarget!.Id);
+            if (result.IsSuccess)
+            {
+                _confirmDelete = false;
+                await LoadAsync();
+            }
+            else
+            {
+                _deleteErrors = result.Errors;
+            }
+        }
+        finally
+        {
+            _deleting = false;
+        }
+    }
+}

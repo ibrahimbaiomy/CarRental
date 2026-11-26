@@ -1,0 +1,384 @@
+@using CarRental.Core.Attachments
+@using CarRental.Core.Common
+@using CarRental.Core.Customers
+@using Microsoft.Extensions.Options
+@inject CustomerService Customers
+@inject IOptions<UploadOptions> UploadOptions
+
+@* Staff customer modal (D13, D49): form, duplicate matches, license status, documents, blacklist, login. *@
+@if (_loadErrors is not null)
+{
+    <ResultErrors Errors="_loadErrors" />
+}
+else if (_form is null)
+{
+    <p>@L["Common_Loading"]</p>
+}
+else
+{
+    <EditForm Model="_form" OnValidSubmit="() => SaveAsync(confirmPhone: false)" FormName="customer" id="customer-form">
+        <DataAnnotationsValidator />
+        <ResultErrors Errors="_errors" />
+
+        @if (_matches.Count > 0)
+        {
+            <div class="alert @(_phoneWarningOnly ? "alert-warning" : "alert-danger")" role="alert">
+                <p class="mb-2">@L[_phoneWarningOnly ? "Customers_PhoneWarning" : "Customers_ExistingCustomers"]</p>
+                <ul class="list-unstyled mb-2">
+                    @foreach (var m in _matches)
+                    {
+                        <li class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <span class="badge text-bg-secondary">@L[$"Customers_Match_{m.Field}"]</span>
+                            <span>@m.FullName</span>
+                            <span dir="ltr" class="text-body-secondary">@m.Phone</span>
+                            <button type="button" class="btn btn-sm btn-outline-primary" @onclick="() => OnOpenOther.InvokeAsync(m.Id)">@L["Customers_Open"]</button>
+                        </li>
+                    }
+                </ul>
+                @if (_phoneWarningOnly)
+                {
+                    <button type="button" class="btn btn-sm btn-warning" @onclick="() => SaveAsync(confirmPhone: true)" disabled="@_busy">@L["Customers_SaveAnyway"]</button>
+                }
+            </div>
+        }
+
+        <fieldset disabled="@(!Customers.CanEdit)" class="row g-3">
+            <div class="col-sm-6">
+                <label class="form-label" for="c-name">@L["Field_FullName"]</label>
+                <InputText id="c-name" class="form-control" @bind-Value="_form.FullName" />
+                <ValidationMessage For="() => _form.FullName" class="text-danger" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="c-phone">@L["Field_Phone"]</label>
+                <InputText id="c-phone" type="tel" class="form-control" dir="ltr" @bind-Value="_form.Phone" />
+                <ValidationMessage For="() => _form.Phone" class="text-danger" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="c-email">@L["Field_Email"]</label>
+                <InputText id="c-email" type="email" class="form-control" dir="ltr" @bind-Value="_form.Email" disabled="@_details?.HasAccount" />
+                @if (_details?.HasAccount == true)
+                {
+                    <div class="form-text">@L["Customers_EmailIsLogin"]</div>
+                }
+                <ValidationMessage For="() => _form.Email" class="text-danger" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="c-lang">@L["Customers_PreferredLanguage"]</label>
+                <InputSelect id="c-lang" class="form-select" @bind-Value="_form.PreferredLanguage">
+                    <option value="ar">@L["Language_Arabic"]</option>
+                    <option value="en">@L["Language_English"]</option>
+                </InputSelect>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="c-nid">@L["Customers_NationalId"]</label>
+                <InputText id="c-nid" class="form-control" dir="ltr" @bind-Value="_form.NationalId" />
+                <div class="form-text">@L["Customers_NumberHint"]</div>
+                <ValidationMessage For="() => _form.NationalId" class="text-danger" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="c-dob">@L["Customers_DateOfBirth"]</label>
+                <InputDate id="c-dob" class="form-control" @bind-Value="_form.DateOfBirth" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="c-lic">@L["Customers_LicenseNumber"]</label>
+                <InputText id="c-lic" class="form-control" dir="ltr" @bind-Value="_form.LicenseNumber" />
+                <ValidationMessage For="() => _form.LicenseNumber" class="text-danger" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="c-exp">@L["Customers_LicenseExpiry"]</label>
+                <InputDate id="c-exp" class="form-control" @bind-Value="_form.LicenseExpiry" />
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="c-notes">@L["Customers_Notes"]</label>
+                <InputTextArea id="c-notes" class="form-control" rows="2" @bind-Value="_form.Notes" />
+                <ValidationMessage For="() => _form.Notes" class="text-danger" />
+            </div>
+        </fieldset>
+    </EditForm>
+
+    @if (_details is not null)
+    {
+        <div class="mt-3"><LicenseStatusPanel Status="_details.License" /></div>
+    }
+
+    <hr class="my-4" />
+    <h2 class="h5">@L["Documents_Title"]</h2>
+    <DocumentsPanel Documents="_details?.Documents ?? []" Pending="_pending" UploadErrors="_uploadErrors" DeleteErrors="_deleteErrors"
+                    SavedWithErrors="_savedWithErrors" CanEdit="Customers.CanEdit" Busy="_busy"
+                    OnFilesPicked="OnFilesPickedAsync" OnDelete="DeleteDocumentAsync" />
+
+    @if (_details is not null)
+    {
+        <hr class="my-4" />
+        <h2 class="h5">@L["Customers_Blacklist"]</h2>
+        @if (_details.IsBlacklisted)
+        {
+            <div class="alert alert-danger" role="status">
+                <div class="fw-semibold">@L["Customers_Blacklisted"]</div>
+                <div>@_details.BlacklistReason</div>
+                @if (_details.BlacklistedAt is { } at)
+                {
+                    <div class="small">@Clock.ToLocal(at).ToString("g")</div>
+                }
+            </div>
+            @if (Customers.CanBlacklist)
+            {
+                <button type="button" class="btn btn-outline-success" @onclick="() => SetBlacklistAsync(false)" disabled="@_busy">@L["Customers_Unblacklist"]</button>
+            }
+        }
+        else if (Customers.CanBlacklist)
+        {
+            <div class="mb-2">
+                <label class="form-label" for="c-reason">@L["Customers_BlacklistReason"]</label>
+                <textarea id="c-reason" class="form-control" rows="2" maxlength="500" @bind="_blacklistReason"></textarea>
+            </div>
+            <button type="button" class="btn btn-outline-danger" @onclick="() => SetBlacklistAsync(true)" disabled="@_busy">@L["Customers_BlacklistAction"]</button>
+        }
+        else
+        {
+            <p class="text-body-secondary small">@L["Customers_NotBlacklisted"]</p>
+        }
+        <ResultErrors Errors="_blacklistErrors" />
+
+        @if (_details.HasAccount)
+        {
+            <hr class="my-4" />
+            <h2 class="h5">@L["Customers_Account"]</h2>
+            <p class="mb-2">
+                <span class="badge @(_details.AccountActive == true ? "text-bg-success" : "text-bg-secondary")">
+                    @L[_details.AccountActive == true ? "Users_Active" : "Users_Inactive"]
+                </span>
+            </p>
+            @if (Customers.CanManageAccount)
+            {
+                <button type="button" class="btn @(_details.AccountActive == true ? "btn-outline-danger" : "btn-outline-success")"
+                        @onclick="() => _confirmAccount = true" disabled="@_busy">
+                    @L[_details.AccountActive == true ? "Users_Deactivate" : "Users_Reactivate"]
+                </button>
+            }
+        }
+    }
+
+    <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
+        <button type="button" class="btn btn-outline-secondary" @onclick="OnClose" disabled="@_busy">@L["Common_Close"]</button>
+        @if (Customers.CanEdit)
+        {
+            <button type="submit" form="customer-form" class="btn btn-primary" disabled="@_busy">@L["Common_Save"]</button>
+        }
+    </div>
+
+    <ConfirmDialog @bind-IsOpen="_confirmAccount"
+                   Title="@L[_details?.AccountActive == true ? "Users_Deactivate" : "Users_Reactivate"]"
+                   Message="@string.Format(L[_details?.AccountActive == true ? "Users_Deactivate_Confirm" : "Users_Reactivate_Confirm"], _form.FullName)"
+                   ConfirmText="@L[_details?.AccountActive == true ? "Users_Deactivate" : "Users_Reactivate"]"
+                   ConfirmCss="@(_details?.AccountActive == true ? "btn-danger" : "btn-success")"
+                   Busy="_busy" Errors="_accountErrors" OnConfirm="SetAccountActiveAsync" />
+}
+
+@code {
+    private readonly List<(AttachmentKind Kind, IBrowserFile File)> _pending = [];
+    private readonly List<(string File, Error Error)> _uploadErrors = [];
+    private CustomerEditDto? _form;
+    private CustomerDetailsDto? _details;
+    private IReadOnlyList<Error>? _loadErrors;
+    private IReadOnlyList<Error>? _errors;
+    private IReadOnlyList<Error>? _deleteErrors;
+    private IReadOnlyList<Error>? _blacklistErrors;
+    private IReadOnlyList<Error>? _accountErrors;
+    private IReadOnlyList<CustomerMatchDto> _matches = [];
+    private bool _phoneWarningOnly;
+    private bool _savedWithErrors;
+    private bool _confirmAccount;
+    private bool _busy;
+    private string? _blacklistReason;
+    private int? _loadedId;
+
+    [Inject]
+    private IClock Clock { get; set; } = default!;
+
+    /// <summary>0 = new customer.</summary>
+    [Parameter]
+    public int CustomerId { get; set; }
+
+    /// <summary>Raised after a save. Complete = true when the customer and every picked document were saved.</summary>
+    [Parameter]
+    public EventCallback<(int CustomerId, bool Complete)> OnSaved { get; set; }
+
+    /// <summary>Opens another customer (an existing duplicate) in the modal.</summary>
+    [Parameter]
+    public EventCallback<int> OnOpenOther { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedId == CustomerId)
+        {
+            return;
+        }
+
+        _loadedId = CustomerId;
+        if (CustomerId == 0)
+        {
+            _form = new CustomerEditDto { PreferredLanguage = AppCultures.CurrentLanguage };
+            _details = null;
+            return;
+        }
+
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        var result = await Customers.GetAsync(CustomerId);
+        if (result.IsFailure)
+        {
+            _loadErrors = result.Errors;
+            return;
+        }
+
+        _details = result.Value;
+        _form = result.Value.Form;
+    }
+
+    private async Task SaveAsync(bool confirmPhone)
+    {
+        _busy = true;
+        _uploadErrors.Clear();
+        _savedWithErrors = false;
+        try
+        {
+            var result = await Customers.SaveAsync(_form!, confirmPhone);
+            if (result.IsFailure)
+            {
+                _errors = result.Errors.Any(e => e.Code == CustomerErrors.PhoneInUse) ? null : result.Errors;
+                var matches = await Customers.FindMatchesAsync(_form!);
+                var blocking = result.Errors.Any(e => e.Code is CustomerErrors.EmailUsedByCustomer or CustomerErrors.NationalIdInUse or CustomerErrors.LicenseNumberInUse);
+                _phoneWarningOnly = !blocking && result.Errors.Any(e => e.Code == CustomerErrors.PhoneInUse);
+                _matches = matches.IsSuccess
+                    ? matches.Value.Where(m => _phoneWarningOnly ? m.Field == CustomerMatchField.Phone : m.Field != CustomerMatchField.Phone).ToList()
+                    : [];
+                return;
+            }
+
+            _errors = null;
+            _matches = [];
+            var customerId = result.Value;
+
+            // One step for the user: documents picked before the first save are uploaded now.
+            if (_pending.Count > 0)
+            {
+                await UploadAsync(customerId, _pending.ToList());
+                _pending.Clear();
+                _savedWithErrors = _uploadErrors.Count > 0;
+            }
+
+            await OnSaved.InvokeAsync((customerId, _uploadErrors.Count == 0));
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task OnFilesPickedAsync((AttachmentKind Kind, IReadOnlyList<IBrowserFile> Files) picked)
+    {
+        _uploadErrors.Clear();
+        _savedWithErrors = false;
+        if (CustomerId == 0)
+        {
+            _pending.AddRange(picked.Files.Select(f => (picked.Kind, f)));
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            await UploadAsync(CustomerId, picked.Files.Select(f => (picked.Kind, f)).ToList());
+            await ReloadAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    /// <summary>Uploads one by one; a failed file is listed and the others continue.</summary>
+    private async Task UploadAsync(int customerId, IReadOnlyList<(AttachmentKind Kind, IBrowserFile File)> files)
+    {
+        foreach (var (kind, file) in files)
+        {
+            using var buffer = await BrowserFiles.ReadAsync(file, UploadOptions.Value.DocumentMaxBytes);
+            if (buffer is null)
+            {
+                _uploadErrors.Add((file.Name, new Error(UploadErrors.TooLarge)));
+                continue;
+            }
+
+            var result = await Customers.UploadDocumentAsync(customerId, kind, file.Name, buffer);
+            if (result.IsFailure)
+            {
+                _uploadErrors.AddRange(result.Errors.Select(e => (file.Name, e)));
+            }
+        }
+    }
+
+    private async Task<bool> DeleteDocumentAsync(long attachmentId)
+    {
+        _busy = true;
+        try
+        {
+            var result = await Customers.DeleteDocumentAsync(CustomerId, attachmentId);
+            _deleteErrors = result.IsSuccess ? null : result.Errors;
+            if (result.IsSuccess)
+            {
+                await ReloadAsync();
+            }
+
+            return result.IsSuccess;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task SetBlacklistAsync(bool blacklisted)
+    {
+        _busy = true;
+        try
+        {
+            var result = await Customers.SetBlacklistAsync(CustomerId, blacklisted, _blacklistReason);
+            _blacklistErrors = result.IsSuccess ? null : result.Errors;
+            if (result.IsSuccess)
+            {
+                _blacklistReason = null;
+                await ReloadAsync();
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task SetAccountActiveAsync()
+    {
+        _busy = true;
+        try
+        {
+            var result = await Customers.SetAccountActiveAsync(CustomerId, _details?.AccountActive != true);
+            _accountErrors = result.IsSuccess ? null : result.Errors;
+            if (result.IsSuccess)
+            {
+                _confirmAccount = false;
+                await ReloadAsync();
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}
