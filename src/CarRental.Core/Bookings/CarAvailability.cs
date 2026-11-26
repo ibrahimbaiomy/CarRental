@@ -55,15 +55,29 @@ internal static class CarAvailability
         int excludeBookingId = 0,
         CancellationToken cancellationToken = default)
     {
+        return Conflicting(db, start, end, turnaroundMinutes, now, excludeBookingId).AnyAsync(b => b.CarId == carId, cancellationToken);
+    }
+
+    /// <summary>
+    /// Holding bookings of any car that overlap [start, end] with the turnaround (the condition of
+    /// <see cref="HasConflictAsync"/>). Used without a lock only to list free cars for display; the
+    /// decision is always taken again under the lock.
+    /// </summary>
+    public static IQueryable<Booking> Conflicting(
+        AppDbContext db,
+        DateTimeOffset start,
+        DateTimeOffset end,
+        int turnaroundMinutes,
+        DateTimeOffset now,
+        int excludeBookingId = 0)
+    {
         var startMinusTurnaround = start.AddMinutes(-turnaroundMinutes);
         var endPlusTurnaround = end.AddMinutes(turnaroundMinutes);
 
-        return Holding(db, now).AnyAsync(
-            b => b.CarId == carId
-                && b.Id != excludeBookingId
+        return Holding(db, now).Where(
+            b => b.Id != excludeBookingId
                 && b.PickupDate < endPlusTurnaround
-                && (b.Status == BookingStatus.PickedUp && b.ReturnDate < now ? now : b.ReturnDate) > startMinusTurnaround,
-            cancellationToken);
+                && (b.Status == BookingStatus.PickedUp && b.ReturnDate < now ? now : b.ReturnDate) > startMinusTurnaround);
     }
 
     /// <summary>A car can be booked only when active and not out of service (D31, D32).</summary>
