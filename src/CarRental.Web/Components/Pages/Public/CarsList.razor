@@ -1,34 +1,75 @@
 @page "/cars"
+@using CarRental.Core.Bookings
 @using CarRental.Core.Common
 @using CarRental.Core.Fleet
+@using CarRental.Core.Users
+@using CarRental.Web.Infrastructure.Bookings
 @inject CarCatalogService Catalog
+@inject BookingService Bookings
+@inject NavigationManager Navigation
 
-@* Public listing (Static SSR, D1). Filter and paging in the query string, never ids (D48). *@
+@* Public listing (Static SSR, D1). The date search is a plain GET form; filter, dates and paging are in the
+   query string, never ids (D48). "Book" is a form POST with antiforgery and carId in the body (D48). *@
 <PageTitle>@L["Public_Cars_Title"] - <CompanyName ShowLogo="false" /></PageTitle>
 
 <h1 class="h3 mb-3">@L["Public_Cars_Title"]</h1>
 
+<form method="get" action="cars" class="card card-body mb-3">
+    @if (!string.IsNullOrEmpty(Category))
+    {
+        <input type="hidden" name="category" value="@Category" />
+    }
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-sm-5">
+            <label class="form-label" for="s-pickup">@L["Bookings_Pickup"]</label>
+            <input id="s-pickup" name="pickup" type="datetime-local" class="form-control" step="1800" required value="@PickupValue" />
+        </div>
+        <div class="col-12 col-sm-5">
+            <label class="form-label" for="s-return">@L["Bookings_Return"]</label>
+            <input id="s-return" name="return" type="datetime-local" class="form-control" step="1800" required value="@ReturnValue" />
+        </div>
+        <div class="col-12 col-sm-2 d-grid">
+            <button type="submit" class="btn btn-primary">@L["Public_Search_Submit"]</button>
+        </div>
+    </div>
+    <div class="form-text">@L["Bookings_TimeStepHint"]</div>
+    @if (_searching)
+    {
+        <div class="mt-2"><a class="small" href="@ListLink(Category, 1, withDates: false)">@L["Public_Search_Clear"]</a></div>
+    }
+</form>
+
+<ResultErrors Errors="_errors" />
+
 @if (_categories.Count > 1)
 {
     <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="@L["Fleet_Category"]">
-        <a class="btn btn-sm @(string.IsNullOrEmpty(Category) ? "btn-primary" : "btn-outline-primary")" href="cars">@L["Fleet_AllCategories"]</a>
+        <a class="btn btn-sm @(string.IsNullOrEmpty(Category) ? "btn-primary" : "btn-outline-primary")" href="@ListLink(null, 1)">@L["Fleet_AllCategories"]</a>
         @foreach (var c in _categories)
         {
             var selected = string.Equals(Category, c.Slug, StringComparison.OrdinalIgnoreCase);
             <a class="btn btn-sm @(selected ? "btn-primary" : "btn-outline-primary")"
-               href="@($"cars?category={Uri.EscapeDataString(c.Slug)}")">@Name(c.NameAr, c.NameEn) <span class="opacity-75">(@c.CarCount)</span></a>
+               href="@ListLink(c.Slug, 1)">@Name(c.NameAr, c.NameEn) <span class="opacity-75">(@c.CarCount)</span></a>
         }
     </nav>
 }
 
-@if (_page.TotalCount == 0)
+@if (_searching && _offers is not null)
 {
-    <p class="text-body-secondary">@L["Public_Cars_None"]</p>
+    <p class="text-body-secondary">@string.Format(L["Public_Search_Summary"], _offers.TotalCount, _offers.Items.FirstOrDefault()?.RentalDays ?? 0)</p>
+}
+
+@if (Cards.Count == 0)
+{
+    @if (_errors is null)
+    {
+        <p class="text-body-secondary">@L[_searching ? "Public_Search_None" : "Public_Cars_None"]</p>
+    }
 }
 else
 {
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
-        @foreach (var car in _page.Items)
+        @foreach (var (car, offer) in Cards)
         {
             <div class="col">
                 <article class="card h-100 shadow-sm">
@@ -43,13 +84,47 @@ else
                             @L["Public_Cars_NoPhoto"]
                         </div>
                     }
-                    <div class="card-body">
+                    <div class="card-body d-flex flex-column">
                         <h2 class="h5 card-title mb-1">@car.Make @car.Model <span class="text-body-secondary fw-normal">@car.Year</span></h2>
                         <p class="text-body-secondary small mb-2">@Name(car.CategoryNameAr, car.CategoryNameEn)</p>
-                        <p class="mb-1"><span class="fs-5 fw-semibold"><Money Value="car.DailyPrice" /></span> <span class="text-body-secondary">@L["Public_Cars_PerDay"]</span></p>
+                        <p class="mb-1"><span class="@(offer is null ? "fs-5 fw-semibold" : null)"><Money Value="car.DailyPrice" /></span> <span class="text-body-secondary">@L["Public_Cars_PerDay"]</span></p>
+                        @if (offer is not null)
+                        {
+                            <p class="mb-1">
+                                <span class="fs-5 fw-semibold"><Money Value="offer.TotalAmount" /></span>
+                                <span class="text-body-secondary small">@string.Format(L["Public_Search_TotalFor"], offer.RentalDays)</span>
+                            </p>
+                        }
                         @if (car.DepositAmount > 0)
                         {
                             <p class="small text-body-secondary mb-0">@L["Public_Cars_Deposit"] <Money Value="car.DepositAmount" /></p>
+                        }
+                        @if (offer is not null)
+                        {
+                            <div class="mt-auto pt-3">
+                                <AuthorizeView Roles="@AppRoles.Customer">
+                                    <Authorized>
+                                        <form method="post" action="book">
+                                            <AntiforgeryToken />
+                                            <input type="hidden" name="_handler" value="book" />
+                                            <input type="hidden" name="b.CarId" value="@car.Id" />
+                                            <input type="hidden" name="b.Pickup" value="@PickupValue" />
+                                            <input type="hidden" name="b.Return" value="@ReturnValue" />
+                                            <button type="submit" class="btn btn-primary w-100">@L["Public_Book"]</button>
+                                        </form>
+                                    </Authorized>
+                                    <NotAuthorized>
+                                        <AuthorizeView Context="other">
+                                            <Authorized>
+                                                <p class="small text-body-secondary mb-0">@L["Public_Book_StaffHint"]</p>
+                                            </Authorized>
+                                            <NotAuthorized>
+                                                <a class="btn btn-outline-primary w-100" href="@LoginLink">@L["Public_Book_SignIn"]</a>
+                                            </NotAuthorized>
+                                        </AuthorizeView>
+                                    </NotAuthorized>
+                                </AuthorizeView>
+                            </div>
                         }
                     </div>
                 </article>
@@ -57,17 +132,17 @@ else
         }
     </div>
 
-    @if (_page.TotalPages > 1)
+    @if (TotalPages > 1)
     {
         <nav class="d-flex flex-wrap align-items-center gap-2 mt-4" aria-label="@L["Pager_Label"]">
-            @if (_page.HasPrevious)
+            @if (PageNo > 1)
             {
-                <a class="btn btn-sm btn-outline-secondary" href="@PageLink(_page.Page - 1)">@L["Pager_Previous"]</a>
+                <a class="btn btn-sm btn-outline-secondary" href="@ListLink(Category, PageNo - 1)">@L["Pager_Previous"]</a>
             }
-            <span class="small text-body-secondary">@string.Format(L["Pager_Status"], _page.Page, _page.TotalPages, _page.TotalCount)</span>
-            @if (_page.HasNext)
+            <span class="small text-body-secondary">@string.Format(L["Pager_Status"], PageNo, TotalPages, TotalCount)</span>
+            @if (PageNo < TotalPages)
             {
-                <a class="btn btn-sm btn-outline-secondary" href="@PageLink(_page.Page + 1)">@L["Pager_Next"]</a>
+                <a class="btn btn-sm btn-outline-secondary" href="@ListLink(Category, PageNo + 1)">@L["Pager_Next"]</a>
             }
         </nav>
     }
@@ -75,7 +150,12 @@ else
 
 @code {
     private IReadOnlyList<PublicCategoryDto> _categories = [];
-    private PagedResult<PublicCarDto> _page = new([], 0, 1, CarCatalogService.PageSize);
+    private PagedResult<PublicCarDto>? _page;
+    private PagedResult<CarOfferDto>? _offers;
+    private IReadOnlyList<CarRental.Core.Common.Error>? _errors;
+    private bool _searching;
+    private DateTime? _pickup;
+    private DateTime? _return;
 
     [SupplyParameterFromQuery]
     private string? Category { get; set; }
@@ -83,16 +163,75 @@ else
     [SupplyParameterFromQuery(Name = "page")]
     private int? PageNumber { get; set; }
 
+    [SupplyParameterFromQuery(Name = "pickup")]
+    private string? PickupParam { get; set; }
+
+    [SupplyParameterFromQuery(Name = "return")]
+    private string? ReturnParam { get; set; }
+
+    private IReadOnlyList<(PublicCarDto Car, CarOfferDto? Offer)> Cards =>
+        _offers is not null
+            ? _offers.Items.Select(o => (o.Car, (CarOfferDto?)o)).ToList()
+            : _page?.Items.Select(c => (c, (CarOfferDto?)null)).ToList() ?? [];
+
+    private int PageNo => _offers?.Page ?? _page?.Page ?? 1;
+
+    private int TotalPages => _offers?.TotalPages ?? _page?.TotalPages ?? 0;
+
+    private int TotalCount => _offers?.TotalCount ?? _page?.TotalCount ?? 0;
+
+    private string PickupValue => _pickup is { } p ? LocalTimeParam.ToParam(p) : string.Empty;
+
+    private string ReturnValue => _return is { } r ? LocalTimeParam.ToParam(r) : string.Empty;
+
+    /// <summary>Back to this search after signing in (local URL, dates kept).</summary>
+    private string LoginLink => "Account/Login?ReturnUrl=" + Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri));
+
     protected override async Task OnInitializedAsync()
     {
         _categories = await Catalog.CategoriesAsync();
-        _page = await Catalog.ListAsync(Category, PageNumber ?? 1);
+        _pickup = LocalTimeParam.Parse(PickupParam);
+        _return = LocalTimeParam.Parse(ReturnParam);
+        _searching = !string.IsNullOrWhiteSpace(PickupParam) || !string.IsNullOrWhiteSpace(ReturnParam);
+
+        if (!_searching)
+        {
+            _page = await Catalog.ListAsync(Category, PageNumber ?? 1);
+            return;
+        }
+
+        if (_pickup is null || _return is null)
+        {
+            _errors = [new CarRental.Core.Common.Error(ClockErrors.InvalidLocalTime)];
+            return;
+        }
+
+        var result = await Bookings.SearchAsync(Category, _pickup.Value, _return.Value, PageNumber ?? 1);
+        _offers = result.IsSuccess ? result.Value : null;
+        _errors = result.IsSuccess ? null : result.Errors;
     }
 
     private static string Name(string ar, string en) => AppCultures.CurrentLanguage == "en" ? en : ar;
 
-    private string PageLink(int page) =>
-        string.IsNullOrEmpty(Category)
-            ? $"cars?page={page}"
-            : $"cars?category={Uri.EscapeDataString(Category)}&page={page}";
+    private string ListLink(string? category, int page, bool withDates = true)
+    {
+        var query = new List<string>();
+        if (!string.IsNullOrEmpty(category))
+        {
+            query.Add("category=" + Uri.EscapeDataString(category));
+        }
+
+        if (withDates && _searching)
+        {
+            query.Add("pickup=" + Uri.EscapeDataString(PickupParam ?? string.Empty));
+            query.Add("return=" + Uri.EscapeDataString(ReturnParam ?? string.Empty));
+        }
+
+        if (page > 1)
+        {
+            query.Add("page=" + page);
+        }
+
+        return query.Count == 0 ? "cars" : "cars?" + string.Join("&", query);
+    }
 }

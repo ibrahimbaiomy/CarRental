@@ -937,8 +937,26 @@
   <data name="List_Separator" xml:space="preserve">
     <value>, </value>
   </data>
-  <data name="My_Placeholder" xml:space="preserve">
-    <value>Your bookings and invoices will appear here.</value>
+  <data name="My_Bookings_Intro" xml:space="preserve">
+    <value>Follow your requests and bookings, and cancel before pickup if needed.</value>
+  </data>
+  <data name="My_Bookings_New" xml:space="preserve">
+    <value>Book a car</value>
+  </data>
+  <data name="My_Bookings_None" xml:space="preserve">
+    <value>No bookings yet.</value>
+  </data>
+  <data name="My_Bookings_Open" xml:space="preserve">
+    <value>Open my bookings</value>
+  </data>
+  <data name="My_Bookings_PendingHint" xml:space="preserve">
+    <value>Waiting for the company to confirm.</value>
+  </data>
+  <data name="My_Bookings_Sent" xml:space="preserve">
+    <value>Booking request {0} was sent.</value>
+  </data>
+  <data name="My_Bookings_Title" xml:space="preserve">
+    <value>My bookings</value>
   </data>
   <data name="Nav_Admin" xml:space="preserve">
     <value>Admin</value>
@@ -1000,6 +1018,36 @@
   <data name="Profile_Title" xml:space="preserve">
     <value>My profile</value>
   </data>
+  <data name="Public_Book" xml:space="preserve">
+    <value>Book</value>
+  </data>
+  <data name="Public_Book_Back" xml:space="preserve">
+    <value>Back to cars</value>
+  </data>
+  <data name="Public_Book_LicenseWarning" xml:space="preserve">
+    <value>The license data in your profile is incomplete or not valid. You can send the request, but it cannot be confirmed until it is complete.</value>
+  </data>
+  <data name="Public_Book_NextConfirm" xml:space="preserve">
+    <value>After you send it, our team reviews and confirms the request; you will get an email when it is confirmed.</value>
+  </data>
+  <data name="Public_Book_NextPay" xml:space="preserve">
+    <value>After you send it, payment must be completed within the time limit, or the request expires.</value>
+  </data>
+  <data name="Public_Book_Send" xml:space="preserve">
+    <value>Send booking request</value>
+  </data>
+  <data name="Public_Book_SignIn" xml:space="preserve">
+    <value>Sign in to book</value>
+  </data>
+  <data name="Public_Book_StaffHint" xml:space="preserve">
+    <value>Staff book from the admin area.</value>
+  </data>
+  <data name="Public_Book_Title" xml:space="preserve">
+    <value>Review your booking</value>
+  </data>
+  <data name="Public_Book_UpdatePrice" xml:space="preserve">
+    <value>Update price</value>
+  </data>
   <data name="Public_Cars_Browse" xml:space="preserve">
     <value>Browse cars</value>
   </data>
@@ -1017,6 +1065,21 @@
   </data>
   <data name="Public_Cars_Title" xml:space="preserve">
     <value>Our cars</value>
+  </data>
+  <data name="Public_Search_Clear" xml:space="preserve">
+    <value>Clear dates</value>
+  </data>
+  <data name="Public_Search_None" xml:space="preserve">
+    <value>No car is free for these dates. Try other dates.</value>
+  </data>
+  <data name="Public_Search_Submit" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Public_Search_Summary" xml:space="preserve">
+    <value>{0} cars free for {1} days.</value>
+  </data>
+  <data name="Public_Search_TotalFor" xml:space="preserve">
+    <value>total for {0} days incl. tax</value>
   </data>
   <data name="Reconnect_Failed" xml:space="preserve">
     <value>Failed to rejoin. Retry or reload the page.</value>

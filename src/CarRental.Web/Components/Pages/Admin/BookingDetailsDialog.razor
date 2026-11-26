@@ -2,6 +2,7 @@
 @using CarRental.Core.Bookings
 @using CarRental.Core.Common
 @using CarRental.Core.Settings
+@using CarRental.Web.Infrastructure.Bookings
 @inject BookingService BookingService
 @inject IClock Clock
 
@@ -75,7 +76,7 @@
                 </div>
                 <div class="col-12">
                     <h3 class="h6">@L["Bookings_Policy"]</h3>
-                    <p class="small mb-0">@PolicyText</p>
+                    <p class="small mb-0">@L.Policy(_b.CancellationFeeMode, _b.CancellationFeeValue, _b.FreeCancellationHours, _b.CancellationFeeTaxable)</p>
                 </div>
                 @if (_b.CancelledAt is { } cancelledAt)
                 {
@@ -234,18 +235,6 @@
         Mode.Reassign => _newCarId > 0,
         _ => true,
     };
-
-    private string PolicyText
-    {
-        get
-        {
-            var value = _b!.CancellationFeeMode == CancellationFeeMode.Percent
-                ? _b.CancellationFeeValue.ToString("0.##", CultureInfo.CurrentCulture) + "%"
-                : _b.CancellationFeeValue.ToString("N2", CultureInfo.CurrentCulture) + " " + L["Currency_EGP"];
-            var text = string.Format(L["Bookings_PolicyText"], _b.FreeCancellationHours, value);
-            return _b.CancellationFeeTaxable ? $"{text} {L["Bookings_PolicyTaxable"]}" : text;
-        }
-    }
 
     protected override async Task OnParametersSetAsync()
     {

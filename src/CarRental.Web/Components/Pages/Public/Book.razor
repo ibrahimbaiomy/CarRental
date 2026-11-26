@@ -1,0 +1,168 @@
+@page "/book"
+@using System.Globalization
+@using CarRental.Core.Bookings
+@using CarRental.Core.Common
+@using CarRental.Core.Settings
+@using CarRental.Core.Users
+@using CarRental.Web.Infrastructure.Bookings
+@attribute [Authorize(Roles = AppRoles.Customer)]
+@inject BookingService Bookings
+@inject IClock Clock
+@inject NavigationManager Navigation
+
+@* Booking page (Static SSR, D1): reached only by the "Book" form POST from /cars (carId in the body, D48).
+   "Update price" re-shows the review; "Send request" creates the Pending booking under the lock (D31) and
+   redirects to /my/bookings without an id. A plain GET has nothing to show and goes back to /cars. *@
+<PageTitle>@L["Public_Book_Title"] - <CompanyName ShowLogo="false" /></PageTitle>
+
+<h1 class="h3 mb-3">@L["Public_Book_Title"]</h1>
+
+<form method="post" @formname="book" @onsubmit="SubmitAsync">
+    <AntiforgeryToken />
+    <input type="hidden" name="b.CarId" value="@Form!.CarId" />
+    <input type="hidden" name="b.Pickup" value="@Form!.Pickup" />
+    <input type="hidden" name="b.Return" value="@Form!.Return" />
+
+    <ResultErrors Errors="_errors" />
+
+    @if (_review is { } r)
+    {
+        <div class="row g-3">
+            <div class="col-12 col-lg-7">
+                <section class="card mb-3">
+                    <div class="card-body">
+                        <h2 class="h5 mb-1">@r.Car.Make @r.Car.Model <span class="text-body-secondary fw-normal">@r.Car.Year</span></h2>
+                        <p class="text-body-secondary small">@(AppCultures.CurrentLanguage == "en" ? r.Car.CategoryNameEn : r.Car.CategoryNameAr)</p>
+                        <dl class="row mb-0">
+                            <dt class="col-5">@L["Bookings_Pickup"]</dt>
+                            <dd class="col-7">@Local(r.PickupDate)</dd>
+                            <dt class="col-5">@L["Bookings_Return"]</dt>
+                            <dd class="col-7">@Local(r.ReturnDate)</dd>
+                        </dl>
+                    </div>
+                </section>
+
+                @if (r.DriverOffered)
+                {
+                    <div class="form-check mb-2">
+                        <input id="b-driver" name="b.WithDriver" type="checkbox" class="form-check-input" value="true" checked="@Form!.WithDriver" />
+                        <label class="form-check-label" for="b-driver">
+                            @L["Bookings_WithDriver"] (<Money Value="r.DriverDailyFee" /> @L["Bookings_PerDay"])
+                        </label>
+                    </div>
+                    <button type="submit" name="b.Step" value="review" class="btn btn-sm btn-outline-secondary mb-3">@L["Public_Book_UpdatePrice"]</button>
+                }
+
+                <div class="mb-3">
+                    <label class="form-label" for="b-notes">@L["Bookings_Notes"]</label>
+                    <textarea id="b-notes" name="b.Notes" class="form-control" rows="2" maxlength="2000">@Form!.Notes</textarea>
+                </div>
+
+                @if (!r.License.IsComplete || r.License.IsExpired || r.License.IsUnderMinimumAge)
+                {
+                    <div class="alert alert-warning small" role="status">
+                        @L["Public_Book_LicenseWarning"]
+                        <a href="my/profile">@L["Profile_Complete"]</a>
+                    </div>
+                }
+            </div>
+
+            <div class="col-12 col-lg-5">
+                <section class="card mb-3">
+                    <div class="card-body">
+                        <QuoteSummary Quote="r.Quote" />
+                        <p class="small text-body-secondary mb-0">@L.Policy(r.Policy.Mode, r.Policy.Value, r.Policy.FreeHours, r.Policy.Taxable && r.Policy.TaxPercent > 0)</p>
+                    </div>
+                </section>
+                <p class="small">@L[r.PaysOnlineBeforeConfirmation ? "Public_Book_NextPay" : "Public_Book_NextConfirm"]</p>
+                <div class="d-grid gap-2">
+                    <button type="submit" name="b.Step" value="send" class="btn btn-primary btn-lg">@L["Public_Book_Send"]</button>
+                    <a class="btn btn-outline-secondary" href="@BackLink">@L["Public_Book_Back"]</a>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <a class="btn btn-outline-secondary" href="@BackLink">@L["Public_Book_Back"]</a>
+    }
+</form>
+
+@code {
+    private BookingReviewDto? _review;
+    private IReadOnlyList<CarRental.Core.Common.Error>? _errors;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "book", Name = "b")]
+    private BookForm? Form { get; set; }
+
+    private string BackLink => LocalTimeParam.Parse(Form!.Pickup) is not null && LocalTimeParam.Parse(Form!.Return) is not null
+        ? $"cars?pickup={Uri.EscapeDataString(Form!.Pickup!)}&return={Uri.EscapeDataString(Form!.Return!)}"
+        : "cars";
+
+    protected override void OnInitialized()
+    {
+        Form ??= new();
+        if (HttpMethods.IsGet(HttpContext.Request.Method))
+        {
+            Navigation.NavigateTo("cars");
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        var pickup = LocalTimeParam.Parse(Form!.Pickup);
+        var ret = LocalTimeParam.Parse(Form!.Return);
+        if (pickup is null || ret is null || Form!.CarId <= 0)
+        {
+            _errors = [new CarRental.Core.Common.Error(ClockErrors.InvalidLocalTime)];
+            return;
+        }
+
+        if (Form!.Step == "send")
+        {
+            var created = await Bookings.CreateAsync(new BookingRequestDto
+            {
+                CarId = Form!.CarId,
+                PickupLocal = pickup.Value,
+                ReturnLocal = ret.Value,
+                WithDriver = Form!.WithDriver,
+                Notes = Form!.Notes,
+            });
+            if (created.IsSuccess)
+            {
+                // The booking number is not an entity id (D48); it only shows the "request sent" message.
+                Navigation.NavigateTo("my/bookings?sent=" + Uri.EscapeDataString(created.Value.Number));
+                return;
+            }
+
+            _errors = created.Errors;
+        }
+
+        var review = await Bookings.ReviewAsync(Form!.CarId, pickup.Value, ret.Value, Form!.WithDriver);
+        _review = review.IsSuccess ? review.Value : null;
+        _errors = review.IsSuccess ? _errors : review.Errors;
+    }
+
+    private string Local(DateTimeOffset utc) => Clock.ToLocal(utc).ToString("dddd d MMMM yyyy HH:mm", CultureInfo.CurrentCulture);
+
+
+    /// <summary>Posted fields (names "b.*"). Times are company-local "yyyy-MM-ddTHH:mm".</summary>
+    public sealed class BookForm
+    {
+        public int CarId { get; set; }
+
+        public string? Pickup { get; set; }
+
+        public string? Return { get; set; }
+
+        public bool WithDriver { get; set; }
+
+        [CarRental.Core.Common.Validation.TextLength(2000)]
+        public string? Notes { get; set; }
+
+        public string? Step { get; set; }
+    }
+}

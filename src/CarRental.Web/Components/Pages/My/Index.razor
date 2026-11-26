@@ -24,7 +24,14 @@
     </section>
 }
 
-<p class="text-body-secondary">@L["My_Placeholder"]</p>
+<section class="card mb-3">
+    <div class="card-body">
+        <h2 class="h5">@L["My_Bookings_Title"]</h2>
+        <p class="text-body-secondary">@L["My_Bookings_Intro"]</p>
+        <a class="btn btn-primary" href="my/bookings">@L["My_Bookings_Open"]</a>
+        <a class="btn btn-outline-primary" href="cars">@L["My_Bookings_New"]</a>
+    </div>
+</section>
 
 @code {
     private LicenseStatusDto? _license;

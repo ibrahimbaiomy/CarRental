@@ -1,0 +1,193 @@
+@page "/my/bookings"
+@using System.Globalization
+@using CarRental.Core.Bookings
+@using CarRental.Core.Common
+@using CarRental.Core.Settings
+@using CarRental.Web.Infrastructure.Bookings
+@inject BookingService BookingService
+@inject IClock Clock
+
+@* The renter's own bookings (D14): the service filters by the signed-in customer. Cancel shows the fee first
+   (D24) and sends the version shown (D55). *@
+<PageTitle>@L["My_Bookings_Title"]</PageTitle>
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">@L["My_Bookings_Title"]</h1>
+    <a class="btn btn-primary" href="cars">@L["My_Bookings_New"]</a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Sent) && _showSent)
+{
+    <div class="alert alert-success d-flex justify-content-between align-items-start gap-2" role="status">
+        <span>@string.Format(L["My_Bookings_Sent"], Sent)</span>
+        <button type="button" class="btn-close" aria-label="@L["Common_Close"]" @onclick="() => _showSent = false"></button>
+    </div>
+}
+
+<ResultErrors Errors="_listErrors" />
+
+@if (_bookings is null)
+{
+    @if (_listErrors is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+}
+else if (_bookings.Count == 0)
+{
+    <p class="text-body-secondary">@L["My_Bookings_None"]</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 g-3">
+        @foreach (var b in _bookings)
+        {
+            <div class="col">
+                <article class="card h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                            <h2 class="h6 mb-0">@b.CarName</h2>
+                            <span><BookingStatusBadge Status="b.Status" IsLapsed="b.IsLapsed" /></span>
+                        </div>
+                        <div class="small text-body-secondary mb-2" dir="ltr">@b.Number</div>
+                        <dl class="row small mb-2">
+                            <dt class="col-5">@L["Bookings_Pickup"]</dt>
+                            <dd class="col-7">@Local(b.PickupDate)</dd>
+                            <dt class="col-5">@L["Bookings_Return"]</dt>
+                            <dd class="col-7">@Local(b.ReturnDate)</dd>
+                            <dt class="col-5">@L["Bookings_Total"]</dt>
+                            <dd class="col-7"><Money Value="b.TotalAmount" /></dd>
+                            @if (b.DepositAmount > 0)
+                            {
+                                <dt class="col-5">@L["Public_Cars_Deposit"]</dt>
+                                <dd class="col-7"><Money Value="b.DepositAmount" /></dd>
+                            }
+                            @if (b.CancellationFeeTotal is { } fee)
+                            {
+                                <dt class="col-5">@L["Bookings_CancellationFee"]</dt>
+                                <dd class="col-7"><Money Value="fee" /></dd>
+                            }
+                        </dl>
+                        @if (b.Status == BookingStatus.Pending && !b.IsLapsed)
+                        {
+                            <p class="small text-body-secondary">@L["My_Bookings_PendingHint"]</p>
+                        }
+                        @if (b.CanCancel)
+                        {
+                            <div class="mt-auto">
+                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => AskCancelAsync(b)">@L["Bookings_Action_Cancel"]</button>
+                            </div>
+                        }
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}
+
+<Popup @bind-IsOpen="_cancelOpen" Title="@L["Bookings_Action_Cancel"]" Size="PopupSize.Small">
+    <ChildContent>
+        @if (_target is not null)
+        {
+            <p class="fw-semibold mb-1">@_target.CarName</p>
+            <p class="small text-body-secondary">@Local(_target.PickupDate)</p>
+            @if (_preview is not null)
+            {
+                <div class="alert @(_preview.IsFree ? "alert-success" : "alert-warning") small" role="status">
+                    @if (_preview.IsFree)
+                    {
+                        @L["Bookings_CancelFree"]
+                    }
+                    else
+                    {
+                        <div>@L["Bookings_CancellationFee"]: <Money Value="_preview.Fee" /></div>
+                        @if (_preview.Tax > 0)
+                        {
+                            <div>@L["Bookings_Tax"]: <Money Value="_preview.Tax" /></div>
+                        }
+                        <div class="fw-semibold">@L["Bookings_Total"]: <Money Value="_preview.Total" /></div>
+                    }
+                </div>
+                <p class="small mb-0">@L.Policy(_target.Policy.Mode, _target.Policy.Value, _target.Policy.FreeHours, _target.Policy.Taxable && _target.Policy.TaxPercent > 0)</p>
+            }
+            <ResultErrors Errors="_cancelErrors" />
+        }
+    </ChildContent>
+    <Footer>
+        <button type="button" class="btn btn-outline-secondary" @onclick="() => _cancelOpen = false">@L["Bookings_Back"]</button>
+        <button type="button" class="btn btn-danger" @onclick="CancelAsync" disabled="@(_busy || _preview is null)">@L["Bookings_Do_Cancel"]</button>
+    </Footer>
+</Popup>
+
+@code {
+    private IReadOnlyList<MyBookingDto>? _bookings;
+    private IReadOnlyList<Error>? _listErrors;
+    private bool _showSent = true;
+    private bool _cancelOpen;
+    private MyBookingDto? _target;
+    private CancellationPreviewDto? _preview;
+    private IReadOnlyList<Error>? _cancelErrors;
+    private bool _busy;
+
+    /// <summary>Booking number after sending a request (not an id, D48).</summary>
+    [SupplyParameterFromQuery(Name = "sent")]
+    private string? Sent { get; set; }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private string Local(DateTimeOffset utc) => Clock.ToLocal(utc).ToString("g", CultureInfo.CurrentCulture);
+
+    private async Task LoadAsync()
+    {
+        var result = await BookingService.MyBookingsAsync();
+        _bookings = result.IsSuccess ? result.Value : null;
+        _listErrors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private async Task AskCancelAsync(MyBookingDto booking)
+    {
+        _target = booking;
+        _preview = null;
+        _cancelErrors = null;
+        _cancelOpen = true;
+        var result = await BookingService.PreviewCancellationAsync(booking.Id);
+        _preview = result.IsSuccess ? result.Value : null;
+        _cancelErrors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private async Task CancelAsync()
+    {
+        _busy = true;
+        try
+        {
+            var result = await BookingService.CancelAsync(_target!.Id, reason: null, _target.RowVersion);
+            if (result.IsSuccess)
+            {
+                _cancelOpen = false;
+                await LoadAsync();
+                return;
+            }
+
+            _cancelErrors = result.Errors;
+            if (result.Errors.Any(e => e.Code == CommonErrors.ConcurrencyConflict))
+            {
+                // Changed meanwhile (D55): refresh the list and the shown fee.
+                await LoadAsync();
+                _target = _bookings?.FirstOrDefault(b => b.Id == _target.Id);
+                if (_target is null || !_target.CanCancel)
+                {
+                    _preview = null;
+                    return;
+                }
+
+                var preview = await BookingService.PreviewCancellationAsync(_target.Id);
+                _preview = preview.IsSuccess ? preview.Value : null;
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+}

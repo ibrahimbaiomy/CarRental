@@ -21,6 +21,7 @@
                     </AuthorizeView>
                     <AuthorizeView Roles="@AppRoles.Customer">
                         <li class="nav-item"><NavLink class="nav-link" href="my" Match="NavLinkMatch.All">@L["Nav_MyAccount"]</NavLink></li>
+                        <li class="nav-item"><NavLink class="nav-link" href="my/bookings">@L["My_Bookings_Title"]</NavLink></li>
                         <li class="nav-item"><NavLink class="nav-link" href="my/profile">@L["Nav_MyProfile"]</NavLink></li>
                     </AuthorizeView>
                     <AuthorizeView>
