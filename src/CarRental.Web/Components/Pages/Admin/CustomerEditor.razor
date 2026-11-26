@@ -5,7 +5,7 @@
 @inject CustomerService Customers
 @inject IOptions<UploadOptions> UploadOptions
 
-@* Staff customer modal (D13, D49): form, duplicate matches, license status, documents, blacklist, login. *@
+@* Staff customer modal (D13, D49): form, duplicate matches, license status, documents, renter login. *@
 @if (_loadErrors is not null)
 {
     <ResultErrors Errors="_loadErrors" />
@@ -71,13 +71,14 @@ else
             </div>
             <div class="col-sm-6">
                 <label class="form-label" for="c-nid">@L["Customers_NationalId"]</label>
-                <InputText id="c-nid" class="form-control" dir="ltr" @bind-Value="_form.NationalId" />
+                <InputText id="c-nid" class="form-control" dir="ltr" @bind-Value="_form.NationalId" @bind-Value:after="FillDateOfBirthFromId" />
                 <div class="form-text">@L["Customers_NumberHint"]</div>
                 <ValidationMessage For="() => _form.NationalId" class="text-danger" />
             </div>
             <div class="col-sm-6">
                 <label class="form-label" for="c-dob">@L["Customers_DateOfBirth"]</label>
                 <InputDate id="c-dob" class="form-control" @bind-Value="_form.DateOfBirth" />
+                <div class="form-text">@L["Customers_DobFromIdHint"]</div>
             </div>
             <div class="col-sm-6">
                 <label class="form-label" for="c-lic">@L["Customers_LicenseNumber"]</label>
@@ -109,37 +110,7 @@ else
 
     @if (_details is not null)
     {
-        <hr class="my-4" />
-        <h2 class="h5">@L["Customers_Blacklist"]</h2>
-        @if (_details.IsBlacklisted)
-        {
-            <div class="alert alert-danger" role="status">
-                <div class="fw-semibold">@L["Customers_Blacklisted"]</div>
-                <div>@_details.BlacklistReason</div>
-                @if (_details.BlacklistedAt is { } at)
-                {
-                    <div class="small">@Clock.ToLocal(at).ToString("g")</div>
-                }
-            </div>
-            @if (Customers.CanBlacklist)
-            {
-                <button type="button" class="btn btn-outline-success" @onclick="() => SetBlacklistAsync(false)" disabled="@_busy">@L["Customers_Unblacklist"]</button>
-            }
-        }
-        else if (Customers.CanBlacklist)
-        {
-            <div class="mb-2">
-                <label class="form-label" for="c-reason">@L["Customers_BlacklistReason"]</label>
-                <textarea id="c-reason" class="form-control" rows="2" maxlength="500" @bind="_blacklistReason"></textarea>
-            </div>
-            <button type="button" class="btn btn-outline-danger" @onclick="() => SetBlacklistAsync(true)" disabled="@_busy">@L["Customers_BlacklistAction"]</button>
-        }
-        else
-        {
-            <p class="text-body-secondary small">@L["Customers_NotBlacklisted"]</p>
-        }
-        <ResultErrors Errors="_blacklistErrors" />
-
+        @* The blacklist has its own row action and popup on the customers table. *@
         @if (_details.HasAccount)
         {
             <hr class="my-4" />
@@ -183,14 +154,12 @@ else
     private IReadOnlyList<Error>? _loadErrors;
     private IReadOnlyList<Error>? _errors;
     private IReadOnlyList<Error>? _deleteErrors;
-    private IReadOnlyList<Error>? _blacklistErrors;
     private IReadOnlyList<Error>? _accountErrors;
     private IReadOnlyList<CustomerMatchDto> _matches = [];
     private bool _phoneWarningOnly;
     private bool _savedWithErrors;
     private bool _confirmAccount;
     private bool _busy;
-    private string? _blacklistReason;
     private int? _loadedId;
 
     [Inject]
@@ -227,6 +196,15 @@ else
         }
 
         await ReloadAsync();
+    }
+
+    /// <summary>An Egyptian national ID (14 digits) fills the date of birth; it stays editable.</summary>
+    private void FillDateOfBirthFromId()
+    {
+        if (EgyptianNationalId.TryGetDateOfBirth(_form!.NationalId, out var dob))
+        {
+            _form.DateOfBirth = dob;
+        }
     }
 
     private async Task ReloadAsync()
@@ -337,25 +315,6 @@ else
             }
 
             return result.IsSuccess;
-        }
-        finally
-        {
-            _busy = false;
-        }
-    }
-
-    private async Task SetBlacklistAsync(bool blacklisted)
-    {
-        _busy = true;
-        try
-        {
-            var result = await Customers.SetBlacklistAsync(CustomerId, blacklisted, _blacklistReason);
-            _blacklistErrors = result.IsSuccess ? null : result.Errors;
-            if (result.IsSuccess)
-            {
-                _blacklistReason = null;
-                await ReloadAsync();
-            }
         }
         finally
         {

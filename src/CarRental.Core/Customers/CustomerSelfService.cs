@@ -114,7 +114,8 @@ public class CustomerSelfService
 
         var nationalId = Customer.NormalizeDocumentNumber(dto.NationalId);
         var licenseNumber = Customer.NormalizeDocumentNumber(dto.LicenseNumber);
-        var errors = CustomerService.ValidateFields(nationalId, licenseNumber, dto.DateOfBirth, dto.PreferredLanguage, _clock.Today);
+        var dateOfBirth = CustomerService.DateOfBirthOrFromNationalId(dto.DateOfBirth, nationalId);
+        var errors = CustomerService.ValidateFields(nationalId, licenseNumber, dateOfBirth, dto.PreferredLanguage, _clock.Today);
         if (errors.Count > 0)
         {
             return Result.Failure(errors);
@@ -132,7 +133,7 @@ public class CustomerSelfService
         c.NationalId = nationalId;
         c.LicenseNumber = licenseNumber;
         c.LicenseExpiry = dto.LicenseExpiry;
-        c.DateOfBirth = dto.DateOfBirth;
+        c.DateOfBirth = dateOfBirth;
 
         try
         {

@@ -54,17 +54,19 @@ else
             <tbody>
                 @foreach (var c in _page.Items)
                 {
-                    <tr>
-                        <td>@c.FullName</td>
+                    <tr class="@(c.IsBlacklisted ? "table-danger" : null)">
+                        <td>
+                            @c.FullName
+                            @if (c.IsBlacklisted)
+                            {
+                                <span class="badge text-bg-danger ms-1">@L["Customers_Blacklisted"]</span>
+                            }
+                        </td>
                         <td dir="ltr" class="text-start text-nowrap">@c.Phone</td>
                         <td dir="ltr" class="text-start d-none d-md-table-cell">@c.Email</td>
                         <td dir="ltr" class="text-start d-none d-lg-table-cell">@c.NationalId</td>
                         <td>
                             <span class="d-inline-flex flex-wrap gap-1">
-                                @if (c.IsBlacklisted)
-                                {
-                                    <span class="badge text-bg-danger">@L["Customers_Blacklisted"]</span>
-                                }
                                 <span class="badge @(c.LicenseComplete ? "text-bg-success" : "text-bg-warning")">
                                     @L[c.LicenseComplete ? "Customers_LicenseComplete" : "Customers_LicenseIncomplete"]
                                 </span>
@@ -78,6 +80,12 @@ else
                             <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => Open(c.Id)">
                                 @(CustomerService.CanEdit ? L["Common_Edit"] : L["Common_View"])
                             </button>
+                            @if (CustomerService.CanBlacklist)
+                            {
+                                <button type="button" class="btn btn-sm @(c.IsBlacklisted ? "btn-outline-success" : "btn-outline-dark")" @onclick="() => OpenBlacklist(c.Id)">
+                                    @L[c.IsBlacklisted ? "Customers_Unblacklist" : "Customers_BlacklistAction"]
+                                </button>
+                            }
                             @if (CustomerService.CanEdit)
                             {
                                 <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => AskDelete(c)">@L["Common_Delete"]</button>
@@ -100,6 +108,8 @@ else
     </ChildContent>
 </Popup>
 
+<BlacklistDialog @bind-IsOpen="_blacklistOpen" CustomerId="_blacklistCustomerId" OnChanged="LoadAsync" />
+
 <ConfirmDialog @bind-IsOpen="_confirmDelete" Title="@L["Common_Delete"]"
                Message="@string.Format(L["Customers_Delete_Confirm"], _deleteTarget?.FullName)"
                ConfirmText="@L["Common_Delete"]" Busy="_deleting" Errors="_deleteErrors" OnConfirm="DeleteAsync" />
@@ -115,6 +125,8 @@ else
     private IReadOnlyList<Error>? _deleteErrors;
     private bool _confirmDelete;
     private bool _deleting;
+    private bool _blacklistOpen;
+    private int _blacklistCustomerId;
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
@@ -159,6 +171,12 @@ else
         }
 
         await LoadAsync();
+    }
+
+    private void OpenBlacklist(int customerId)
+    {
+        _blacklistCustomerId = customerId;
+        _blacklistOpen = true;
     }
 
     private void AskDelete(CustomerListDto customer)

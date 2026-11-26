@@ -56,13 +56,14 @@ else
             </div>
             <div class="col-sm-6">
                 <label class="form-label" for="p-nid">@L["Customers_NationalId"]</label>
-                <InputText id="p-nid" class="form-control" dir="ltr" @bind-Value="_view.Form.NationalId" />
+                <InputText id="p-nid" class="form-control" dir="ltr" @bind-Value="_view.Form.NationalId" @bind-Value:after="FillDateOfBirthFromId" />
                 <div class="form-text">@L["Customers_NumberHint"]</div>
                 <ValidationMessage For="() => _view.Form.NationalId" class="text-danger" />
             </div>
             <div class="col-sm-6">
                 <label class="form-label" for="p-dob">@L["Customers_DateOfBirth"]</label>
                 <InputDate id="p-dob" class="form-control" @bind-Value="_view.Form.DateOfBirth" />
+                <div class="form-text">@L["Customers_DobFromIdHint"]</div>
             </div>
             <div class="col-sm-6">
                 <label class="form-label" for="p-lic">@L["Customers_LicenseNumber"]</label>
@@ -102,6 +103,15 @@ else
         var result = await SelfService.GetAsync();
         _view = result.IsSuccess ? result.Value : null;
         _loadErrors = result.IsSuccess ? null : result.Errors;
+    }
+
+    /// <summary>An Egyptian national ID (14 digits) fills the date of birth; it stays editable.</summary>
+    private void FillDateOfBirthFromId()
+    {
+        if (EgyptianNationalId.TryGetDateOfBirth(_view!.Form.NationalId, out var dob))
+        {
+            _view.Form.DateOfBirth = dob;
+        }
     }
 
     private async Task SaveAsync()

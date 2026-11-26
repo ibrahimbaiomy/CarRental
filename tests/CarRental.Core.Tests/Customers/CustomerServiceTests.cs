@@ -66,6 +66,21 @@ public class CustomerServiceTests : IClassFixture<CustomerFixture>
     }
 
     [Fact]
+    public async Task Empty_date_of_birth_is_filled_from_an_egyptian_id_and_a_typed_date_is_kept()
+    {
+        var filled = await SaveAsync(Form("From ID", "01044440001", nationalId: "29506151234567"));
+        Assert.Equal(new DateOnly(1995, 6, 15), (await Service().GetAsync(filled)).Value.Form.DateOfBirth);
+
+        var typed = Form("Typed DOB", "01044440002", nationalId: "29506151234568");
+        typed.DateOfBirth = new DateOnly(1995, 6, 16);
+        var keptId = await SaveAsync(typed);
+        Assert.Equal(new DateOnly(1995, 6, 16), (await Service().GetAsync(keptId)).Value.Form.DateOfBirth);
+
+        var passport = await SaveAsync(Form("Passport", "01044440003", nationalId: "A1234567"));
+        Assert.Null((await Service().GetAsync(passport)).Value.Form.DateOfBirth);
+    }
+
+    [Fact]
     public async Task Duplicate_phone_warns_until_confirmed()
     {
         await SaveAsync(Form("Phone One", "+20 100 444 5555"));

@@ -78,6 +78,7 @@ Session 3 notes:
 - Not run in a browser (working rule: you do the browser checks with `scripts/e2e.ps1`). The three phases become `done` after that check.
 - For Session 4: confirmation must block blacklisted customers, incomplete license data, a license expiring before the return date and age below `MinRenterAge` (D16); deleting a customer with bookings must be blocked.
 - Added `scripts/resx-upsert.mjs` to add UI strings in both languages at once.
+- Changes after review: blacklist moved out of the edit window to its own row button and popup (Admin/Operations), with a blacklisted badge and highlighted row; date of birth filled from an Egyptian national ID (D16), covered by parsing tests. 215 tests pass. Still awaiting your browser check.
 
 ## Session 4 — Bookings
 

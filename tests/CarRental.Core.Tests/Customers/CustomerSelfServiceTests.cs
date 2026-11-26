@@ -48,6 +48,20 @@ public class CustomerSelfServiceTests : IClassFixture<CustomerFixture>
     }
 
     [Fact]
+    public async Task Renter_date_of_birth_is_filled_from_an_egyptian_id_when_empty()
+    {
+        var (_, userId) = await CreateRenterAsync("dob.from.id@test.local");
+        ActAs(userId);
+        var form = (await Service().GetAsync()).Value.Form;
+        form.NationalId = "30101021234567";
+        form.DateOfBirth = null;
+
+        Assert.True((await Service().UpdateAsync(form)).IsSuccess);
+
+        Assert.Equal(new DateOnly(2001, 1, 2), (await Service().GetAsync()).Value.Form.DateOfBirth);
+    }
+
+    [Fact]
     public async Task Number_of_another_customer_gets_the_generic_contact_us_error()
     {
         await using (var db = await _core.CreateDbContextAsync())

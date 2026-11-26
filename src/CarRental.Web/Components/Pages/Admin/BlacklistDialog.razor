@@ -1,0 +1,114 @@
+@using CarRental.Core.Common
+@using CarRental.Core.Customers
+@inject CustomerService CustomerService
+@inject IClock Clock
+
+@* Blacklist popup for one customer (Admin and Operations; the service checks it too). Not blacklisted:
+   reason (required) + Blacklist. Blacklisted: reason and date + Remove from blacklist. *@
+<Popup IsOpen="IsOpen" IsOpenChanged="IsOpenChanged" Title="@L["Customers_Blacklist"]" Size="PopupSize.Small">
+    <ChildContent>
+        @if (_details is null)
+        {
+            <ResultErrors Errors="_errors" />
+            @if (_errors is null)
+            {
+                <p>@L["Common_Loading"]</p>
+            }
+        }
+        else
+        {
+            <p class="fw-semibold mb-3">@_details.Form.FullName</p>
+            <ResultErrors Errors="_errors" />
+            @if (_details.IsBlacklisted)
+            {
+                <div class="alert alert-danger mb-0" role="status">
+                    <div class="fw-semibold">@L["Customers_Blacklisted"]</div>
+                    <div class="text-break">@_details.BlacklistReason</div>
+                    @if (_details.BlacklistedAt is { } at)
+                    {
+                        <div class="small mt-1">@Clock.ToLocal(at).ToString("g")</div>
+                    }
+                </div>
+            }
+            else
+            {
+                <label class="form-label" for="bl-reason">@L["Customers_BlacklistReason"]</label>
+                <textarea id="bl-reason" class="form-control" rows="3" maxlength="500" @bind="_reason" @bind:event="oninput"></textarea>
+            }
+        }
+    </ChildContent>
+    <Footer>
+        <button type="button" class="btn btn-outline-secondary" @onclick="() => IsOpenChanged.InvokeAsync(false)">@L["Common_Cancel"]</button>
+        @if (_details is { IsBlacklisted: true })
+        {
+            <button type="button" class="btn btn-success" @onclick="() => SetAsync(false)" disabled="@_busy">@L["Customers_Unblacklist"]</button>
+        }
+        else if (_details is not null)
+        {
+            <button type="button" class="btn btn-danger" @onclick="() => SetAsync(true)" disabled="@(_busy || string.IsNullOrWhiteSpace(_reason))">@L["Customers_BlacklistAction"]</button>
+        }
+    </Footer>
+</Popup>
+
+@code {
+    private CustomerDetailsDto? _details;
+    private IReadOnlyList<Error>? _errors;
+    private string? _reason;
+    private bool _busy;
+    private int? _loadedFor;
+
+    [Parameter]
+    public bool IsOpen { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsOpenChanged { get; set; }
+
+    [Parameter]
+    public int CustomerId { get; set; }
+
+    /// <summary>Raised after the blacklist status changed (the list refreshes).</summary>
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!IsOpen)
+        {
+            _loadedFor = null;
+            return;
+        }
+
+        if (_loadedFor == CustomerId)
+        {
+            return;
+        }
+
+        _loadedFor = CustomerId;
+        _reason = null;
+        _details = null;
+        var result = await CustomerService.GetAsync(CustomerId);
+        _details = result.IsSuccess ? result.Value : null;
+        _errors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private async Task SetAsync(bool blacklisted)
+    {
+        _busy = true;
+        try
+        {
+            var result = await CustomerService.SetBlacklistAsync(CustomerId, blacklisted, _reason);
+            if (result.IsFailure)
+            {
+                _errors = result.Errors;
+                return;
+            }
+
+            await IsOpenChanged.InvokeAsync(false);
+            await OnChanged.InvokeAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

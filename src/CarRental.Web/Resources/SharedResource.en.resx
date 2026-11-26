@@ -184,6 +184,9 @@
   <data name="Customers_Delete_Confirm" xml:space="preserve">
     <value>Delete the customer {0}? Their documents are removed with them. A customer with an account cannot be deleted.</value>
   </data>
+  <data name="Customers_DobFromIdHint" xml:space="preserve">
+    <value>Filled automatically from an Egyptian national ID (14 digits) and can be changed. For a passport, type it in.</value>
+  </data>
   <data name="Customers_Edit" xml:space="preserve">
     <value>Customer details</value>
   </data>
@@ -225,9 +228,6 @@
   </data>
   <data name="Customers_New" xml:space="preserve">
     <value>New customer</value>
-  </data>
-  <data name="Customers_NotBlacklisted" xml:space="preserve">
-    <value>This customer is not blacklisted.</value>
   </data>
   <data name="Customers_Notes" xml:space="preserve">
     <value>Internal notes</value>

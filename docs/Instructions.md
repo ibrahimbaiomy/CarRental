@@ -55,7 +55,8 @@ All entities, including child tables, inherit the base entity (D9) and are soft 
 - Created at registration together with the account, or an existing unlinked staff-created customer with the same normalized email is linked instead (D15, D49); license fields stay empty until the renter completes them
 - Staff creation and edit block duplicate email, national ID and license number; duplicate phone is a warning only; the renter gets a generic "please contact us" message (D49)
 - License data is complete when national ID, license number, license expiry and date of birth are filled in; an expired license and an age below `MinRenterAge` are warnings until confirmation (D16)
-- Blacklist: Admin and Operations, reason required, never shown to the renter; it blocks confirmation (Session 4)
+- Blacklist: Admin and Operations, from its own row button and popup on the customers table (not the edit window); reason required when blacklisting, the popup shows reason and date when blacklisted; the row shows a blacklisted badge; never shown to the renter; it blocks confirmation (Session 4)
+- Date of birth is filled from an Egyptian national ID (14 digits, D16) and stays editable; passports need it typed
 - Delete is a soft delete together with the customer's documents, blocked while the customer has a login account
 - License and ID images are `Attachment` rows (private, `Kind` License / NationalId / Other, D12)
 

@@ -184,6 +184,9 @@
   <data name="Customers_Delete_Confirm" xml:space="preserve">
     <value>حذف العميل {0}؟ تُحذف مستنداته معه. لا يمكن حذف عميل له حساب.</value>
   </data>
+  <data name="Customers_DobFromIdHint" xml:space="preserve">
+    <value>يُملأ تلقائياً من الرقم القومي المصري (14 رقماً) ويمكن تعديله. لجواز السفر اكتبه يدوياً.</value>
+  </data>
   <data name="Customers_Edit" xml:space="preserve">
     <value>بيانات العميل</value>
   </data>
@@ -225,9 +228,6 @@
   </data>
   <data name="Customers_New" xml:space="preserve">
     <value>عميل جديد</value>
-  </data>
-  <data name="Customers_NotBlacklisted" xml:space="preserve">
-    <value>العميل غير محظور.</value>
   </data>
   <data name="Customers_Notes" xml:space="preserve">
     <value>ملاحظات داخلية</value>

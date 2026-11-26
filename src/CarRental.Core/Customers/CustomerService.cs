@@ -176,7 +176,8 @@ public class CustomerService
         var licenseNumber = Customer.NormalizeDocumentNumber(dto.LicenseNumber);
         var phone = Customer.NormalizePhone(dto.Phone);
 
-        var errors = ValidateFields(nationalId, licenseNumber, dto.DateOfBirth, dto.PreferredLanguage, _clock.Today);
+        var dateOfBirth = DateOfBirthOrFromNationalId(dto.DateOfBirth, nationalId);
+        var errors = ValidateFields(nationalId, licenseNumber, dateOfBirth, dto.PreferredLanguage, _clock.Today);
         if (errors.Count > 0)
         {
             return Result<int>.Failure(errors);
@@ -200,7 +201,7 @@ public class CustomerService
         customer.NationalId = nationalId;
         customer.LicenseNumber = licenseNumber;
         customer.LicenseExpiry = dto.LicenseExpiry;
-        customer.DateOfBirth = dto.DateOfBirth;
+        customer.DateOfBirth = dateOfBirth;
         customer.PreferredLanguage = Languages.OrDefault(dto.PreferredLanguage);
         customer.Notes = string.IsNullOrWhiteSpace(dto.Notes) ? null : dto.Notes.Trim();
 
@@ -318,6 +319,13 @@ public class CustomerService
     }
 
     // ---------- shared with the renter's self-service ----------
+
+    /// <summary>
+    /// The typed date of birth wins; when it is empty and the ID is an Egyptian national ID, the date comes
+    /// from the ID (D16). Passports have no date in the number.
+    /// </summary>
+    internal static DateOnly? DateOfBirthOrFromNationalId(DateOnly? typed, string? nationalId) =>
+        typed ?? (EgyptianNationalId.TryGetDateOfBirth(nationalId, out var fromId) ? fromId : null);
 
     /// <summary>Format and date rules shared by staff and renter edits.</summary>
     internal static List<Error> ValidateFields(string? nationalId, string? licenseNumber, DateOnly? dateOfBirth, string? language, DateOnly today)
