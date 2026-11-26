@@ -20,8 +20,10 @@ public class Customer : BaseEntity<int>
     /// <summary>Trimmed, upper-invariant email; carries the filtered unique index (D49).</summary>
     public string? NormalizedEmail { get; private set; }
 
+    /// <summary>National ID or passport number, stored normalized (<see cref="NormalizeDocumentNumber"/>); unique when present (D49).</summary>
     public string? NationalId { get; set; }
 
+    /// <summary>Driving license number, stored normalized; unique when present (D49).</summary>
     public string? LicenseNumber { get; set; }
 
     public DateOnly? LicenseExpiry { get; set; }
@@ -31,7 +33,12 @@ public class Customer : BaseEntity<int>
     /// <summary>"ar" or "en"; drives the language of emails and messages (D21).</summary>
     public string PreferredLanguage { get; set; } = Languages.Arabic;
 
+    /// <summary>Set by Admin/Operations with a reason; never shown to the renter; blocks confirmation (Session 4).</summary>
     public bool IsBlacklisted { get; set; }
+
+    public string? BlacklistReason { get; set; }
+
+    public DateTimeOffset? BlacklistedAt { get; set; }
 
     public string? Notes { get; set; }
 
@@ -48,6 +55,25 @@ public class Customer : BaseEntity<int>
     /// <summary>D49: trimmed, case-insensitive (upper invariant); null when empty.</summary>
     public static string? NormalizeEmail(string? email) =>
         string.IsNullOrWhiteSpace(email) ? null : email.Trim().ToUpperInvariant();
+
+    /// <summary>
+    /// National ID / passport and license numbers: spaces and hyphens removed, upper-invariant; null when
+    /// empty. Stored this way so the unique indexes compare like for like (D49).
+    /// </summary>
+    public static string? NormalizeDocumentNumber(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        var normalized = string.Concat(value.Where(c => !char.IsWhiteSpace(c) && c != '-')).ToUpperInvariant();
+        return normalized.Length == 0 ? null : normalized;
+    }
+
+    /// <summary>Digits and a leading "+" only, for the duplicate-phone warning (D49).</summary>
+    public static string NormalizePhone(string? phone) =>
+        string.Concat((phone ?? string.Empty).Where(c => char.IsAsciiDigit(c) || c == '+'));
 }
 
 public static class Languages

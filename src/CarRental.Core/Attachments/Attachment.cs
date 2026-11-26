@@ -14,6 +14,9 @@ public class Attachment : BaseEntity<long>
 
     public long EntityId { get; set; }
 
+    /// <summary>What the file is (license, national ID...); used to list and check documents.</summary>
+    public AttachmentKind Kind { get; set; } = AttachmentKind.Other;
+
     /// <summary>Path relative to the storage root of its area (never an absolute path).</summary>
     public string Path { get; set; } = string.Empty;
 
@@ -34,6 +37,22 @@ public static class AttachmentEntityTypes
 {
     public const string Customer = "Customer";
 }
+
+/// <summary>Customer document kinds; several files per kind are allowed (e.g. front and back).</summary>
+public enum AttachmentKind
+{
+    Other,
+    License,
+    NationalId,
+}
+
+public sealed record AttachmentDto(
+    long Id,
+    AttachmentKind Kind,
+    string FileName,
+    string ContentType,
+    long Size,
+    DateTimeOffset UploadedAt);
 
 public enum StorageArea
 {

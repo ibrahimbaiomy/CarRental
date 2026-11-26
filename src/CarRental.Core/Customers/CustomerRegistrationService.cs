@@ -11,6 +11,26 @@ public static class CustomerErrors
 {
     /// <summary>A customer with this email is already linked to another account.</summary>
     public const string EmailInUse = "Customers.EmailInUse";
+
+    // Staff create/edit (D49): blocking duplicates show the existing customer; phone only warns.
+    public const string EmailUsedByCustomer = "Customers.EmailUsedByCustomer";
+    public const string NationalIdInUse = "Customers.NationalIdInUse";
+    public const string LicenseNumberInUse = "Customers.LicenseNumberInUse";
+    public const string PhoneInUse = "Customers.PhoneInUse";
+
+    /// <summary>A unique index caught a duplicate that slipped past the checks (race).</summary>
+    public const string DuplicateDocument = "Customers.DuplicateDocument";
+
+    /// <summary>Renter edit: the number belongs to another customer; generic text with "please contact us".</summary>
+    public const string DuplicateDocumentContactUs = "Customers.DuplicateDocumentContactUs";
+
+    public const string InvalidNationalId = "Customers.InvalidNationalId";
+    public const string InvalidLicenseNumber = "Customers.InvalidLicenseNumber";
+    public const string InvalidDateOfBirth = "Customers.InvalidDateOfBirth";
+    public const string InvalidLanguage = "Customers.InvalidLanguage";
+    public const string HasAccount = "Customers.HasAccount";
+    public const string NoAccount = "Customers.NoAccount";
+    public const string BlacklistReasonRequired = "Customers.BlacklistReasonRequired";
 }
 
 /// <summary>

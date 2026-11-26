@@ -63,6 +63,12 @@ namespace CarRental.Core.Data.Migrations
                     b.Property<bool>("IsPrivate")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
                     b.Property<string>("OriginalFileName")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -110,6 +116,13 @@ namespace CarRental.Core.Data.Migrations
 
                     b.Property<int?>("ApplicationUserId")
                         .HasColumnType("int");
+
+                    b.Property<string>("BlacklistReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("BlacklistedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
@@ -188,6 +201,14 @@ namespace CarRental.Core.Data.Migrations
                     b.HasIndex("ApplicationUserId")
                         .IsUnique()
                         .HasFilter("[IsDeleted] = 0 AND [ApplicationUserId] IS NOT NULL");
+
+                    b.HasIndex("LicenseNumber")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0 AND [LicenseNumber] IS NOT NULL");
+
+                    b.HasIndex("NationalId")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0 AND [NationalId] IS NOT NULL");
 
                     b.HasIndex("NormalizedEmail")
                         .IsUnique()

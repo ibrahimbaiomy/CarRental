@@ -38,6 +38,7 @@ public static class DependencyInjection
         services.AddScoped<IdentitySeeder>();
         services.AddScoped<UserAccountService>();
         services.AddScoped<CustomerRegistrationService>();
+        services.AddScoped<CustomerService>();
         services.AddScoped<AccountEmailService>();
         services.AddScoped<UserManagementService>();
 
