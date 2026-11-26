@@ -51,10 +51,13 @@ All entities, including child tables, inherit the base entity (D9) and are soft 
 - A category with non-deleted cars cannot be deleted.
 
 **Customers**
-- `Customer`: `FullName`, `Phone` (required for every customer), `Email` (optional), `NormalizedEmail` (trimmed, upper-invariant; unique when present, filtered on `IsDeleted = 0`, D49), `NationalId`, `LicenseNumber`, `LicenseExpiry`, `DateOfBirth`, `PreferredLanguage` (ar/en), `IsBlacklisted`, `Notes`, `ApplicationUserId` (nullable)
+- `Customer`: `FullName`, `Phone` (required for every customer), `Email` (optional), `NormalizedEmail` (trimmed, upper-invariant; unique when present, filtered on `IsDeleted = 0`, D49), `NationalId`, `LicenseNumber`, `LicenseExpiry`, `DateOfBirth`, `PreferredLanguage` (ar/en), `IsBlacklisted`, `BlacklistReason`, `BlacklistedAt`, `Notes` (internal), `ApplicationUserId` (nullable). `NationalId` (national ID or passport) and `LicenseNumber` are stored normalized and unique when present (D49)
 - Created at registration together with the account, or an existing unlinked staff-created customer with the same normalized email is linked instead (D15, D49); license fields stay empty until the renter completes them
-- Staff creation blocks duplicate email, national ID and license number; duplicate phone is a warning only (D49)
-- License and ID images are `Attachment` rows (private)
+- Staff creation and edit block duplicate email, national ID and license number; duplicate phone is a warning only; the renter gets a generic "please contact us" message (D49)
+- License data is complete when national ID, license number, license expiry and date of birth are filled in; an expired license and an age below `MinRenterAge` are warnings until confirmation (D16)
+- Blacklist: Admin and Operations, reason required, never shown to the renter; it blocks confirmation (Session 4)
+- Delete is a soft delete together with the customer's documents, blocked while the customer has a login account
+- License and ID images are `Attachment` rows (private, `Kind` License / NationalId / Other, D12)
 
 **Bookings**
 - `Booking`: `Number`, `CustomerId`, `CarId`, `PickupDate`, `ReturnDate`, `DailyPrice`, `WithDriver`, `DriverDailyFee`, `RentalDays`, `Subtotal`, `TaxPercent`, `TaxAmount`, `TotalAmount`, `DepositAmount` (copied from the category, D40), `Status`, `ExpiredFromStatus` (nullable; `Pending` or `Confirmed`, set when the booking expires, D45), `Source` (Website, Staff), `ExpiresAt` (nullable; set while online payment is awaited, D44, or at confirmation when a payment deadline applies, D51; cleared when the required payment succeeds), `CancelledAt`, `CancellationReason`, `CancellationFeeAmount`, `CancellationFeeTax`, `Notes`
@@ -78,7 +81,7 @@ All entities, including child tables, inherit the base entity (D9) and are soft 
 - `NotificationTemplate`: `Key`, `Language`, `Subject`, `Body` (placeholders `{{Name}}`; unique per key and language)
 
 **Shared / Settings**
-- `Attachment` (long id): `EntityType`, `EntityId` (long), `Path`, `ContentType`, `Size`, `IsPrivate`, `UploadedAt`
+- `Attachment` (long id): `EntityType`, `EntityId` (long), `Kind` (Other, License, NationalId), `Path`, `OriginalFileName`, `ContentType`, `Size`, `IsPrivate`, `UploadedAt`
 - `RentalSettings` (single row): see section 6
 - `AppSetting`: `Key`, `Value`
 
@@ -125,7 +128,9 @@ Rules:
 | Settings, users and roles | ✔ | | | | |
 | Cars, categories, images | ✔ | ✔ | | view | |
 | Maintenance | ✔ | ✔ | | view | |
-| Customers (view/edit) | ✔ | ✔ | view | ✔ | own profile |
+| Customers (view/edit), customer documents | ✔ | ✔ | view | ✔ | own profile and documents |
+| Blacklist a customer | ✔ | ✔ | | | |
+| Deactivate / reactivate a renter's login | ✔ | | | | |
 | Bookings: create / edit / confirm | ✔ | ✔ | | ✔ | create/cancel own |
 | Cancel / no-show | ✔ | ✔ | | ✔ | own, until pickup (fee per D24) |
 | Extend booking (D28) | ✔ | ✔ | | ✔ | |
