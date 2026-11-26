@@ -35,6 +35,7 @@ Car rental management web app (MVP). Arabic (default, RTL) + English. One deploy
 - Work one session at a time as listed in `docs/progress.md`. Do not start the next session's work early.
 - Billing arrives in Session 6: earlier sessions store calculated amounts on the booking and write outbox rows for their events (D33), but create no invoices or payments.
 - Demo data only behind `Demo:Seed`; never enabled in a client deployment (D53).
+- Before marking a phase done, run `dotnet build --no-incremental`, then `dotnet test`, so a stale build can never hide a change.
 - At the end of every session update `docs/progress.md` (status per phase, short notes, anything left open). Mark `done` only when the phase's acceptance criteria are met.
 - If a request conflicts with a decision in `docs/decisions.md`, stop and ask. When a new decision is made, add it to `docs/decisions.md` with the next D-number.
 - If something is unclear or missing from `docs/Instructions.md`, ask before inventing business rules.
@@ -45,6 +46,7 @@ Car rental management web app (MVP). Arabic (default, RTL) + English. One deploy
 
 ## Commands
 ```
+dotnet build --no-incremental   # before marking a phase done (then dotnet test)
 dotnet build
 dotnet test
 dotnet ef migrations add <Name> --project src/CarRental.Core --startup-project src/CarRental.Web
