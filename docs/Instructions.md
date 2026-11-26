@@ -133,6 +133,7 @@ Rules:
 | Customers (view/edit), customer documents | ✔ | ✔ | view | ✔ | own profile and documents |
 | Blacklist a customer | ✔ | ✔ | | | |
 | Deactivate / reactivate a renter's login | ✔ | | | | |
+| View bookings | ✔ | ✔ | view | ✔ | own |
 | Bookings: create / edit / confirm | ✔ | ✔ | | ✔ | create/cancel own |
 | Cancel / no-show | ✔ | ✔ | | ✔ | own, until pickup (fee per D24) |
 | Extend booking (D28) | ✔ | ✔ | | ✔ | |
