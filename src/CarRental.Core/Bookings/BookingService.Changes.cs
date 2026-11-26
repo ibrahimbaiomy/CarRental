@@ -43,7 +43,7 @@ public partial class BookingService
         await using var transaction = await db.Database.BeginTransactionAsync();
         await CarAvailability.LockCarAsync(db, carId.Value);
         var booking = await db.Bookings.SingleAsync(b => b.Id == bookingId);
-        if (!booking.RowVersion.AsSpan().SequenceEqual(rowVersion) || booking.CarId != carId)
+        if (IsStale(booking, rowVersion) || booking.CarId != carId)
         {
             return Result.Failure(CommonErrors.ConcurrencyConflict);
         }
@@ -107,7 +107,7 @@ public partial class BookingService
         await using var transaction = await db.Database.BeginTransactionAsync();
         var car = await CarAvailability.LockCarAsync(db, newCarId);
         var booking = await db.Bookings.SingleAsync(b => b.Id == bookingId);
-        if (!booking.RowVersion.AsSpan().SequenceEqual(rowVersion))
+        if (IsStale(booking, rowVersion))
         {
             return Result.Failure(CommonErrors.ConcurrencyConflict);
         }

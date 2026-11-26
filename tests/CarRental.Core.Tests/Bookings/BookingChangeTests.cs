@@ -272,11 +272,7 @@ public class BookingChangeTests : IClassFixture<BookingFixture>
     private async Task<Result> Reassign(int bookingId, int newCarId, bool recalculatePrice) =>
         await _data.Bookings().ReassignAsync(bookingId, newCarId, recalculatePrice, await VersionAsync(bookingId));
 
-    private async Task<byte[]> VersionAsync(int bookingId)
-    {
-        await using var db = await _data.DbAsync();
-        return await db.Bookings.Where(b => b.Id == bookingId).Select(b => b.RowVersion).SingleOrDefaultAsync() ?? [];
-    }
+    private Task<byte[]> VersionAsync(int bookingId) => _data.VersionAsync(bookingId);
 
     private async Task<int> ConfirmedAsync(int carId, int customerId, DateTime pickup, DateTime ret, bool withDriver = false)
     {

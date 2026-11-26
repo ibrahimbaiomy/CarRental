@@ -10,7 +10,12 @@ namespace CarRental.Core.Bookings;
 
 public sealed record CancellationPreviewDto(bool IsFree, decimal Fee, decimal Tax, decimal Total);
 
-/// <summary>Lifecycle transitions (D30). Only these methods change <see cref="Booking.Status"/>.</summary>
+/// <summary>
+/// Lifecycle transitions (D30). Only these methods change <see cref="Booking.Status"/>. Staff actions and
+/// the renter cancel take the <c>RowVersion</c> the screen loaded: a booking changed since then returns
+/// <see cref="CommonErrors.ConcurrencyConflict"/> and nothing is changed, so the shown state (and fee) is
+/// what the action applies to.
+/// </summary>
 public partial class BookingService
 {
     /// <summary>
@@ -19,7 +24,7 @@ public partial class BookingService
     /// through the return date, minimum age on the pickup date, car active and not out of service, car
     /// still free. An expired booking also needs its pickup still in the future (no lead-time limit).
     /// </summary>
-    public async Task<Result> ConfirmAsync(int bookingId)
+    public async Task<Result> ConfirmAsync(int bookingId, byte[] rowVersion)
     {
         if (!IsStaff)
         {
@@ -36,10 +41,10 @@ public partial class BookingService
         await using var transaction = await db.Database.BeginTransactionAsync();
         var car = await CarAvailability.LockCarAsync(db, carId.Value);
 
-        // Read the booking after the lock so its state is current. If it was moved to another car in
-        // between, the lock held is the wrong one: report a conflict instead of checking unlocked.
+        // Read the booking after the lock so its state is current. If it changed since the screen loaded
+        // it (for example moved to another car, so the lock held is the wrong one), report a conflict.
         var booking = await db.Bookings.SingleAsync(b => b.Id == bookingId);
-        if (booking.CarId != carId)
+        if (IsStale(booking, rowVersion) || booking.CarId != carId)
         {
             return Result.Failure(CommonErrors.ConcurrencyConflict);
         }
@@ -105,11 +110,11 @@ public partial class BookingService
     /// booking until pickup time; staff any time and must give a reason. Amounts taken from payments and
     /// refunds are calculated in Session 6 (stored as 0 now).
     /// </summary>
-    public async Task<Result> CancelAsync(int bookingId, string? reason)
+    public async Task<Result> CancelAsync(int bookingId, string? reason, byte[] rowVersion)
     {
         await using var db = await _contextFactory.CreateDbContextAsync();
         var booking = await db.Bookings.SingleOrDefaultAsync(b => b.Id == bookingId);
-        var access = await CancelAccessAsync(db, booking);
+        var access = await CancelAccessAsync(db, booking, rowVersion);
         if (access.IsFailure)
         {
             return access;
@@ -139,7 +144,7 @@ public partial class BookingService
     /// Confirmed → NoShow (D24): staff only, after pickup time + GraceMinutes. Charged like a late
     /// cancellation with the saved policy and no free window; calculated once and stored.
     /// </summary>
-    public async Task<Result> MarkNoShowAsync(int bookingId, string? reason)
+    public async Task<Result> MarkNoShowAsync(int bookingId, string? reason, byte[] rowVersion)
     {
         if (!IsStaff)
         {
@@ -151,6 +156,11 @@ public partial class BookingService
         if (booking is null)
         {
             return Result.Failure(CommonErrors.NotFound);
+        }
+
+        if (IsStale(booking, rowVersion))
+        {
+            return Result.Failure(CommonErrors.ConcurrencyConflict);
         }
 
         if (booking.Status != BookingStatus.Confirmed)
@@ -293,8 +303,11 @@ public partial class BookingService
             booking.Subtotal, booking.CancellationFeeTaxable, booking.TaxPercent);
     }
 
-    /// <summary>Staff may cancel any Pending/Confirmed booking; a renter only their own, Confirmed only before pickup.</summary>
-    private async Task<Result> CancelAccessAsync(AppDbContext db, Booking? booking)
+    /// <summary>
+    /// Staff may cancel any Pending/Confirmed booking; a renter only their own, Confirmed only before pickup.
+    /// The version is checked after ownership, so a renter never learns anything about another booking.
+    /// </summary>
+    private async Task<Result> CancelAccessAsync(AppDbContext db, Booking? booking, byte[]? rowVersion = null)
     {
         if (booking is null)
         {
@@ -312,6 +325,11 @@ public partial class BookingService
             }
         }
 
+        if (rowVersion is not null && IsStale(booking, rowVersion))
+        {
+            return Result.Failure(CommonErrors.ConcurrencyConflict);
+        }
+
         if (booking.Status is not (BookingStatus.Pending or BookingStatus.Confirmed))
         {
             return Result.Failure(BookingErrors.InvalidTransition);
@@ -324,6 +342,9 @@ public partial class BookingService
 
         return Result.Success();
     }
+
+    /// <summary>True when the booking changed since the screen loaded <paramref name="seen"/>.</summary>
+    private static bool IsStale(Booking booking, byte[] seen) => !booking.RowVersion.AsSpan().SequenceEqual(seen);
 
     private static async Task<Result> SaveAsync(AppDbContext db, Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? transaction)
     {

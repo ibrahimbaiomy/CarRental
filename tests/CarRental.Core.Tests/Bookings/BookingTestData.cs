@@ -160,4 +160,11 @@ public sealed class BookingTestData
     }
 
     public Task<AppDbContext> DbAsync() => _core.CreateDbContextAsync();
+
+    /// <summary>The RowVersion a screen would have loaded (empty for a missing booking).</summary>
+    public async Task<byte[]> VersionAsync(int bookingId)
+    {
+        await using var db = await _core.CreateDbContextAsync();
+        return await db.Bookings.Where(b => b.Id == bookingId).Select(b => b.RowVersion).SingleOrDefaultAsync() ?? [];
+    }
 }

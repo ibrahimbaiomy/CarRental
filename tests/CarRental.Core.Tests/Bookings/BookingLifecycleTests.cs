@@ -33,7 +33,7 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
         var created = await _data.Bookings().CreateAsync(Request(car, customer, _data.LocalAt(3, 10), _data.LocalAt(5, 10)));
         Assert.True(created.IsSuccess);
 
-        var confirmed = await _data.Bookings().ConfirmAsync(created.Value.Id);
+        var confirmed = await Confirm(created.Value.Id);
 
         Assert.True(confirmed.IsSuccess, Codes(confirmed));
         var b = await _data.LoadAsync(created.Value.Id);
@@ -55,7 +55,7 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
         });
         var id = await PendingAsync(car, customer, days: 5);
 
-        var result = await _data.Bookings().ConfirmAsync(id);
+        var result = await Confirm(id);
 
         Assert.Equal(
             new[] { BookingErrors.CustomerBlacklisted, BookingErrors.LicenseExpiresBeforeReturn, BookingErrors.UnderMinimumAge }.Order(),
@@ -69,7 +69,7 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
         var incomplete = await _data.CustomerAsync();
         var car = await _data.CarAsync();
         var id = await PendingAsync(car, incomplete, days: 5);
-        Assert.Equal(BookingErrors.LicenseIncomplete, (await _data.Bookings().ConfirmAsync(id)).Errors.Single().Code);
+        Assert.Equal(BookingErrors.LicenseIncomplete, (await Confirm(id)).Errors.Single().Code);
 
         var outOfService = await _data.CarAsync();
         var id2 = await PendingAsync(outOfService, await _data.LicensedCustomerAsync(), days: 5);
@@ -79,11 +79,11 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
             await db.SaveChangesAsync();
         }
 
-        Assert.Equal(BookingErrors.CarNotBookable, (await _data.Bookings().ConfirmAsync(id2)).Errors.Single().Code);
+        Assert.Equal(BookingErrors.CarNotBookable, (await Confirm(id2)).Errors.Single().Code);
 
         var (_, userId) = await _data.RenterAsync();
         _data.ActAsRenter(userId);
-        Assert.Equal(CommonErrors.Forbidden, (await _data.Bookings().ConfirmAsync(id2)).Errors.Single().Code);
+        Assert.Equal(CommonErrors.Forbidden, (await Confirm(id2)).Errors.Single().Code);
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
         var lapsed = await _data.RawBookingAsync(car, customer, start, start.AddDays(1), BookingStatus.Pending, expiresAt: Now.AddMinutes(-5));
         await _data.RawBookingAsync(car, customer, start.AddHours(2), start.AddDays(2), BookingStatus.Confirmed);
 
-        Assert.Equal(BookingErrors.CarNotAvailable, (await _data.Bookings().ConfirmAsync(lapsed)).Errors.Single().Code);
+        Assert.Equal(BookingErrors.CarNotAvailable, (await Confirm(lapsed)).Errors.Single().Code);
     }
 
     [Fact]
@@ -112,8 +112,8 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
             var far = await _data.RawBookingAsync(await _data.CarAsync(), customer, Now.AddDays(3), Now.AddDays(4), BookingStatus.Pending);
             var near = await _data.RawBookingAsync(await _data.CarAsync(), customer, Now.AddHours(12), Now.AddDays(2), BookingStatus.Pending);
 
-            Assert.True((await _data.Bookings().ConfirmAsync(far)).IsSuccess);
-            Assert.True((await _data.Bookings().ConfirmAsync(near)).IsSuccess);
+            Assert.True((await Confirm(far)).IsSuccess);
+            Assert.True((await Confirm(near)).IsSuccess);
 
             Assert.Equal(Now.AddHours(24), (await _data.LoadAsync(far)).ExpiresAt);
             Assert.Null((await _data.LoadAsync(near)).ExpiresAt); // collected at pickup (D51)
@@ -134,12 +134,12 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
             change: b => b.ExpiredFromStatus = BookingStatus.Pending);
 
         // 30 minutes ahead is inside the online lead time: staff are not bound by it (D45).
-        Assert.True((await _data.Bookings().ConfirmAsync(ahead)).IsSuccess);
+        Assert.True((await Confirm(ahead)).IsSuccess);
         var b = await _data.LoadAsync(ahead);
         Assert.Equal(BookingStatus.Confirmed, b.Status);
         Assert.Null(b.ExpiredFromStatus);
 
-        Assert.Equal(BookingErrors.PickupPassed, (await _data.Bookings().ConfirmAsync(passed)).Errors.Single().Code);
+        Assert.Equal(BookingErrors.PickupPassed, (await Confirm(passed)).Errors.Single().Code);
     }
 
     [Fact]
@@ -149,7 +149,7 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
         foreach (var status in new[] { BookingStatus.Confirmed, BookingStatus.Cancelled, BookingStatus.Completed, BookingStatus.NoShow })
         {
             var id = await _data.RawBookingAsync(await _data.CarAsync(), customer, Now.AddDays(3), Now.AddDays(4), status);
-            Assert.Equal(BookingErrors.InvalidTransition, (await _data.Bookings().ConfirmAsync(id)).Errors.Single().Code);
+            Assert.Equal(BookingErrors.InvalidTransition, (await Confirm(id)).Errors.Single().Code);
         }
     }
 
@@ -165,7 +165,7 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
 
             // The expired booking no longer holds the car, so the new request passes on its own;
             // run both at once, each in its own scope and transaction (D31).
-            var confirm = Task.Run(() => _data.Bookings().ConfirmAsync(expired));
+            var confirm = Task.Run(() => Confirm(expired));
             var create = Task.Run(async () => (Result)await _data.Bookings().CreateAsync(
                 Request(car, customer, _data.LocalAt(5, 14), _data.LocalAt(6, 14))));
             var results = await Task.WhenAll(confirm, create);
@@ -175,6 +175,81 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
             await using var db = await _data.DbAsync();
             Assert.Equal(1, await db.Bookings.CountAsync(b => b.CarId == car && (b.Status == BookingStatus.Confirmed || b.Status == BookingStatus.Pending)));
         }
+    }
+
+    // ---------- outdated version (the popup shows a booking that changed meanwhile) ----------
+
+    [Fact]
+    public async Task Confirm_refuses_an_outdated_version_including_a_booking_reassigned_since_it_was_loaded()
+    {
+        var customer = await _data.LicensedCustomerAsync();
+        var from = await _data.CarAsync();
+        var id = await PendingAsync(from, customer, days: 5);
+        var seen = await _data.VersionAsync(id);
+
+        // Another staff member moves it to another car, which then gets a clashing booking.
+        var to = await _data.CarAsync();
+        Assert.True((await _data.Bookings().ReassignAsync(id, to, false, seen)).IsSuccess);
+        await _data.RawBookingAsync(to, customer, Now.AddDays(5).AddHours(2), Now.AddDays(7), BookingStatus.Confirmed);
+
+        Assert.Equal(CommonErrors.ConcurrencyConflict, (await _data.Bookings().ConfirmAsync(id, seen)).Errors.Single().Code);
+        var b = await _data.LoadAsync(id);
+        Assert.Equal((BookingStatus.Pending, to, (DateTimeOffset?)null), (b.Status, b.CarId, b.ConfirmedAt));
+    }
+
+    [Fact]
+    public async Task Cancel_refuses_an_outdated_version_so_the_shown_fee_is_the_one_applied()
+    {
+        var customer = await _data.LicensedCustomerAsync();
+        var id = await ConfirmedAsync(customer, pickup: Now.AddHours(24));
+        var seen = await _data.VersionAsync(id);
+
+        // Changed meanwhile (as an extension would): the subtotal, and so the fee, differ from the preview.
+        await using (var db = await _data.DbAsync())
+        {
+            var booking = await db.Bookings.SingleAsync(b => b.Id == id);
+            booking.Subtotal = 2000m;
+            await db.SaveChangesAsync();
+        }
+
+        Assert.Equal(CommonErrors.ConcurrencyConflict, (await _data.Bookings().CancelAsync(id, "Changed plans", seen)).Errors.Single().Code);
+        var b = await _data.LoadAsync(id);
+        Assert.Equal((BookingStatus.Confirmed, (decimal?)null), (b.Status, b.CancellationFeeAmount));
+    }
+
+    [Fact]
+    public async Task Renter_cancel_checks_the_version_only_after_ownership()
+    {
+        var other = await _data.LicensedCustomerAsync();
+        var foreign = await PendingAsync(await _data.CarAsync(), other, days: 3);
+        var (customerId, userId) = await _data.RenterAsync();
+        var own = await PendingAsync(await _data.CarAsync(), customerId, days: 3);
+        var seen = await _data.VersionAsync(own);
+
+        await using (var db = await _data.DbAsync()) // staff edited a note meanwhile
+        {
+            (await db.Bookings.SingleAsync(b => b.Id == own)).Notes = "Called the renter";
+            await db.SaveChangesAsync();
+        }
+
+        _data.ActAsRenter(userId);
+        Assert.Equal(CommonErrors.ConcurrencyConflict, (await _data.Bookings().CancelAsync(own, null, seen)).Errors.Single().Code);
+        // Someone else's booking is "not found" whatever version is sent (no probing, D14).
+        Assert.Equal(CommonErrors.NotFound, (await _data.Bookings().CancelAsync(foreign, null, [])).Errors.Single().Code);
+        Assert.Equal(BookingStatus.Pending, (await _data.LoadAsync(own)).Status);
+    }
+
+    [Fact]
+    public async Task No_show_refuses_an_outdated_version()
+    {
+        var customer = await _data.LicensedCustomerAsync();
+        var id = await ConfirmedAsync(customer, pickup: Now.AddHours(-2));
+        var seen = await _data.VersionAsync(id);
+        Assert.True((await Cancel(id, "Called after pickup time")).IsSuccess); // someone else acted first
+
+        Assert.Equal(CommonErrors.ConcurrencyConflict, (await _data.Bookings().MarkNoShowAsync(id, "Did not come", seen)).Errors.Single().Code);
+        var b = await _data.LoadAsync(id);
+        Assert.Equal((BookingStatus.Cancelled, "Called after pickup time"), (b.Status, b.CancellationReason));
     }
 
     // ---------- confirm now on staff create ----------
@@ -231,8 +306,8 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
     {
         var id = await PendingAsync(await _data.CarAsync(), await _data.LicensedCustomerAsync(), days: 1);
 
-        Assert.Equal(BookingErrors.ReasonRequired, (await _data.Bookings().CancelAsync(id, "  ")).Errors.Single().Code);
-        Assert.True((await _data.Bookings().CancelAsync(id, "Customer called")).IsSuccess);
+        Assert.Equal(BookingErrors.ReasonRequired, (await Cancel(id, "  ")).Errors.Single().Code);
+        Assert.True((await Cancel(id, "Customer called")).IsSuccess);
 
         var b = await _data.LoadAsync(id);
         Assert.Equal(BookingStatus.Cancelled, b.Status);
@@ -254,8 +329,8 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
         Assert.Equal((100m, 14m, 114m), (preview.Fee, preview.Tax, preview.Total)); // 10% of 1000 + 14% tax
         Assert.True((await _data.Bookings().PreviewCancellationAsync(early)).Value.IsFree);
 
-        Assert.True((await _data.Bookings().CancelAsync(early, "Changed plans")).IsSuccess);
-        Assert.True((await _data.Bookings().CancelAsync(late, "Changed plans")).IsSuccess);
+        Assert.True((await Cancel(early, "Changed plans")).IsSuccess);
+        Assert.True((await Cancel(late, "Changed plans")).IsSuccess);
 
         Assert.Equal(0m, (await _data.LoadAsync(early)).CancellationFeeAmount);
         var b = await _data.LoadAsync(late);
@@ -274,11 +349,11 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
         var foreign = await PendingAsync(await _data.CarAsync(), other, days: 3);
 
         _data.ActAsRenter(userId);
-        Assert.True((await _data.Bookings().CancelAsync(own, reason: null)).IsSuccess); // no reason needed
-        Assert.Equal(BookingErrors.CancelAfterPickup, (await _data.Bookings().CancelAsync(started, null)).Errors.Single().Code);
-        Assert.Equal(CommonErrors.NotFound, (await _data.Bookings().CancelAsync(foreign, null)).Errors.Single().Code);
+        Assert.True((await Cancel(own, reason: null)).IsSuccess); // no reason needed
+        Assert.Equal(BookingErrors.CancelAfterPickup, (await Cancel(started, null)).Errors.Single().Code);
+        Assert.Equal(CommonErrors.NotFound, (await Cancel(foreign, null)).Errors.Single().Code);
         Assert.Equal(CommonErrors.NotFound, (await _data.Bookings().PreviewCancellationAsync(foreign)).Errors.Single().Code);
-        Assert.Equal(BookingErrors.InvalidTransition, (await _data.Bookings().CancelAsync(own, null)).Errors.Single().Code);
+        Assert.Equal(BookingErrors.InvalidTransition, (await Cancel(own, null)).Errors.Single().Code);
     }
 
     // ---------- no-show ----------
@@ -291,9 +366,9 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
         var due = await ConfirmedAsync(customer, pickup: Now.AddHours(-2));
         var pending = await PendingAsync(await _data.CarAsync(), customer, days: 1);
 
-        Assert.Equal(BookingErrors.NoShowTooEarly, (await _data.Bookings().MarkNoShowAsync(tooEarly, null)).Errors.Single().Code);
-        Assert.Equal(BookingErrors.InvalidTransition, (await _data.Bookings().MarkNoShowAsync(pending, null)).Errors.Single().Code);
-        Assert.True((await _data.Bookings().MarkNoShowAsync(due, "Did not come")).IsSuccess);
+        Assert.Equal(BookingErrors.NoShowTooEarly, (await NoShow(tooEarly, null)).Errors.Single().Code);
+        Assert.Equal(BookingErrors.InvalidTransition, (await NoShow(pending, null)).Errors.Single().Code);
+        Assert.True((await NoShow(due, "Did not come")).IsSuccess);
 
         var b = await _data.LoadAsync(due);
         Assert.Equal(BookingStatus.NoShow, b.Status);
@@ -302,7 +377,7 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
 
         var (_, userId) = await _data.RenterAsync();
         _data.ActAsRenter(userId);
-        Assert.Equal(CommonErrors.Forbidden, (await _data.Bookings().MarkNoShowAsync(tooEarly, null)).Errors.Single().Code);
+        Assert.Equal(CommonErrors.Forbidden, (await NoShow(tooEarly, null)).Errors.Single().Code);
     }
 
     // ---------- expiry and payment ----------
@@ -375,6 +450,13 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
     }
 
     // ---------- helpers ----------
+
+    // Actions as the booking popup sends them: with the version it loaded.
+    private async Task<Result> Confirm(int id) => await _data.Bookings().ConfirmAsync(id, await _data.VersionAsync(id));
+
+    private async Task<Result> Cancel(int id, string? reason) => await _data.Bookings().CancelAsync(id, reason, await _data.VersionAsync(id));
+
+    private async Task<Result> NoShow(int id, string? reason) => await _data.Bookings().MarkNoShowAsync(id, reason, await _data.VersionAsync(id));
 
     private async Task<int> PendingAsync(int carId, int customerId, int days) =>
         await _data.RawBookingAsync(carId, customerId, Now.AddDays(days), Now.AddDays(days + 1), BookingStatus.Pending);
