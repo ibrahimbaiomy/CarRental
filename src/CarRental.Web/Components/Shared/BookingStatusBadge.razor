@@ -1,0 +1,26 @@
+@using CarRental.Core.Bookings
+
+@* Booking status (D30). A lapsed Pending/Confirmed (deadline passed, expiry job not run yet) shows as expiring. *@
+<span class="badge @Css">@L[$"BookingStatus_{Status}"]</span>
+@if (IsLapsed)
+{
+    <span class="badge text-bg-danger ms-1">@L["Bookings_Lapsed"]</span>
+}
+
+@code {
+    [Parameter]
+    public BookingStatus Status { get; set; }
+
+    [Parameter]
+    public bool IsLapsed { get; set; }
+
+    private string Css => Status switch
+    {
+        BookingStatus.Pending => "text-bg-warning",
+        BookingStatus.Confirmed => "text-bg-primary",
+        BookingStatus.PickedUp => "text-bg-info",
+        BookingStatus.Completed => "text-bg-success",
+        BookingStatus.NoShow => "text-bg-dark",
+        _ => "text-bg-secondary",
+    };
+}

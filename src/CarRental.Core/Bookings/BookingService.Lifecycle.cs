@@ -104,6 +104,25 @@ public partial class BookingService
         return new CancellationPreviewDto(charge.Total == 0m, charge.Fee, charge.Tax, charge.Total);
     }
 
+    /// <summary>The no-show fee staff see before marking (D24): the saved policy without a free window.</summary>
+    public async Task<Result<CancellationPreviewDto>> PreviewNoShowAsync(int bookingId)
+    {
+        if (!IsStaff)
+        {
+            return Result<CancellationPreviewDto>.Failure(CommonErrors.Forbidden);
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var booking = await db.Bookings.AsNoTracking().SingleOrDefaultAsync(b => b.Id == bookingId);
+        if (booking is null)
+        {
+            return Result<CancellationPreviewDto>.Failure(CommonErrors.NotFound);
+        }
+
+        var charge = NoShowCharge(booking);
+        return new CancellationPreviewDto(charge.Total == 0m, charge.Fee, charge.Tax, charge.Total);
+    }
+
     /// <summary>
     /// Pending or Confirmed → Cancelled (D24, D30). Pending is free. Confirmed pays the saved-policy fee
     /// after the free window, calculated once and stored with its tax. The renter can cancel their own
@@ -175,8 +194,7 @@ public partial class BookingService
             return Result.Failure(BookingErrors.NoShowTooEarly);
         }
 
-        var charge = BookingPricing.CancellationFee(booking.CancellationFeeMode, booking.CancellationFeeValue,
-            booking.Subtotal, booking.CancellationFeeTaxable, booking.TaxPercent);
+        var charge = NoShowCharge(booking);
         booking.Status = BookingStatus.NoShow;
         booking.CancelledAt = now;
         booking.CancellationReason = Clean(reason, 500);
@@ -290,6 +308,10 @@ public partial class BookingService
         var deadline = confirmedAt.AddHours(settings.ConfirmedPaymentDueHours);
         return deadline > pickup ? null : deadline;
     }
+
+    private static CancellationCharge NoShowCharge(Booking booking) =>
+        BookingPricing.CancellationFee(booking.CancellationFeeMode, booking.CancellationFeeValue,
+            booking.Subtotal, booking.CancellationFeeTaxable, booking.TaxPercent);
 
     /// <summary>Pending: free. Confirmed: free until pickup − saved free hours, then the saved-policy fee (D24).</summary>
     private static CancellationCharge CancellationCharge(Booking booking, DateTimeOffset now)

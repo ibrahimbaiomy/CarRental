@@ -1,0 +1,16 @@
+@using CarRental.Core.Customers
+
+@* Badges that matter when booking (D16): blacklisted, license data incomplete. *@
+@if (Customer.IsBlacklisted)
+{
+    <span class="badge text-bg-danger">@L["Customers_Blacklisted"]</span>
+}
+@if (!Customer.LicenseComplete)
+{
+    <span class="badge text-bg-warning">@L["Customers_LicenseIncomplete"]</span>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public CustomerListDto Customer { get; set; } = default!;
+}

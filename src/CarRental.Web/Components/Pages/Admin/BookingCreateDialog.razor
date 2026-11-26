@@ -1,0 +1,265 @@
+@using CarRental.Core.Bookings
+@using CarRental.Core.Common
+@using CarRental.Core.Customers
+@inject BookingService BookingService
+@inject CustomerService CustomerService
+@inject IClock Clock
+
+@* Staff booking for a customer (D14): customer, local dates on 30-minute steps (D42), a free car for those
+   dates, the price that will be saved (D11), optional "Confirm now". The service decides under the lock (D31). *@
+<Popup IsOpen="IsOpen" IsOpenChanged="IsOpenChanged" Title="@L["Bookings_New"]" Size="PopupSize.Large" CloseOnBackdropClick="false">
+    <ChildContent>
+        <ResultErrors Errors="_errors" />
+
+        <fieldset class="mb-3">
+            <legend class="h6">@L["Bookings_Customer"]</legend>
+            @if (_customer is null)
+            {
+                <input type="search" class="form-control" placeholder="@L["Customers_Search"]" aria-label="@L["Customers_Search"]"
+                       @bind="_customerSearch" @bind:event="oninput" @bind:after="SearchCustomersAsync" />
+                @if (_customers is { Count: > 0 })
+                {
+                    <div class="list-group mt-1">
+                        @foreach (var c in _customers)
+                        {
+                            <button type="button" class="list-group-item list-group-item-action d-flex flex-wrap gap-2 align-items-center" @onclick="() => ChooseCustomer(c)">
+                                <span>@c.FullName</span>
+                                <span class="small text-body-secondary" dir="ltr">@c.Phone</span>
+                                <CustomerFlags Customer="c" />
+                            </button>
+                        }
+                    </div>
+                }
+                else if (_customers is not null)
+                {
+                    <div class="form-text">@L["Common_Empty"]</div>
+                }
+            }
+            else
+            {
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="fw-semibold">@_customer.FullName</span>
+                    <span class="text-body-secondary" dir="ltr">@_customer.Phone</span>
+                    <CustomerFlags Customer="_customer" />
+                    <button type="button" class="btn btn-sm btn-link" @onclick="ClearCustomer">@L["Bookings_ChangeCustomer"]</button>
+                </div>
+            }
+        </fieldset>
+
+        <fieldset class="mb-3">
+            <legend class="h6">@L["Bookings_Dates"]</legend>
+            <div class="row g-2">
+                <div class="col-12 col-sm-6">
+                    <label class="form-label" for="bk-pickup">@L["Bookings_Pickup"]</label>
+                    <input id="bk-pickup" type="datetime-local" class="form-control" step="@(_step * 60)"
+                           @bind="_pickup" @bind:format="yyyy-MM-ddTHH:mm" @bind:after="DatesChanged" />
+                </div>
+                <div class="col-12 col-sm-6">
+                    <label class="form-label" for="bk-return">@L["Bookings_Return"]</label>
+                    <input id="bk-return" type="datetime-local" class="form-control" step="@(_step * 60)"
+                           @bind="_return" @bind:format="yyyy-MM-ddTHH:mm" @bind:after="DatesChanged" />
+                </div>
+            </div>
+            <div class="form-text">@L["Bookings_TimeStepHint"]</div>
+            @if (_options?.DriverEnabled == true)
+            {
+                <div class="form-check mt-2">
+                    <input id="bk-driver" type="checkbox" class="form-check-input" @bind="_withDriver" @bind:after="QuoteAsync" />
+                    <label class="form-check-label" for="bk-driver">
+                        @L["Bookings_WithDriver"] (<Money Value="_options.DriverDailyFee" /> @L["Bookings_PerDay"])
+                    </label>
+                </div>
+            }
+            <button type="button" class="btn btn-outline-primary mt-2" @onclick="FindCarsAsync" disabled="@_busy">@L["Bookings_FindCars"]</button>
+        </fieldset>
+
+        @if (_cars is not null)
+        {
+            <fieldset class="mb-3">
+                <legend class="h6">@L["Bookings_Car"]</legend>
+                @if (_cars.Count == 0)
+                {
+                    <p class="text-body-secondary mb-0">@L["Bookings_NoFreeCars"]</p>
+                }
+                else
+                {
+                    <CarPicker Cars="_cars" Selected="_carId" SelectedChanged="ChooseCarAsync" />
+                }
+            </fieldset>
+        }
+
+        @if (_quote is not null)
+        {
+            <QuoteSummary Quote="_quote" />
+
+            <div class="mb-3">
+                <label class="form-label" for="bk-notes">@L["Bookings_Notes"]</label>
+                <textarea id="bk-notes" class="form-control" rows="2" maxlength="2000" @bind="_notes"></textarea>
+            </div>
+            <div class="form-check">
+                <input id="bk-confirm-now" type="checkbox" class="form-check-input" @bind="_confirmNow" />
+                <label class="form-check-label" for="bk-confirm-now">@L["Bookings_ConfirmNow"]</label>
+                <div class="form-text">@L["Bookings_ConfirmNowHint"]</div>
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        <button type="button" class="btn btn-outline-secondary" @onclick="() => IsOpenChanged.InvokeAsync(false)">@L["Common_Cancel"]</button>
+        <button type="button" class="btn btn-primary" @onclick="CreateAsync" disabled="@(!CanCreate || _busy)">
+            @L[_confirmNow ? "Bookings_CreateConfirmed" : "Bookings_Create"]
+        </button>
+    </Footer>
+</Popup>
+
+@code {
+    private BookingFormOptionsDto? _options;
+    private int _step = BookingRules.TimeStepMinutes;
+    private string? _customerSearch;
+    private IReadOnlyList<CustomerListDto>? _customers;
+    private CustomerListDto? _customer;
+    private DateTime _pickup;
+    private DateTime _return;
+    private bool _withDriver;
+    private IReadOnlyList<AvailableCarDto>? _cars;
+    private int _carId;
+    private BookingQuoteDto? _quote;
+    private string? _notes;
+    private bool _confirmNow;
+    private bool _busy;
+    private IReadOnlyList<Error>? _errors;
+    private bool _wasOpen;
+
+    [Parameter]
+    public bool IsOpen { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsOpenChanged { get; set; }
+
+    /// <summary>Raised with the new booking id after it was created.</summary>
+    [Parameter]
+    public EventCallback<int> OnCreated { get; set; }
+
+    private bool CanCreate => _customer is not null && _carId > 0 && _quote is not null;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (IsOpen && !_wasOpen)
+        {
+            await ResetAsync();
+        }
+
+        _wasOpen = IsOpen;
+    }
+
+    /// <summary>Fresh form on every opening: tomorrow 10:00 to the day after (company-local time).</summary>
+    private async Task ResetAsync()
+    {
+        _options = await BookingService.FormOptionsAsync();
+        _step = _options.TimeStepMinutes;
+        var tomorrow = Clock.Today.AddDays(1).ToDateTime(new TimeOnly(10, 0));
+        _pickup = tomorrow;
+        _return = tomorrow.AddDays(1);
+        _customerSearch = null;
+        _customers = null;
+        _customer = null;
+        _withDriver = false;
+        _notes = null;
+        _confirmNow = false;
+        _errors = null;
+        ClearCar();
+    }
+
+    private async Task SearchCustomersAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_customerSearch) || _customerSearch.Trim().Length < 2)
+        {
+            _customers = null;
+            return;
+        }
+
+        var result = await CustomerService.ListAsync(new CustomerFilterDto { Search = _customerSearch, Page = new PageRequest(1, 8) });
+        _customers = result.IsSuccess ? result.Value.Items : null;
+        _errors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private void ChooseCustomer(CustomerListDto customer)
+    {
+        _customer = customer;
+        _customers = null;
+    }
+
+    private void ClearCustomer() => _customer = null;
+
+    private void DatesChanged() => ClearCar();
+
+    private void ClearCar()
+    {
+        _cars = null;
+        _carId = 0;
+        _quote = null;
+    }
+
+    private async Task FindCarsAsync()
+    {
+        _busy = true;
+        try
+        {
+            ClearCar();
+            var result = await BookingService.AvailableCarsAsync(_pickup, _return);
+            _cars = result.IsSuccess ? result.Value : null;
+            _errors = result.IsSuccess ? null : result.Errors;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task ChooseCarAsync(int carId)
+    {
+        _carId = carId;
+        await QuoteAsync();
+    }
+
+    private async Task QuoteAsync()
+    {
+        if (_carId == 0)
+        {
+            return;
+        }
+
+        var result = await BookingService.QuoteAsync(_carId, _pickup, _return, _withDriver);
+        _quote = result.IsSuccess ? result.Value : null;
+        _errors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private async Task CreateAsync()
+    {
+        _busy = true;
+        try
+        {
+            var result = await BookingService.CreateAsync(new BookingRequestDto
+            {
+                CarId = _carId,
+                CustomerId = _customer!.Id,
+                PickupLocal = _pickup,
+                ReturnLocal = _return,
+                WithDriver = _withDriver,
+                Notes = _notes,
+                ConfirmNow = _confirmNow,
+            });
+            if (result.IsFailure)
+            {
+                _errors = result.Errors;
+                return;
+            }
+
+            await IsOpenChanged.InvokeAsync(false);
+            await OnCreated.InvokeAsync(result.Value.Id);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

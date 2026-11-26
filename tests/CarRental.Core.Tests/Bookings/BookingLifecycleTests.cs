@@ -366,6 +366,8 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
         var due = await ConfirmedAsync(customer, pickup: Now.AddHours(-2));
         var pending = await PendingAsync(await _data.CarAsync(), customer, days: 1);
 
+        var preview = (await _data.Bookings().PreviewNoShowAsync(due)).Value;
+        Assert.Equal((100m, 14m, 114m), (preview.Fee, preview.Tax, preview.Total));
         Assert.Equal(BookingErrors.NoShowTooEarly, (await NoShow(tooEarly, null)).Errors.Single().Code);
         Assert.Equal(BookingErrors.InvalidTransition, (await NoShow(pending, null)).Errors.Single().Code);
         Assert.True((await NoShow(due, "Did not come")).IsSuccess);

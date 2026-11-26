@@ -1,0 +1,30 @@
+@using CarRental.Core.Bookings
+@using CarRental.Web.Infrastructure.Localization
+
+@* Radio list of free cars (from BookingService.AvailableCarsAsync). *@
+<div class="list-group">
+    @foreach (var car in Cars)
+    {
+        <label class="list-group-item d-flex flex-wrap align-items-center gap-2">
+            <input class="form-check-input mt-0" type="radio" name="@_name" checked="@(car.Id == Selected)"
+                   @onchange="() => SelectedChanged.InvokeAsync(car.Id)" />
+            <span class="fw-semibold">@car.Make @car.Model @car.Year</span>
+            <span class="small text-body-secondary" dir="ltr">@car.PlateNumber</span>
+            <span class="small">@(AppCultures.CurrentLanguage == "en" ? car.CategoryNameEn : car.CategoryNameAr)</span>
+            <span class="ms-auto small"><Money Value="car.DailyPrice" /> @L["Bookings_PerDay"]</span>
+        </label>
+    }
+</div>
+
+@code {
+    private readonly string _name = "car-" + Guid.NewGuid().ToString("N");
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<AvailableCarDto> Cars { get; set; } = [];
+
+    [Parameter]
+    public int Selected { get; set; }
+
+    [Parameter]
+    public EventCallback<int> SelectedChanged { get; set; }
+}

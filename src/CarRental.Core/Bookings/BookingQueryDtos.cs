@@ -137,3 +137,6 @@ public sealed record AvailableCarDto(
     string CategoryNameEn,
     decimal DailyPrice,
     decimal DepositAmount);
+
+/// <summary>Values the booking form needs from settings (Reception cannot open the settings screen).</summary>
+public sealed record BookingFormOptionsDto(bool DriverEnabled, decimal DriverDailyFee, int TimeStepMinutes);

@@ -1,0 +1,366 @@
+@using System.Globalization
+@using CarRental.Core.Bookings
+@using CarRental.Core.Common
+@using CarRental.Core.Settings
+@inject BookingService BookingService
+@inject IClock Clock
+
+@* Booking details popup (D48) with the staff actions allowed now. Every action sends the version shown
+   here (D55): if someone changed the booking meanwhile, it reloads and says so instead of acting. *@
+<Popup IsOpen="IsOpen" IsOpenChanged="IsOpenChanged" Title="@Title" Size="PopupSize.Large" CloseOnBackdropClick="@(_mode == Mode.View)">
+    <ChildContent>
+        <ResultErrors Errors="_errors" />
+        @if (_b is null)
+        {
+            @if (_errors is null)
+            {
+                <p>@L["Common_Loading"]</p>
+            }
+        }
+        else
+        {
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <BookingStatusBadge Status="_b.Status" IsLapsed="_b.IsLapsed" />
+                <span class="badge text-bg-light">@L[$"BookingSource_{_b.Source}"]</span>
+                @if (_b.ExpiresAt is { } deadline && _b.Status is BookingStatus.Pending or BookingStatus.Confirmed)
+                {
+                    <span class="small text-body-secondary">@L["Bookings_ExpiresAt"]: @Local(deadline)</span>
+                }
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <h3 class="h6">@L["Bookings_Customer"]</h3>
+                    <div>@_b.CustomerName</div>
+                    <div class="text-start" dir="ltr">@_b.CustomerPhone</div>
+                    @if (_b.CustomerEmail is not null)
+                    {
+                        <div class="text-start text-break" dir="ltr">@_b.CustomerEmail</div>
+                    }
+                </div>
+                <div class="col-12 col-md-6">
+                    <h3 class="h6">@L["Bookings_Car"]</h3>
+                    <div>@_b.CarName</div>
+                    <div class="text-start" dir="ltr">@_b.PlateNumber</div>
+                    @if (_b.WithDriver)
+                    {
+                        <div class="small">@L["Bookings_WithDriver"]</div>
+                    }
+                </div>
+                <div class="col-12 col-md-6">
+                    <h3 class="h6">@L["Bookings_Dates"]</h3>
+                    <div>@L["Bookings_Pickup"]: @Local(_b.PickupDate)</div>
+                    <div>@L["Bookings_Return"]: @Local(_b.ReturnDate)</div>
+                    <div>@L["Bookings_RentalDays"]: @_b.RentalDays</div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <h3 class="h6">@L["Bookings_Price"]</h3>
+                    <dl class="row small mb-0">
+                        <dt class="col-7">@L["Bookings_DailyPrice"]</dt>
+                        <dd class="col-5 text-end"><Money Value="_b.DailyPrice" /></dd>
+                        @if (_b.WithDriver)
+                        {
+                            <dt class="col-7">@L["Bookings_DriverDailyFee"]</dt>
+                            <dd class="col-5 text-end"><Money Value="_b.DriverDailyFee" /></dd>
+                        }
+                        <dt class="col-7">@L["Bookings_Subtotal"]</dt>
+                        <dd class="col-5 text-end"><Money Value="_b.Subtotal" /></dd>
+                        <dt class="col-7">@string.Format(L["Bookings_TaxPercent"], _b.TaxPercent.ToString("0.##", CultureInfo.CurrentCulture))</dt>
+                        <dd class="col-5 text-end"><Money Value="_b.TaxAmount" /></dd>
+                        <dt class="col-7">@L["Bookings_Total"]</dt>
+                        <dd class="col-5 text-end fw-semibold"><Money Value="_b.TotalAmount" /></dd>
+                        <dt class="col-7">@L["Bookings_Deposit"]</dt>
+                        <dd class="col-5 text-end"><Money Value="_b.DepositAmount" /></dd>
+                    </dl>
+                </div>
+                <div class="col-12">
+                    <h3 class="h6">@L["Bookings_Policy"]</h3>
+                    <p class="small mb-0">@PolicyText</p>
+                </div>
+                @if (_b.CancelledAt is { } cancelledAt)
+                {
+                    <div class="col-12">
+                        <div class="alert alert-secondary small mb-0">
+                            <div>@L[$"BookingStatus_{_b.Status}"]: @Local(cancelledAt)</div>
+                            @if (_b.CancellationReason is not null)
+                            {
+                                <div class="text-break">@_b.CancellationReason</div>
+                            }
+                            <div>@L["Bookings_CancellationFee"]: <Money Value="(_b.CancellationFeeAmount ?? 0) + (_b.CancellationFeeTax ?? 0)" /></div>
+                        </div>
+                    </div>
+                }
+                @if (_b.Notes is not null)
+                {
+                    <div class="col-12">
+                        <h3 class="h6">@L["Bookings_Notes"]</h3>
+                        <p class="small text-break mb-0">@_b.Notes</p>
+                    </div>
+                }
+            </div>
+
+            @if (_mode != Mode.View)
+            {
+                <hr />
+                <h3 class="h6">@L[$"Bookings_Action_{_mode}"]</h3>
+            }
+            @switch (_mode)
+            {
+                case Mode.Cancel:
+                case Mode.NoShow:
+                    @if (_preview is not null)
+                    {
+                        <div class="alert @(_preview.IsFree ? "alert-success" : "alert-warning") small" role="status">
+                            @if (_preview.IsFree)
+                            {
+                                @L["Bookings_CancelFree"]
+                            }
+                            else
+                            {
+                                <div>@L["Bookings_CancellationFee"]: <Money Value="_preview.Fee" /></div>
+                                <div>@L["Bookings_Tax"]: <Money Value="_preview.Tax" /></div>
+                                <div class="fw-semibold">@L["Bookings_Total"]: <Money Value="_preview.Total" /></div>
+                            }
+                        </div>
+                    }
+                    <label class="form-label" for="bk-reason">@L["Bookings_Reason"]</label>
+                    <textarea id="bk-reason" class="form-control" rows="2" maxlength="500" @bind="_reason" @bind:event="oninput"></textarea>
+                    break;
+                case Mode.Extend:
+                    <label class="form-label" for="bk-new-return">@L["Bookings_NewReturn"]</label>
+                    <input id="bk-new-return" type="datetime-local" class="form-control" step="@(BookingRules.TimeStepMinutes * 60)"
+                           @bind="_newReturn" @bind:format="yyyy-MM-ddTHH:mm" />
+                    <div class="form-text">@L["Bookings_ExtendHint"]</div>
+                    break;
+                case Mode.Reassign:
+                    @if (_cars is null)
+                    {
+                        <p>@L["Common_Loading"]</p>
+                    }
+                    else if (_cars.Count == 0)
+                    {
+                        <p class="text-body-secondary">@L["Bookings_NoFreeCars"]</p>
+                    }
+                    else
+                    {
+                        <CarPicker Cars="_cars" @bind-Selected="_newCarId" />
+                        <div class="form-check mt-2">
+                            <input id="bk-recalc" type="checkbox" class="form-check-input" @bind="_recalculate" />
+                            <label class="form-check-label" for="bk-recalc">@L["Bookings_Recalculate"]</label>
+                            <div class="form-text">@L["Bookings_RecalculateHint"]</div>
+                        </div>
+                    }
+                    break;
+            }
+        }
+    </ChildContent>
+    <Footer>
+        @if (_mode == Mode.View)
+        {
+            @if (_b is not null)
+            {
+                @if (_b.Actions.Confirm)
+                {
+                    <button type="button" class="btn btn-success" @onclick="ConfirmAsync" disabled="@_busy">@L["Bookings_Confirm"]</button>
+                }
+                @if (_b.Actions.Extend)
+                {
+                    <button type="button" class="btn btn-outline-primary" @onclick="() => StartAsync(Mode.Extend)">@L["Bookings_Action_Extend"]</button>
+                }
+                @if (_b.Actions.Reassign)
+                {
+                    <button type="button" class="btn btn-outline-primary" @onclick="() => StartAsync(Mode.Reassign)">@L["Bookings_Action_Reassign"]</button>
+                }
+                @if (_b.Actions.NoShow)
+                {
+                    <button type="button" class="btn btn-outline-dark" @onclick="() => StartAsync(Mode.NoShow)">@L["Bookings_Action_NoShow"]</button>
+                }
+                @if (_b.Actions.Cancel)
+                {
+                    <button type="button" class="btn btn-outline-danger" @onclick="() => StartAsync(Mode.Cancel)">@L["Bookings_Action_Cancel"]</button>
+                }
+            }
+            <button type="button" class="btn btn-outline-secondary" @onclick="() => IsOpenChanged.InvokeAsync(false)">@L["Common_Close"]</button>
+        }
+        else
+        {
+            <button type="button" class="btn btn-outline-secondary" @onclick="Back" disabled="@_busy">@L["Bookings_Back"]</button>
+            <button type="button" class="btn @(_mode is Mode.Cancel or Mode.NoShow ? "btn-danger" : "btn-primary")" @onclick="RunAsync"
+                    disabled="@(_busy || !CanRun)">@L[$"Bookings_Do_{_mode}"]</button>
+        }
+    </Footer>
+</Popup>
+
+@code {
+    private enum Mode
+    {
+        View,
+        Cancel,
+        NoShow,
+        Extend,
+        Reassign,
+    }
+
+    private BookingDetailsDto? _b;
+    private IReadOnlyList<Error>? _errors;
+    private Mode _mode;
+    private bool _busy;
+    private int? _loadedFor;
+    private CancellationPreviewDto? _preview;
+    private string? _reason;
+    private DateTime _newReturn;
+    private IReadOnlyList<AvailableCarDto>? _cars;
+    private int _newCarId;
+    private bool _recalculate;
+
+    [Parameter]
+    public bool IsOpen { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsOpenChanged { get; set; }
+
+    [Parameter]
+    public int BookingId { get; set; }
+
+    /// <summary>Raised after an action changed the booking (the list refreshes).</summary>
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private string Title => _b is null ? L["Bookings_Booking"] : $"{L["Bookings_Booking"]} {_b.Number}";
+
+    private bool CanRun => _mode switch
+    {
+        Mode.Cancel or Mode.NoShow => !string.IsNullOrWhiteSpace(_reason),
+        Mode.Reassign => _newCarId > 0,
+        _ => true,
+    };
+
+    private string PolicyText
+    {
+        get
+        {
+            var value = _b!.CancellationFeeMode == CancellationFeeMode.Percent
+                ? _b.CancellationFeeValue.ToString("0.##", CultureInfo.CurrentCulture) + "%"
+                : _b.CancellationFeeValue.ToString("N2", CultureInfo.CurrentCulture) + " " + L["Currency_EGP"];
+            var text = string.Format(L["Bookings_PolicyText"], _b.FreeCancellationHours, value);
+            return _b.CancellationFeeTaxable ? $"{text} {L["Bookings_PolicyTaxable"]}" : text;
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!IsOpen)
+        {
+            _loadedFor = null;
+            return;
+        }
+
+        if (_loadedFor == BookingId)
+        {
+            return;
+        }
+
+        _loadedFor = BookingId;
+        _errors = null;
+        _b = null;
+        await LoadAsync();
+    }
+
+    private string Local(DateTimeOffset utc) => Clock.ToLocal(utc).ToString("g");
+
+    private async Task LoadAsync()
+    {
+        _mode = Mode.View;
+        var result = await BookingService.GetAsync(BookingId);
+        _b = result.IsSuccess ? result.Value : null;
+        if (result.IsFailure)
+        {
+            _errors = result.Errors;
+        }
+    }
+
+    private async Task StartAsync(Mode mode)
+    {
+        _errors = null;
+        _reason = null;
+        _preview = null;
+        _mode = mode;
+        switch (mode)
+        {
+            case Mode.Cancel:
+                await ShowPreviewAsync(BookingService.PreviewCancellationAsync(_b!.Id));
+                break;
+            case Mode.NoShow:
+                await ShowPreviewAsync(BookingService.PreviewNoShowAsync(_b!.Id));
+                break;
+            case Mode.Extend:
+                _newReturn = Clock.ToLocal(_b!.ReturnDate).DateTime.AddDays(1);
+                break;
+            case Mode.Reassign:
+                _cars = null;
+                _newCarId = 0;
+                _recalculate = false;
+                var result = await BookingService.AvailableCarsAsync(
+                    Clock.ToLocal(_b!.PickupDate).DateTime, Clock.ToLocal(_b.ReturnDate).DateTime, _b.Id);
+                _cars = result.IsSuccess ? result.Value.Where(c => c.Id != _b.CarId).ToList() : [];
+                _errors = result.IsSuccess ? null : result.Errors;
+                break;
+        }
+    }
+
+    private async Task ShowPreviewAsync(Task<Result<CancellationPreviewDto>> preview)
+    {
+        var result = await preview;
+        _preview = result.IsSuccess ? result.Value : null;
+        _errors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private void Back()
+    {
+        _errors = null;
+        _mode = Mode.View;
+    }
+
+    private Task ConfirmAsync() => ActAsync(() => BookingService.ConfirmAsync(_b!.Id, _b.RowVersion));
+
+    private Task RunAsync() => _mode switch
+    {
+        Mode.Cancel => ActAsync(() => BookingService.CancelAsync(_b!.Id, _reason, _b.RowVersion)),
+        Mode.NoShow => ActAsync(() => BookingService.MarkNoShowAsync(_b!.Id, _reason, _b.RowVersion)),
+        Mode.Extend => ActAsync(() => BookingService.ExtendAsync(_b!.Id, _newReturn, _b.RowVersion)),
+        Mode.Reassign => ActAsync(() => BookingService.ReassignAsync(_b!.Id, _newCarId, _recalculate, _b.RowVersion)),
+        _ => Task.CompletedTask,
+    };
+
+    /// <summary>
+    /// Runs one action. Success: reload and back to the details. A changed booking (D55): reload to show
+    /// the current state and keep the message. Other errors stay on the action panel.
+    /// </summary>
+    private async Task ActAsync(Func<Task<Result>> action)
+    {
+        _busy = true;
+        try
+        {
+            var result = await action();
+            if (result.IsSuccess)
+            {
+                _errors = null;
+                await LoadAsync();
+                await OnChanged.InvokeAsync();
+                return;
+            }
+
+            if (result.Errors.Any(e => e.Code == CommonErrors.ConcurrencyConflict))
+            {
+                await LoadAsync();
+                await OnChanged.InvokeAsync();
+            }
+
+            _errors = result.Errors;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

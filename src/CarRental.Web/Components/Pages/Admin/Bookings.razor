@@ -1,0 +1,154 @@
+@page "/admin/bookings"
+@using CarRental.Core.Bookings
+@using CarRental.Core.Common
+@inject BookingService BookingService
+@inject IClock Clock
+
+<PageTitle>@L["Bookings_Title"]</PageTitle>
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">@L["Bookings_Title"]</h1>
+    @if (BookingService.IsStaff)
+    {
+        <button type="button" class="btn btn-primary" @onclick="New">@L["Bookings_New"]</button>
+    }
+</div>
+
+<div class="row g-2 mb-3">
+    <div class="col-12 col-lg-4">
+        <input type="search" class="form-control" placeholder="@L["Bookings_Search"]" aria-label="@L["Bookings_Search"]"
+               @bind="_filter.Search" @bind:event="oninput" @bind:after="SearchAsync" />
+    </div>
+    <div class="col-12 col-sm-4 col-lg-3">
+        <select class="form-select" aria-label="@L["Fleet_Status"]" @bind="StatusFilter" @bind:after="SearchAsync">
+            <option value="">@L["Bookings_AllStatuses"]</option>
+            @foreach (var status in Enum.GetValues<BookingStatus>())
+            {
+                <option value="@status">@L[$"BookingStatus_{status}"]</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-sm-4 col-lg-2">
+        <label class="visually-hidden" for="bk-from">@L["Bookings_PickupFrom"]</label>
+        <input id="bk-from" type="date" class="form-control" title="@L["Bookings_PickupFrom"]" @bind="_filter.PickupFrom" @bind:after="SearchAsync" />
+    </div>
+    <div class="col-6 col-sm-4 col-lg-2">
+        <label class="visually-hidden" for="bk-to">@L["Bookings_PickupTo"]</label>
+        <input id="bk-to" type="date" class="form-control" title="@L["Bookings_PickupTo"]" @bind="_filter.PickupTo" @bind:after="SearchAsync" />
+    </div>
+</div>
+
+<ResultErrors Errors="_listErrors" />
+
+@if (_page is null)
+{
+    @if (_listErrors is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+}
+else if (_page.TotalCount == 0)
+{
+    <p class="text-body-secondary">@L["Common_Empty"]</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>@L["Bookings_Number"]</th>
+                    <th>@L["Bookings_Customer"]</th>
+                    <th class="d-none d-md-table-cell">@L["Bookings_Car"]</th>
+                    <th>@L["Bookings_Pickup"]</th>
+                    <th class="d-none d-lg-table-cell">@L["Bookings_Return"]</th>
+                    <th class="d-none d-sm-table-cell">@L["Bookings_Total"]</th>
+                    <th>@L["Fleet_Status"]</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in _page.Items)
+                {
+                    <tr>
+                        <td dir="ltr" class="text-start text-nowrap">@b.Number</td>
+                        <td>
+                            <div>@b.CustomerName</div>
+                            <div class="small text-body-secondary text-start" dir="ltr">@b.CustomerPhone</div>
+                        </td>
+                        <td class="d-none d-md-table-cell">
+                            <div>@b.CarName</div>
+                            <div class="small text-body-secondary text-start" dir="ltr">@b.PlateNumber</div>
+                        </td>
+                        <td class="text-nowrap">@Local(b.PickupDate)</td>
+                        <td class="text-nowrap d-none d-lg-table-cell">@Local(b.ReturnDate)</td>
+                        <td class="d-none d-sm-table-cell"><Money Value="b.TotalAmount" /></td>
+                        <td><BookingStatusBadge Status="b.Status" IsLapsed="b.IsLapsed" /></td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => Open(b.Id)">@L["Common_View"]</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <Pager Page="_page" OnPageChanged="GoToPageAsync" />
+}
+
+<BookingCreateDialog @bind-IsOpen="_creating" OnCreated="OnCreatedAsync" />
+
+<BookingDetailsDialog @bind-IsOpen="_viewing" BookingId="_bookingId" OnChanged="LoadAsync" />
+
+@code {
+    private readonly BookingFilterDto _filter = new();
+    private PagedResult<BookingListDto>? _page;
+    private IReadOnlyList<Error>? _listErrors;
+    private bool _creating;
+    private bool _viewing;
+    private int _bookingId;
+
+    /// <summary>Select binds strings; an empty value means all statuses.</summary>
+    private string StatusFilter
+    {
+        get => _filter.Status?.ToString() ?? string.Empty;
+        set => _filter.Status = Enum.TryParse<BookingStatus>(value, out var s) ? s : null;
+    }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private string Local(DateTimeOffset utc) => Clock.ToLocal(utc).ToString("g");
+
+    private Task SearchAsync()
+    {
+        _filter.Page = new PageRequest(1);
+        return LoadAsync();
+    }
+
+    private Task GoToPageAsync(int page)
+    {
+        _filter.Page = new PageRequest(page);
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var result = await BookingService.ListAsync(_filter);
+        _page = result.IsSuccess ? result.Value : null;
+        _listErrors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private void New() => _creating = true;
+
+    private void Open(int bookingId)
+    {
+        _bookingId = bookingId;
+        _viewing = true;
+    }
+
+    /// <summary>After creating, the list refreshes and the new booking opens in its popup.</summary>
+    private async Task OnCreatedAsync(int bookingId)
+    {
+        await LoadAsync();
+        Open(bookingId);
+    }
+}

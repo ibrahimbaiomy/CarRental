@@ -1,0 +1,28 @@
+@using System.Globalization
+@using CarRental.Core.Bookings
+
+@* The price that will be saved on the booking (D11, D27); the deposit is held money, not part of the total (D40). *@
+<dl class="row small mb-3">
+    <dt class="col-7">@L["Bookings_RentalDays"]</dt>
+    <dd class="col-5 text-end">@Quote.RentalDays</dd>
+    <dt class="col-7">@L["Bookings_DailyPrice"]</dt>
+    <dd class="col-5 text-end"><Money Value="Quote.DailyPrice" /></dd>
+    @if (Quote.DriverDailyFee > 0)
+    {
+        <dt class="col-7">@L["Bookings_DriverDailyFee"]</dt>
+        <dd class="col-5 text-end"><Money Value="Quote.DriverDailyFee" /></dd>
+    }
+    <dt class="col-7">@L["Bookings_Subtotal"]</dt>
+    <dd class="col-5 text-end"><Money Value="Quote.Subtotal" /></dd>
+    <dt class="col-7">@string.Format(L["Bookings_TaxPercent"], Quote.TaxPercent.ToString("0.##", CultureInfo.CurrentCulture))</dt>
+    <dd class="col-5 text-end"><Money Value="Quote.TaxAmount" /></dd>
+    <dt class="col-7 fs-6">@L["Bookings_Total"]</dt>
+    <dd class="col-5 text-end fs-6 fw-semibold"><Money Value="Quote.TotalAmount" /></dd>
+    <dt class="col-7">@L["Bookings_Deposit"]</dt>
+    <dd class="col-5 text-end"><Money Value="Quote.DepositAmount" /></dd>
+</dl>
+
+@code {
+    [Parameter, EditorRequired]
+    public BookingQuoteDto Quote { get; set; } = default!;
+}

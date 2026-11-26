@@ -134,6 +134,13 @@ public partial class BookingService
         return cars;
     }
 
+    public async Task<BookingFormOptionsDto> FormOptionsAsync()
+    {
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var settings = await SettingsAsync(db);
+        return new BookingFormOptionsDto(settings.DriverEnabled, settings.DriverDailyFee, BookingRules.TimeStepMinutes);
+    }
+
     /// <summary>Staff actions by status and time (D24, D28, D30, D43, D45); none for Accountant.</summary>
     private BookingActionsDto StaffActions(BookingDetailsDto b, RentalSettings settings, DateTimeOffset now)
     {

@@ -112,6 +112,198 @@
   <data name="App_Name" xml:space="preserve">
     <value>تأجير السيارات</value>
   </data>
+  <data name="Bookings_Action_Cancel" xml:space="preserve">
+    <value>إلغاء الحجز</value>
+  </data>
+  <data name="Bookings_Action_Extend" xml:space="preserve">
+    <value>تمديد</value>
+  </data>
+  <data name="Bookings_Action_NoShow" xml:space="preserve">
+    <value>لم يحضر</value>
+  </data>
+  <data name="Bookings_Action_Reassign" xml:space="preserve">
+    <value>تغيير السيارة</value>
+  </data>
+  <data name="Bookings_AllStatuses" xml:space="preserve">
+    <value>كل الحالات</value>
+  </data>
+  <data name="Bookings_Back" xml:space="preserve">
+    <value>رجوع</value>
+  </data>
+  <data name="Bookings_Booking" xml:space="preserve">
+    <value>الحجز</value>
+  </data>
+  <data name="Bookings_CancelFree" xml:space="preserve">
+    <value>الإلغاء مجاني.</value>
+  </data>
+  <data name="Bookings_CancellationFee" xml:space="preserve">
+    <value>رسوم الإلغاء</value>
+  </data>
+  <data name="Bookings_Car" xml:space="preserve">
+    <value>السيارة</value>
+  </data>
+  <data name="Bookings_ChangeCustomer" xml:space="preserve">
+    <value>تغيير العميل</value>
+  </data>
+  <data name="Bookings_Confirm" xml:space="preserve">
+    <value>تأكيد الحجز</value>
+  </data>
+  <data name="Bookings_ConfirmNow" xml:space="preserve">
+    <value>تأكيد الحجز الآن</value>
+  </data>
+  <data name="Bookings_ConfirmNowHint" xml:space="preserve">
+    <value>يُنشأ الحجز مؤكداً إذا استوفى العميل شروط التأكيد (الرخصة، العمر، القائمة السوداء)؛ وإلا لا يُنشأ شيء وتظهر الأسباب.</value>
+  </data>
+  <data name="Bookings_Create" xml:space="preserve">
+    <value>إنشاء الحجز</value>
+  </data>
+  <data name="Bookings_CreateConfirmed" xml:space="preserve">
+    <value>إنشاء حجز مؤكد</value>
+  </data>
+  <data name="Bookings_Customer" xml:space="preserve">
+    <value>العميل</value>
+  </data>
+  <data name="Bookings_DailyPrice" xml:space="preserve">
+    <value>السعر اليومي</value>
+  </data>
+  <data name="Bookings_Dates" xml:space="preserve">
+    <value>المواعيد</value>
+  </data>
+  <data name="Bookings_Deposit" xml:space="preserve">
+    <value>مبلغ التأمين (يُدفع عند الاستلام ويُسترد)</value>
+  </data>
+  <data name="Bookings_Do_Cancel" xml:space="preserve">
+    <value>تأكيد الإلغاء</value>
+  </data>
+  <data name="Bookings_Do_Extend" xml:space="preserve">
+    <value>تمديد الحجز</value>
+  </data>
+  <data name="Bookings_Do_NoShow" xml:space="preserve">
+    <value>تسجيل عدم الحضور</value>
+  </data>
+  <data name="Bookings_Do_Reassign" xml:space="preserve">
+    <value>نقل إلى السيارة المختارة</value>
+  </data>
+  <data name="Bookings_DriverDailyFee" xml:space="preserve">
+    <value>أجر السائق اليومي</value>
+  </data>
+  <data name="Bookings_ExpiresAt" xml:space="preserve">
+    <value>مهلة الدفع</value>
+  </data>
+  <data name="Bookings_ExtendHint" xml:space="preserve">
+    <value>تُحسب الأيام الإضافية بسعر الحجز المحفوظ.</value>
+  </data>
+  <data name="Bookings_FindCars" xml:space="preserve">
+    <value>عرض السيارات المتاحة</value>
+  </data>
+  <data name="Bookings_Lapsed" xml:space="preserve">
+    <value>انتهت المهلة</value>
+  </data>
+  <data name="Bookings_New" xml:space="preserve">
+    <value>حجز جديد</value>
+  </data>
+  <data name="Bookings_NewReturn" xml:space="preserve">
+    <value>موعد الإرجاع الجديد</value>
+  </data>
+  <data name="Bookings_NoFreeCars" xml:space="preserve">
+    <value>لا توجد سيارة متاحة في هذه المواعيد.</value>
+  </data>
+  <data name="Bookings_Notes" xml:space="preserve">
+    <value>ملاحظات</value>
+  </data>
+  <data name="Bookings_Number" xml:space="preserve">
+    <value>رقم الحجز</value>
+  </data>
+  <data name="Bookings_PerDay" xml:space="preserve">
+    <value>في اليوم</value>
+  </data>
+  <data name="Bookings_Pickup" xml:space="preserve">
+    <value>الاستلام</value>
+  </data>
+  <data name="Bookings_PickupFrom" xml:space="preserve">
+    <value>الاستلام من تاريخ</value>
+  </data>
+  <data name="Bookings_PickupTo" xml:space="preserve">
+    <value>الاستلام حتى تاريخ</value>
+  </data>
+  <data name="Bookings_Policy" xml:space="preserve">
+    <value>سياسة الإلغاء</value>
+  </data>
+  <data name="Bookings_PolicyTaxable" xml:space="preserve">
+    <value>تُضاف الضريبة إلى الرسوم.</value>
+  </data>
+  <data name="Bookings_PolicyText" xml:space="preserve">
+    <value>الإلغاء مجاني حتى {0} ساعة قبل الاستلام، وبعدها رسوم الإلغاء {1}.</value>
+  </data>
+  <data name="Bookings_Price" xml:space="preserve">
+    <value>السعر</value>
+  </data>
+  <data name="Bookings_Reason" xml:space="preserve">
+    <value>السبب</value>
+  </data>
+  <data name="Bookings_Recalculate" xml:space="preserve">
+    <value>إعادة حساب السعر بسعر السيارة الجديدة</value>
+  </data>
+  <data name="Bookings_RecalculateHint" xml:space="preserve">
+    <value>يُستخدم السعر اليومي للسيارة الجديدة وتأمين فئتها؛ أجر السائق والضريبة وسياسة الإلغاء تبقى كما حُفظت.</value>
+  </data>
+  <data name="Bookings_RentalDays" xml:space="preserve">
+    <value>أيام الإيجار</value>
+  </data>
+  <data name="Bookings_Return" xml:space="preserve">
+    <value>الإرجاع</value>
+  </data>
+  <data name="Bookings_Search" xml:space="preserve">
+    <value>ابحث برقم الحجز أو اسم العميل أو الهاتف أو اللوحة</value>
+  </data>
+  <data name="Bookings_Subtotal" xml:space="preserve">
+    <value>المجموع قبل الضريبة</value>
+  </data>
+  <data name="Bookings_Tax" xml:space="preserve">
+    <value>الضريبة</value>
+  </data>
+  <data name="Bookings_TaxPercent" xml:space="preserve">
+    <value>الضريبة ({0}%)</value>
+  </data>
+  <data name="Bookings_TimeStepHint" xml:space="preserve">
+    <value>الأوقات على فترات نصف ساعة، بتوقيت الشركة.</value>
+  </data>
+  <data name="Bookings_Title" xml:space="preserve">
+    <value>الحجوزات</value>
+  </data>
+  <data name="Bookings_Total" xml:space="preserve">
+    <value>الإجمالي</value>
+  </data>
+  <data name="Bookings_WithDriver" xml:space="preserve">
+    <value>مع سائق</value>
+  </data>
+  <data name="BookingSource_Staff" xml:space="preserve">
+    <value>من الموظفين</value>
+  </data>
+  <data name="BookingSource_Website" xml:space="preserve">
+    <value>من الموقع</value>
+  </data>
+  <data name="BookingStatus_Cancelled" xml:space="preserve">
+    <value>ملغى</value>
+  </data>
+  <data name="BookingStatus_Completed" xml:space="preserve">
+    <value>مكتمل</value>
+  </data>
+  <data name="BookingStatus_Confirmed" xml:space="preserve">
+    <value>مؤكد</value>
+  </data>
+  <data name="BookingStatus_Expired" xml:space="preserve">
+    <value>منتهي الصلاحية</value>
+  </data>
+  <data name="BookingStatus_NoShow" xml:space="preserve">
+    <value>لم يحضر</value>
+  </data>
+  <data name="BookingStatus_Pending" xml:space="preserve">
+    <value>قيد الانتظار</value>
+  </data>
+  <data name="BookingStatus_PickedUp" xml:space="preserve">
+    <value>تم الاستلام</value>
+  </data>
   <data name="CarStatus_Available" xml:space="preserve">
     <value>متاحة</value>
   </data>
