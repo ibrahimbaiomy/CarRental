@@ -24,4 +24,7 @@ public static class BookingErrors
     public const string ReasonRequired = "Bookings.ReasonRequired";
     public const string CancelAfterPickup = "Bookings.CancelAfterPickup";
     public const string NoShowTooEarly = "Bookings.NoShowTooEarly";
+    public const string ExtendNotLater = "Bookings.ExtendNotLater";
+    public const string ReturnInPast = "Bookings.ReturnInPast";
+    public const string SameCar = "Bookings.SameCar";
 }

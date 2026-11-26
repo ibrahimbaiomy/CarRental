@@ -334,6 +334,9 @@
   <data name="Error.Bookings.DriverNotOffered" xml:space="preserve">
     <value>خدمة السائق غير متاحة.</value>
   </data>
+  <data name="Error.Bookings.ExtendNotLater" xml:space="preserve">
+    <value>يجب أن يكون موعد الإرجاع الجديد بعد الموعد الحالي.</value>
+  </data>
   <data name="Error.Bookings.InvalidTimeStep" xml:space="preserve">
     <value>اختر أوقات الاستلام والإرجاع على فترات نصف ساعة (مثل 10:00 أو 10:30).</value>
   </data>
@@ -361,8 +364,14 @@
   <data name="Error.Bookings.ReasonRequired" xml:space="preserve">
     <value>اكتب سبب الإلغاء.</value>
   </data>
+  <data name="Error.Bookings.ReturnInPast" xml:space="preserve">
+    <value>موعد الإرجاع الجديد في الماضي.</value>
+  </data>
   <data name="Error.Bookings.ReturnNotAfterPickup" xml:space="preserve">
     <value>يجب أن يكون الإرجاع بعد الاستلام.</value>
+  </data>
+  <data name="Error.Bookings.SameCar" xml:space="preserve">
+    <value>الحجز على هذه السيارة بالفعل. اختر سيارة أخرى.</value>
   </data>
   <data name="Error.Bookings.TooManyPending" xml:space="preserve">
     <value>لديك بالفعل الحد الأقصى من الطلبات المعلقة. انتظر تأكيدها أو ألغِ أحدها.</value>

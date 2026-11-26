@@ -88,18 +88,20 @@ Billing does not exist yet: calculate and store amounts on the booking only; inv
 
 | Phase | Status | Notes |
 |---|---|---|
-| Pricing calculation and snapshots (rental days on company-local time, DST test cases) | pending | D11, D25, D26, D27, D52 |
-| Overlap-safe booking creation (transaction + lock) + concurrency test | pending | D31 |
-| Lifecycle transitions incl. Expired and staff `Expired → Confirmed`, confirm rules, cancel (Pending free; Confirmed fee after free window, tax per `CancellationFeeTaxable`, amounts calculated and stored once) / no-show charged like a late cancellation | pending | D30, D24, D27, D45 |
-| Expiry: `ExpiresAt` set at creation or at confirmation, cleared when the required payment succeeds, paid Pending waits for staff (notify operations), availability ignores expired bookings, BackgroundService marks Expired (from Pending or Confirmed) and stores `ExpiredFromStatus`; invoice voiding is added in Session 6 | pending | D44, D50, D51, D45 |
+| Pricing calculation and snapshots (rental days on company-local time, DST test cases) | done | D11, D25, D26, D27, D52. Step 1. Whole cancellation policy saved on the booking |
+| Overlap-safe booking creation (transaction + lock) + concurrency test | done | D31. Step 2. Parallel creates: exactly one wins; a direct test proves the lock blocks a second transaction |
+| Lifecycle transitions incl. Expired and staff `Expired → Confirmed`, confirm rules, cancel (Pending free; Confirmed fee after free window, tax per `CancellationFeeTaxable`, amounts calculated and stored once) / no-show charged like a late cancellation | done | D30, D24, D27, D45. Step 3. "Confirm now" on staff create; race test: expired re-confirm vs new booking, exactly one wins |
+| Expiry: `ExpiresAt` set at creation or at confirmation, cleared when the required payment succeeds, paid Pending waits for staff (notify operations), availability ignores expired bookings, BackgroundService marks Expired (from Pending or Confirmed) and stores `ExpiredFromStatus`; invoice voiding is added in Session 6 | done | D44, D50, D51, D45. Step 3. Expiry runs in the existing notification worker each cycle; `OnRequiredPaymentReceivedAsync` ready for Sessions 6/7; the half-window payment reminder is Session 8 |
 | Staff booking screens (create for renter, list, details) | pending | |
 | Public booking flow (renter) and "my bookings" | pending | |
-| Extension (staff only, from Confirmed or PickedUp, later return date only) | pending | D28 |
-| Booking numbers from sequence | pending | D29 |
-| Booking limits (no past pickup, min duration, online lead time) and turnaround in the overlap check; inactive / OutOfService cars blocked; overdue PickedUp bookings occupy the car until now | pending | D41, D42, D31 |
-| Reassign car (Pending/Confirmed) | pending | D43 |
+| Extension (staff only, from Confirmed or PickedUp, later return date only) | done | D28. Step 4. Saved prices; blocked on conflict incl. turnaround; race test vs a new booking; renter emailed |
+| Booking numbers from sequence | done | D29. Step 1. `BookingNumbers` sequence, BK-{local year}-{000000} |
+| Booking limits (no past pickup, min duration, online lead time) and turnaround in the overlap check; inactive / OutOfService cars blocked; overdue PickedUp bookings occupy the car until now | done | D41, D42, D31. Step 2. MinRentalHours on local clock time (both DST nights tested); maintenance joins the check in Session 5 |
+| Reassign car (Pending/Confirmed) | done | D43. Step 4. Optional recalculation; race test: two reassigns and a new booking for one car, exactly one wins |
 
 Acceptance: concurrency test passes; all transitions enforced; extension blocked on conflict; calculated amounts stored on the booking, no invoice code yet.
+
+Status: in progress. Steps 1-4 (Core: pricing, numbers, creation, lifecycle, expiry, extension, reassign) are done and tested (283 tests). Next: step 5, staff booking screens at /admin/bookings (create for a customer with quote and "Confirm now", list, details popup with confirm / cancel with fee preview / no-show / extend / reassign); then step 6, the renter flow (dates on /cars with totals, booking page, /my/bookings with cancel and fee preview); then step 7, docs in final form and the session close.
 
 ## Session 5 — Handovers, maintenance, car status
 

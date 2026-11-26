@@ -22,7 +22,7 @@ public static class BookingRules
     {
         var errors = new List<Error>();
 
-        if (!OnStep(pickupLocal) || !OnStep(returnLocal))
+        if (!IsOnStep(pickupLocal) || !IsOnStep(returnLocal))
         {
             errors.Add(new Error(BookingErrors.InvalidTimeStep));
         }
@@ -51,6 +51,6 @@ public static class BookingRules
         return errors;
     }
 
-    private static bool OnStep(DateTime local) =>
+    public static bool IsOnStep(DateTime local) =>
         local.Minute % TimeStepMinutes == 0 && local.Second == 0 && local.Millisecond == 0;
 }

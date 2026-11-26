@@ -334,6 +334,9 @@
   <data name="Error.Bookings.DriverNotOffered" xml:space="preserve">
     <value>A driver is not offered.</value>
   </data>
+  <data name="Error.Bookings.ExtendNotLater" xml:space="preserve">
+    <value>The new return must be later than the current return.</value>
+  </data>
   <data name="Error.Bookings.InvalidTimeStep" xml:space="preserve">
     <value>Choose pickup and return times in 30-minute steps (e.g. 10:00 or 10:30).</value>
   </data>
@@ -361,8 +364,14 @@
   <data name="Error.Bookings.ReasonRequired" xml:space="preserve">
     <value>Enter the cancellation reason.</value>
   </data>
+  <data name="Error.Bookings.ReturnInPast" xml:space="preserve">
+    <value>The new return time is in the past.</value>
+  </data>
   <data name="Error.Bookings.ReturnNotAfterPickup" xml:space="preserve">
     <value>The return must be after the pickup.</value>
+  </data>
+  <data name="Error.Bookings.SameCar" xml:space="preserve">
+    <value>The booking is already on this car. Choose another car.</value>
   </data>
   <data name="Error.Bookings.TooManyPending" xml:space="preserve">
     <value>You already have the maximum number of pending requests. Wait for them to be confirmed or cancel one.</value>
