@@ -161,6 +161,7 @@ public class SettingsService
         s.TurnaroundMinutes = d.TurnaroundMinutes;
         s.MinRentalHours = d.MinRentalHours;
         s.MinLeadTimeMinutes = d.MinLeadTimeMinutes;
+        s.MaxPendingPerCustomer = d.MaxPendingPerCustomer;
         s.PendingExpiryMinutes = d.PendingExpiryMinutes;
         s.ConfirmedPaymentDueHours = d.ConfirmedPaymentDueHours;
         s.TimeZoneId = d.TimeZoneId.Trim();
@@ -195,6 +196,7 @@ public class SettingsService
         TurnaroundMinutes = s.TurnaroundMinutes,
         MinRentalHours = s.MinRentalHours,
         MinLeadTimeMinutes = s.MinLeadTimeMinutes,
+        MaxPendingPerCustomer = s.MaxPendingPerCustomer,
         PendingExpiryMinutes = s.PendingExpiryMinutes,
         ConfirmedPaymentDueHours = s.ConfirmedPaymentDueHours,
         TimeZoneId = s.TimeZoneId,

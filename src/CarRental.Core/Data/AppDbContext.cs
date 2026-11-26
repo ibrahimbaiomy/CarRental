@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using CarRental.Core.Attachments;
+using CarRental.Core.Bookings;
 using CarRental.Core.Common;
 using CarRental.Core.Customers;
 using CarRental.Core.Fleet;
@@ -51,6 +52,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
     public DbSet<CarImage> CarImages => Set<CarImage>();
 
+    public DbSet<Booking> Bookings => Set<Booking>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         base.ConfigureConventions(configurationBuilder);
@@ -66,6 +69,9 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
         // Entity configuration lives in Data/Configurations (IEntityTypeConfiguration<T>).
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+        // D29: booking numbers come from a sequence, never MAX+1.
+        modelBuilder.HasSequence<long>(BookingNumbers.SequenceName).StartsAt(1).IncrementsBy(1);
 
         ApplyBaseEntityConventions(modelBuilder);
     }

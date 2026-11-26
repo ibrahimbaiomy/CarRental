@@ -134,6 +134,7 @@ public class RentalSettingsRulesTests
             TurnaroundMinutes = s.TurnaroundMinutes,
             MinRentalHours = s.MinRentalHours,
             MinLeadTimeMinutes = s.MinLeadTimeMinutes,
+            MaxPendingPerCustomer = s.MaxPendingPerCustomer,
             PendingExpiryMinutes = s.PendingExpiryMinutes,
             ConfirmedPaymentDueHours = s.ConfirmedPaymentDueHours,
             TimeZoneId = s.TimeZoneId,

@@ -40,6 +40,7 @@ public class RentalSettings : BaseEntity<int>
     public int TurnaroundMinutes { get; set; } = 60;
     public int MinRentalHours { get; set; } = 24;
     public int MinLeadTimeMinutes { get; set; } = 120;
+    public int MaxPendingPerCustomer { get; set; } = 2;
     public int PendingExpiryMinutes { get; set; } = 30;
     public int ConfirmedPaymentDueHours { get; set; } = 24;
     public string TimeZoneId { get; set; } = "Africa/Cairo";

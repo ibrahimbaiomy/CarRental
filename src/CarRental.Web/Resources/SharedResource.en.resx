@@ -856,6 +856,12 @@
   <data name="Settings_Logo_Hint" xml:space="preserve">
     <value>JPG, PNG or WebP up to 5 MB. Shown on the site and on invoices.</value>
   </data>
+  <data name="Settings_MaxPendingPerCustomer" xml:space="preserve">
+    <value>Max pending bookings per customer</value>
+  </data>
+  <data name="Settings_MaxPendingPerCustomer_Hint" xml:space="preserve">
+    <value>Does not apply to bookings made by staff.</value>
+  </data>
   <data name="Settings_MinLeadTimeMinutes" xml:space="preserve">
     <value>Minimum lead time for online bookings (minutes)</value>
   </data>

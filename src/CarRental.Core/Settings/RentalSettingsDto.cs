@@ -20,6 +20,9 @@ public class RentalSettingsDto
     [RangeField(0, 43_200)]
     public int MinLeadTimeMinutes { get; set; }
 
+    [RangeField(1, 20)]
+    public int MaxPendingPerCustomer { get; set; }
+
     [RangeField(5, 1440)]
     public int PendingExpiryMinutes { get; set; }
 

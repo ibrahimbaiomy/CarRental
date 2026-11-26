@@ -856,6 +856,12 @@
   <data name="Settings_Logo_Hint" xml:space="preserve">
     <value>JPG أو PNG أو WebP حتى 5 ميجابايت. يظهر في الموقع وعلى الفواتير.</value>
   </data>
+  <data name="Settings_MaxPendingPerCustomer" xml:space="preserve">
+    <value>أقصى عدد حجوزات معلقة للعميل</value>
+  </data>
+  <data name="Settings_MaxPendingPerCustomer_Hint" xml:space="preserve">
+    <value>لا ينطبق على حجوزات الموظفين.</value>
+  </data>
   <data name="Settings_MinLeadTimeMinutes" xml:space="preserve">
     <value>أقل وقت قبل الاستلام للحجز الإلكتروني (دقائق)</value>
   </data>

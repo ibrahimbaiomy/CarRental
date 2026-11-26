@@ -61,7 +61,7 @@ All entities, including child tables, inherit the base entity (D9) and are soft 
 - License and ID images are `Attachment` rows (private, `Kind` License / NationalId / Other, D12)
 
 **Bookings**
-- `Booking`: `Number`, `CustomerId`, `CarId`, `PickupDate`, `ReturnDate`, `DailyPrice`, `WithDriver`, `DriverDailyFee`, `RentalDays`, `Subtotal`, `TaxPercent`, `TaxAmount`, `TotalAmount`, `DepositAmount` (copied from the category, D40), `Status`, `ExpiredFromStatus` (nullable; `Pending` or `Confirmed`, set when the booking expires, D45), `Source` (Website, Staff), `ExpiresAt` (nullable; set while online payment is awaited, D44, or at confirmation when a payment deadline applies, D51; cleared when the required payment succeeds), `CancelledAt`, `CancellationReason`, `CancellationFeeAmount`, `CancellationFeeTax`, `Notes`
+- `Booking`: `Number`, `CustomerId`, `CarId`, `PickupDate`, `ReturnDate`, `DailyPrice`, `WithDriver`, `DriverDailyFee`, `RentalDays`, `Subtotal`, `TaxPercent`, `TaxAmount`, `TotalAmount`, `DepositAmount` (copied from the category, D40), cancellation policy snapshot (D11): `CancellationFeeMode`, `CancellationFeeValue`, `FreeCancellationHours`, `CancellationFeeTaxable`, `Status`, `ExpiredFromStatus` (nullable; `Pending` or `Confirmed`, set when the booking expires, D45), `Source` (Website, Staff), `ExpiresAt` (nullable; set while online payment is awaited, D44, or at confirmation when a payment deadline applies, D51; cleared when the required payment succeeds), `ConfirmedAt`, `CancelledAt`, `CancellationReason`, `CancellationFeeAmount`, `CancellationFeeTax`, `CancellationTakenFromPaid` and `CancellationRefund` (stored as 0 until payments exist in Session 6), `Notes`
 
 **Handovers**
 - `Handover`: `BookingId`, `Type` (Pickup, Return), `Odometer`, `FuelLevel`, `DamageNotes`, `HandledByUserId`, `HandledAt` (photos in `Attachment`)
@@ -155,6 +155,7 @@ Single row, created by the migration with the defaults below. The deposit amount
 | `TurnaroundMinutes` (D41) | 60 | ≥ 0 |
 | `MinRentalHours` (D42) | 24 | ≥ 1 |
 | `MinLeadTimeMinutes` (D42) | 120 | ≥ 0 |
+| `MaxPendingPerCustomer` (D42) | 2 | 1 – 20; staff bookings exempt |
 | `PendingExpiryMinutes` (D44) | 30 | 5 – 1440 |
 | `ConfirmedPaymentDueHours` (D51) | 24 | ≥ 0 (0 = no deadline); only used with `OnlinePaymentTiming = AfterConfirmation` (the screen disables it otherwise) |
 | `TimeZoneId` (D52) | `Africa/Cairo` | must exist on the server; changeable only while no bookings exist (enforced from Session 4) |
@@ -177,7 +178,7 @@ Ops notification recipients: `AppSetting` key `Notifications.OpsEmails` (comma-s
 
 ## 7. Notifications (D33)
 
-Events: new booking (to operations), booking confirmed / cancelled / expired (to renter), paid booking awaiting confirmation (to operations), payment-deadline reminder (to renter), payment received after expiry that needs a refund (to operations), payment received, return reminder (1 day before), overdue return (to operations), incident created (to operations), email confirmation, password reset and staff invitation (Identity; the invitation carries a set-password link, D14). Rendering uses the template for the recipient's language. Email works from the first session; SMS/WhatsApp are `INotificationSender` implementations added when the client picks a provider. Each session writes the outbox rows for the events it builds, with a template key and default ar/en templates in the seed (D33); Session 8 adds the editor and scheduled reminders.
+Events: new booking (to operations), booking confirmed / cancelled / expired (to renter), booking extended (to renter: new return date and new total), booking moved to another car (to renter, D43), paid booking awaiting confirmation (to operations), payment-deadline reminder (to renter), payment received after expiry that needs a refund (to operations), payment received, return reminder (1 day before), overdue return (to operations), incident created (to operations), email confirmation, password reset and staff invitation (Identity; the invitation carries a set-password link, D14). Rendering uses the template for the recipient's language. Email works from the first session; SMS/WhatsApp are `INotificationSender` implementations added when the client picks a provider. Each session writes the outbox rows for the events it builds, with a template key and default ar/en templates in the seed (D33); Session 8 adds the editor and scheduled reminders.
 
 ## 8. Localization (D21)
 
