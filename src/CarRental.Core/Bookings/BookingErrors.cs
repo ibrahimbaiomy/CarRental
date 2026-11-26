@@ -15,4 +15,13 @@ public static class BookingErrors
     public const string NoCustomerProfile = "Bookings.NoCustomerProfile";
     public const string DriverNotOffered = "Bookings.DriverNotOffered";
     public const string TooManyPending = "Bookings.TooManyPending";
+    public const string InvalidTransition = "Bookings.InvalidTransition";
+    public const string CustomerBlacklisted = "Bookings.CustomerBlacklisted";
+    public const string LicenseIncomplete = "Bookings.LicenseIncomplete";
+    public const string LicenseExpiresBeforeReturn = "Bookings.LicenseExpiresBeforeReturn";
+    public const string UnderMinimumAge = "Bookings.UnderMinimumAge";
+    public const string PickupPassed = "Bookings.PickupPassed";
+    public const string ReasonRequired = "Bookings.ReasonRequired";
+    public const string CancelAfterPickup = "Bookings.CancelAfterPickup";
+    public const string NoShowTooEarly = "Bookings.NoShowTooEarly";
 }

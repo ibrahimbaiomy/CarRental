@@ -313,6 +313,9 @@
   <data name="Error.Account.InvalidLink" xml:space="preserve">
     <value>The link is invalid, expired or already used.</value>
   </data>
+  <data name="Error.Bookings.CancelAfterPickup" xml:space="preserve">
+    <value>The booking cannot be cancelled after the pickup time. Please contact us.</value>
+  </data>
   <data name="Error.Bookings.CarNotAvailable" xml:space="preserve">
     <value>The car is booked for these dates. Choose other dates or another car.</value>
   </data>
@@ -321,6 +324,9 @@
   </data>
   <data name="Error.Bookings.CarNotFound" xml:space="preserve">
     <value>The car was not found.</value>
+  </data>
+  <data name="Error.Bookings.CustomerBlacklisted" xml:space="preserve">
+    <value>The customer is blacklisted.</value>
   </data>
   <data name="Error.Bookings.CustomerNotFound" xml:space="preserve">
     <value>Choose the customer.</value>
@@ -331,11 +337,29 @@
   <data name="Error.Bookings.InvalidTimeStep" xml:space="preserve">
     <value>Choose pickup and return times in 30-minute steps (e.g. 10:00 or 10:30).</value>
   </data>
+  <data name="Error.Bookings.InvalidTransition" xml:space="preserve">
+    <value>This action is not possible for the booking in its current status.</value>
+  </data>
+  <data name="Error.Bookings.LicenseExpiresBeforeReturn" xml:space="preserve">
+    <value>The license expires before the return date.</value>
+  </data>
+  <data name="Error.Bookings.LicenseIncomplete" xml:space="preserve">
+    <value>The license data is incomplete (ID, license number, expiry, date of birth).</value>
+  </data>
   <data name="Error.Bookings.NoCustomerProfile" xml:space="preserve">
     <value>No customer profile is linked to your account. Please contact us.</value>
   </data>
+  <data name="Error.Bookings.NoShowTooEarly" xml:space="preserve">
+    <value>No-show can be recorded only after the grace period following the pickup time.</value>
+  </data>
   <data name="Error.Bookings.PickupInPast" xml:space="preserve">
     <value>The pickup time is in the past.</value>
+  </data>
+  <data name="Error.Bookings.PickupPassed" xml:space="preserve">
+    <value>The pickup time has passed.</value>
+  </data>
+  <data name="Error.Bookings.ReasonRequired" xml:space="preserve">
+    <value>Enter the cancellation reason.</value>
   </data>
   <data name="Error.Bookings.ReturnNotAfterPickup" xml:space="preserve">
     <value>The return must be after the pickup.</value>
@@ -348,6 +372,9 @@
   </data>
   <data name="Error.Bookings.TooSoon" xml:space="preserve">
     <value>The pickup is too soon for an online booking. Choose a later time or contact us.</value>
+  </data>
+  <data name="Error.Bookings.UnderMinimumAge" xml:space="preserve">
+    <value>The customer is under the minimum age on the pickup date.</value>
   </data>
   <data name="Error.Common.ConcurrencyConflict" xml:space="preserve">
     <value>Someone else changed this data. Reload and try again.</value>

@@ -17,7 +17,7 @@ public class NotificationTemplateSeeder
         _contextFactory = contextFactory;
     }
 
-    public static IReadOnlyList<NotificationTemplate> Defaults { get; } = [.. CoreDefaults(), .. StaffInviteDefaults()];
+    public static IReadOnlyList<NotificationTemplate> Defaults { get; } = [.. CoreDefaults(), .. StaffInviteDefaults(), .. BookingTemplates.Defaults()];
 
     private static IEnumerable<NotificationTemplate> CoreDefaults() =>
     [

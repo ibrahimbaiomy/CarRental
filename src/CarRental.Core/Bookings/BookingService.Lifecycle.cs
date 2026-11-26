@@ -1,0 +1,350 @@
+using CarRental.Core.Common;
+using CarRental.Core.Customers;
+using CarRental.Core.Data;
+using CarRental.Core.Notifications;
+using CarRental.Core.Settings;
+using CarRental.Core.Users;
+using Microsoft.EntityFrameworkCore;
+
+namespace CarRental.Core.Bookings;
+
+public sealed record CancellationPreviewDto(bool IsFree, decimal Fee, decimal Tax, decimal Total);
+
+/// <summary>Lifecycle transitions (D30). Only these methods change <see cref="Booking.Status"/>.</summary>
+public partial class BookingService
+{
+    /// <summary>
+    /// Pending → Confirmed, or staff Expired → Confirmed (D30, D45). Runs under the D31 car lock and
+    /// re-checks overlap. Confirm rules (D16, D31): not blacklisted, license data complete, license valid
+    /// through the return date, minimum age on the pickup date, car active and not out of service, car
+    /// still free. An expired booking also needs its pickup still in the future (no lead-time limit).
+    /// </summary>
+    public async Task<Result> ConfirmAsync(int bookingId)
+    {
+        if (!IsStaff)
+        {
+            return Result.Failure(CommonErrors.Forbidden);
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var carId = await db.Bookings.Where(b => b.Id == bookingId).Select(b => (int?)b.CarId).SingleOrDefaultAsync();
+        if (carId is null)
+        {
+            return Result.Failure(CommonErrors.NotFound);
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var car = await CarAvailability.LockCarAsync(db, carId.Value);
+
+        // Read the booking after the lock so its state is current.
+        var booking = await db.Bookings.SingleAsync(b => b.Id == bookingId);
+        var now = _clock.UtcNow;
+        var expired = booking.Status == BookingStatus.Expired
+            || (booking.Status == BookingStatus.Pending && booking.ExpiresAt <= now);
+        if (booking.Status is not (BookingStatus.Pending or BookingStatus.Expired))
+        {
+            return Result.Failure(BookingErrors.InvalidTransition);
+        }
+
+        var settings = await SettingsAsync(db);
+        var errors = await ConfirmRuleErrorsAsync(db, booking, settings);
+        if (car is null || !CarAvailability.IsBookable(car))
+        {
+            errors.Add(new Error(BookingErrors.CarNotBookable));
+        }
+
+        if (expired && booking.PickupDate <= now)
+        {
+            errors.Add(new Error(BookingErrors.PickupPassed));
+        }
+
+        if (errors.Count == 0 && await CarAvailability.HasConflictAsync(db, booking.CarId, booking.PickupDate, booking.ReturnDate,
+                settings.TurnaroundMinutes, now, excludeBookingId: booking.Id))
+        {
+            errors.Add(new Error(BookingErrors.CarNotAvailable));
+        }
+
+        if (errors.Count > 0)
+        {
+            return Result.Failure(errors);
+        }
+
+        booking.Status = BookingStatus.Confirmed;
+        booking.ConfirmedAt = now;
+        booking.ExpiredFromStatus = null;
+        booking.ExpiresAt = PaymentDeadline(settings, now, booking.PickupDate);
+
+        await _notifications.ToRenterAsync(db, booking, NotificationTemplateKeys.BookingConfirmed);
+        return await SaveAsync(db, transaction);
+    }
+
+    /// <summary>The fee the renter or staff will see before cancelling (D24), from the saved policy.</summary>
+    public async Task<Result<CancellationPreviewDto>> PreviewCancellationAsync(int bookingId)
+    {
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var booking = await db.Bookings.AsNoTracking().SingleOrDefaultAsync(b => b.Id == bookingId);
+        var access = await CancelAccessAsync(db, booking);
+        if (access.IsFailure)
+        {
+            return Result<CancellationPreviewDto>.FromFailure(access);
+        }
+
+        var charge = CancellationCharge(booking!, _clock.UtcNow);
+        return new CancellationPreviewDto(charge.Total == 0m, charge.Fee, charge.Tax, charge.Total);
+    }
+
+    /// <summary>
+    /// Pending or Confirmed → Cancelled (D24, D30). Pending is free. Confirmed pays the saved-policy fee
+    /// after the free window, calculated once and stored with its tax. The renter can cancel their own
+    /// booking until pickup time; staff any time and must give a reason. Amounts taken from payments and
+    /// refunds are calculated in Session 6 (stored as 0 now).
+    /// </summary>
+    public async Task<Result> CancelAsync(int bookingId, string? reason)
+    {
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var booking = await db.Bookings.SingleOrDefaultAsync(b => b.Id == bookingId);
+        var access = await CancelAccessAsync(db, booking);
+        if (access.IsFailure)
+        {
+            return access;
+        }
+
+        if (IsStaff && string.IsNullOrWhiteSpace(reason))
+        {
+            return Result.Failure(BookingErrors.ReasonRequired, "Reason");
+        }
+
+        var now = _clock.UtcNow;
+        var charge = CancellationCharge(booking!, now);
+        booking!.Status = BookingStatus.Cancelled;
+        booking.CancelledAt = now;
+        booking.CancellationReason = Clean(reason, 500);
+        booking.CancellationFeeAmount = charge.Fee;
+        booking.CancellationFeeTax = charge.Tax;
+        booking.CancellationTakenFromPaid = 0m;
+        booking.CancellationRefund = 0m;
+        booking.ExpiresAt = null;
+
+        await _notifications.ToRenterAsync(db, booking, NotificationTemplateKeys.BookingCancelled);
+        return await SaveAsync(db, transaction: null);
+    }
+
+    /// <summary>
+    /// Confirmed → NoShow (D24): staff only, after pickup time + GraceMinutes. Charged like a late
+    /// cancellation with the saved policy and no free window; calculated once and stored.
+    /// </summary>
+    public async Task<Result> MarkNoShowAsync(int bookingId, string? reason)
+    {
+        if (!IsStaff)
+        {
+            return Result.Failure(CommonErrors.Forbidden);
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var booking = await db.Bookings.SingleOrDefaultAsync(b => b.Id == bookingId);
+        if (booking is null)
+        {
+            return Result.Failure(CommonErrors.NotFound);
+        }
+
+        if (booking.Status != BookingStatus.Confirmed)
+        {
+            return Result.Failure(BookingErrors.InvalidTransition);
+        }
+
+        var settings = await SettingsAsync(db);
+        var now = _clock.UtcNow;
+        if (now < booking.PickupDate.AddMinutes(settings.GraceMinutes))
+        {
+            return Result.Failure(BookingErrors.NoShowTooEarly);
+        }
+
+        var charge = BookingPricing.CancellationFee(booking.CancellationFeeMode, booking.CancellationFeeValue,
+            booking.Subtotal, booking.CancellationFeeTaxable, booking.TaxPercent);
+        booking.Status = BookingStatus.NoShow;
+        booking.CancelledAt = now;
+        booking.CancellationReason = Clean(reason, 500);
+        booking.CancellationFeeAmount = charge.Fee;
+        booking.CancellationFeeTax = charge.Tax;
+        booking.CancellationTakenFromPaid = 0m;
+        booking.CancellationRefund = 0m;
+        booking.ExpiresAt = null;
+        return await SaveAsync(db, transaction: null);
+    }
+
+    /// <summary>
+    /// System job (D44, D51): Pending or Confirmed bookings whose ExpiresAt passed become Expired, with
+    /// the status they expired from (D45), and the renter is told. No fee. Availability already ignores
+    /// them, so the car is free even before this runs. Invoice voiding is added in Session 6.
+    /// </summary>
+    /// <returns>Number of bookings expired.</returns>
+    public async Task<int> ExpireDueAsync(int batchSize = 100, CancellationToken cancellationToken = default)
+    {
+        await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
+        var now = _clock.UtcNow;
+        var due = await db.Bookings
+            .Where(b => (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed) && b.ExpiresAt != null && b.ExpiresAt <= now)
+            .OrderBy(b => b.ExpiresAt)
+            .Take(batchSize)
+            .ToListAsync(cancellationToken);
+
+        var expired = 0;
+        foreach (var booking in due)
+        {
+            booking.ExpiredFromStatus = booking.Status;
+            booking.Status = BookingStatus.Expired;
+            await _notifications.ToRenterAsync(db, booking, NotificationTemplateKeys.BookingExpired);
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken);
+                expired++;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // Confirmed, paid or cancelled at the same moment: leave it; the next run re-reads it.
+                db.ChangeTracker.Clear();
+            }
+        }
+
+        return expired;
+    }
+
+    /// <summary>
+    /// Called by billing (Session 6, cash/card) and the payment webhook (Session 7) inside their own
+    /// transaction once the required payment succeeded (D44, D50, D51): clears ExpiresAt, and a paid
+    /// Pending booking waits for staff without expiring while operations are told. Automatic
+    /// confirmation on payment (AutoOnPayment) is wired with the webhook in Session 7.
+    /// </summary>
+    internal async Task OnRequiredPaymentReceivedAsync(AppDbContext db, Booking booking)
+    {
+        booking.ExpiresAt = null;
+        if (booking.Status == BookingStatus.Pending)
+        {
+            await _notifications.ToOperationsAsync(db, booking, NotificationTemplateKeys.BookingPaidAwaitingConfirmation);
+        }
+    }
+
+    // ---------- helpers ----------
+
+    /// <summary>D16/D31 customer rules for confirmation (all errors at once).</summary>
+    internal async Task<List<Error>> ConfirmRuleErrorsAsync(AppDbContext db, Booking booking, RentalSettings settings)
+    {
+        var errors = new List<Error>();
+        var customer = await db.Customers.AsNoTracking().SingleAsync(c => c.Id == booking.CustomerId);
+
+        if (customer.IsBlacklisted)
+        {
+            errors.Add(new Error(BookingErrors.CustomerBlacklisted));
+        }
+
+        var license = CustomerLicense.Status(customer.NationalId, customer.LicenseNumber, customer.LicenseExpiry, customer.DateOfBirth,
+            _clock.Today, settings.MinRenterAge);
+        if (!license.IsComplete)
+        {
+            errors.Add(new Error(BookingErrors.LicenseIncomplete));
+            return errors;
+        }
+
+        var returnDay = DateOnly.FromDateTime(_clock.ToLocal(booking.ReturnDate).DateTime);
+        if (customer.LicenseExpiry < returnDay)
+        {
+            errors.Add(new Error(BookingErrors.LicenseExpiresBeforeReturn));
+        }
+
+        var pickupDay = DateOnly.FromDateTime(_clock.ToLocal(booking.PickupDate).DateTime);
+        if (CustomerLicense.AgeOn(customer.DateOfBirth!.Value, pickupDay) < settings.MinRenterAge)
+        {
+            errors.Add(new Error(BookingErrors.UnderMinimumAge));
+        }
+
+        return errors;
+    }
+
+    /// <summary>
+    /// D51: with payment after confirmation and a positive due time, the payment deadline is
+    /// ConfirmedAt + hours, unless that falls after pickup (the balance is then collected at pickup).
+    /// </summary>
+    private static DateTimeOffset? PaymentDeadline(RentalSettings settings, DateTimeOffset confirmedAt, DateTimeOffset pickup)
+    {
+        if (settings.OnlinePaymentTiming != OnlinePaymentTiming.AfterConfirmation || settings.ConfirmedPaymentDueHours <= 0)
+        {
+            return null;
+        }
+
+        var deadline = confirmedAt.AddHours(settings.ConfirmedPaymentDueHours);
+        return deadline > pickup ? null : deadline;
+    }
+
+    /// <summary>Pending: free. Confirmed: free until pickup − saved free hours, then the saved-policy fee (D24).</summary>
+    private static CancellationCharge CancellationCharge(Booking booking, DateTimeOffset now)
+    {
+        if (booking.Status != BookingStatus.Confirmed || now <= booking.PickupDate.AddHours(-booking.FreeCancellationHours))
+        {
+            return new CancellationCharge(0m, 0m);
+        }
+
+        return BookingPricing.CancellationFee(booking.CancellationFeeMode, booking.CancellationFeeValue,
+            booking.Subtotal, booking.CancellationFeeTaxable, booking.TaxPercent);
+    }
+
+    /// <summary>Staff may cancel any Pending/Confirmed booking; a renter only their own, Confirmed only before pickup.</summary>
+    private async Task<Result> CancelAccessAsync(AppDbContext db, Booking? booking)
+    {
+        if (booking is null)
+        {
+            return Result.Failure(CommonErrors.NotFound);
+        }
+
+        if (!IsStaff)
+        {
+            var own = _currentUser.IsInRole(AppRoles.Customer) && _currentUser.UserId is int userId
+                && await db.Customers.AnyAsync(c => c.Id == booking.CustomerId && c.ApplicationUserId == userId);
+            if (!own)
+            {
+                // Someone else's booking looks like a missing one (D14, D48).
+                return Result.Failure(CommonErrors.NotFound);
+            }
+        }
+
+        if (booking.Status is not (BookingStatus.Pending or BookingStatus.Confirmed))
+        {
+            return Result.Failure(BookingErrors.InvalidTransition);
+        }
+
+        if (!IsStaff && booking.Status == BookingStatus.Confirmed && _clock.UtcNow >= booking.PickupDate)
+        {
+            return Result.Failure(BookingErrors.CancelAfterPickup);
+        }
+
+        return Result.Success();
+    }
+
+    private static async Task<Result> SaveAsync(AppDbContext db, Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? transaction)
+    {
+        try
+        {
+            await db.SaveChangesAsync();
+            if (transaction is not null)
+            {
+                await transaction.CommitAsync();
+            }
+
+            return Result.Success();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Result.Failure(CommonErrors.ConcurrencyConflict);
+        }
+    }
+
+    private static string? Clean(string? value, int max)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        var trimmed = value.Trim();
+        return trimmed.Length <= max ? trimmed : trimmed[..max];
+    }
+}

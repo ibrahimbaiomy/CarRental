@@ -313,6 +313,9 @@
   <data name="Error.Account.InvalidLink" xml:space="preserve">
     <value>الرابط غير صالح أو منتهي الصلاحية أو مستخدم من قبل.</value>
   </data>
+  <data name="Error.Bookings.CancelAfterPickup" xml:space="preserve">
+    <value>لا يمكن الإلغاء بعد موعد الاستلام. يرجى التواصل معنا.</value>
+  </data>
   <data name="Error.Bookings.CarNotAvailable" xml:space="preserve">
     <value>السيارة محجوزة في هذه الفترة. اختر مواعيد أخرى أو سيارة أخرى.</value>
   </data>
@@ -321,6 +324,9 @@
   </data>
   <data name="Error.Bookings.CarNotFound" xml:space="preserve">
     <value>السيارة غير موجودة.</value>
+  </data>
+  <data name="Error.Bookings.CustomerBlacklisted" xml:space="preserve">
+    <value>العميل في القائمة السوداء.</value>
   </data>
   <data name="Error.Bookings.CustomerNotFound" xml:space="preserve">
     <value>اختر العميل.</value>
@@ -331,11 +337,29 @@
   <data name="Error.Bookings.InvalidTimeStep" xml:space="preserve">
     <value>اختر أوقات الاستلام والإرجاع على فترات نصف ساعة (مثل 10:00 أو 10:30).</value>
   </data>
+  <data name="Error.Bookings.InvalidTransition" xml:space="preserve">
+    <value>لا يمكن تنفيذ هذا الإجراء على الحجز في حالته الحالية.</value>
+  </data>
+  <data name="Error.Bookings.LicenseExpiresBeforeReturn" xml:space="preserve">
+    <value>تنتهي الرخصة قبل موعد الإرجاع.</value>
+  </data>
+  <data name="Error.Bookings.LicenseIncomplete" xml:space="preserve">
+    <value>بيانات الرخصة غير مكتملة (رقم الهوية، رقم الرخصة، تاريخ الانتهاء، تاريخ الميلاد).</value>
+  </data>
   <data name="Error.Bookings.NoCustomerProfile" xml:space="preserve">
     <value>لا يوجد ملف عميل مرتبط بحسابك. يرجى التواصل معنا.</value>
   </data>
+  <data name="Error.Bookings.NoShowTooEarly" xml:space="preserve">
+    <value>لا يمكن تسجيل عدم الحضور قبل انتهاء مهلة السماح بعد موعد الاستلام.</value>
+  </data>
   <data name="Error.Bookings.PickupInPast" xml:space="preserve">
     <value>وقت الاستلام في الماضي.</value>
+  </data>
+  <data name="Error.Bookings.PickupPassed" xml:space="preserve">
+    <value>موعد الاستلام قد مضى.</value>
+  </data>
+  <data name="Error.Bookings.ReasonRequired" xml:space="preserve">
+    <value>اكتب سبب الإلغاء.</value>
   </data>
   <data name="Error.Bookings.ReturnNotAfterPickup" xml:space="preserve">
     <value>يجب أن يكون الإرجاع بعد الاستلام.</value>
@@ -348,6 +372,9 @@
   </data>
   <data name="Error.Bookings.TooSoon" xml:space="preserve">
     <value>وقت الاستلام قريب جداً للحجز الإلكتروني. اختر وقتاً لاحقاً أو اتصل بنا.</value>
+  </data>
+  <data name="Error.Bookings.UnderMinimumAge" xml:space="preserve">
+    <value>عمر العميل أقل من الحد الأدنى في تاريخ الاستلام.</value>
   </data>
   <data name="Error.Common.ConcurrencyConflict" xml:space="preserve">
     <value>عدّل مستخدم آخر هذه البيانات. أعد التحميل ثم حاول مرة أخرى.</value>

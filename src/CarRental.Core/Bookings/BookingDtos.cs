@@ -17,6 +17,12 @@ public class BookingRequestDto
 
     public bool WithDriver { get; set; }
 
+    /// <summary>
+    /// Staff only: create the booking already Confirmed. The confirm rules (D16, D31) apply; if any
+    /// fails, nothing is created and the errors are returned. Ignored for renters.
+    /// </summary>
+    public bool ConfirmNow { get; set; }
+
     [TextLength(2000)]
     public string? Notes { get; set; }
 }

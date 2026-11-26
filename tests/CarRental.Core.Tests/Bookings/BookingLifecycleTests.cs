@@ -1,0 +1,417 @@
+using CarRental.Core.Bookings;
+using CarRental.Core.Common;
+using CarRental.Core.Fleet;
+using CarRental.Core.Notifications;
+using CarRental.Core.Settings;
+using CarRental.Core.Tests.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+
+namespace CarRental.Core.Tests.Bookings;
+
+// One database per class; tests run one at a time and restore any setting they change.
+public class BookingLifecycleTests : IClassFixture<BookingFixture>
+{
+    private readonly BookingTestData _data;
+    private readonly CoreServicesFixture _core;
+
+    public BookingLifecycleTests(BookingFixture fixture)
+    {
+        _core = fixture.Core;
+        _data = fixture.Data;
+        _data.ActAsStaff();
+    }
+
+    private DateTimeOffset Now => _core.Time.GetUtcNow();
+
+    // ---------- confirm ----------
+
+    [Fact]
+    public async Task Staff_confirm_sets_confirmed_at_and_emails_the_renter()
+    {
+        var car = await _data.CarAsync();
+        var customer = await _data.LicensedCustomerAsync(email: Email());
+        var created = await _data.Bookings().CreateAsync(Request(car, customer, _data.LocalAt(3, 10), _data.LocalAt(5, 10)));
+        Assert.True(created.IsSuccess);
+
+        var confirmed = await _data.Bookings().ConfirmAsync(created.Value.Id);
+
+        Assert.True(confirmed.IsSuccess, Codes(confirmed));
+        var b = await _data.LoadAsync(created.Value.Id);
+        Assert.Equal(BookingStatus.Confirmed, b.Status);
+        Assert.Equal(Now, b.ConfirmedAt);
+        Assert.Null(b.ExpiresAt); // OnlinePaymentTiming None: no payment deadline
+        Assert.True(await HasEmailAsync(b.Id, NotificationTemplateKeys.BookingConfirmed));
+    }
+
+    [Fact]
+    public async Task Confirm_reports_every_customer_rule_at_once()
+    {
+        var car = await _data.CarAsync();
+        var customer = await _data.LicensedCustomerAsync(change: c =>
+        {
+            c.IsBlacklisted = true;
+            c.LicenseExpiry = _data.Clock.Today.AddDays(1);
+            c.DateOfBirth = _data.Clock.Today.AddYears(-18);
+        });
+        var id = await PendingAsync(car, customer, days: 5);
+
+        var result = await _data.Bookings().ConfirmAsync(id);
+
+        Assert.Equal(
+            new[] { BookingErrors.CustomerBlacklisted, BookingErrors.LicenseExpiresBeforeReturn, BookingErrors.UnderMinimumAge }.Order(),
+            result.Errors.Select(e => e.Code).Order());
+        Assert.Equal(BookingStatus.Pending, (await _data.LoadAsync(id)).Status);
+    }
+
+    [Fact]
+    public async Task Confirm_needs_complete_license_data_staff_and_a_bookable_car()
+    {
+        var incomplete = await _data.CustomerAsync();
+        var car = await _data.CarAsync();
+        var id = await PendingAsync(car, incomplete, days: 5);
+        Assert.Equal(BookingErrors.LicenseIncomplete, (await _data.Bookings().ConfirmAsync(id)).Errors.Single().Code);
+
+        var outOfService = await _data.CarAsync();
+        var id2 = await PendingAsync(outOfService, await _data.LicensedCustomerAsync(), days: 5);
+        await using (var db = await _data.DbAsync())
+        {
+            (await db.Cars.SingleAsync(c => c.Id == outOfService)).Status = CarStatus.OutOfService;
+            await db.SaveChangesAsync();
+        }
+
+        Assert.Equal(BookingErrors.CarNotBookable, (await _data.Bookings().ConfirmAsync(id2)).Errors.Single().Code);
+
+        var (_, userId) = await _data.RenterAsync();
+        _data.ActAsRenter(userId);
+        Assert.Equal(CommonErrors.Forbidden, (await _data.Bookings().ConfirmAsync(id2)).Errors.Single().Code);
+    }
+
+    [Fact]
+    public async Task Confirm_refuses_when_another_booking_now_holds_the_car()
+    {
+        var car = await _data.CarAsync();
+        var customer = await _data.LicensedCustomerAsync();
+        var start = Now.AddDays(6);
+        var lapsed = await _data.RawBookingAsync(car, customer, start, start.AddDays(1), BookingStatus.Pending, expiresAt: Now.AddMinutes(-5));
+        await _data.RawBookingAsync(car, customer, start.AddHours(2), start.AddDays(2), BookingStatus.Confirmed);
+
+        Assert.Equal(BookingErrors.CarNotAvailable, (await _data.Bookings().ConfirmAsync(lapsed)).Errors.Single().Code);
+    }
+
+    [Fact]
+    public async Task Payment_deadline_after_confirmation_unless_it_falls_after_pickup()
+    {
+        await _data.UpdateSettingsAsync(s =>
+        {
+            s.OnlinePaymentTiming = OnlinePaymentTiming.AfterConfirmation;
+            s.ConfirmedPaymentDueHours = 24;
+        });
+        try
+        {
+            var customer = await _data.LicensedCustomerAsync();
+            var far = await _data.RawBookingAsync(await _data.CarAsync(), customer, Now.AddDays(3), Now.AddDays(4), BookingStatus.Pending);
+            var near = await _data.RawBookingAsync(await _data.CarAsync(), customer, Now.AddHours(12), Now.AddDays(2), BookingStatus.Pending);
+
+            Assert.True((await _data.Bookings().ConfirmAsync(far)).IsSuccess);
+            Assert.True((await _data.Bookings().ConfirmAsync(near)).IsSuccess);
+
+            Assert.Equal(Now.AddHours(24), (await _data.LoadAsync(far)).ExpiresAt);
+            Assert.Null((await _data.LoadAsync(near)).ExpiresAt); // collected at pickup (D51)
+        }
+        finally
+        {
+            await _data.UpdateSettingsAsync(s => s.OnlinePaymentTiming = OnlinePaymentTiming.None);
+        }
+    }
+
+    [Fact]
+    public async Task Staff_can_confirm_an_expired_booking_while_pickup_is_still_ahead()
+    {
+        var customer = await _data.LicensedCustomerAsync();
+        var ahead = await _data.RawBookingAsync(await _data.CarAsync(), customer, Now.AddMinutes(30), Now.AddDays(1), BookingStatus.Expired,
+            change: b => b.ExpiredFromStatus = BookingStatus.Pending);
+        var passed = await _data.RawBookingAsync(await _data.CarAsync(), customer, Now.AddMinutes(-30), Now.AddDays(1), BookingStatus.Expired,
+            change: b => b.ExpiredFromStatus = BookingStatus.Pending);
+
+        // 30 minutes ahead is inside the online lead time: staff are not bound by it (D45).
+        Assert.True((await _data.Bookings().ConfirmAsync(ahead)).IsSuccess);
+        var b = await _data.LoadAsync(ahead);
+        Assert.Equal(BookingStatus.Confirmed, b.Status);
+        Assert.Null(b.ExpiredFromStatus);
+
+        Assert.Equal(BookingErrors.PickupPassed, (await _data.Bookings().ConfirmAsync(passed)).Errors.Single().Code);
+    }
+
+    [Fact]
+    public async Task Only_pending_or_expired_bookings_can_be_confirmed()
+    {
+        var customer = await _data.LicensedCustomerAsync();
+        foreach (var status in new[] { BookingStatus.Confirmed, BookingStatus.Cancelled, BookingStatus.Completed, BookingStatus.NoShow })
+        {
+            var id = await _data.RawBookingAsync(await _data.CarAsync(), customer, Now.AddDays(3), Now.AddDays(4), status);
+            Assert.Equal(BookingErrors.InvalidTransition, (await _data.Bookings().ConfirmAsync(id)).Errors.Single().Code);
+        }
+    }
+
+    [Fact]
+    public async Task Re_confirming_an_expired_booking_and_a_new_booking_for_the_same_car_let_exactly_one_win()
+    {
+        for (var round = 0; round < 5; round++)
+        {
+            var car = await _data.CarAsync();
+            var customer = await _data.LicensedCustomerAsync();
+            var expired = await _data.RawBookingAsync(car, customer, _data.Utc(_data.LocalAt(5, 10)), _data.Utc(_data.LocalAt(6, 10)),
+                BookingStatus.Expired, change: b => b.ExpiredFromStatus = BookingStatus.Pending);
+
+            // The expired booking no longer holds the car, so the new request passes on its own;
+            // run both at once, each in its own scope and transaction (D31).
+            var confirm = Task.Run(() => _data.Bookings().ConfirmAsync(expired));
+            var create = Task.Run(async () => (Result)await _data.Bookings().CreateAsync(
+                Request(car, customer, _data.LocalAt(5, 14), _data.LocalAt(6, 14))));
+            var results = await Task.WhenAll(confirm, create);
+
+            Assert.Single(results, r => r.IsSuccess);
+            Assert.Equal(BookingErrors.CarNotAvailable, results.Single(r => r.IsFailure).Errors.Single().Code);
+            await using var db = await _data.DbAsync();
+            Assert.Equal(1, await db.Bookings.CountAsync(b => b.CarId == car && (b.Status == BookingStatus.Confirmed || b.Status == BookingStatus.Pending)));
+        }
+    }
+
+    // ---------- confirm now on staff create ----------
+
+    [Fact]
+    public async Task Confirm_now_creates_a_confirmed_booking_and_emails_the_renter()
+    {
+        var car = await _data.CarAsync();
+        var customer = await _data.LicensedCustomerAsync(email: Email());
+        var request = Request(car, customer, _data.LocalAt(3, 10), _data.LocalAt(4, 10));
+        request.ConfirmNow = true;
+
+        var created = await _data.Bookings().CreateAsync(request);
+
+        Assert.True(created.IsSuccess, Codes(created));
+        var b = await _data.LoadAsync(created.Value.Id);
+        Assert.Equal(BookingStatus.Confirmed, b.Status);
+        Assert.Equal(Now, b.ConfirmedAt);
+        Assert.True(await HasEmailAsync(b.Id, NotificationTemplateKeys.BookingConfirmed));
+    }
+
+    [Fact]
+    public async Task Confirm_now_creates_nothing_when_a_confirm_rule_fails()
+    {
+        var car = await _data.CarAsync();
+        var request = Request(car, await _data.CustomerAsync(), _data.LocalAt(3, 10), _data.LocalAt(4, 10));
+        request.ConfirmNow = true;
+
+        var created = await _data.Bookings().CreateAsync(request);
+
+        Assert.Equal(BookingErrors.LicenseIncomplete, created.Errors.Single().Code);
+        await using var db = await _data.DbAsync();
+        Assert.False(await db.Bookings.AnyAsync(b => b.CarId == car));
+    }
+
+    [Fact]
+    public async Task Confirm_now_is_ignored_for_renters()
+    {
+        var (_, userId) = await _data.RenterAsync();
+        _data.ActAsRenter(userId);
+        var request = Request(await _data.CarAsync(), 0, _data.LocalAt(4, 10), _data.LocalAt(5, 10));
+        request.ConfirmNow = true;
+
+        var created = await _data.Bookings().CreateAsync(request);
+
+        Assert.True(created.IsSuccess, Codes(created));
+        Assert.Equal(BookingStatus.Pending, (await _data.LoadAsync(created.Value.Id)).Status);
+    }
+
+    // ---------- cancel ----------
+
+    [Fact]
+    public async Task Pending_cancels_free_and_staff_must_give_a_reason()
+    {
+        var id = await PendingAsync(await _data.CarAsync(), await _data.LicensedCustomerAsync(), days: 1);
+
+        Assert.Equal(BookingErrors.ReasonRequired, (await _data.Bookings().CancelAsync(id, "  ")).Errors.Single().Code);
+        Assert.True((await _data.Bookings().CancelAsync(id, "Customer called")).IsSuccess);
+
+        var b = await _data.LoadAsync(id);
+        Assert.Equal(BookingStatus.Cancelled, b.Status);
+        Assert.Equal(Now, b.CancelledAt);
+        Assert.Equal("Customer called", b.CancellationReason);
+        Assert.Equal(0m, b.CancellationFeeAmount);
+        Assert.Equal(0m, b.CancellationFeeTax);
+    }
+
+    [Fact]
+    public async Task Confirmed_is_free_inside_the_window_and_charged_from_the_saved_policy_after_it()
+    {
+        var customer = await _data.LicensedCustomerAsync(email: Email());
+        var early = await ConfirmedAsync(customer, pickup: Now.AddHours(49));
+        var late = await ConfirmedAsync(customer, pickup: Now.AddHours(24));
+
+        var preview = (await _data.Bookings().PreviewCancellationAsync(late)).Value;
+        Assert.False(preview.IsFree);
+        Assert.Equal((100m, 14m, 114m), (preview.Fee, preview.Tax, preview.Total)); // 10% of 1000 + 14% tax
+        Assert.True((await _data.Bookings().PreviewCancellationAsync(early)).Value.IsFree);
+
+        Assert.True((await _data.Bookings().CancelAsync(early, "Changed plans")).IsSuccess);
+        Assert.True((await _data.Bookings().CancelAsync(late, "Changed plans")).IsSuccess);
+
+        Assert.Equal(0m, (await _data.LoadAsync(early)).CancellationFeeAmount);
+        var b = await _data.LoadAsync(late);
+        Assert.Equal(100m, b.CancellationFeeAmount);
+        Assert.Equal(14m, b.CancellationFeeTax);
+        Assert.True(await HasEmailAsync(late, NotificationTemplateKeys.BookingCancelled));
+    }
+
+    [Fact]
+    public async Task Renter_cancels_own_booking_before_pickup_only_and_never_someone_elses()
+    {
+        var (customerId, userId) = await _data.RenterAsync();
+        var other = await _data.LicensedCustomerAsync();
+        var own = await PendingAsync(await _data.CarAsync(), customerId, days: 3);
+        var started = await ConfirmedAsync(customerId, pickup: Now.AddHours(-1));
+        var foreign = await PendingAsync(await _data.CarAsync(), other, days: 3);
+
+        _data.ActAsRenter(userId);
+        Assert.True((await _data.Bookings().CancelAsync(own, reason: null)).IsSuccess); // no reason needed
+        Assert.Equal(BookingErrors.CancelAfterPickup, (await _data.Bookings().CancelAsync(started, null)).Errors.Single().Code);
+        Assert.Equal(CommonErrors.NotFound, (await _data.Bookings().CancelAsync(foreign, null)).Errors.Single().Code);
+        Assert.Equal(CommonErrors.NotFound, (await _data.Bookings().PreviewCancellationAsync(foreign)).Errors.Single().Code);
+        Assert.Equal(BookingErrors.InvalidTransition, (await _data.Bookings().CancelAsync(own, null)).Errors.Single().Code);
+    }
+
+    // ---------- no-show ----------
+
+    [Fact]
+    public async Task No_show_after_pickup_plus_grace_charges_without_a_free_window()
+    {
+        var customer = await _data.LicensedCustomerAsync();
+        var tooEarly = await ConfirmedAsync(customer, pickup: Now.AddMinutes(-30)); // grace is 60 minutes
+        var due = await ConfirmedAsync(customer, pickup: Now.AddHours(-2));
+        var pending = await PendingAsync(await _data.CarAsync(), customer, days: 1);
+
+        Assert.Equal(BookingErrors.NoShowTooEarly, (await _data.Bookings().MarkNoShowAsync(tooEarly, null)).Errors.Single().Code);
+        Assert.Equal(BookingErrors.InvalidTransition, (await _data.Bookings().MarkNoShowAsync(pending, null)).Errors.Single().Code);
+        Assert.True((await _data.Bookings().MarkNoShowAsync(due, "Did not come")).IsSuccess);
+
+        var b = await _data.LoadAsync(due);
+        Assert.Equal(BookingStatus.NoShow, b.Status);
+        Assert.Equal(100m, b.CancellationFeeAmount);
+        Assert.Equal(14m, b.CancellationFeeTax);
+
+        var (_, userId) = await _data.RenterAsync();
+        _data.ActAsRenter(userId);
+        Assert.Equal(CommonErrors.Forbidden, (await _data.Bookings().MarkNoShowAsync(tooEarly, null)).Errors.Single().Code);
+    }
+
+    // ---------- expiry and payment ----------
+
+    [Fact]
+    public async Task Expiry_job_marks_due_bookings_with_their_previous_status_and_emails_the_renter()
+    {
+        var customer = await _data.LicensedCustomerAsync(email: Email());
+        var start = Now.AddDays(4);
+        var duePending = await _data.RawBookingAsync(await _data.CarAsync(), customer, start, start.AddDays(1), BookingStatus.Pending, Now.AddMinutes(-1));
+        var dueConfirmed = await _data.RawBookingAsync(await _data.CarAsync(), customer, start, start.AddDays(1), BookingStatus.Confirmed, Now.AddMinutes(-1));
+        var notYet = await _data.RawBookingAsync(await _data.CarAsync(), customer, start, start.AddDays(1), BookingStatus.Pending, Now.AddMinutes(10));
+        var noDeadline = await _data.RawBookingAsync(await _data.CarAsync(), customer, start, start.AddDays(1), BookingStatus.Pending);
+
+        Assert.True(await _data.Bookings().ExpireDueAsync() >= 2);
+
+        var p = await _data.LoadAsync(duePending);
+        Assert.Equal((BookingStatus.Expired, BookingStatus.Pending), (p.Status, p.ExpiredFromStatus));
+        var c = await _data.LoadAsync(dueConfirmed);
+        Assert.Equal((BookingStatus.Expired, BookingStatus.Confirmed), (c.Status, c.ExpiredFromStatus));
+        Assert.Equal(BookingStatus.Pending, (await _data.LoadAsync(notYet)).Status);
+        Assert.Equal(BookingStatus.Pending, (await _data.LoadAsync(noDeadline)).Status);
+        Assert.True(await HasEmailAsync(duePending, NotificationTemplateKeys.BookingExpired));
+        Assert.Equal(0, await _data.Bookings().ExpireDueAsync()); // nothing left
+    }
+
+    [Fact]
+    public async Task Required_payment_clears_the_deadline_and_tells_operations_about_a_paid_pending_booking()
+    {
+        await _data.SetOpsEmailsAsync("ops1@test.local, ops2@test.local");
+        try
+        {
+            var id = await _data.RawBookingAsync(await _data.CarAsync(), await _data.LicensedCustomerAsync(), Now.AddDays(3), Now.AddDays(4),
+                BookingStatus.Pending, expiresAt: Now.AddMinutes(20));
+
+            await using (var db = await _data.DbAsync())
+            {
+                var booking = await db.Bookings.SingleAsync(b => b.Id == id);
+                await _data.Bookings().OnRequiredPaymentReceivedAsync(db, booking);
+                await db.SaveChangesAsync();
+            }
+
+            Assert.Null((await _data.LoadAsync(id)).ExpiresAt);
+            Assert.Equal(2, await EmailCountAsync(id, NotificationTemplateKeys.BookingPaidAwaitingConfirmation));
+        }
+        finally
+        {
+            await _data.SetOpsEmailsAsync(null);
+        }
+    }
+
+    [Fact]
+    public async Task New_booking_emails_every_operations_address_in_the_company_language()
+    {
+        await _data.SetOpsEmailsAsync("ops1@test.local,ops2@test.local");
+        try
+        {
+            var created = await _data.Bookings().CreateAsync(Request(await _data.CarAsync(), await _data.CustomerAsync(), _data.LocalAt(3, 10), _data.LocalAt(4, 10)));
+            Assert.True(created.IsSuccess);
+
+            await using var db = await _data.DbAsync();
+            var rows = await db.Notifications.Where(n => n.RelatedEntityId == created.Value.Id && n.TemplateKey == NotificationTemplateKeys.BookingCreated).ToListAsync();
+            Assert.Equal(["ops1@test.local", "ops2@test.local"], rows.Select(r => r.Recipient).Order());
+            Assert.All(rows, r => Assert.Contains(created.Value.Number, r.Subject));
+        }
+        finally
+        {
+            await _data.SetOpsEmailsAsync(null);
+        }
+    }
+
+    // ---------- helpers ----------
+
+    private async Task<int> PendingAsync(int carId, int customerId, int days) =>
+        await _data.RawBookingAsync(carId, customerId, Now.AddDays(days), Now.AddDays(days + 1), BookingStatus.Pending);
+
+    /// <summary>A Confirmed booking with a 1000 subtotal and the fixture's saved policy (10%, 48 h, taxable at 14%).</summary>
+    private async Task<int> ConfirmedAsync(int customerId, DateTimeOffset pickup) =>
+        await _data.RawBookingAsync(await _data.CarAsync(), customerId, pickup, pickup.AddDays(1), BookingStatus.Confirmed, change: b =>
+        {
+            b.Subtotal = 1000m;
+            b.TaxPercent = 14m;
+            b.TaxAmount = 140m;
+            b.TotalAmount = 1140m;
+            b.CancellationFeeMode = CancellationFeeMode.Percent;
+            b.CancellationFeeValue = 10m;
+            b.FreeCancellationHours = 48;
+            b.CancellationFeeTaxable = true;
+            b.ConfirmedAt = Now.AddDays(-1);
+        });
+
+    private async Task<bool> HasEmailAsync(int bookingId, string templateKey) => await EmailCountAsync(bookingId, templateKey) > 0;
+
+    private async Task<int> EmailCountAsync(int bookingId, string templateKey)
+    {
+        await using var db = await _data.DbAsync();
+        return await db.Notifications.CountAsync(n =>
+            n.RelatedEntityType == nameof(Booking) && n.RelatedEntityId == bookingId && n.TemplateKey == templateKey);
+    }
+
+    private static string Email() => $"c.{Guid.NewGuid():N}@test.local";
+
+    private static string Codes(Result result) => string.Join(",", result.Errors.Select(e => e.Code));
+
+    private static BookingRequestDto Request(int carId, int customerId, DateTime pickup, DateTime ret) => new()
+    {
+        CarId = carId,
+        CustomerId = customerId,
+        PickupLocal = pickup,
+        ReturnLocal = ret,
+    };
+}

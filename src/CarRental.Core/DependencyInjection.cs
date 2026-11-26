@@ -49,6 +49,7 @@ public static class DependencyInjection
         services.AddScoped<FleetService>();
         services.AddScoped<CarCatalogService>();
         services.AddScoped<BookingService>();
+        services.AddScoped<BookingNotifications>();
 
         services.AddSingleton<NotificationOutbox>();
         services.AddScoped<NotificationDispatcher>();

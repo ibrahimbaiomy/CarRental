@@ -1,5 +1,6 @@
 using CarRental.Core.Common;
 using CarRental.Core.Data;
+using CarRental.Core.Notifications;
 using CarRental.Core.Settings;
 using CarRental.Core.Users;
 using Microsoft.EntityFrameworkCore;
@@ -11,19 +12,25 @@ namespace CarRental.Core.Bookings;
 /// customer; a renter books for their own customer record only (D14). Every change that can take a car
 /// runs inside a transaction with the car row locked (D31).
 /// </summary>
-public class BookingService
+public partial class BookingService
 {
     internal static readonly string[] StaffRoles = [AppRoles.Admin, AppRoles.Operations, AppRoles.Reception];
 
     private readonly IDbContextFactory<AppDbContext> _contextFactory;
     private readonly ICurrentUser _currentUser;
     private readonly IClock _clock;
+    private readonly BookingNotifications _notifications;
 
-    public BookingService(IDbContextFactory<AppDbContext> contextFactory, ICurrentUser currentUser, IClock clock)
+    public BookingService(
+        IDbContextFactory<AppDbContext> contextFactory,
+        ICurrentUser currentUser,
+        IClock clock,
+        BookingNotifications notifications)
     {
         _contextFactory = contextFactory;
         _currentUser = currentUser;
         _clock = clock;
+        _notifications = notifications;
     }
 
     public bool IsStaff => StaffRoles.Any(_currentUser.IsInRole);
@@ -164,7 +171,6 @@ public class BookingService
 
         var booking = new Booking
         {
-            Number = await BookingNumbers.NextAsync(db, _clock.Today.Year, cancellationToken),
             CustomerId = customerId,
             CarId = car.Id,
             PickupDate = pickup.Value,
@@ -190,7 +196,32 @@ public class BookingService
                 : null,
             Notes = string.IsNullOrWhiteSpace(dto.Notes) ? null : dto.Notes.Trim(),
         };
+        var confirmNow = staff && dto.ConfirmNow;
+        if (confirmNow)
+        {
+            // Same rules as ConfirmAsync; car lock, bookable and overlap were checked above.
+            var ruleErrors = await ConfirmRuleErrorsAsync(db, booking, settings);
+            if (ruleErrors.Count > 0)
+            {
+                return Result<BookingCreatedDto>.Failure(ruleErrors);
+            }
+
+            booking.Status = BookingStatus.Confirmed;
+            booking.ConfirmedAt = now;
+            booking.ExpiresAt = PaymentDeadline(settings, now, booking.PickupDate);
+        }
+
+        booking.Number = await BookingNumbers.NextAsync(db, _clock.Today.Year, cancellationToken);
         db.Bookings.Add(booking);
+        await db.SaveChangesAsync(cancellationToken);
+
+        if (confirmNow)
+        {
+            await _notifications.ToRenterAsync(db, booking, NotificationTemplateKeys.BookingConfirmed);
+        }
+
+        // D33: the operations email commits with the booking.
+        await _notifications.ToOperationsAsync(db, booking, NotificationTemplateKeys.BookingCreated);
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 

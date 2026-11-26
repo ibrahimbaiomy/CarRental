@@ -6,4 +6,12 @@ public static class NotificationTemplateKeys
     public const string ConfirmEmail = "Account.ConfirmEmail";
     public const string ResetPassword = "Account.ResetPassword";
     public const string StaffInvite = "Account.StaffInvite";
+
+    public const string BookingCreated = "Booking.Created";
+    public const string BookingConfirmed = "Booking.Confirmed";
+    public const string BookingCancelled = "Booking.Cancelled";
+    public const string BookingExpired = "Booking.Expired";
+    public const string BookingPaidAwaitingConfirmation = "Booking.PaidAwaitingConfirmation";
+    public const string BookingExtended = "Booking.Extended";
+    public const string BookingReassigned = "Booking.Reassigned";
 }

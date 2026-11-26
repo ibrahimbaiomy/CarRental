@@ -15,6 +15,7 @@ namespace CarRental.Core.Tests.Bookings;
 /// <summary>Seeds cars, customers and settings for booking tests, straight through the database.</summary>
 public sealed class BookingTestData
 {
+    private static int _nationalIdCounter;
     private readonly CoreServicesFixture _core;
 
     public BookingTestData(CoreServicesFixture core)
@@ -62,6 +63,26 @@ public sealed class BookingTestData
         return customer.Id;
     }
 
+    /// <summary>A walk-in customer whose license data passes the confirm rules (D16).</summary>
+    public async Task<int> LicensedCustomerAsync(string? email = null, Action<Customer>? change = null)
+    {
+        await using var db = await _core.CreateDbContextAsync();
+        var customer = new Customer
+        {
+            FullName = "Licensed Renter",
+            Phone = "012" + Random.Shared.Next(10_000_000, 99_999_999),
+            NationalId = "29001011" + Interlocked.Increment(ref _nationalIdCounter).ToString("D6"),
+            LicenseNumber = "L-" + Random.Shared.Next(100_000, 999_999),
+            LicenseExpiry = Clock.Today.AddYears(3),
+            DateOfBirth = new DateOnly(1990, 1, 1),
+        };
+        customer.SetEmail(email);
+        change?.Invoke(customer);
+        db.Customers.Add(customer);
+        await db.SaveChangesAsync();
+        return customer.Id;
+    }
+
     /// <summary>A renter with a login (role Customer) and a linked customer record.</summary>
     public async Task<(int CustomerId, int UserId)> RenterAsync()
     {
@@ -82,7 +103,7 @@ public sealed class BookingTestData
 
     /// <summary>Inserts a booking row directly (to set up overlap cases without the service rules).</summary>
     public async Task<int> RawBookingAsync(int carId, int customerId, DateTimeOffset pickup, DateTimeOffset ret,
-        BookingStatus status, DateTimeOffset? expiresAt = null)
+        BookingStatus status, DateTimeOffset? expiresAt = null, Action<Booking>? change = null)
     {
         await using var db = await _core.CreateDbContextAsync();
         var booking = new Booking
@@ -96,9 +117,26 @@ public sealed class BookingTestData
             ExpiresAt = expiresAt,
             RentalDays = 1,
         };
+        change?.Invoke(booking);
         db.Bookings.Add(booking);
         await db.SaveChangesAsync();
         return booking.Id;
+    }
+
+    public async Task SetOpsEmailsAsync(string? emails)
+    {
+        await using var db = await _core.CreateDbContextAsync();
+        var row = await db.AppSettings.FirstOrDefaultAsync(a => a.Key == AppSettingKeys.OpsEmails);
+        if (row is null)
+        {
+            db.AppSettings.Add(new AppSetting { Key = AppSettingKeys.OpsEmails, Value = emails });
+        }
+        else
+        {
+            row.Value = emails;
+        }
+
+        await db.SaveChangesAsync();
     }
 
     public void ActAsStaff(string role = AppRoles.Reception)

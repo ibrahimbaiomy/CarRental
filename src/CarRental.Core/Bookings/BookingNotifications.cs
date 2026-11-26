@@ -1,0 +1,84 @@
+using System.Globalization;
+using CarRental.Core.Common;
+using CarRental.Core.Customers;
+using CarRental.Core.Data;
+using CarRental.Core.Notifications;
+using CarRental.Core.Settings;
+using Microsoft.EntityFrameworkCore;
+
+namespace CarRental.Core.Bookings;
+
+/// <summary>
+/// Booking emails written into the caller's context, so they commit with the change (D33, D46a).
+/// The renter gets their PreferredLanguage; operations get the company's DefaultLanguage. Dates are
+/// shown in company-local time (D52). A customer without an email gets nothing.
+/// </summary>
+public sealed class BookingNotifications
+{
+    private readonly NotificationOutbox _outbox;
+    private readonly IClock _clock;
+
+    public BookingNotifications(NotificationOutbox outbox, IClock clock)
+    {
+        _outbox = outbox;
+        _clock = clock;
+    }
+
+    internal async Task ToRenterAsync(AppDbContext db, Booking booking, string templateKey)
+    {
+        var customer = await db.Customers.AsNoTracking().SingleAsync(c => c.Id == booking.CustomerId);
+        if (string.IsNullOrWhiteSpace(customer.Email))
+        {
+            return;
+        }
+
+        var language = Languages.OrDefault(customer.PreferredLanguage);
+        await _outbox.EnqueueEmailAsync(db, templateKey, language, customer.Email,
+            await ValuesAsync(db, booking, customer, language), nameof(Booking), booking.Id);
+    }
+
+    internal async Task ToOperationsAsync(AppDbContext db, Booking booking, string templateKey)
+    {
+        var recipients = RentalSettingsRules.SplitEmails(await db.AppSettings.AsNoTracking()
+            .Where(a => a.Key == AppSettingKeys.OpsEmails)
+            .Select(a => a.Value)
+            .FirstOrDefaultAsync());
+        if (recipients.Count == 0)
+        {
+            return;
+        }
+
+        var language = Languages.OrDefault(await db.RentalSettings.AsNoTracking().Select(s => s.DefaultLanguage).SingleAsync());
+        var customer = await db.Customers.AsNoTracking().SingleAsync(c => c.Id == booking.CustomerId);
+        var values = await ValuesAsync(db, booking, customer, language);
+        foreach (var recipient in recipients)
+        {
+            await _outbox.EnqueueEmailAsync(db, templateKey, language, recipient, values, nameof(Booking), booking.Id);
+        }
+    }
+
+    private async Task<Dictionary<string, string>> ValuesAsync(AppDbContext db, Booking booking, Customer customer, string language)
+    {
+        var culture = CultureInfo.GetCultureInfo(language == Languages.English ? "en-US" : "ar-EG");
+        var car = await db.Cars.AsNoTracking().IgnoreQueryFilters()
+            .Where(c => c.Id == booking.CarId)
+            .Select(c => new { c.Make, c.Model, c.PlateNumber })
+            .SingleAsync();
+        var currency = language == Languages.English ? "EGP" : "ج.م";
+        string Money(decimal amount) => $"{amount.ToString("N2", culture)} {currency}";
+        string When(DateTimeOffset utc) => _clock.ToLocal(utc).ToString("dddd d MMMM yyyy HH:mm", culture);
+
+        return new Dictionary<string, string>
+        {
+            ["FullName"] = customer.FullName,
+            ["Customer"] = customer.FullName,
+            ["Phone"] = customer.Phone,
+            ["Number"] = booking.Number,
+            ["Car"] = $"{car.Make} {car.Model} ({car.PlateNumber})",
+            ["Pickup"] = When(booking.PickupDate),
+            ["Return"] = When(booking.ReturnDate),
+            ["Total"] = Money(booking.TotalAmount),
+            ["Fee"] = Money((booking.CancellationFeeAmount ?? 0m) + (booking.CancellationFeeTax ?? 0m)),
+        };
+    }
+}

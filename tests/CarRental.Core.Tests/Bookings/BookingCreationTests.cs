@@ -23,6 +23,7 @@ public sealed class BookingFixture : IAsyncLifetime
         await using (var scope = Core.CreateScope())
         {
             await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAsync(isDevelopment: false);
+            await scope.ServiceProvider.GetRequiredService<NotificationTemplateSeeder>().SeedAsync();
         }
 
         Data = new BookingTestData(Core);

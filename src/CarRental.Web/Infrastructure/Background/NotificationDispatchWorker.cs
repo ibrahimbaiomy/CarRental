@@ -1,9 +1,11 @@
+using CarRental.Core.Bookings;
 using CarRental.Core.Notifications;
 
 namespace CarRental.Web.Infrastructure.Background;
 
 /// <summary>
-/// Runs the outbox dispatcher in a loop (D33). One DI scope per cycle (D46c); a full batch is followed
+/// Runs the outbox dispatcher in a loop (D33). Each cycle first marks bookings past their ExpiresAt as
+/// Expired (D44, D51), so their emails leave in the same cycle. One DI scope per cycle (D46c); a full batch is followed
 /// immediately by the next one, otherwise it waits <c>Notifications:DispatchIntervalSeconds</c>.
 /// </summary>
 public sealed class NotificationDispatchWorker : BackgroundService
@@ -29,6 +31,11 @@ public sealed class NotificationDispatchWorker : BackgroundService
             var processed = 0;
             try
             {
+                await using (var expiryScope = _scopeFactory.CreateAsyncScope())
+                {
+                    await expiryScope.ServiceProvider.GetRequiredService<BookingService>().ExpireDueAsync(cancellationToken: stoppingToken);
+                }
+
                 await using var scope = _scopeFactory.CreateAsyncScope();
                 var dispatcher = scope.ServiceProvider.GetRequiredService<NotificationDispatcher>();
                 processed = await dispatcher.DispatchPendingAsync(stoppingToken);

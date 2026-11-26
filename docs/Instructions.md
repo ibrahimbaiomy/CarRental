@@ -94,6 +94,7 @@ All entities, including child tables, inherit the base entity (D9) and are soft 
 | From | To | Who / when |
 |---|---|---|
 | (new) | Pending | Renter online or staff |
+| (new) | Confirmed | Staff only, with "Confirm now" on create: the confirm rules apply; if any fails nothing is created |
 | Pending | Confirmed | Staff, or automatically per `ConfirmationMode` (D23) |
 | Confirmed | PickedUp | Pickup handover recorded |
 | PickedUp | Completed | Return handover recorded; invoice finalized |
