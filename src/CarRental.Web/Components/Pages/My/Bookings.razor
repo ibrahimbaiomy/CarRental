@@ -129,11 +129,25 @@ else
     private IReadOnlyList<Error>? _cancelErrors;
     private bool _busy;
 
-    /// <summary>Booking number after sending a request (not an id, D48).</summary>
-    [SupplyParameterFromQuery(Name = "sent")]
-    private string? Sent { get; set; }
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    /// <summary>
+    /// Booking number of a request just sent: taken once from the one-time cookie on the server render
+    /// (D48, nothing in the URL) and carried to the interactive render as persisted state.
+    /// </summary>
+    [PersistentState]
+    public string? Sent { get; set; }
+
+    protected override Task OnInitializedAsync()
+    {
+        if (HttpContext is not null && Sent is null)
+        {
+            Sent = SentBookingNotice.Take(HttpContext);
+        }
+
+        return LoadAsync();
+    }
 
     private string Local(DateTimeOffset utc) => Clock.ToLocal(utc).ToString("g", CultureInfo.CurrentCulture);
 

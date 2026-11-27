@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Core.Tests.Bookings;
 
-/// <summary>Public search, the review before sending, and "my bookings" (D1, D14).</summary>
+/// <summary>Public search with filters, the booking page (dates, busy periods, price), and "my bookings" (D1, D14).</summary>
 public class BookingRenterTests : IClassFixture<BookingFixture>
 {
     private readonly BookingTestData _data;
@@ -30,28 +30,106 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
         await CarInAsync(category, 950m, CarStatus.OutOfService);
         await _data.RawBookingAsync(busy, await _data.CustomerAsync(), _data.Utc(_data.LocalAt(20, 10)), _data.Utc(_data.LocalAt(21, 10)), BookingStatus.Confirmed);
 
-        _core.CurrentUser.UserId = null;
-        _core.CurrentUser.SetRoles();
-        var result = await _data.Bookings().SearchAsync(category, _data.LocalAt(20, 10), _data.LocalAt(22, 10), page: 1);
+        ActAsVisitor();
+        var result = await _data.Bookings().SearchAsync(new CarSearchDto { Category = category, PickupLocal = _data.LocalAt(20, 10), ReturnLocal = _data.LocalAt(22, 10) });
 
         Assert.True(result.IsSuccess, string.Join(",", result.Errors.Select(e => e.Code)));
         var offer = Assert.Single(result.Value.Items);
         Assert.Equal(free, offer.Car.Id);
         Assert.Equal(2, offer.RentalDays);
-        Assert.Equal((1600m, 224m, 1824m), (offer.Subtotal, offer.TaxAmount, offer.TotalAmount)); // 14% tax
+        Assert.Equal((1600m, 224m, 1824m), (offer.Subtotal!.Value, offer.TaxAmount!.Value, offer.TotalAmount!.Value)); // 14% tax
     }
 
     [Fact]
-    public async Task Search_applies_the_online_limits()
+    public async Task Search_without_dates_lists_every_visible_car_booked_or_not_with_the_daily_price_only()
+    {
+        var category = await NewCategoryAsync();
+        var free = await CarInAsync(category, 800m);
+        var booked = await CarInAsync(category, 900m);
+        await CarInAsync(category, 950m, CarStatus.OutOfService);
+        await CarInAsync(category, 700m, isActive: false);
+        await _data.RawBookingAsync(booked, await _data.CustomerAsync(), Now.AddHours(-1), Now.AddDays(2), BookingStatus.PickedUp);
+
+        ActAsVisitor();
+        var page = (await _data.Bookings().SearchAsync(new CarSearchDto { Category = category })).Value;
+
+        Assert.Equal([free, booked], page.Items.Select(o => o.Car.Id)); // cheapest first
+        Assert.All(page.Items, o => Assert.Null(o.TotalAmount));
+        Assert.All(page.Items, o => Assert.Null(o.RentalDays));
+    }
+
+    [Fact]
+    public async Task Search_filters_by_make_model_year_color_mileage_and_daily_price()
+    {
+        var make = "Mk" + Guid.NewGuid().ToString("N")[..8];
+        var a = await CarWithAsync(make, "Alpha", 2022, "White", 10_000, 700m);
+        var b = await CarWithAsync(make, "Alpha", 2023, "Black", 40_000, 900m);
+        var c = await CarWithAsync(make, "Beta", 2023, "White", 80_000, 1200m);
+        var d = await CarWithAsync(make, "Beta", 2024, null, 5_000, 1500m);
+
+        ActAsVisitor();
+        async Task<int[]> Ids(CarSearchDto filter)
+        {
+            filter.Make = make;
+            var result = await _data.Bookings().SearchAsync(filter);
+            Assert.True(result.IsSuccess);
+            return result.Value.Items.Select(o => o.Car.Id).ToArray();
+        }
+
+        Assert.Equal([a, b, c, d], await Ids(new CarSearchDto()));
+        Assert.Equal([a, b], await Ids(new CarSearchDto { Model = "Alpha" }));
+        Assert.Equal([a, b], await Ids(new CarSearchDto { Model = " alpha " })); // trimmed, case-insensitive
+        Assert.Equal([b, c], await Ids(new CarSearchDto { Year = 2023 }));
+        Assert.Equal([a, c], await Ids(new CarSearchDto { Color = "White" }));
+        Assert.Equal([b, c], await Ids(new CarSearchDto { MileageFrom = 40_000 }));
+        Assert.Equal([a, b, d], await Ids(new CarSearchDto { MileageTo = 40_000 }));
+        Assert.Equal([b], await Ids(new CarSearchDto { MileageFrom = 20_000, MileageTo = 50_000 }));
+        Assert.Equal([b, c], await Ids(new CarSearchDto { PriceFrom = 900m, PriceTo = 1200m }));
+        Assert.Equal([c], await Ids(new CarSearchDto { Model = "Beta", Year = 2023, Color = "White", PriceTo = 1200m }));
+        Assert.Empty(await Ids(new CarSearchDto { Model = "Gamma" }));
+    }
+
+    [Fact]
+    public async Task Search_with_dates_combines_the_filters_with_availability()
+    {
+        var make = "Mk" + Guid.NewGuid().ToString("N")[..8];
+        var free = await CarWithAsync(make, "Alpha", 2023, "White", 10_000, 700m);
+        var busy = await CarWithAsync(make, "Alpha", 2023, "White", 10_000, 800m);
+        await CarWithAsync(make, "Alpha", 2023, "Black", 10_000, 900m);
+        // Ends 30 minutes before the searched pickup: inside the 60-minute turnaround (D41), so still busy.
+        await _data.RawBookingAsync(busy, await _data.CustomerAsync(), _data.Utc(_data.LocalAt(9, 10)), _data.Utc(_data.LocalAt(10, 9, 30)), BookingStatus.Pending);
+
+        ActAsVisitor();
+        var result = await _data.Bookings().SearchAsync(new CarSearchDto
+        {
+            Make = make,
+            Color = "White",
+            PickupLocal = _data.LocalAt(10, 10),
+            ReturnLocal = _data.LocalAt(11, 10),
+        });
+
+        var offer = Assert.Single(result.Value.Items);
+        Assert.Equal(free, offer.Car.Id);
+        Assert.Equal((1, 798m), (offer.RentalDays!.Value, offer.TotalAmount!.Value));
+    }
+
+    [Fact]
+    public async Task Search_applies_the_online_limits_and_needs_both_dates()
     {
         var search = _data.Bookings();
+        CarSearchDto Dates(DateTime pickup, DateTime ret) => new() { PickupLocal = pickup, ReturnLocal = ret };
 
         // The next 30-minute step after now is within the 120-minute online lead time.
         var localNow = _data.Clock.ToLocal(Now).DateTime;
         var soon = localNow.Date.AddMinutes((Math.Floor(localNow.TimeOfDay.TotalMinutes / 30) + 1) * 30);
-        Assert.Contains((await search.SearchAsync(null, soon, soon.AddDays(2), 1)).Errors, e => e.Code == BookingErrors.TooSoon);
-        Assert.Contains((await search.SearchAsync(null, _data.LocalAt(3, 10, 15), _data.LocalAt(4, 10), 1)).Errors, e => e.Code == BookingErrors.InvalidTimeStep);
-        Assert.Contains((await search.SearchAsync(null, _data.LocalAt(4, 10), _data.LocalAt(3, 10), 1)).Errors, e => e.Code == BookingErrors.ReturnNotAfterPickup);
+        Assert.Contains((await search.SearchAsync(Dates(soon, soon.AddDays(2)))).Errors, e => e.Code == BookingErrors.TooSoon);
+        Assert.Contains((await search.SearchAsync(Dates(_data.LocalAt(3, 10, 15), _data.LocalAt(4, 10)))).Errors, e => e.Code == BookingErrors.InvalidTimeStep);
+        Assert.Contains((await search.SearchAsync(Dates(_data.LocalAt(4, 10), _data.LocalAt(3, 10)))).Errors, e => e.Code == BookingErrors.ReturnNotAfterPickup);
+        Assert.Contains((await search.SearchAsync(Dates(_data.LocalAt(3, 10), _data.LocalAt(3, 20)))).Errors, e => e.Code == BookingErrors.TooShort);
+        Assert.Equal(BookingErrors.DatesIncomplete,
+            (await search.SearchAsync(new CarSearchDto { PickupLocal = _data.LocalAt(3, 10) })).Errors.Single().Code);
+        Assert.Equal(BookingErrors.DatesIncomplete,
+            (await search.SearchAsync(new CarSearchDto { ReturnLocal = _data.LocalAt(3, 10) })).Errors.Single().Code);
     }
 
     [Fact]
@@ -66,24 +144,90 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
 
         Assert.True(review.IsSuccess, string.Join(",", review.Errors.Select(e => e.Code)));
         var r = review.Value;
+        Assert.Empty(r.DateErrors);
+        var quote = Assert.IsType<BookingQuoteDto>(r.Quote);
         Assert.Equal((2, 200m, 2400m, 336m, 2736m, 2500m),
-            (r.Quote.RentalDays, r.Quote.DriverDailyFee, r.Quote.Subtotal, r.Quote.TaxAmount, r.Quote.TotalAmount, r.Quote.DepositAmount));
+            (quote.RentalDays, quote.DriverDailyFee, quote.Subtotal, quote.TaxAmount, quote.TotalAmount, quote.DepositAmount));
         Assert.Equal((10m, 48, true), (r.Policy.Value, r.Policy.FreeHours, r.Policy.Taxable));
         Assert.False(r.License.IsComplete);
         Assert.False(r.PaysOnlineBeforeConfirmation);
     }
 
     [Fact]
-    public async Task Review_refuses_a_busy_or_hidden_car()
+    public async Task Review_without_dates_shows_the_car_and_no_price_yet()
+    {
+        var car = await _data.CarAsync(dailyPrice: 1000m);
+        var (_, userId) = await _data.RenterAsync();
+        _data.ActAsRenter(userId);
+
+        var r = (await _data.Bookings().ReviewAsync(car, null, null, false)).Value;
+        Assert.Equal(car, r.Car.Id);
+        Assert.Null(r.Quote);
+        Assert.Empty(r.DateErrors);
+
+        var half = (await _data.Bookings().ReviewAsync(car, _data.LocalAt(3, 10), null, false)).Value;
+        Assert.Null(half.Quote);
+        Assert.Equal(BookingErrors.DatesIncomplete, half.DateErrors.Single().Code);
+    }
+
+    [Fact]
+    public async Task Review_keeps_the_page_for_conflicting_or_invalid_dates_and_refuses_a_hidden_car()
     {
         var (_, userId) = await _data.RenterAsync();
         var busy = await _data.CarAsync();
         await _data.RawBookingAsync(busy, await _data.CustomerAsync(), _data.Utc(_data.LocalAt(3, 10)), _data.Utc(_data.LocalAt(4, 10)), BookingStatus.Pending);
         var hidden = await _data.CarAsync(isActive: false);
+        var outOfService = await _data.CarAsync(status: CarStatus.OutOfService);
 
         _data.ActAsRenter(userId);
-        Assert.Equal(BookingErrors.CarNotAvailable, (await _data.Bookings().ReviewAsync(busy, _data.LocalAt(3, 12), _data.LocalAt(5, 10), false)).Errors.Single().Code);
+        var conflict = await _data.Bookings().ReviewAsync(busy, _data.LocalAt(3, 12), _data.LocalAt(5, 10), false);
+        Assert.True(conflict.IsSuccess);
+        Assert.Equal(BookingErrors.CarNotAvailable, conflict.Value.DateErrors.Single().Code);
+        Assert.Null(conflict.Value.Quote);
+        Assert.NotEmpty(conflict.Value.BusyPeriods);
+
+        var tooShort = (await _data.Bookings().ReviewAsync(busy, _data.LocalAt(6, 10), _data.LocalAt(6, 12), false)).Value;
+        Assert.Equal(BookingErrors.TooShort, tooShort.DateErrors.Single().Code);
+
+        // Free right after the busy period plus the turnaround (D41).
+        var after = (await _data.Bookings().ReviewAsync(busy, _data.LocalAt(4, 11), _data.LocalAt(5, 11), false)).Value;
+        Assert.Empty(after.DateErrors);
+        Assert.NotNull(after.Quote);
+
         Assert.Equal(BookingErrors.CarNotBookable, (await _data.Bookings().ReviewAsync(hidden, _data.LocalAt(3, 12), _data.LocalAt(5, 10), false)).Errors.Single().Code);
+        Assert.Equal(BookingErrors.CarNotBookable, (await _data.Bookings().ReviewAsync(outOfService, null, null, false)).Errors.Single().Code);
+    }
+
+    [Fact]
+    public async Task Review_lists_busy_periods_for_the_next_60_days_with_turnaround_merged_and_no_ended_holds()
+    {
+        var (_, userId) = await _data.RenterAsync();
+        var car = await _data.CarAsync();
+        var customer = await _data.CustomerAsync();
+        // Overdue PickedUp booking: holds the car until now (D31), shown as now .. now + turnaround.
+        await _data.RawBookingAsync(car, customer, Now.AddDays(-2), Now.AddHours(-3), BookingStatus.PickedUp);
+        // Two bookings 30 minutes apart: with 60 minutes on each side they form one period.
+        await _data.RawBookingAsync(car, customer, _data.Utc(_data.LocalAt(3, 10)), _data.Utc(_data.LocalAt(4, 10)), BookingStatus.Confirmed);
+        await _data.RawBookingAsync(car, customer, _data.Utc(_data.LocalAt(4, 10, 30)), _data.Utc(_data.LocalAt(5, 10)), BookingStatus.Pending);
+        // A separate period later on.
+        await _data.RawBookingAsync(car, customer, _data.Utc(_data.LocalAt(10, 8)), _data.Utc(_data.LocalAt(11, 18)), BookingStatus.Confirmed);
+        // Not shown: cancelled, expired Pending (D44), beyond 60 days, another car.
+        await _data.RawBookingAsync(car, customer, _data.Utc(_data.LocalAt(20, 10)), _data.Utc(_data.LocalAt(21, 10)), BookingStatus.Cancelled);
+        await _data.RawBookingAsync(car, customer, _data.Utc(_data.LocalAt(25, 10)), _data.Utc(_data.LocalAt(26, 10)), BookingStatus.Pending, expiresAt: Now.AddMinutes(-1));
+        await _data.RawBookingAsync(car, customer, _data.Utc(_data.LocalAt(62, 10)), _data.Utc(_data.LocalAt(63, 10)), BookingStatus.Confirmed);
+        await _data.RawBookingAsync(await _data.CarAsync(), customer, _data.Utc(_data.LocalAt(30, 10)), _data.Utc(_data.LocalAt(31, 10)), BookingStatus.Confirmed);
+
+        _data.ActAsRenter(userId);
+        var periods = (await _data.Bookings().ReviewAsync(car, null, null, false)).Value.BusyPeriods;
+
+        var localNow = _data.Clock.ToLocal(Now).DateTime;
+        Assert.Equal(
+            [
+                new BusyPeriodDto(localNow, localNow.AddHours(1)),
+                new BusyPeriodDto(_data.LocalAt(3, 9), _data.LocalAt(5, 11)),
+                new BusyPeriodDto(_data.LocalAt(10, 7), _data.LocalAt(11, 19)),
+            ],
+            periods);
     }
 
     [Fact]
@@ -114,6 +258,12 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
         Assert.Equal(CommonErrors.Forbidden, (await _data.Bookings().MyBookingsAsync()).Errors.Single().Code);
     }
 
+    private void ActAsVisitor()
+    {
+        _core.CurrentUser.UserId = null;
+        _core.CurrentUser.SetRoles();
+    }
+
     private async Task<string> NewCategoryAsync()
     {
         await using var db = await _data.DbAsync();
@@ -123,12 +273,34 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
         return category.Slug;
     }
 
-    private async Task<int> CarInAsync(string slug, decimal price, CarStatus status = CarStatus.Available)
+    private async Task<int> CarInAsync(string slug, decimal price, CarStatus status = CarStatus.Available, bool isActive = true)
     {
         await using var db = await _data.DbAsync();
         var category = await db.CarCategories.SingleAsync(c => c.Slug == slug);
-        var car = new Car { Make = "Kia", Model = "Rio", Year = 2023, CategoryId = category.Id, DailyPrice = price, IsActive = true, Status = status };
+        var car = new Car { Make = "Kia", Model = "Rio", Year = 2023, CategoryId = category.Id, DailyPrice = price, IsActive = isActive, Status = status };
         car.SetPlate($"S {Guid.NewGuid():N}"[..18]);
+        db.Cars.Add(car);
+        await db.SaveChangesAsync();
+        return car.Id;
+    }
+
+    private async Task<int> CarWithAsync(string make, string model, int year, string? color, int mileage, decimal price)
+    {
+        await using var db = await _data.DbAsync();
+        var category = new CarCategory { NameAr = "فئة", NameEn = "Filter", Slug = $"f-{Guid.NewGuid():N}"[..20], DepositAmount = 0m };
+        var car = new Car
+        {
+            Make = make,
+            Model = model,
+            Year = year,
+            Color = color,
+            Mileage = mileage,
+            Category = category,
+            DailyPrice = price,
+            IsActive = true,
+            Status = CarStatus.Available,
+        };
+        car.SetPlate($"F {Guid.NewGuid():N}"[..18]);
         db.Cars.Add(car);
         await db.SaveChangesAsync();
         return car.Id;

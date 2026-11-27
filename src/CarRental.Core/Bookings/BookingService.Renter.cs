@@ -16,85 +16,87 @@ public partial class BookingService
 {
     public const int SearchPageSize = 12;
 
+    /// <summary>How far ahead the booking page shows the car's busy periods.</summary>
+    public const int BusyPeriodDays = 60;
+
     /// <summary>
-    /// Public search (anonymous allowed): visible cars free for the dates, with the total for those dates.
-    /// The online limits apply (lead time, minimum hours, 30-minute steps, D42). A hint only: sending the
-    /// request decides under the car lock (D31).
+    /// Public car search (anonymous allowed, D1): visible cars (active, not OutOfService, D32) matching the
+    /// optional filters, cheapest first. Without dates every visible car is listed with its daily price.
+    /// With both dates only cars free for them are listed, with the total for that period, and the online
+    /// limits apply (lead time, minimum hours, 30-minute steps, D42). One date alone is refused. A hint
+    /// only: sending the request decides under the car lock (D31).
     /// </summary>
-    public async Task<Result<PagedResult<CarOfferDto>>> SearchAsync(string? categorySlug, DateTime pickupLocal, DateTime returnLocal, int page)
+    public async Task<Result<PagedResult<CarOfferDto>>> SearchAsync(CarSearchDto filter)
     {
-        var pickup = _clock.ToUtc(pickupLocal);
-        var ret = _clock.ToUtc(returnLocal);
-        if (pickup.IsFailure || ret.IsFailure)
+        if (filter.PickupLocal is null != filter.ReturnLocal is null)
         {
-            return Result<PagedResult<CarOfferDto>>.Failure(ClockErrors.InvalidLocalTime);
+            return Result<PagedResult<CarOfferDto>>.Failure(BookingErrors.DatesIncomplete);
         }
 
         await using var db = await _contextFactory.CreateDbContextAsync();
         var settings = await SettingsAsync(db);
-        var now = _clock.UtcNow;
-        var errors = BookingRules.CheckLimits(pickupLocal, returnLocal, pickup.Value, now,
-            settings.MinRentalHours, settings.MinLeadTimeMinutes, online: true);
-        if (errors.Count > 0)
-        {
-            return Result<PagedResult<CarOfferDto>>.Failure(errors);
-        }
+        var query = Filtered(db, filter);
 
-        var busy = CarAvailability.Conflicting(db, pickup.Value, ret.Value, settings.TurnaroundMinutes, now);
-        var query = db.Cars.AsNoTracking()
-            .Where(c => c.IsActive && c.Status != CarStatus.OutOfService)
-            .Where(c => !busy.Any(b => b.CarId == c.Id));
-        if (!string.IsNullOrWhiteSpace(categorySlug))
+        int? days = null;
+        if (filter.PickupLocal is DateTime pickupLocal && filter.ReturnLocal is DateTime returnLocal)
         {
-            var slug = categorySlug.Trim().ToLowerInvariant();
-            query = query.Where(c => c.Category!.Slug == slug);
+            var pickup = _clock.ToUtc(pickupLocal);
+            var ret = _clock.ToUtc(returnLocal);
+            if (pickup.IsFailure || ret.IsFailure)
+            {
+                return Result<PagedResult<CarOfferDto>>.Failure(ClockErrors.InvalidLocalTime);
+            }
+
+            var now = _clock.UtcNow;
+            var errors = BookingRules.CheckLimits(pickupLocal, returnLocal, pickup.Value, now,
+                settings.MinRentalHours, settings.MinLeadTimeMinutes, online: true);
+            if (errors.Count > 0)
+            {
+                return Result<PagedResult<CarOfferDto>>.Failure(errors);
+            }
+
+            var busy = CarAvailability.Conflicting(db, pickup.Value, ret.Value, settings.TurnaroundMinutes, now);
+            query = query.Where(c => !busy.Any(b => b.CarId == c.Id));
+            days = BookingPricing.RentalDays(pickupLocal, returnLocal, settings.GraceMinutes);
         }
 
         var cars = await query
             .OrderBy(c => c.DailyPrice).ThenBy(c => c.Make).ThenBy(c => c.Model).ThenBy(c => c.Id)
             .Select(PublicCar)
-            .ToPagedResultAsync(new PageRequest(page, SearchPageSize));
+            .ToPagedResultAsync(new PageRequest(filter.Page, SearchPageSize));
 
-        var days = BookingPricing.RentalDays(pickupLocal, returnLocal, settings.GraceMinutes);
         var offers = cars.Items
             .Select(car =>
             {
-                var quote = BookingPricing.Quote(days, car.DailyPrice, false, 0m, settings.TaxPercent);
-                return new CarOfferDto(car, days, quote.Subtotal, quote.TaxAmount, quote.TotalAmount);
+                if (days is not int d)
+                {
+                    return new CarOfferDto(car, null, null, null, null);
+                }
+
+                var quote = BookingPricing.Quote(d, car.DailyPrice, false, 0m, settings.TaxPercent);
+                return new CarOfferDto(car, d, quote.Subtotal, quote.TaxAmount, quote.TotalAmount);
             })
             .ToList();
         return new PagedResult<CarOfferDto>(offers, cars.TotalCount, cars.Page, cars.PageSize);
     }
 
     /// <summary>
-    /// The booking page before sending (renter only): the car, dates, price and policy that would be
-    /// saved, and the renter's license status (missing data does not block the request; confirmation
-    /// checks it, D16). Fails with the same rules as sending, except the pending limit and the lock.
+    /// The booking page before sending (renter only): the car, its busy periods for the next
+    /// <see cref="BusyPeriodDays"/> days, the policy that would be saved and the renter's license status
+    /// (missing data does not block the request; confirmation checks it, D16). The dates are optional and
+    /// editable: when both are given, they are checked with the same rules as sending (except the pending
+    /// limit and the lock) and, if they pass, priced. Date problems come back in
+    /// <see cref="BookingReviewDto.DateErrors"/> so the page stays; only a missing profile or a car that
+    /// cannot be booked at all fails the call.
     /// </summary>
-    public async Task<Result<BookingReviewDto>> ReviewAsync(int carId, DateTime pickupLocal, DateTime returnLocal, bool withDriver)
+    public async Task<Result<BookingReviewDto>> ReviewAsync(int carId, DateTime? pickupLocal, DateTime? returnLocal, bool withDriver)
     {
         if (!_currentUser.IsInRole(AppRoles.Customer))
         {
             return Result<BookingReviewDto>.Failure(CommonErrors.Forbidden);
         }
 
-        var pickup = _clock.ToUtc(pickupLocal);
-        var ret = _clock.ToUtc(returnLocal);
-        if (pickup.IsFailure || ret.IsFailure)
-        {
-            return Result<BookingReviewDto>.Failure(ClockErrors.InvalidLocalTime);
-        }
-
         await using var db = await _contextFactory.CreateDbContextAsync();
-        var settings = await SettingsAsync(db);
-        var now = _clock.UtcNow;
-        var errors = BookingRules.CheckLimits(pickupLocal, returnLocal, pickup.Value, now,
-            settings.MinRentalHours, settings.MinLeadTimeMinutes, online: true);
-        if (errors.Count > 0)
-        {
-            return Result<BookingReviewDto>.Failure(errors);
-        }
-
         var customer = await db.Customers.AsNoTracking().FirstOrDefaultAsync(c => c.ApplicationUserId == _currentUser.UserId);
         if (customer is null)
         {
@@ -110,23 +112,56 @@ public partial class BookingService
             return Result<BookingReviewDto>.Failure(BookingErrors.CarNotBookable);
         }
 
-        if (await CarAvailability.HasConflictAsync(db, carId, pickup.Value, ret.Value, settings.TurnaroundMinutes, now))
-        {
-            return Result<BookingReviewDto>.Failure(BookingErrors.CarNotAvailable);
-        }
+        var settings = await SettingsAsync(db);
+        var now = _clock.UtcNow;
+        var busy = (await CarAvailability.BusyPeriodsAsync(db, carId, now, now.AddDays(BusyPeriodDays), settings.TurnaroundMinutes))
+            .Select(p => new BusyPeriodDto(_clock.ToLocal(p.From).DateTime, _clock.ToLocal(p.To).DateTime))
+            .ToList();
 
         var driver = withDriver && settings.DriverEnabled;
-        var days = BookingPricing.RentalDays(pickupLocal, returnLocal, settings.GraceMinutes);
-        var quote = BookingPricing.Quote(days, car.DailyPrice, driver, settings.DriverDailyFee, settings.TaxPercent);
+        IReadOnlyList<Error> dateErrors = [];
+        BookingQuoteDto? quote = null;
+        if (pickupLocal is null != returnLocal is null)
+        {
+            dateErrors = [new Error(BookingErrors.DatesIncomplete)];
+        }
+        else if (pickupLocal is DateTime pl && returnLocal is DateTime rl)
+        {
+            var pickup = _clock.ToUtc(pl);
+            var ret = _clock.ToUtc(rl);
+            if (pickup.IsFailure || ret.IsFailure)
+            {
+                dateErrors = [new Error(ClockErrors.InvalidLocalTime)];
+            }
+            else
+            {
+                var errors = BookingRules.CheckLimits(pl, rl, pickup.Value, now,
+                    settings.MinRentalHours, settings.MinLeadTimeMinutes, online: true);
+                if (errors.Count == 0
+                    && await CarAvailability.HasConflictAsync(db, carId, pickup.Value, ret.Value, settings.TurnaroundMinutes, now))
+                {
+                    errors.Add(new Error(BookingErrors.CarNotAvailable));
+                }
+
+                dateErrors = errors;
+                if (errors.Count == 0)
+                {
+                    var days = BookingPricing.RentalDays(pl, rl, settings.GraceMinutes);
+                    var amounts = BookingPricing.Quote(days, car.DailyPrice, driver, settings.DriverDailyFee, settings.TaxPercent);
+                    quote = new BookingQuoteDto(days, car.DailyPrice, driver ? settings.DriverDailyFee : 0m, amounts.Subtotal,
+                        settings.TaxPercent, amounts.TaxAmount, amounts.TotalAmount, car.DepositAmount);
+                }
+            }
+        }
+
         var license = CustomerLicense.Status(customer.NationalId, customer.LicenseNumber, customer.LicenseExpiry, customer.DateOfBirth,
             _clock.Today, settings.MinRenterAge);
 
         return new BookingReviewDto(
             car,
-            pickup.Value,
-            ret.Value,
-            new BookingQuoteDto(days, car.DailyPrice, driver ? settings.DriverDailyFee : 0m, quote.Subtotal,
-                settings.TaxPercent, quote.TaxAmount, quote.TotalAmount, car.DepositAmount),
+            quote,
+            dateErrors,
+            busy,
             settings.DriverEnabled,
             settings.DriverDailyFee,
             new CancellationPolicyDto(settings.CancellationFeeMode, settings.CancellationFeeValue, settings.FreeCancellationHours,
@@ -134,6 +169,63 @@ public partial class BookingService
             license,
             settings.OnlinePaymentTiming == OnlinePaymentTiming.BeforeConfirmation,
             settings.PendingExpiryMinutes);
+    }
+
+    /// <summary>Visible cars (D32) narrowed by the search filters. Text filters match whole values.</summary>
+    private static IQueryable<Car> Filtered(AppDbContext db, CarSearchDto filter)
+    {
+        var query = db.Cars.AsNoTracking().Where(c => c.IsActive && c.Status != CarStatus.OutOfService);
+
+        if (!string.IsNullOrWhiteSpace(filter.Category))
+        {
+            var slug = filter.Category.Trim().ToLowerInvariant();
+            query = query.Where(c => c.Category!.Slug == slug);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Make))
+        {
+            var make = filter.Make.Trim();
+            query = query.Where(c => c.Make == make);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Model))
+        {
+            var model = filter.Model.Trim();
+            query = query.Where(c => c.Model == model);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Color))
+        {
+            var color = filter.Color.Trim();
+            query = query.Where(c => c.Color == color);
+        }
+
+        if (filter.Year is int year)
+        {
+            query = query.Where(c => c.Year == year);
+        }
+
+        if (filter.MileageFrom is int mileageFrom)
+        {
+            query = query.Where(c => c.Mileage >= mileageFrom);
+        }
+
+        if (filter.MileageTo is int mileageTo)
+        {
+            query = query.Where(c => c.Mileage <= mileageTo);
+        }
+
+        if (filter.PriceFrom is decimal priceFrom)
+        {
+            query = query.Where(c => c.DailyPrice >= priceFrom);
+        }
+
+        if (filter.PriceTo is decimal priceTo)
+        {
+            query = query.Where(c => c.DailyPrice <= priceTo);
+        }
+
+        return query;
     }
 
     /// <summary>The signed-in renter's bookings, newest pickup first (D14). Nobody else's, ever.</summary>
@@ -211,5 +303,7 @@ public partial class BookingService
         c.Category.NameEn,
         c.DailyPrice,
         c.Category.DepositAmount,
-        c.Images.Where(i => i.IsPrimary).Select(i => i.ThumbnailPath).FirstOrDefault());
+        c.Images.Where(i => i.IsPrimary).Select(i => i.ThumbnailPath).FirstOrDefault(),
+        c.Color,
+        c.Mileage);
 }

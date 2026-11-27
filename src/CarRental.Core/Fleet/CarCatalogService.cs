@@ -1,4 +1,3 @@
-using CarRental.Core.Common;
 using CarRental.Core.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,15 +5,20 @@ namespace CarRental.Core.Fleet;
 
 public sealed record PublicCategoryDto(string Slug, string NameAr, string NameEn, int CarCount);
 
+/// <summary>Values for the public filter dropdowns, built from the visible cars (D1).</summary>
+public sealed record PublicCarFilterOptionsDto(
+    IReadOnlyList<PublicCategoryDto> Categories,
+    IReadOnlyList<string> Makes,
+    IReadOnlyList<string> Models,
+    IReadOnlyList<string> Colors);
+
 /// <summary>
-/// Public car listing (anonymous). Shows active cars that are not <see cref="CarStatus.OutOfService"/>
-/// (D32). Date availability arrives with bookings (Session 4). The category filter uses the category
-/// slug, not the id, because ids never appear in URLs (D48).
+/// Public catalog helpers (anonymous). Visible cars are active and not <see cref="CarStatus.OutOfService"/>
+/// (D32). The car search itself (filters, dates, totals) is <c>BookingService.SearchAsync</c>, because it
+/// needs availability and pricing. Filters use slugs and names, never ids (D48).
 /// </summary>
 public class CarCatalogService
 {
-    public const int PageSize = 12;
-
     private readonly IDbContextFactory<AppDbContext> _contextFactory;
 
     public CarCatalogService(IDbContextFactory<AppDbContext> contextFactory)
@@ -22,37 +26,40 @@ public class CarCatalogService
         _contextFactory = contextFactory;
     }
 
-    public async Task<PagedResult<PublicCarDto>> ListAsync(string? categorySlug, int page)
-    {
-        await using var db = await _contextFactory.CreateDbContextAsync();
-        var query = Visible(db);
-
-        if (!string.IsNullOrWhiteSpace(categorySlug))
-        {
-            var slug = categorySlug.Trim().ToLowerInvariant();
-            query = query.Where(c => c.Category!.Slug == slug);
-        }
-
-        return await query
-            .OrderBy(c => c.DailyPrice).ThenBy(c => c.Make).ThenBy(c => c.Model).ThenBy(c => c.Id)
-            .Select(c => new PublicCarDto(
-                c.Id,
-                c.Make,
-                c.Model,
-                c.Year,
-                c.Category!.NameAr,
-                c.Category.NameEn,
-                c.DailyPrice,
-                c.Category.DepositAmount,
-                c.Images.Where(i => i.IsPrimary).Select(i => i.ThumbnailPath).FirstOrDefault()))
-            .ToPagedResultAsync(new PageRequest(page, PageSize));
-    }
-
     /// <summary>Categories that have at least one visible car.</summary>
     public async Task<IReadOnlyList<PublicCategoryDto>> CategoriesAsync()
     {
         await using var db = await _contextFactory.CreateDbContextAsync();
-        return await db.CarCategories.AsNoTracking()
+        return await CategoriesAsync(db);
+    }
+
+    /// <summary>
+    /// Dropdown values from the visible cars: categories, makes, models (only the chosen make's models
+    /// when <paramref name="make"/> is set) and colors.
+    /// </summary>
+    public async Task<PublicCarFilterOptionsDto> FilterOptionsAsync(string? make)
+    {
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var cars = Visible(db);
+
+        var makes = await cars.Select(c => c.Make).Distinct().OrderBy(m => m).ToListAsync();
+
+        var modelQuery = cars;
+        if (!string.IsNullOrWhiteSpace(make))
+        {
+            var chosen = make.Trim();
+            modelQuery = modelQuery.Where(c => c.Make == chosen);
+        }
+
+        var models = await modelQuery.Select(c => c.Model).Distinct().OrderBy(m => m).ToListAsync();
+        var colors = await cars.Where(c => c.Color != null && c.Color != "")
+            .Select(c => c.Color!).Distinct().OrderBy(c => c).ToListAsync();
+
+        return new PublicCarFilterOptionsDto(await CategoriesAsync(db), makes, models, colors);
+    }
+
+    private static async Task<IReadOnlyList<PublicCategoryDto>> CategoriesAsync(AppDbContext db) =>
+        await db.CarCategories.AsNoTracking()
             .Select(c => new
             {
                 c.Slug,
@@ -64,7 +71,6 @@ public class CarCatalogService
             .OrderBy(c => c.NameEn)
             .Select(c => new PublicCategoryDto(c.Slug, c.NameAr, c.NameEn, c.Count))
             .ToListAsync();
-    }
 
     private static IQueryable<Car> Visible(AppDbContext db) =>
         db.Cars.AsNoTracking().Where(c => c.IsActive && c.Status != CarStatus.OutOfService);

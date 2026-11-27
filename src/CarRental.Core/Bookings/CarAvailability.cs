@@ -80,6 +80,55 @@ internal static class CarAvailability
                 && (b.Status == BookingStatus.PickedUp && b.ReturnDate < now ? now : b.ReturnDate) > startMinusTurnaround);
     }
 
+    /// <summary>
+    /// When the car is taken between now and <paramref name="until"/>, for display to the renter (D31):
+    /// each holding booking widened by the turnaround on both sides (D41), so a new booking may end at a
+    /// period's start or begin at its end. Overlapping periods are merged and starts before now are clipped
+    /// to now. Times are UTC, ordered. A hint only; the decision is taken under the lock.
+    /// </summary>
+    public static async Task<IReadOnlyList<(DateTimeOffset From, DateTimeOffset To)>> BusyPeriodsAsync(
+        AppDbContext db,
+        int carId,
+        DateTimeOffset now,
+        DateTimeOffset until,
+        int turnaroundMinutes)
+    {
+        var rows = await Conflicting(db, now, until, turnaroundMinutes, now)
+            .Where(b => b.CarId == carId)
+            .Select(b => new
+            {
+                b.PickupDate,
+                End = b.Status == BookingStatus.PickedUp && b.ReturnDate < now ? now : b.ReturnDate,
+            })
+            .OrderBy(b => b.PickupDate)
+            .ToListAsync();
+
+        var periods = new List<(DateTimeOffset From, DateTimeOffset To)>();
+        foreach (var row in rows)
+        {
+            var from = row.PickupDate.AddMinutes(-turnaroundMinutes);
+            var to = row.End.AddMinutes(turnaroundMinutes);
+            if (from < now)
+            {
+                from = now;
+            }
+
+            if (periods.Count > 0 && from <= periods[^1].To)
+            {
+                if (to > periods[^1].To)
+                {
+                    periods[^1] = (periods[^1].From, to);
+                }
+
+                continue;
+            }
+
+            periods.Add((from, to));
+        }
+
+        return periods;
+    }
+
     /// <summary>A car can be booked only when active and not out of service (D31, D32).</summary>
     public static bool IsBookable(Car car) => car.IsActive && car.Status != CarStatus.OutOfService;
 }

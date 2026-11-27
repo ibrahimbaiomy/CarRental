@@ -7,12 +7,14 @@
 @using CarRental.Web.Infrastructure.Bookings
 @attribute [Authorize(Roles = AppRoles.Customer)]
 @inject BookingService Bookings
-@inject IClock Clock
 @inject NavigationManager Navigation
 
-@* Booking page (Static SSR, D1): reached only by the "Book" form POST from /cars (carId in the body, D48).
-   "Update price" re-shows the review; "Send request" creates the Pending booking under the lock (D31) and
-   redirects to /my/bookings without an id. A plain GET has nothing to show and goes back to /cars. *@
+@* Booking page (Static SSR, D1): reached by the "Book" form POST from /cars (carId in the body, D48), with
+   the search dates when they were set. The dates stay editable; "Update price" (sent by the page script
+   when a date or the driver option changes, D1) re-shows the page with the new price. The car's busy
+   periods help pick a free time. A date problem or a conflict keeps the page with a message; "Send
+   request" creates the Pending booking under the lock (D31), which decides, and redirects to /my/bookings
+   with nothing in the URL (the "request sent" message is one-time, SentBookingNotice). A plain GET has nothing to show and goes back to /cars. *@
 <PageTitle>@L["Public_Book_Title"] - <CompanyName ShowLogo="false" /></PageTitle>
 
 <h1 class="h3 mb-3">@L["Public_Book_Title"]</h1>
@@ -20,8 +22,6 @@
 <form method="post" @formname="book" @onsubmit="SubmitAsync">
     <AntiforgeryToken />
     <input type="hidden" name="b.CarId" value="@Form!.CarId" />
-    <input type="hidden" name="b.Pickup" value="@Form!.Pickup" />
-    <input type="hidden" name="b.Return" value="@Form!.Return" />
 
     <ResultErrors Errors="_errors" />
 
@@ -33,25 +33,69 @@
                     <div class="card-body">
                         <h2 class="h5 mb-1">@r.Car.Make @r.Car.Model <span class="text-body-secondary fw-normal">@r.Car.Year</span></h2>
                         <p class="text-body-secondary small">@(AppCultures.CurrentLanguage == "en" ? r.Car.CategoryNameEn : r.Car.CategoryNameAr)</p>
-                        <dl class="row mb-0">
-                            <dt class="col-5">@L["Bookings_Pickup"]</dt>
-                            <dd class="col-7">@Local(r.PickupDate)</dd>
-                            <dt class="col-5">@L["Bookings_Return"]</dt>
-                            <dd class="col-7">@Local(r.ReturnDate)</dd>
-                        </dl>
+
+                        <div class="row g-2">
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label" for="b-pickup">@L["Bookings_Pickup"]</label>
+                                <input id="b-pickup" name="b.Pickup" type="datetime-local" class="form-control" step="1800"
+                                       value="@Form!.Pickup" data-autosubmit="blur" />
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label" for="b-return">@L["Bookings_Return"]</label>
+                                <input id="b-return" name="b.Return" type="datetime-local" class="form-control" step="1800"
+                                       value="@Form!.Return" data-autosubmit="blur" />
+                            </div>
+                        </div>
+                        <div class="form-text mb-2">@L["Bookings_TimeStepHint"]</div>
+
+                        @if (r.DateErrors.Count > 0)
+                        {
+                            <div class="alert alert-warning small mb-2" role="status">
+                                <ul class="mb-0 ps-3">
+                                    @foreach (var error in r.DateErrors.DistinctBy(e => e.Code))
+                                    {
+                                        <li>@L.ErrorText(error)</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+
+                        @if (r.DriverOffered)
+                        {
+                            <div class="form-check mb-2">
+                                <input id="b-driver" name="b.WithDriver" type="checkbox" class="form-check-input" value="true"
+                                       checked="@Form!.WithDriver" data-autosubmit="change" />
+                                <label class="form-check-label" for="b-driver">
+                                    @L["Bookings_WithDriver"] (<Money Value="r.DriverDailyFee" /> @L["Bookings_PerDay"])
+                                </label>
+                            </div>
+                        }
+
+                        <button type="submit" name="b.Step" value="review" class="btn btn-sm btn-outline-secondary" data-autosubmit-button>
+                            @L["Public_Book_UpdatePrice"]
+                        </button>
                     </div>
                 </section>
 
-                @if (r.DriverOffered)
-                {
-                    <div class="form-check mb-2">
-                        <input id="b-driver" name="b.WithDriver" type="checkbox" class="form-check-input" value="true" checked="@Form!.WithDriver" />
-                        <label class="form-check-label" for="b-driver">
-                            @L["Bookings_WithDriver"] (<Money Value="r.DriverDailyFee" /> @L["Bookings_PerDay"])
-                        </label>
+                <section class="card mb-3" aria-labelledby="busy-title">
+                    <div class="card-body">
+                        <h2 id="busy-title" class="h6">@string.Format(L["Public_Book_Busy_Title"], BookingService.BusyPeriodDays)</h2>
+                        @if (r.BusyPeriods.Count == 0)
+                        {
+                            <p class="small text-body-secondary mb-0">@L["Public_Book_Busy_None"]</p>
+                        }
+                        else
+                        {
+                            <ul class="small mb-2">
+                                @foreach (var period in r.BusyPeriods)
+                                {
+                                    <li>@string.Format(L["Public_Book_Busy_Range"], Local(period.FromLocal), Local(period.ToLocal))</li>
+                                }
+                            </ul>
+                            <p class="small text-body-secondary mb-0">@L["Public_Book_Busy_Hint"]</p>
+                        }
                     </div>
-                    <button type="submit" name="b.Step" value="review" class="btn btn-sm btn-outline-secondary mb-3">@L["Public_Book_UpdatePrice"]</button>
-                }
+                </section>
 
                 <div class="mb-3">
                     <label class="form-label" for="b-notes">@L["Bookings_Notes"]</label>
@@ -70,13 +114,20 @@
             <div class="col-12 col-lg-5">
                 <section class="card mb-3">
                     <div class="card-body">
-                        <QuoteSummary Quote="r.Quote" />
+                        @if (r.Quote is { } quote)
+                        {
+                            <QuoteSummary Quote="quote" />
+                        }
+                        else
+                        {
+                            <p class="mb-2">@L["Public_Book_PickDates"]</p>
+                        }
                         <p class="small text-body-secondary mb-0">@L.Policy(r.Policy.Mode, r.Policy.Value, r.Policy.FreeHours, r.Policy.Taxable && r.Policy.TaxPercent > 0)</p>
                     </div>
                 </section>
                 <p class="small">@L[r.PaysOnlineBeforeConfirmation ? "Public_Book_NextPay" : "Public_Book_NextConfirm"]</p>
                 <div class="d-grid gap-2">
-                    <button type="submit" name="b.Step" value="send" class="btn btn-primary btn-lg">@L["Public_Book_Send"]</button>
+                    <button type="submit" name="b.Step" value="send" class="btn btn-primary btn-lg" disabled="@(r.Quote is null)">@L["Public_Book_Send"]</button>
                     <a class="btn btn-outline-secondary" href="@BackLink">@L["Public_Book_Back"]</a>
                 </div>
             </div>
@@ -113,15 +164,20 @@
 
     private async Task SubmitAsync()
     {
-        var pickup = LocalTimeParam.Parse(Form!.Pickup);
-        var ret = LocalTimeParam.Parse(Form!.Return);
-        if (pickup is null || ret is null || Form!.CarId <= 0)
+        if (Form!.CarId <= 0)
         {
-            _errors = [new CarRental.Core.Common.Error(ClockErrors.InvalidLocalTime)];
+            _errors = [new CarRental.Core.Common.Error(BookingErrors.CarNotFound)];
             return;
         }
 
-        if (Form!.Step == "send")
+        // A date typed but not readable counts as an invalid time; an empty one is simply not chosen yet.
+        var pickup = LocalTimeParam.Parse(Form!.Pickup);
+        var ret = LocalTimeParam.Parse(Form!.Return);
+        var unreadable = (!string.IsNullOrWhiteSpace(Form!.Pickup) && pickup is null)
+            || (!string.IsNullOrWhiteSpace(Form!.Return) && ret is null);
+
+        IReadOnlyList<CarRental.Core.Common.Error> sendErrors = [];
+        if (Form!.Step == "send" && pickup is not null && ret is not null)
         {
             var created = await Bookings.CreateAsync(new BookingRequestDto
             {
@@ -133,21 +189,34 @@
             });
             if (created.IsSuccess)
             {
-                // The booking number is not an entity id (D48); it only shows the "request sent" message.
-                Navigation.NavigateTo("my/bookings?sent=" + Uri.EscapeDataString(created.Value.Number));
+                // One-time "request sent" message; nothing in the URL (D48).
+                SentBookingNotice.Set(HttpContext, created.Value.Number);
+                Navigation.NavigateTo("my/bookings");
                 return;
             }
 
-            _errors = created.Errors;
+            sendErrors = created.Errors;
         }
 
-        var review = await Bookings.ReviewAsync(Form!.CarId, pickup.Value, ret.Value, Form!.WithDriver);
-        _review = review.IsSuccess ? review.Value : null;
-        _errors = review.IsSuccess ? _errors : review.Errors;
+        var review = await Bookings.ReviewAsync(Form!.CarId, unreadable ? null : pickup, unreadable ? null : ret, Form!.WithDriver);
+        if (review.IsFailure)
+        {
+            _errors = review.Errors;
+            return;
+        }
+
+        _review = review.Value;
+        var shown = _review.DateErrors.Select(e => e.Code).ToHashSet();
+        var errors = sendErrors.Where(e => !shown.Contains(e.Code)).ToList();
+        if (unreadable)
+        {
+            errors.Add(new CarRental.Core.Common.Error(ClockErrors.InvalidLocalTime));
+        }
+
+        _errors = errors.Count > 0 ? errors : null;
     }
 
-    private string Local(DateTimeOffset utc) => Clock.ToLocal(utc).ToString("dddd d MMMM yyyy HH:mm", CultureInfo.CurrentCulture);
-
+    private static string Local(DateTime local) => local.ToString("ddd d MMM yyyy HH:mm", CultureInfo.CurrentCulture);
 
     /// <summary>Posted fields (names "b.*"). Times are company-local "yyyy-MM-ddTHH:mm".</summary>
     public sealed class BookForm

@@ -7,7 +7,7 @@ Scope, domain model and rules for the CarRental MVP. Settled decisions are in `d
 Browser-only web app (desktop + mobile), Arabic default with English, for one car rental company.
 
 In scope:
-1. Public car listing (photos, price, category) and booking request
+1. Public car listing with filters and date search (photos, price, category) and booking request (D1)
 2. Fleet management
 3. Customers and renter accounts
 4. Bookings (online and by staff) and extension
@@ -35,7 +35,8 @@ src/CarRental.Web/       # Blazor Web App
   Controllers/             # webhook, private files, future external API
   Infrastructure/          # Payments/, Notifications/, Storage/, Background/
   Resources/               # resx (ar default, en)
-tests/CarRental.Core.Tests/
+tests/CarRental.Core.Tests/   # business rules (D37)
+tests/CarRental.Web.Tests/    # page flows through the real app (WebApplicationFactory, D37)
 ```
 
 Each Core feature folder holds its entities, enums, service(s) and Dtos (suffix `Dto`).
@@ -120,6 +121,7 @@ Rules:
 - Online payment amount (D23): `Advance` (`AdvancePercent` of the booking total) or `Total`; both are normal payments allocated to the rental invoice.
 - Invoice (D39): created at Confirmed; lines may be added until Completed; final at Completed.
 - Pickup handover sets the car to Rented; return handover sets it back to Available, or opens a `MaintenanceRecord` when damage needs repair (D31).
+- Public search and booking page (D1): `/cars` lists every active, not OutOfService car, booked or not; all filters are optional query-string values (pickup and return, category slug, make, model, year, color, mileage from/to, daily price from/to; make, model and color are dropdowns from the visible cars). With both dates only cars free for them are listed (overlap with turnaround, D31, D41) with the total; without dates the daily price; one date alone is refused. "Book" posts `carId` in the body (D48) with the dates when set. `/book` (renters only) keeps the dates editable, re-prices on change, shows the car's busy periods for the next 60 days (start and end incl. turnaround, merged, no customer data), and keeps the page with a message when the dates break the limits (D42) or conflict; sending decides under the lock (D31) and checks the pending limit.
 - Availability (D31): a car is bookable only if `IsActive` and not `OutOfService`, with no overlapping booking or maintenance record. A PickedUp booking past its `ReturnDate` occupies the car until now (effective end = later of `ReturnDate` and the current time); the dashboard flags the next booking at risk.
 - NoShow (D24): staff only, after pickup time + `GraceMinutes`. The fee (D24 mode and value, no free window) is calculated once and stored; the rental invoice is voided, the fee is billed as a `CancellationFee` invoice, taken from paid amounts first, the remainder refunded.
 
@@ -206,7 +208,9 @@ Events: new booking (to operations), booking confirmed / cancelled / expired (to
 
 ## 10. Testing (D37)
 
-Unit/integration tests on Core with a real SQL Server (LocalDB or container) for the booking concurrency test. Required: overlap rules, concurrent booking of the same car (exactly one succeeds), pricing and late fee, tax rounding, invoice totals, lifecycle transitions, settings combination validation, expiry and late-payment rules, DST edge cases (bookings across the spring-forward and fall-back nights, nonexistent local time rejected), late payment by status before expiry (D45), NoShow charges (D24), overdue PickedUp bookings occupying the car and inactive / OutOfService cars blocked (D31).
+Unit/integration tests on Core with a real SQL Server (LocalDB or container) for the booking concurrency test. Required: overlap rules, concurrent booking of the same car (exactly one succeeds), pricing and late fee, tax rounding, invoice totals, lifecycle transitions, settings combination validation, expiry and late-payment rules, DST edge cases (bookings across the spring-forward and fall-back nights, nonexistent local time rejected), late payment by status before expiry (D45), NoShow charges (D24), overdue PickedUp bookings occupying the car and inactive / OutOfService cars blocked (D31), public search filters and busy periods (D1).
+
+Page-flow tests in `CarRental.Web.Tests` run the real app with `WebApplicationFactory` over a throwaway SQL Server database (same server settings as the Core tests) and sign in through the real login form. Required: the `/cars` filters in the query string and the "Book" POST from `/cars` to `/book` (dates carried or picked there, price, busy periods, conflict message, send).
 
 ## 11. Definition of done (per phase)
 

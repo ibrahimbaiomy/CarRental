@@ -10,7 +10,7 @@ Car rental management web app (MVP). Arabic (default, RTL) + English. One deploy
 ## Stack
 - .NET 10 LTS, pinned in `global.json` (D1). Blazor Web App: Static SSR for public pages; Interactive Server for the admin area and the customer account area (D1)
 - EF Core + SQL Server, ASP.NET Core Identity (role-based)
-- Solution: `src/CarRental.Core` (class library: ALL business logic + `AppDbContext`), `src/CarRental.Web` (UI + integrations), `tests/CarRental.Core.Tests`
+- Solution: `src/CarRental.Core` (class library: ALL business logic + `AppDbContext`), `src/CarRental.Web` (UI + integrations), `tests/CarRental.Core.Tests` (business rules), `tests/CarRental.Web.Tests` (page flows with `WebApplicationFactory`, D37)
 
 ## Non-negotiable rules
 - Business logic lives in `CarRental.Core` only, in feature folders (`Fleet/`, `Bookings/`, `Billing/`, ...). `CarRental.Web` has UI, Controllers for external callers, and implementations of the Core interfaces.
@@ -39,7 +39,7 @@ Car rental management web app (MVP). Arabic (default, RTL) + English. One deploy
 - At the end of every session update `docs/progress.md` (status per phase, short notes, anything left open). Mark `done` only when the phase's acceptance criteria are met.
 - If a request conflicts with a decision in `docs/decisions.md`, stop and ask. When a new decision is made, add it to `docs/decisions.md` with the next D-number.
 - If something is unclear or missing from `docs/Instructions.md`, ask before inventing business rules.
-- Keep changes small and focused; add or update tests in `CarRental.Core.Tests` for booking, pricing, and billing logic.
+- Keep changes small and focused; add or update tests in `CarRental.Core.Tests` for booking, pricing, and billing logic, and in `CarRental.Web.Tests` for public page flows.
 - Do not use Chrome or browser automation unless the user asks for it. Verify with `dotnet build` and `dotnet test`; the user does the browser checks.
 - When the user asks for a browser check, run the app against the separate E2E database (`scripts/e2e.ps1`, D54), never the dev database.
 - Never change the user's user-secrets without asking first.

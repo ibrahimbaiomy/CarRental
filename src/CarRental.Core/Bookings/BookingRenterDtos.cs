@@ -5,18 +5,66 @@ using CarRental.Core.Settings;
 
 namespace CarRental.Core.Bookings;
 
-/// <summary>A car free for the searched dates with the total for those dates (no driver; D1 search).</summary>
-public sealed record CarOfferDto(PublicCarDto Car, int RentalDays, decimal Subtotal, decimal TaxAmount, decimal TotalAmount);
+/// <summary>
+/// Public car search (D1): every filter is optional. Pickup and return are company-local times and go
+/// together: with both, only cars free for those dates are listed, with the total for that period.
+/// </summary>
+public sealed class CarSearchDto
+{
+    /// <summary>Category slug (D48), not the id.</summary>
+    public string? Category { get; set; }
+
+    public string? Make { get; set; }
+
+    public string? Model { get; set; }
+
+    public int? Year { get; set; }
+
+    public string? Color { get; set; }
+
+    public int? MileageFrom { get; set; }
+
+    public int? MileageTo { get; set; }
+
+    public decimal? PriceFrom { get; set; }
+
+    public decimal? PriceTo { get; set; }
+
+    public DateTime? PickupLocal { get; set; }
+
+    public DateTime? ReturnLocal { get; set; }
+
+    public int Page { get; set; } = 1;
+
+    public bool HasDates => PickupLocal is not null && ReturnLocal is not null;
+}
+
+/// <summary>
+/// One car in the public search. Without dates only the daily price is known (period fields null); with
+/// dates the car is free for them and the total is for that period (no driver).
+/// </summary>
+public sealed record CarOfferDto(PublicCarDto Car, int? RentalDays, decimal? Subtotal, decimal? TaxAmount, decimal? TotalAmount);
+
+/// <summary>
+/// A time when the car is taken, in company-local time, turnaround included on both sides (D41): a new
+/// booking may return at <see cref="FromLocal"/> or pick up at <see cref="ToLocal"/>, not in between.
+/// No booking or customer data (D14).
+/// </summary>
+public sealed record BusyPeriodDto(DateTime FromLocal, DateTime ToLocal);
 
 /// <summary>The cancellation policy that would be saved on a new booking (D11, D24).</summary>
 public sealed record CancellationPolicyDto(CancellationFeeMode Mode, decimal Value, int FreeHours, bool Taxable, decimal TaxPercent);
 
-/// <summary>What the renter sees before sending the request. Values come from current settings (D11).</summary>
+/// <summary>
+/// The booking page before sending (renter only). Values come from current settings (D11). The dates are
+/// editable on the page: <see cref="Quote"/> is null until both dates are chosen and valid, and
+/// <see cref="DateErrors"/> says why they are not (limits, D42, or a conflict, D31).
+/// </summary>
 public sealed record BookingReviewDto(
     PublicCarDto Car,
-    DateTimeOffset PickupDate,
-    DateTimeOffset ReturnDate,
-    BookingQuoteDto Quote,
+    BookingQuoteDto? Quote,
+    IReadOnlyList<Error> DateErrors,
+    IReadOnlyList<BusyPeriodDto> BusyPeriods,
     bool DriverOffered,
     decimal DriverDailyFee,
     CancellationPolicyDto Policy,

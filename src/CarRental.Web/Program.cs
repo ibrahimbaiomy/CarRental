@@ -114,3 +114,6 @@ finally
 {
     Log.CloseAndFlush();
 }
+
+/// <summary>Entry point type, public for WebApplicationFactory in CarRental.Web.Tests.</summary>
+public partial class Program;

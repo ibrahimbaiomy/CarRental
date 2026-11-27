@@ -523,6 +523,9 @@
   <data name="Error.Bookings.CustomerNotFound" xml:space="preserve">
     <value>اختر العميل.</value>
   </data>
+  <data name="Error.Bookings.DatesIncomplete" xml:space="preserve">
+    <value>اختر موعد الاستلام وموعد التسليم معاً.</value>
+  </data>
   <data name="Error.Bookings.DriverNotOffered" xml:space="preserve">
     <value>خدمة السائق غير متاحة.</value>
   </data>
@@ -1024,6 +1027,18 @@
   <data name="Public_Book_Back" xml:space="preserve">
     <value>الرجوع إلى السيارات</value>
   </data>
+  <data name="Public_Book_Busy_Hint" xml:space="preserve">
+    <value>تشمل وقت تجهيز السيارة بين الحجوزات. يمكنك التسليم عند بداية الفترة أو الاستلام عند نهايتها.</value>
+  </data>
+  <data name="Public_Book_Busy_None" xml:space="preserve">
+    <value>السيارة متاحة طوال هذه المدة.</value>
+  </data>
+  <data name="Public_Book_Busy_Range" xml:space="preserve">
+    <value>من {0} إلى {1}</value>
+  </data>
+  <data name="Public_Book_Busy_Title" xml:space="preserve">
+    <value>أوقات محجوزة خلال الـ {0} يوماً القادمة</value>
+  </data>
   <data name="Public_Book_LicenseWarning" xml:space="preserve">
     <value>بيانات الرخصة في ملفك غير مكتملة أو غير صالحة. يمكنك إرسال الطلب، لكن لا يمكن تأكيده قبل استكمالها.</value>
   </data>
@@ -1032,6 +1047,9 @@
   </data>
   <data name="Public_Book_NextPay" xml:space="preserve">
     <value>بعد الإرسال يجب إتمام الدفع خلال المهلة المحددة، وإلا ينتهي الطلب تلقائياً.</value>
+  </data>
+  <data name="Public_Book_PickDates" xml:space="preserve">
+    <value>اختر موعد الاستلام وموعد التسليم لعرض السعر.</value>
   </data>
   <data name="Public_Book_Send" xml:space="preserve">
     <value>إرسال طلب الحجز</value>
@@ -1043,7 +1061,7 @@
     <value>الموظفون يحجزون من لوحة الإدارة.</value>
   </data>
   <data name="Public_Book_Title" xml:space="preserve">
-    <value>تأكيد طلب الحجز</value>
+    <value>احجز السيارة</value>
   </data>
   <data name="Public_Book_UpdatePrice" xml:space="preserve">
     <value>تحديث السعر</value>
@@ -1053,6 +1071,9 @@
   </data>
   <data name="Public_Cars_Deposit" xml:space="preserve">
     <value>مبلغ تأمين مسترد:</value>
+  </data>
+  <data name="Public_Cars_Mileage" xml:space="preserve">
+    <value>{0} كم</value>
   </data>
   <data name="Public_Cars_None" xml:space="preserve">
     <value>لا توجد سيارات متاحة للعرض حالياً.</value>
@@ -1066,8 +1087,26 @@
   <data name="Public_Cars_Title" xml:space="preserve">
     <value>سياراتنا</value>
   </data>
-  <data name="Public_Search_Clear" xml:space="preserve">
-    <value>إلغاء البحث بالتواريخ</value>
+  <data name="Public_Filter_Any" xml:space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="Public_Filter_Clear" xml:space="preserve">
+    <value>مسح كل عوامل البحث</value>
+  </data>
+  <data name="Public_Filter_DatesHint" xml:space="preserve">
+    <value>اختر الاستلام والتسليم معاً لعرض السيارات المتاحة فقط مع الإجمالي.</value>
+  </data>
+  <data name="Public_Filter_MileageFrom" xml:space="preserve">
+    <value>العداد من (كم)</value>
+  </data>
+  <data name="Public_Filter_MileageTo" xml:space="preserve">
+    <value>العداد إلى (كم)</value>
+  </data>
+  <data name="Public_Filter_PriceFrom" xml:space="preserve">
+    <value>السعر اليومي من</value>
+  </data>
+  <data name="Public_Filter_PriceTo" xml:space="preserve">
+    <value>السعر اليومي إلى</value>
   </data>
   <data name="Public_Search_None" xml:space="preserve">
     <value>لا توجد سيارة متاحة في هذه المواعيد. جرّب مواعيد أخرى.</value>

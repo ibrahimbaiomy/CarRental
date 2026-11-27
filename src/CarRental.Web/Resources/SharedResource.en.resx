@@ -523,6 +523,9 @@
   <data name="Error.Bookings.CustomerNotFound" xml:space="preserve">
     <value>Choose the customer.</value>
   </data>
+  <data name="Error.Bookings.DatesIncomplete" xml:space="preserve">
+    <value>Choose both the pickup and the return time.</value>
+  </data>
   <data name="Error.Bookings.DriverNotOffered" xml:space="preserve">
     <value>A driver is not offered.</value>
   </data>
@@ -1024,6 +1027,18 @@
   <data name="Public_Book_Back" xml:space="preserve">
     <value>Back to cars</value>
   </data>
+  <data name="Public_Book_Busy_Hint" xml:space="preserve">
+    <value>These include the time to prepare the car between rentals. You can return at the start of a period or pick up at its end.</value>
+  </data>
+  <data name="Public_Book_Busy_None" xml:space="preserve">
+    <value>The car is free for this whole time.</value>
+  </data>
+  <data name="Public_Book_Busy_Range" xml:space="preserve">
+    <value>{0} to {1}</value>
+  </data>
+  <data name="Public_Book_Busy_Title" xml:space="preserve">
+    <value>Booked times in the next {0} days</value>
+  </data>
   <data name="Public_Book_LicenseWarning" xml:space="preserve">
     <value>The license data in your profile is incomplete or not valid. You can send the request, but it cannot be confirmed until it is complete.</value>
   </data>
@@ -1032,6 +1047,9 @@
   </data>
   <data name="Public_Book_NextPay" xml:space="preserve">
     <value>After you send it, payment must be completed within the time limit, or the request expires.</value>
+  </data>
+  <data name="Public_Book_PickDates" xml:space="preserve">
+    <value>Choose the pickup and return times to see the price.</value>
   </data>
   <data name="Public_Book_Send" xml:space="preserve">
     <value>Send booking request</value>
@@ -1043,7 +1061,7 @@
     <value>Staff book from the admin area.</value>
   </data>
   <data name="Public_Book_Title" xml:space="preserve">
-    <value>Review your booking</value>
+    <value>Book this car</value>
   </data>
   <data name="Public_Book_UpdatePrice" xml:space="preserve">
     <value>Update price</value>
@@ -1053,6 +1071,9 @@
   </data>
   <data name="Public_Cars_Deposit" xml:space="preserve">
     <value>Refundable deposit:</value>
+  </data>
+  <data name="Public_Cars_Mileage" xml:space="preserve">
+    <value>{0} km</value>
   </data>
   <data name="Public_Cars_None" xml:space="preserve">
     <value>No cars to show right now.</value>
@@ -1066,8 +1087,26 @@
   <data name="Public_Cars_Title" xml:space="preserve">
     <value>Our cars</value>
   </data>
-  <data name="Public_Search_Clear" xml:space="preserve">
-    <value>Clear dates</value>
+  <data name="Public_Filter_Any" xml:space="preserve">
+    <value>Any</value>
+  </data>
+  <data name="Public_Filter_Clear" xml:space="preserve">
+    <value>Clear all filters</value>
+  </data>
+  <data name="Public_Filter_DatesHint" xml:space="preserve">
+    <value>Set both pickup and return to see only the free cars, with the total.</value>
+  </data>
+  <data name="Public_Filter_MileageFrom" xml:space="preserve">
+    <value>Mileage from (km)</value>
+  </data>
+  <data name="Public_Filter_MileageTo" xml:space="preserve">
+    <value>Mileage to (km)</value>
+  </data>
+  <data name="Public_Filter_PriceFrom" xml:space="preserve">
+    <value>Daily price from</value>
+  </data>
+  <data name="Public_Filter_PriceTo" xml:space="preserve">
+    <value>Daily price to</value>
   </data>
   <data name="Public_Search_None" xml:space="preserve">
     <value>No car is free for these dates. Try other dates.</value>
