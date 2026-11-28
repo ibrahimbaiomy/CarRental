@@ -100,14 +100,8 @@
   <data name="Account_Reset_Title" xml:space="preserve">
     <value>إعادة تعيين كلمة المرور</value>
   </data>
-  <data name="Admin_Placeholder" xml:space="preserve">
-    <value>ستظهر شاشات الأسطول والحجوزات والفواتير هنا في الجلسات القادمة.</value>
-  </data>
   <data name="Admin_Welcome" xml:space="preserve">
     <value>مرحباً {0}</value>
-  </data>
-  <data name="Admin_YourRoles" xml:space="preserve">
-    <value>صلاحياتك:</value>
   </data>
   <data name="App_Name" xml:space="preserve">
     <value>تأجير السيارات</value>
@@ -585,6 +579,78 @@
   </data>
   <data name="Customers_Unblacklist" xml:space="preserve">
     <value>إلغاء الحظر</value>
+  </data>
+  <data name="Dashboard_AtRisk" xml:space="preserve">
+    <value>الحجز التالي معرّض للخطر</value>
+  </data>
+  <data name="Dashboard_CollectedToday" xml:space="preserve">
+    <value>المحصّل اليوم</value>
+  </data>
+  <data name="Dashboard_FailedNotifications" xml:space="preserve">
+    <value>تعذّر إرسال {0} من الرسائل.</value>
+  </data>
+  <data name="Dashboard_Fleet" xml:space="preserve">
+    <value>حالة الأسطول</value>
+  </data>
+  <data name="Dashboard_InvoicedToday" xml:space="preserve">
+    <value>فواتير اليوم</value>
+  </data>
+  <data name="Dashboard_Last30Days" xml:space="preserve">
+    <value>الإيرادات اليومية - آخر 30 يومًا</value>
+  </data>
+  <data name="Dashboard_MaintenanceOverlaps" xml:space="preserve">
+    <value>حجوزات تتعارض مع الصيانة</value>
+  </data>
+  <data name="Dashboard_MaintenanceOverlapsHint" xml:space="preserve">
+    <value>انقل الحجز إلى سيارة أخرى أو ألغِه.</value>
+  </data>
+  <data name="Dashboard_MonthCollected" xml:space="preserve">
+    <value>المحصّل هذا الشهر</value>
+  </data>
+  <data name="Dashboard_MonthInvoiced" xml:space="preserve">
+    <value>فواتير الشهر</value>
+  </data>
+  <data name="Dashboard_NeedsAction" xml:space="preserve">
+    <value>يحتاج إلى إجراء</value>
+  </data>
+  <data name="Dashboard_NeedsRefund" xml:space="preserve">
+    <value>مدفوعات إلكترونية مطلوب ردّها</value>
+  </data>
+  <data name="Dashboard_NextBooking" xml:space="preserve">
+    <value>الحجز التالي</value>
+  </data>
+  <data name="Dashboard_NothingNeedsAction" xml:space="preserve">
+    <value>لا يوجد ما يحتاج إلى إجراء الآن.</value>
+  </data>
+  <data name="Dashboard_OldPending" xml:space="preserve">
+    <value>طلبات بانتظار التأكيد أكثر من {0} ساعة</value>
+  </data>
+  <data name="Dashboard_OpenNotifications" xml:space="preserve">
+    <value>فتح الرسائل</value>
+  </data>
+  <data name="Dashboard_Overdue" xml:space="preserve">
+    <value>إرجاع متأخر</value>
+  </data>
+  <data name="Dashboard_Paid" xml:space="preserve">
+    <value>المدفوع</value>
+  </data>
+  <data name="Dashboard_PaidPending" xml:space="preserve">
+    <value>حجوزات مدفوعة بانتظار التأكيد</value>
+  </data>
+  <data name="Dashboard_PickupsToday" xml:space="preserve">
+    <value>استلام اليوم</value>
+  </data>
+  <data name="Dashboard_RequestedAt" xml:space="preserve">
+    <value>أُرسل الطلب {0}</value>
+  </data>
+  <data name="Dashboard_ReturnsToday" xml:space="preserve">
+    <value>إرجاع اليوم</value>
+  </data>
+  <data name="Dashboard_UntilClosed" xml:space="preserve">
+    <value>حتى الإغلاق</value>
+  </data>
+  <data name="Dashboard_WasDueBack" xml:space="preserve">
+    <value>كان موعد الإرجاع {0}</value>
   </data>
   <data name="Documents_Add" xml:space="preserve">
     <value>إضافة ملفات</value>
@@ -2001,6 +2067,18 @@
   </data>
   <data name="Reconnect_RetryIn" xml:space="preserve">
     <value>فشلت إعادة الاتصال. محاولة جديدة بعد (ثوانٍ):</value>
+  </data>
+  <data name="Reports_Day" xml:space="preserve">
+    <value>اليوم</value>
+  </data>
+  <data name="Revenue_Chart" xml:space="preserve">
+    <value>الإيرادات اليومية</value>
+  </data>
+  <data name="Revenue_Collected" xml:space="preserve">
+    <value>المحصّل</value>
+  </data>
+  <data name="Revenue_Invoiced" xml:space="preserve">
+    <value>الفواتير</value>
   </data>
   <data name="Role_Accountant" xml:space="preserve">
     <value>المحاسب</value>

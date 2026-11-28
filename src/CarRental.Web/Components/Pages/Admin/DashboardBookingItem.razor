@@ -1,0 +1,33 @@
+@using CarRental.Core.Reports
+
+@* One booking in a dashboard list: number, customer, car, a detail line, and View (opens the booking popup, D48). *@
+<li class="list-group-item d-flex flex-wrap align-items-center gap-2 @(Highlight ? "list-group-item-warning" : null)">
+    <div class="flex-grow-1">
+        <div>
+            <span dir="ltr" class="text-nowrap me-2">@Booking.Number</span>
+            <span>@Booking.CustomerName</span>
+        </div>
+        <div class="small text-body-secondary">
+            @Booking.CarName · <span dir="ltr">@Booking.PlateNumber</span>
+        </div>
+        @if (ChildContent is not null)
+        {
+            <div class="small">@ChildContent</div>
+        }
+    </div>
+    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => OnOpen.InvokeAsync(Booking.Id)">@L["Common_View"]</button>
+</li>
+
+@code {
+    [Parameter, EditorRequired]
+    public DashboardBookingDto Booking { get; set; } = default!;
+
+    [Parameter]
+    public bool Highlight { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnOpen { get; set; }
+}

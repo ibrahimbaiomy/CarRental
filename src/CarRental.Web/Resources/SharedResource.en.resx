@@ -100,14 +100,8 @@
   <data name="Account_Reset_Title" xml:space="preserve">
     <value>Reset password</value>
   </data>
-  <data name="Admin_Placeholder" xml:space="preserve">
-    <value>Fleet, booking and invoice screens will appear here in the next sessions.</value>
-  </data>
   <data name="Admin_Welcome" xml:space="preserve">
     <value>Welcome {0}</value>
-  </data>
-  <data name="Admin_YourRoles" xml:space="preserve">
-    <value>Your roles:</value>
   </data>
   <data name="App_Name" xml:space="preserve">
     <value>Car Rental</value>
@@ -585,6 +579,78 @@
   </data>
   <data name="Customers_Unblacklist" xml:space="preserve">
     <value>Remove from blacklist</value>
+  </data>
+  <data name="Dashboard_AtRisk" xml:space="preserve">
+    <value>Next booking at risk</value>
+  </data>
+  <data name="Dashboard_CollectedToday" xml:space="preserve">
+    <value>Collected today</value>
+  </data>
+  <data name="Dashboard_FailedNotifications" xml:space="preserve">
+    <value>{0} messages could not be sent.</value>
+  </data>
+  <data name="Dashboard_Fleet" xml:space="preserve">
+    <value>Fleet status</value>
+  </data>
+  <data name="Dashboard_InvoicedToday" xml:space="preserve">
+    <value>Invoiced today</value>
+  </data>
+  <data name="Dashboard_Last30Days" xml:space="preserve">
+    <value>Daily revenue - last 30 days</value>
+  </data>
+  <data name="Dashboard_MaintenanceOverlaps" xml:space="preserve">
+    <value>Bookings overlapped by maintenance</value>
+  </data>
+  <data name="Dashboard_MaintenanceOverlapsHint" xml:space="preserve">
+    <value>Move the booking to another car or cancel it.</value>
+  </data>
+  <data name="Dashboard_MonthCollected" xml:space="preserve">
+    <value>Collected this month</value>
+  </data>
+  <data name="Dashboard_MonthInvoiced" xml:space="preserve">
+    <value>Invoiced this month</value>
+  </data>
+  <data name="Dashboard_NeedsAction" xml:space="preserve">
+    <value>Needs action</value>
+  </data>
+  <data name="Dashboard_NeedsRefund" xml:space="preserve">
+    <value>Online payments to refund</value>
+  </data>
+  <data name="Dashboard_NextBooking" xml:space="preserve">
+    <value>Next booking</value>
+  </data>
+  <data name="Dashboard_NothingNeedsAction" xml:space="preserve">
+    <value>Nothing needs action right now.</value>
+  </data>
+  <data name="Dashboard_OldPending" xml:space="preserve">
+    <value>Requests waiting over {0} hours</value>
+  </data>
+  <data name="Dashboard_OpenNotifications" xml:space="preserve">
+    <value>Open messages</value>
+  </data>
+  <data name="Dashboard_Overdue" xml:space="preserve">
+    <value>Overdue returns</value>
+  </data>
+  <data name="Dashboard_Paid" xml:space="preserve">
+    <value>Paid</value>
+  </data>
+  <data name="Dashboard_PaidPending" xml:space="preserve">
+    <value>Paid bookings awaiting confirmation</value>
+  </data>
+  <data name="Dashboard_PickupsToday" xml:space="preserve">
+    <value>Pickups today</value>
+  </data>
+  <data name="Dashboard_RequestedAt" xml:space="preserve">
+    <value>Requested {0}</value>
+  </data>
+  <data name="Dashboard_ReturnsToday" xml:space="preserve">
+    <value>Returns today</value>
+  </data>
+  <data name="Dashboard_UntilClosed" xml:space="preserve">
+    <value>until closed</value>
+  </data>
+  <data name="Dashboard_WasDueBack" xml:space="preserve">
+    <value>Was due back {0}</value>
   </data>
   <data name="Documents_Add" xml:space="preserve">
     <value>Add files</value>
@@ -2001,6 +2067,18 @@
   </data>
   <data name="Reconnect_RetryIn" xml:space="preserve">
     <value>Rejoin failed. Trying again in (seconds):</value>
+  </data>
+  <data name="Reports_Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Revenue_Chart" xml:space="preserve">
+    <value>Daily revenue</value>
+  </data>
+  <data name="Revenue_Collected" xml:space="preserve">
+    <value>Collected</value>
+  </data>
+  <data name="Revenue_Invoiced" xml:space="preserve">
+    <value>Invoiced</value>
   </data>
   <data name="Role_Accountant" xml:space="preserve">
     <value>Accountant</value>

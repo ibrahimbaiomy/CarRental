@@ -126,3 +126,58 @@ body.invoice-print {
         border: 1px solid currentColor;
     }
 }
+
+/* Daily revenue chart (inline SVG, Components/Shared/RevenueChart.razor). Font size is in viewBox units:
+   the 480-wide drawing scales with its card, so labels stay readable at phone width. */
+.revenue-chart-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 320px;
+}
+
+.revenue-chart-label {
+    font-size: 13px;
+    fill: var(--bs-secondary-color);
+}
+
+.revenue-chart-grid {
+    stroke: var(--bs-border-color);
+    stroke-dasharray: 3 3;
+}
+
+.revenue-chart-zero {
+    stroke: var(--bs-secondary-color);
+}
+
+.revenue-chart-invoiced {
+    fill: var(--bs-primary);
+    background-color: var(--bs-primary);
+}
+
+.revenue-chart-collected {
+    fill: var(--bs-success);
+    background-color: var(--bs-success);
+}
+
+.revenue-chart-hit {
+    fill: transparent;
+}
+
+.revenue-chart-hit:hover {
+    fill: var(--bs-tertiary-bg);
+}
+
+.revenue-chart-key {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    border-radius: 2px;
+    vertical-align: middle;
+}
+
+.dashboard-stat {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+}

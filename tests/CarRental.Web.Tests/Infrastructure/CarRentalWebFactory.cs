@@ -131,6 +131,18 @@ public class CarRentalWebFactory : WebApplicationFactory<Program>, IAsyncLifetim
         return (email, customer.Id);
     }
 
+    /// <summary>A staff login with one role (D14), password <see cref="RenterPassword"/>.</summary>
+    public async Task<string> StaffAsync(string role)
+    {
+        var email = $"staff.{Guid.NewGuid():N}@test.local";
+        await using var scope = Services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = new ApplicationUser { UserName = email, Email = email, FullName = "Web Staff", EmailConfirmed = true };
+        Assert.True((await users.CreateAsync(user, RenterPassword)).Succeeded);
+        Assert.True((await users.AddToRoleAsync(user, role)).Succeeded);
+        return email;
+    }
+
     /// <summary>A booking row straight in the database (another renter's), to make the car busy.</summary>
     public async Task BusyAsync(int carId, DateTime pickupLocal, DateTime returnLocal)
     {

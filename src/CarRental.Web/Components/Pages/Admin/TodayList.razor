@@ -1,0 +1,29 @@
+@using CarRental.Core.Reports
+
+@* Today's pickups or returns on the dashboard, with the local time. *@
+@if (Items.Count == 0)
+{
+    <div class="card-body text-body-secondary">@L["Common_Empty"]</div>
+}
+else
+{
+    <ul class="list-group list-group-flush">
+        @foreach (var b in Items)
+        {
+            <DashboardBookingItem Booking="b" OnOpen="OnOpen">
+                <span class="fw-semibold">@Time(b)</span>
+            </DashboardBookingItem>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<DashboardBookingDto> Items { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public Func<DashboardBookingDto, string> Time { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<int> OnOpen { get; set; }
+}

@@ -1,0 +1,20 @@
+@* A dashboard figure with its label. *@
+<div class="col-6 col-md-4 col-xl">
+    <div class="card h-100 @(Warn ? "border-warning" : null)">
+        <div class="card-body py-2">
+            <div class="small text-body-secondary">@Label</div>
+            <div class="dashboard-stat">@ChildContent</div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool Warn { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

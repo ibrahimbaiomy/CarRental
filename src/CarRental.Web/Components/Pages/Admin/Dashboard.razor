@@ -1,15 +1,242 @@
 @page "/admin"
+@using System.Globalization
+@using CarRental.Core.Common
+@using CarRental.Core.Reports
+@inject DashboardService DashboardService
+@inject IClock Clock
+
+@* Staff dashboard (Instructions §5): the service decides which sections the role gets. Loads on open and on
+   Reload; no auto-refresh. Bookings open in the booking popup, so no id goes in the URL (D48). *@
 
 <PageTitle>@L["Nav_Dashboard"]</PageTitle>
 
-<h1 class="h3 mb-3">@L["Nav_Dashboard"]</h1>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">@L["Nav_Dashboard"]</h1>
+        @if (_dashboard is not null)
+        {
+            <div class="text-body-secondary">@_dashboard.Today.ToString("D", CultureInfo.CurrentCulture)</div>
+        }
+    </div>
+    <button type="button" class="btn btn-outline-secondary" @onclick="LoadAsync" disabled="@_loading">@L["Common_Reload"]</button>
+</div>
 
-<AuthorizeView Context="auth">
-    <p>@string.Format(L["Admin_Welcome"], auth.User.FindFirst(AppClaimTypes.FullName)?.Value)</p>
-    <p class="text-body-secondary">
-        @L["Admin_YourRoles"]
-        @string.Join(", ", AppRoles.Staff.Where(auth.User.IsInRole).Select(r => L[$"Role_{r}"].Value))
-    </p>
-</AuthorizeView>
+<ResultErrors Errors="_errors" />
 
-<p class="text-body-secondary">@L["Admin_Placeholder"]</p>
+@if (_dashboard is null)
+{
+    @if (_errors is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+}
+else
+{
+    var d = _dashboard;
+
+    <div class="row g-3 mb-3">
+        @if (d.ShowsOperations)
+        {
+            <Stat Label="@L["Dashboard_PickupsToday"]">@d.PickupsToday!.Count</Stat>
+            <Stat Label="@L["Dashboard_ReturnsToday"]">@d.ReturnsToday!.Count</Stat>
+            <Stat Label="@L["Dashboard_Overdue"]" Warn="d.Overdue!.Count > 0">@d.Overdue!.Count</Stat>
+        }
+        @if (d.Revenue is { } revenue)
+        {
+            <Stat Label="@L["Dashboard_InvoicedToday"]"><Money Value="revenue.Today.Invoiced" /></Stat>
+            <Stat Label="@L["Dashboard_CollectedToday"]"><Money Value="revenue.Today.Collected" /></Stat>
+            <Stat Label="@L["Dashboard_MonthInvoiced"]"><Money Value="revenue.MonthInvoiced" /></Stat>
+            <Stat Label="@L["Dashboard_MonthCollected"]"><Money Value="revenue.MonthCollected" /></Stat>
+        }
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-xl-6">
+            <section class="card h-100">
+                <div class="card-header d-flex justify-content-between">
+                    <h2 class="h6 mb-0">@L["Dashboard_NeedsAction"]</h2>
+                    @if (NeedsActionCount > 0)
+                    {
+                        <span class="badge text-bg-warning">@NeedsActionCount</span>
+                    }
+                </div>
+                <div class="card-body">
+                    @if (NeedsActionCount == 0)
+                    {
+                        <p class="text-body-secondary mb-0">@L["Dashboard_NothingNeedsAction"]</p>
+                    }
+
+                    @if (d.FailedNotifications > 0)
+                    {
+                        <div class="alert alert-danger d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span>@string.Format(L["Dashboard_FailedNotifications"], d.FailedNotifications)</span>
+                            <a class="btn btn-sm btn-outline-danger" href="admin/notifications">@L["Dashboard_OpenNotifications"]</a>
+                        </div>
+                    }
+
+                    @if (d.Overdue is { Count: > 0 } overdue)
+                    {
+                        <h3 class="h6">@L["Dashboard_Overdue"] <span class="badge text-bg-secondary">@overdue.Count</span></h3>
+                        <ul class="list-group mb-3">
+                            @foreach (var o in overdue)
+                            {
+                                <DashboardBookingItem Booking="o.Booking" Highlight="o.AtRisk" OnOpen="Open">
+                                    <div>@string.Format(L["Dashboard_WasDueBack"], Local(o.Booking.ReturnDate))</div>
+                                    @if (o.NextBooking is { } next)
+                                    {
+                                        <div class="@(o.AtRisk ? "fw-semibold" : "text-body-secondary")">
+                                            @(o.AtRisk ? L["Dashboard_AtRisk"] : L["Dashboard_NextBooking"]):
+                                            <span dir="ltr">@next.Number</span>, @Local(next.PickupDate)
+                                            <button type="button" class="btn btn-link btn-sm p-0 align-baseline" @onclick="() => Open(next.Id)">@L["Common_View"]</button>
+                                        </div>
+                                    }
+                                </DashboardBookingItem>
+                            }
+                        </ul>
+                    }
+
+                    @if (d.MaintenanceOverlaps is { Count: > 0 } overlaps)
+                    {
+                        <h3 class="h6">@L["Dashboard_MaintenanceOverlaps"] <span class="badge text-bg-secondary">@overlaps.Count</span></h3>
+                        <p class="small text-body-secondary mb-1">@L["Dashboard_MaintenanceOverlapsHint"]</p>
+                        <ul class="list-group mb-3">
+                            @foreach (var m in overlaps)
+                            {
+                                <DashboardBookingItem Booking="m.Booking" OnOpen="Open">
+                                    <div>@Local(m.Booking.PickupDate) – @Local(m.Booking.ReturnDate)</div>
+                                    <div class="text-body-secondary">
+                                        @L[$"MaintenanceType_{m.MaintenanceType}"]:
+                                        @Local(m.MaintenanceStart) – @(m.MaintenanceEnd is { } end ? Local(end) : L["Dashboard_UntilClosed"])
+                                    </div>
+                                </DashboardBookingItem>
+                            }
+                        </ul>
+                    }
+
+                    @if (d.PaidPending is { Count: > 0 } paid)
+                    {
+                        <h3 class="h6">@L["Dashboard_PaidPending"] <span class="badge text-bg-secondary">@paid.Count</span></h3>
+                        <ul class="list-group mb-3">
+                            @foreach (var p in paid)
+                            {
+                                <DashboardBookingItem Booking="p.Booking" Highlight="p.IsOld" OnOpen="Open">
+                                    <PendingLine Request="p" Local="Local" />
+                                </DashboardBookingItem>
+                            }
+                        </ul>
+                    }
+
+                    @if (d.OldPending is { Count: > 0 } old)
+                    {
+                        <h3 class="h6">@string.Format(L["Dashboard_OldPending"], DashboardRules.OldPendingHours) <span class="badge text-bg-secondary">@old.Count</span></h3>
+                        <ul class="list-group mb-3">
+                            @foreach (var p in old)
+                            {
+                                <DashboardBookingItem Booking="p.Booking" OnOpen="Open">
+                                    <PendingLine Request="p" Local="Local" />
+                                </DashboardBookingItem>
+                            }
+                        </ul>
+                    }
+
+                    @if (d.NeedsRefund is { Count: > 0 } refunds)
+                    {
+                        <h3 class="h6">@L["Dashboard_NeedsRefund"] <span class="badge text-bg-secondary">@refunds.Count</span></h3>
+                        <ul class="list-group mb-0">
+                            @foreach (var r in refunds)
+                            {
+                                <li class="list-group-item d-flex flex-wrap align-items-center gap-2">
+                                    <div class="flex-grow-1">
+                                        <div><span dir="ltr" class="text-nowrap me-2">@r.BookingNumber</span> @r.CustomerName</div>
+                                        <div class="small"><Money Value="r.Amount" /> · @Local(r.PaidAt)</div>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => Open(r.BookingId)">@L["Common_View"]</button>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </section>
+        </div>
+
+        @if (d.ShowsOperations)
+        {
+            <div class="col-12 col-xl-6">
+                <section class="card mb-3">
+                    <div class="card-header"><h2 class="h6 mb-0">@L["Dashboard_PickupsToday"]</h2></div>
+                    <TodayList Items="d.PickupsToday!" Time="b => Time(b.PickupDate)" OnOpen="Open" />
+                </section>
+                <section class="card mb-3">
+                    <div class="card-header"><h2 class="h6 mb-0">@L["Dashboard_ReturnsToday"]</h2></div>
+                    <TodayList Items="d.ReturnsToday!" Time="b => Time(b.ReturnDate)" OnOpen="Open" />
+                </section>
+                <section class="card">
+                    <div class="card-header"><h2 class="h6 mb-0">@L["Dashboard_Fleet"]</h2></div>
+                    <div class="card-body d-flex flex-wrap gap-3">
+                        @foreach (var f in d.Fleet!)
+                        {
+                            <div class="text-center">
+                                <div class="dashboard-stat">@f.Count</div>
+                                <CarStatusBadge Status="f.Status" />
+                            </div>
+                        }
+                    </div>
+                </section>
+            </div>
+        }
+
+        @if (d.Revenue is { } chart)
+        {
+            <div class="col-12">
+                <section class="card">
+                    <div class="card-header"><h2 class="h6 mb-0">@L["Dashboard_Last30Days"]</h2></div>
+                    <div class="card-body">
+                        <RevenueChart Days="chart.Last30Days" Title="@L["Dashboard_Last30Days"]" />
+                    </div>
+                </section>
+            </div>
+        }
+    </div>
+}
+
+<BookingDetailsDialog @bind-IsOpen="_viewing" BookingId="_bookingId" OnChanged="LoadAsync" />
+
+@code {
+    private DashboardDto? _dashboard;
+    private IReadOnlyList<Error>? _errors;
+    private bool _loading;
+    private bool _viewing;
+    private int _bookingId;
+
+    private int NeedsActionCount => _dashboard is not { } d
+        ? 0
+        : (d.Overdue?.Count ?? 0) + (d.MaintenanceOverlaps?.Count ?? 0) + (d.PaidPending?.Count ?? 0)
+            + (d.OldPending?.Count ?? 0) + (d.NeedsRefund?.Count ?? 0) + (d.FailedNotifications > 0 ? 1 : 0);
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private string Local(DateTimeOffset utc) => Clock.ToLocal(utc).ToString("g", CultureInfo.CurrentCulture);
+
+    private string Time(DateTimeOffset utc) => Clock.ToLocal(utc).ToString("t", CultureInfo.CurrentCulture);
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try
+        {
+            var result = await DashboardService.GetAsync();
+            _dashboard = result.IsSuccess ? result.Value : null;
+            _errors = result.IsSuccess ? null : result.Errors;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void Open(int bookingId)
+    {
+        _bookingId = bookingId;
+        _viewing = true;
+    }
+}

@@ -1,0 +1,179 @@
+@using System.Globalization
+@using CarRental.Core.Reports
+
+@* Daily revenue as grouped bars (invoiced, collected), inline SVG without a chart library. Time runs with the
+   reading direction: right to left in Arabic. Each day has a tooltip; the figures are also in a table for
+   screen readers. Amounts are money paid toward invoices; the deposit is never in them (D40). *@
+
+<div class="revenue-chart">
+    <div class="d-flex flex-wrap gap-3 small mb-1" aria-hidden="true">
+        <span><span class="revenue-chart-key revenue-chart-invoiced"></span> @L["Revenue_Invoiced"]</span>
+        <span><span class="revenue-chart-key revenue-chart-collected"></span> @L["Revenue_Collected"]</span>
+    </div>
+    <svg viewBox="0 0 @Width @Height" role="img" aria-label="@Label" class="revenue-chart-svg">
+        <title>@Label</title>
+        @foreach (var tick in Ticks)
+        {
+            var y = Y(tick);
+            <line x1="@F(PlotStart)" x2="@F(PlotEnd)" y1="@F(y)" y2="@F(y)" class="@(tick == 0 ? "revenue-chart-zero" : "revenue-chart-grid")" />
+            <g><text x="@F(AxisLabelX)" y="@F(y + 4)" text-anchor="end" class="revenue-chart-label">@tick.ToString("N0", CultureInfo.CurrentCulture)</text></g>
+        }
+        @for (var i = 0; i < Days.Count; i++)
+        {
+            var day = Days[i];
+            var slot = SlotX(i);
+            var bar = Math.Max(BarWidth, 0.5);
+            <g>
+                <title>@day.Day.ToString("D", CultureInfo.CurrentCulture) — @L["Revenue_Invoiced"]: @day.Invoiced.ToString("N2", CultureInfo.CurrentCulture) · @L["Revenue_Collected"]: @day.Collected.ToString("N2", CultureInfo.CurrentCulture) @L["Currency_EGP"]</title>
+                <rect x="@F(slot)" y="@F(0)" width="@F(SlotWidth)" height="@F(PlotBottom)" class="revenue-chart-hit" />
+                <rect x="@F(BarX(slot, first: true))" y="@F(Top(day.Invoiced))" width="@F(bar)" height="@F(BarHeight(day.Invoiced))" class="revenue-chart-invoiced" />
+                <rect x="@F(BarX(slot, first: false))" y="@F(Top(day.Collected))" width="@F(bar)" height="@F(BarHeight(day.Collected))" class="revenue-chart-collected" />
+            </g>
+        }
+        @foreach (var i in LabelIndexes)
+        {
+            <g><text x="@F(DayLabelX(i))" y="@F(Height - 4)" text-anchor="@DayLabelAnchor(i)" class="revenue-chart-label">@Days[i].Day.ToString("d MMM", CultureInfo.CurrentCulture)</text></g>
+        }
+    </svg>
+    <table class="visually-hidden">
+        <caption>@Label</caption>
+        <thead><tr><th>@L["Reports_Day"]</th><th>@L["Revenue_Invoiced"]</th><th>@L["Revenue_Collected"]</th></tr></thead>
+        <tbody>
+            @foreach (var day in Days)
+            {
+                <tr><td>@day.Day.ToString("d", CultureInfo.CurrentCulture)</td><td>@day.Invoiced.ToString("N2", CultureInfo.CurrentCulture)</td><td>@day.Collected.ToString("N2", CultureInfo.CurrentCulture)</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private const double Width = 480;
+    private const double Height = 220;
+    private const double AxisSpace = 52;
+    private const double PlotTop = 8;
+    private const double PlotBottom = Height - 24;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<RevenueDayDto> Days { get; set; } = [];
+
+    /// <summary>Accessible name of the chart (also the hidden table's caption).</summary>
+    [Parameter]
+    public string? Title { get; set; }
+
+    private string Label => Title ?? L["Revenue_Chart"];
+
+    private static bool Rtl => AppCultures.IsRightToLeft;
+
+    // The value axis sits on the start side: left in English, right in Arabic.
+    private static double PlotStart => Rtl ? 4 : AxisSpace;
+
+    private static double PlotEnd => Rtl ? Width - AxisSpace : Width - 4;
+
+    // SVG text follows the page direction: "end" runs toward the reading end, so in Arabic it extends to the
+    // right of x. Axis labels sit in the margin on the start side, extending away from the plot.
+    private static double AxisLabelX => Rtl ? PlotEnd + 6 : PlotStart - 6;
+
+    /// <summary>The first and last day labels align with the plot edges so they are never cut off.</summary>
+    private double DayLabelX(int i) => i == 0
+        ? (Rtl ? SlotX(i) + SlotWidth : SlotX(i))
+        : i == Days.Count - 1 ? (Rtl ? SlotX(i) : SlotX(i) + SlotWidth) : SlotX(i) + SlotWidth / 2;
+
+    private string DayLabelAnchor(int i) => i == 0 ? "start" : i == Days.Count - 1 ? "end" : "middle";
+
+    private double SlotWidth => (PlotEnd - PlotStart) / Math.Max(1, Days.Count);
+
+    private double BarWidth => SlotWidth * 0.36;
+
+    /// <summary>Day i from the start side: oldest day on the left in English, on the right in Arabic.</summary>
+    private double SlotX(int i) => Rtl ? PlotEnd - (i + 1) * SlotWidth : PlotStart + i * SlotWidth;
+
+    /// <summary>Invoiced comes first in reading order.</summary>
+    private double BarX(double slot, bool first)
+    {
+        var gap = SlotWidth * 0.14;
+        var leftBar = slot + gap;
+        var rightBar = slot + gap + BarWidth;
+        return first == !Rtl ? leftBar : rightBar;
+    }
+
+    private decimal Max => NiceCeiling(Math.Max(0m, Days.Count == 0 ? 0m : Days.Max(d => Math.Max(d.Invoiced, d.Collected))));
+
+    private decimal Min => -NiceCeiling(Math.Max(0m, Days.Count == 0 ? 0m : -Days.Min(d => Math.Min(d.Invoiced, d.Collected))));
+
+    private decimal Range => Max - Min == 0 ? 1m : Max - Min;
+
+    private double Y(decimal value) => PlotTop + (double)((Max - value) / Range) * (PlotBottom - PlotTop);
+
+    private double Top(decimal value) => Math.Min(Y(value), Y(0));
+
+    private double BarHeight(decimal value) => Math.Abs(Y(value) - Y(0));
+
+    /// <summary>Zero, the top and the middle (and the bottom when a day is negative after refunds).</summary>
+    private IEnumerable<decimal> Ticks
+    {
+        get
+        {
+            yield return 0m;
+            if (Max > 0)
+            {
+                yield return Max / 2;
+                yield return Max;
+            }
+
+            if (Min < 0)
+            {
+                yield return Min;
+            }
+        }
+    }
+
+    /// <summary>At most six day labels, spread evenly, always the first and the last day.</summary>
+    private IEnumerable<int> LabelIndexes
+    {
+        get
+        {
+            if (Days.Count == 0)
+            {
+                yield break;
+            }
+
+            var step = Math.Max(1, (int)Math.Ceiling((Days.Count - 1) / 5.0));
+            for (var i = 0; i < Days.Count - 1; i += step)
+            {
+                if (Days.Count - 1 - i >= step / 2.0 || i == 0)
+                {
+                    yield return i;
+                }
+            }
+
+            if (Days.Count > 1)
+            {
+                yield return Days.Count - 1;
+            }
+        }
+    }
+
+    /// <summary>1, 2 or 5 times a power of ten, at least the value (0 stays 0).</summary>
+    private static decimal NiceCeiling(decimal value)
+    {
+        if (value <= 0)
+        {
+            return 0m;
+        }
+
+        var magnitude = (decimal)Math.Pow(10, Math.Floor(Math.Log10((double)value)));
+        foreach (var factor in new[] { 1m, 2m, 5m, 10m })
+        {
+            if (factor * magnitude >= value)
+            {
+                return factor * magnitude;
+            }
+        }
+
+        return 10m * magnitude;
+    }
+
+    /// <summary>SVG numbers always use the invariant culture (a decimal point, Western digits).</summary>
+    private static string F(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}
