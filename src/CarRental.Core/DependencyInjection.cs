@@ -62,6 +62,7 @@ public static class DependencyInjection
         services.AddScoped<MaintenanceService>();
         services.AddScoped<IncidentService>();
         services.AddScoped<DashboardService>();
+        services.AddScoped<ReportService>();
 
         services.AddSingleton<NotificationOutbox>();
         services.AddScoped<NotificationDispatcher>();

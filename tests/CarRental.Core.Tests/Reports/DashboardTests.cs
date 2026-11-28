@@ -44,12 +44,13 @@ internal static class ReportTestRows
 
     public static async Task PaymentAsync(BookingTestData data, int bookingId, decimal amount, DateTimeOffset paidAt,
         PaymentKind kind = PaymentKind.Payment, PaymentMethod method = PaymentMethod.Cash,
-        PaymentStatus status = PaymentStatus.Succeeded, bool needsRefund = false)
+        PaymentStatus status = PaymentStatus.Succeeded, bool needsRefund = false, int? invoiceId = null)
     {
         await using var db = await data.DbAsync();
         db.Payments.Add(new Payment
         {
             BookingId = bookingId,
+            InvoiceId = invoiceId,
             Amount = amount,
             Kind = kind,
             Method = method,
@@ -58,6 +59,12 @@ internal static class ReportTestRows
             NeedsRefund = needsRefund,
         });
         await db.SaveChangesAsync();
+    }
+
+    public static async Task<int> BookingOfInvoiceAsync(BookingTestData data, int invoiceId)
+    {
+        await using var db = await data.DbAsync();
+        return await db.Invoices.Where(i => i.Id == invoiceId).Select(i => i.BookingId).SingleAsync();
     }
 
     public static async Task<int> MaintenanceAsync(BookingTestData data, int carId, DateTimeOffset start, DateTimeOffset? end,
