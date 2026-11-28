@@ -83,3 +83,20 @@ h1:focus {
         inset-inline-end: 0.75rem;
         top: 0.5rem;
     }
+
+/* /cars filter panel (D1). Logical properties only, so it sits on the start side in both directions
+   (right in Arabic, left in English); below lg it is a Bootstrap offcanvas from the start side. */
+.car-filters .filter-options {
+    max-block-size: 12rem;
+    overflow-y: auto;
+    padding-inline-start: 0.125rem;
+}
+
+@media (min-width: 992px) {
+    .car-filters {
+        position: sticky;
+        inset-block-start: 1rem;
+        padding-inline-end: 1rem;
+        border-inline-end: 1px solid var(--bs-border-color);
+    }
+}

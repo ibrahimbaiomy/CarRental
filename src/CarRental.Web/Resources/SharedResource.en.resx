@@ -1090,6 +1090,9 @@
   <data name="Public_Filter_Any" xml:space="preserve">
     <value>Any</value>
   </data>
+  <data name="Public_Filter_ButtonCount" xml:space="preserve">
+    <value>Filter ({0})</value>
+  </data>
   <data name="Public_Filter_Clear" xml:space="preserve">
     <value>Clear all filters</value>
   </data>
@@ -1102,11 +1105,23 @@
   <data name="Public_Filter_MileageTo" xml:space="preserve">
     <value>Mileage to (km)</value>
   </data>
+  <data name="Public_Filter_ModelsHint" xml:space="preserve">
+    <value>Only models of the selected makes are shown, or all models when no make is selected.</value>
+  </data>
   <data name="Public_Filter_PriceFrom" xml:space="preserve">
     <value>Daily price from</value>
   </data>
   <data name="Public_Filter_PriceTo" xml:space="preserve">
     <value>Daily price to</value>
+  </data>
+  <data name="Public_Filter_Title" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Public_Filter_YearFrom" xml:space="preserve">
+    <value>Year from</value>
+  </data>
+  <data name="Public_Filter_YearTo" xml:space="preserve">
+    <value>Year to</value>
   </data>
   <data name="Public_Search_None" xml:space="preserve">
     <value>No car is free for these dates. Try other dates.</value>

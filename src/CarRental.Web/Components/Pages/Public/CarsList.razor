@@ -1,5 +1,6 @@
 @page "/cars"
 @using System.Globalization
+@using System.Text.Json
 @using CarRental.Core.Bookings
 @using CarRental.Core.Common
 @using CarRental.Core.Fleet
@@ -9,216 +10,278 @@
 @inject BookingService Bookings
 @inject NavigationManager Navigation
 
-@* Public listing (Static SSR, D1): one plain GET form, every filter optional and in the query string,
-   never ids (D48; the category is its slug). Without dates every visible car shows its daily price; with
-   pickup and return only free cars show, with the total. "Book" is a form POST with antiforgery and
-   carId in the body (D48), carrying the dates when set. *@
+@* Public listing (Static SSR, D1): one plain GET form in a side panel (inline start side on wide screens,
+   an offcanvas behind a "Filter" button on phones). Every filter is optional and in the query string,
+   never ids (D48): category (slug), make and model take several values as repeated keys. The model list
+   shows only models of the selected makes (car-filters.js updates it as makes are ticked; the server drops
+   models that no longer match). Without dates every visible car shows its daily price; with pickup and
+   return only free cars show, with the total. "Book" is a form POST with antiforgery and carId in the
+   body (D48), carrying the dates when set. *@
 <PageTitle>@L["Public_Cars_Title"] - <CompanyName ShowLogo="false" /></PageTitle>
 
-<h1 class="h3 mb-3">@L["Public_Cars_Title"]</h1>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">@L["Public_Cars_Title"]</h1>
+    <button type="button" class="btn btn-outline-primary d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#car-filters" aria-controls="car-filters">
+        @(ActiveFilterCount > 0 ? string.Format(L["Public_Filter_ButtonCount"], ActiveFilterCount) : L["Public_Filter_Title"])
+    </button>
+</div>
 
-<form method="get" action="cars" class="card card-body mb-3">
-    <div class="row g-2">
-        <div class="col-12 col-sm-6 col-lg-3">
-            <label class="form-label" for="s-pickup">@L["Bookings_Pickup"]</label>
-            <input id="s-pickup" name="pickup" type="datetime-local" class="form-control" step="1800" value="@PickupParam" />
-        </div>
-        <div class="col-12 col-sm-6 col-lg-3">
-            <label class="form-label" for="s-return">@L["Bookings_Return"]</label>
-            <input id="s-return" name="return" type="datetime-local" class="form-control" step="1800" value="@ReturnParam" />
-        </div>
-        <div class="col-12 col-sm-6 col-lg-3">
-            <label class="form-label" for="s-category">@L["Fleet_Category"]</label>
-            <select id="s-category" name="category" class="form-select">
-                <option value="">@L["Fleet_AllCategories"]</option>
-                @foreach (var c in _options.Categories)
-                {
-                    <option value="@c.Slug" selected="@Same(Category, c.Slug)">@Name(c.NameAr, c.NameEn) (@c.CarCount)</option>
-                }
-            </select>
-        </div>
-        <div class="col-12 col-sm-6 col-lg-3">
-            <label class="form-label" for="s-make">@L["Fleet_Make"]</label>
-            <select id="s-make" name="make" class="form-select">
-                <option value="">@L["Public_Filter_Any"]</option>
-                @foreach (var make in _options.Makes)
-                {
-                    <option value="@make" selected="@Same(Make, make)">@make</option>
-                }
-            </select>
-        </div>
-        <div class="col-12 col-sm-6 col-lg-3">
-            <label class="form-label" for="s-model">@L["Fleet_Model"]</label>
-            <select id="s-model" name="model" class="form-select">
-                <option value="">@L["Public_Filter_Any"]</option>
-                @foreach (var model in _options.Models)
-                {
-                    <option value="@model" selected="@Same(_filter.Model, model)">@model</option>
-                }
-            </select>
-        </div>
-        <div class="col-6 col-sm-3 col-lg-2">
-            <label class="form-label" for="s-year">@L["Fleet_Year"]</label>
-            <input id="s-year" name="year" type="number" class="form-control" min="1900" max="2100" value="@_filter.Year" />
-        </div>
-        <div class="col-6 col-sm-3 col-lg-2">
-            <label class="form-label" for="s-color">@L["Fleet_Color"]</label>
-            <select id="s-color" name="color" class="form-select">
-                <option value="">@L["Public_Filter_Any"]</option>
-                @foreach (var color in _options.Colors)
-                {
-                    <option value="@color" selected="@Same(Color, color)">@color</option>
-                }
-            </select>
-        </div>
-        <div class="col-6 col-sm-3 col-lg-1">
-            <label class="form-label" for="s-km-from">@L["Public_Filter_MileageFrom"]</label>
-            <input id="s-km-from" name="mileageFrom" type="number" class="form-control" min="0" value="@_filter.MileageFrom" />
-        </div>
-        <div class="col-6 col-sm-3 col-lg-1">
-            <label class="form-label" for="s-km-to">@L["Public_Filter_MileageTo"]</label>
-            <input id="s-km-to" name="mileageTo" type="number" class="form-control" min="0" value="@_filter.MileageTo" />
-        </div>
-        <div class="col-6 col-sm-3 col-lg-1">
-            <label class="form-label" for="s-price-from">@L["Public_Filter_PriceFrom"]</label>
-            <input id="s-price-from" name="priceFrom" type="number" class="form-control" min="0" step="0.01" value="@Invariant(_filter.PriceFrom)" />
-        </div>
-        <div class="col-6 col-sm-3 col-lg-1">
-            <label class="form-label" for="s-price-to">@L["Public_Filter_PriceTo"]</label>
-            <input id="s-price-to" name="priceTo" type="number" class="form-control" min="0" step="0.01" value="@Invariant(_filter.PriceTo)" />
-        </div>
-    </div>
-    <div class="form-text">@L["Public_Filter_DatesHint"] @L["Bookings_TimeStepHint"]</div>
-    <div class="d-flex flex-wrap align-items-center gap-3 mt-2">
-        <button type="submit" class="btn btn-primary">@L["Public_Search_Submit"]</button>
-        <a class="small" href="cars">@L["Public_Filter_Clear"]</a>
-    </div>
-</form>
+<div class="row g-4">
+    <aside class="col-lg-3">
+        <div class="offcanvas-lg offcanvas-start car-filters" tabindex="-1" id="car-filters" aria-labelledby="car-filters-title">
+            <div class="offcanvas-header">
+                <h2 class="offcanvas-title h5" id="car-filters-title">@L["Public_Filter_Title"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#car-filters" aria-label="@L["Common_Close"]"></button>
+            </div>
+            <div class="offcanvas-body">
+                <form method="get" action="cars" class="w-100" data-car-filters>
+                    <fieldset class="mb-3">
+                        <legend class="h6 d-none d-lg-block">@L["Public_Filter_Title"]</legend>
+                        <div class="mb-2">
+                            <label class="form-label" for="s-pickup">@L["Bookings_Pickup"]</label>
+                            <input id="s-pickup" name="pickup" type="datetime-local" class="form-control" step="1800" value="@PickupParam" />
+                        </div>
+                        <div class="mb-1">
+                            <label class="form-label" for="s-return">@L["Bookings_Return"]</label>
+                            <input id="s-return" name="return" type="datetime-local" class="form-control" step="1800" value="@ReturnParam" />
+                        </div>
+                        <div class="form-text">@L["Public_Filter_DatesHint"] @L["Bookings_TimeStepHint"]</div>
+                    </fieldset>
 
-<ResultErrors Errors="_errors" />
-
-@if (_offers is { } offers)
-{
-    @if (_filter.HasDates)
-    {
-        <p class="text-body-secondary">@string.Format(L["Public_Search_Summary"], offers.TotalCount, offers.Items.FirstOrDefault()?.RentalDays ?? 0)</p>
-    }
-
-    @if (offers.Items.Count == 0)
-    {
-        <p class="text-body-secondary">@L[_filter.HasDates ? "Public_Search_None" : "Public_Cars_None"]</p>
-    }
-    else
-    {
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
-            @foreach (var offer in offers.Items)
-            {
-                var car = offer.Car;
-                <div class="col">
-                    <article class="card h-100 shadow-sm">
-                        @if (car.ThumbnailPath is not null)
-                        {
-                            <img src="@MediaUrl.For(car.ThumbnailPath)" class="card-img-top" alt="@($"{car.Make} {car.Model}")"
-                                 style="aspect-ratio:4/3;object-fit:cover" loading="lazy" width="400" height="300" />
-                        }
-                        else
-                        {
-                            <div class="card-img-top bg-body-secondary d-flex align-items-center justify-content-center text-body-secondary" style="aspect-ratio:4/3">
-                                @L["Public_Cars_NoPhoto"]
-                            </div>
-                        }
-                        <div class="card-body d-flex flex-column">
-                            <h2 class="h5 card-title mb-1">@car.Make @car.Model <span class="text-body-secondary fw-normal">@car.Year</span></h2>
-                            <p class="text-body-secondary small mb-2">
-                                @Name(car.CategoryNameAr, car.CategoryNameEn)
-                                @if (!string.IsNullOrEmpty(car.Color))
+                    @if (_options.Categories.Count > 0)
+                    {
+                        <fieldset class="mb-3">
+                            <legend class="form-label fs-6 mb-1">@L["Fleet_Category"]</legend>
+                            <div class="filter-options">
+                                @foreach (var (c, i) in _options.Categories.Select((c, i) => (c, i)))
                                 {
-                                    <span> · @car.Color</span>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="category" id="f-cat-@i" value="@c.Slug" checked="@Has(_filter.Categories, c.Slug)" />
+                                        <label class="form-check-label" for="f-cat-@i">@Name(c.NameAr, c.NameEn) <span class="text-body-secondary">(@c.CarCount)</span></label>
+                                    </div>
                                 }
-                                <span> · @string.Format(L["Public_Cars_Mileage"], car.Mileage.ToString("N0", CultureInfo.CurrentCulture))</span>
-                            </p>
-                            <p class="mb-1"><span class="@(offer.TotalAmount is null ? "fs-5 fw-semibold" : null)"><Money Value="car.DailyPrice" /></span> <span class="text-body-secondary">@L["Public_Cars_PerDay"]</span></p>
-                            @if (offer.TotalAmount is decimal total)
+                            </div>
+                        </fieldset>
+                    }
+
+                    @if (_options.Makes.Count > 0)
+                    {
+                        <fieldset class="mb-3">
+                            <legend class="form-label fs-6 mb-1">@L["Fleet_Make"]</legend>
+                            <div class="filter-options">
+                                @foreach (var (make, i) in _options.Makes.Select((m, i) => (m, i)))
+                                {
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="make" id="f-make-@i" value="@make" checked="@Has(_filter.Makes, make)" />
+                                        <label class="form-check-label" for="f-make-@i">@make</label>
+                                    </div>
+                                }
+                            </div>
+                        </fieldset>
+                    }
+
+                    @if (_options.Models.Count > 0)
+                    {
+                        <fieldset class="mb-3">
+                            <legend class="form-label fs-6 mb-1">@L["Fleet_Model"]</legend>
+                            <div class="filter-options">
+                                @foreach (var (model, i) in _options.Models.Select((m, i) => (m, i)))
+                                {
+                                    var offered = _offeredModels.Contains(model.Name);
+                                    <div class="form-check" data-model-option data-makes="@JsonSerializer.Serialize(model.Makes)" hidden="@(!offered)">
+                                        <input class="form-check-input" type="checkbox" name="model" id="f-model-@i" value="@model.Name" checked="@(offered && Has(_filter.Models, model.Name))" />
+                                        <label class="form-check-label" for="f-model-@i">@model.Name</label>
+                                    </div>
+                                }
+                            </div>
+                            <div class="form-text">@L["Public_Filter_ModelsHint"]</div>
+                        </fieldset>
+                    }
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label" for="s-year-from">@L["Public_Filter_YearFrom"]</label>
+                            <input id="s-year-from" name="yearFrom" type="number" class="form-control" min="1900" max="2100" value="@Invariant(_filter.YearFrom)" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="s-year-to">@L["Public_Filter_YearTo"]</label>
+                            <input id="s-year-to" name="yearTo" type="number" class="form-control" min="1900" max="2100" value="@Invariant(_filter.YearTo)" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="s-color">@L["Fleet_Color"]</label>
+                        <select id="s-color" name="color" class="form-select">
+                            <option value="">@L["Public_Filter_Any"]</option>
+                            @foreach (var color in _options.Colors)
                             {
-                                <p class="mb-1">
-                                    <span class="fs-5 fw-semibold"><Money Value="total" /></span>
-                                    <span class="text-body-secondary small">@string.Format(L["Public_Search_TotalFor"], offer.RentalDays)</span>
-                                </p>
+                                <option value="@color" selected="@Same(_filter.Color, color)">@color</option>
                             }
-                            @if (car.DepositAmount > 0)
-                            {
-                                <p class="small text-body-secondary mb-0">@L["Public_Cars_Deposit"] <Money Value="car.DepositAmount" /></p>
-                            }
-                            <div class="mt-auto pt-3">
-                                <AuthorizeView Roles="@AppRoles.Customer">
-                                    <Authorized>
-                                        <form method="post" action="book">
-                                            <AntiforgeryToken />
-                                            <input type="hidden" name="_handler" value="book" />
-                                            <input type="hidden" name="b.CarId" value="@car.Id" />
-                                            @if (_filter.HasDates)
-                                            {
-                                                <input type="hidden" name="b.Pickup" value="@PickupParam" />
-                                                <input type="hidden" name="b.Return" value="@ReturnParam" />
-                                            }
-                                            <button type="submit" class="btn btn-primary w-100">@L["Public_Book"]</button>
-                                        </form>
-                                    </Authorized>
-                                    <NotAuthorized>
-                                        <AuthorizeView Context="other">
+                        </select>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label" for="s-km-from">@L["Public_Filter_MileageFrom"]</label>
+                            <input id="s-km-from" name="mileageFrom" type="number" class="form-control" min="0" value="@Invariant(_filter.MileageFrom)" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="s-km-to">@L["Public_Filter_MileageTo"]</label>
+                            <input id="s-km-to" name="mileageTo" type="number" class="form-control" min="0" value="@Invariant(_filter.MileageTo)" />
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label" for="s-price-from">@L["Public_Filter_PriceFrom"]</label>
+                            <input id="s-price-from" name="priceFrom" type="number" class="form-control" min="0" step="0.01" value="@Invariant(_filter.PriceFrom)" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="s-price-to">@L["Public_Filter_PriceTo"]</label>
+                            <input id="s-price-to" name="priceTo" type="number" class="form-control" min="0" step="0.01" value="@Invariant(_filter.PriceTo)" />
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">@L["Public_Search_Submit"]</button>
+                        <a class="btn btn-link btn-sm" href="cars">@L["Public_Filter_Clear"]</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <section class="col-lg-9" aria-live="polite">
+        <ResultErrors Errors="_errors" />
+
+        @if (_offers is { } offers)
+        {
+            @if (_filter.HasDates)
+            {
+                <p class="text-body-secondary">@string.Format(L["Public_Search_Summary"], offers.TotalCount, offers.Items.FirstOrDefault()?.RentalDays ?? 0)</p>
+            }
+
+            @if (offers.Items.Count == 0)
+            {
+                <p class="text-body-secondary">@L[_filter.HasDates ? "Public_Search_None" : "Public_Cars_None"]</p>
+            }
+            else
+            {
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
+                    @foreach (var offer in offers.Items)
+                    {
+                        var car = offer.Car;
+                        <div class="col">
+                            <article class="card h-100 shadow-sm">
+                                @if (car.ThumbnailPath is not null)
+                                {
+                                    <img src="@MediaUrl.For(car.ThumbnailPath)" class="card-img-top" alt="@($"{car.Make} {car.Model}")"
+                                         style="aspect-ratio:4/3;object-fit:cover" loading="lazy" width="400" height="300" />
+                                }
+                                else
+                                {
+                                    <div class="card-img-top bg-body-secondary d-flex align-items-center justify-content-center text-body-secondary" style="aspect-ratio:4/3">
+                                        @L["Public_Cars_NoPhoto"]
+                                    </div>
+                                }
+                                <div class="card-body d-flex flex-column">
+                                    <h2 class="h5 card-title mb-1">@car.Make @car.Model <span class="text-body-secondary fw-normal">@car.Year</span></h2>
+                                    <p class="text-body-secondary small mb-2">
+                                        @Name(car.CategoryNameAr, car.CategoryNameEn)
+                                        @if (!string.IsNullOrEmpty(car.Color))
+                                        {
+                                            <span> · @car.Color</span>
+                                        }
+                                        <span> · @string.Format(L["Public_Cars_Mileage"], car.Mileage.ToString("N0", CultureInfo.CurrentCulture))</span>
+                                    </p>
+                                    <p class="mb-1"><span class="@(offer.TotalAmount is null ? "fs-5 fw-semibold" : null)"><Money Value="car.DailyPrice" /></span> <span class="text-body-secondary">@L["Public_Cars_PerDay"]</span></p>
+                                    @if (offer.TotalAmount is decimal total)
+                                    {
+                                        <p class="mb-1">
+                                            <span class="fs-5 fw-semibold"><Money Value="total" /></span>
+                                            <span class="text-body-secondary small">@string.Format(L["Public_Search_TotalFor"], offer.RentalDays)</span>
+                                        </p>
+                                    }
+                                    @if (car.DepositAmount > 0)
+                                    {
+                                        <p class="small text-body-secondary mb-0">@L["Public_Cars_Deposit"] <Money Value="car.DepositAmount" /></p>
+                                    }
+                                    <div class="mt-auto pt-3">
+                                        <AuthorizeView Roles="@AppRoles.Customer">
                                             <Authorized>
-                                                <p class="small text-body-secondary mb-0">@L["Public_Book_StaffHint"]</p>
+                                                <form method="post" action="book">
+                                                    <AntiforgeryToken />
+                                                    <input type="hidden" name="_handler" value="book" />
+                                                    <input type="hidden" name="b.CarId" value="@car.Id" />
+                                                    @if (_filter.HasDates)
+                                                    {
+                                                        <input type="hidden" name="b.Pickup" value="@PickupParam" />
+                                                        <input type="hidden" name="b.Return" value="@ReturnParam" />
+                                                    }
+                                                    <button type="submit" class="btn btn-primary w-100">@L["Public_Book"]</button>
+                                                </form>
                                             </Authorized>
                                             <NotAuthorized>
-                                                <a class="btn btn-outline-primary w-100" href="@LoginLink">@L["Public_Book_SignIn"]</a>
+                                                <AuthorizeView Context="other">
+                                                    <Authorized>
+                                                        <p class="small text-body-secondary mb-0">@L["Public_Book_StaffHint"]</p>
+                                                    </Authorized>
+                                                    <NotAuthorized>
+                                                        <a class="btn btn-outline-primary w-100" href="@LoginLink">@L["Public_Book_SignIn"]</a>
+                                                    </NotAuthorized>
+                                                </AuthorizeView>
                                             </NotAuthorized>
                                         </AuthorizeView>
-                                    </NotAuthorized>
-                                </AuthorizeView>
-                            </div>
+                                    </div>
+                                </div>
+                            </article>
                         </div>
-                    </article>
+                    }
                 </div>
-            }
-        </div>
 
-        @if (offers.TotalPages > 1)
-        {
-            <nav class="d-flex flex-wrap align-items-center gap-2 mt-4" aria-label="@L["Pager_Label"]">
-                @if (offers.Page > 1)
+                @if (offers.TotalPages > 1)
                 {
-                    <a class="btn btn-sm btn-outline-secondary" href="@PageLink(offers.Page - 1)">@L["Pager_Previous"]</a>
+                    <nav class="d-flex flex-wrap align-items-center gap-2 mt-4" aria-label="@L["Pager_Label"]">
+                        @if (offers.Page > 1)
+                        {
+                            <a class="btn btn-sm btn-outline-secondary" href="@PageLink(offers.Page - 1)">@L["Pager_Previous"]</a>
+                        }
+                        <span class="small text-body-secondary">@string.Format(L["Pager_Status"], offers.Page, offers.TotalPages, offers.TotalCount)</span>
+                        @if (offers.Page < offers.TotalPages)
+                        {
+                            <a class="btn btn-sm btn-outline-secondary" href="@PageLink(offers.Page + 1)">@L["Pager_Next"]</a>
+                        }
+                    </nav>
                 }
-                <span class="small text-body-secondary">@string.Format(L["Pager_Status"], offers.Page, offers.TotalPages, offers.TotalCount)</span>
-                @if (offers.Page < offers.TotalPages)
-                {
-                    <a class="btn btn-sm btn-outline-secondary" href="@PageLink(offers.Page + 1)">@L["Pager_Next"]</a>
-                }
-            </nav>
+            }
         }
-    }
-}
+    </section>
+</div>
 
 @code {
     private PublicCarFilterOptionsDto _options = new([], [], [], []);
+    private HashSet<string> _offeredModels = new(StringComparer.OrdinalIgnoreCase);
     private CarSearchDto _filter = new();
     private PagedResult<CarOfferDto>? _offers;
     private IReadOnlyList<CarRental.Core.Common.Error>? _errors;
 
-    [SupplyParameterFromQuery]
-    private string? Category { get; set; }
+    [SupplyParameterFromQuery(Name = "category")]
+    private string[]? CategoryParams { get; set; }
 
-    [SupplyParameterFromQuery]
-    private string? Make { get; set; }
+    [SupplyParameterFromQuery(Name = "make")]
+    private string[]? MakeParams { get; set; }
 
     [SupplyParameterFromQuery(Name = "model")]
-    private string? ModelParam { get; set; }
+    private string[]? ModelParams { get; set; }
 
-    [SupplyParameterFromQuery(Name = "year")]
-    private string? YearParam { get; set; }
+    [SupplyParameterFromQuery(Name = "yearFrom")]
+    private string? YearFromParam { get; set; }
 
-    [SupplyParameterFromQuery]
-    private string? Color { get; set; }
+    [SupplyParameterFromQuery(Name = "yearTo")]
+    private string? YearToParam { get; set; }
+
+    [SupplyParameterFromQuery(Name = "color")]
+    private string? ColorParam { get; set; }
 
     [SupplyParameterFromQuery(Name = "mileageFrom")]
     private string? MileageFromParam { get; set; }
@@ -244,19 +307,31 @@
     /// <summary>Back to this search after signing in (local URL, filters kept).</summary>
     private string LoginLink => "Account/Login?ReturnUrl=" + Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri));
 
+    /// <summary>Filters in use, shown on the phone "Filter" button.</summary>
+    private int ActiveFilterCount =>
+        _filter.Categories.Count + _filter.Makes.Count + _filter.Models.Count
+        + new object?[]
+        {
+            _filter.PickupLocal, _filter.YearFrom, _filter.YearTo, _filter.Color,
+            _filter.MileageFrom, _filter.MileageTo, _filter.PriceFrom, _filter.PriceTo,
+        }.Count(v => v is not null);
+
     protected override async Task OnInitializedAsync()
     {
-        _options = await Catalog.FilterOptionsAsync(Make);
+        _options = await Catalog.FilterOptionsAsync();
+        var makes = Values(MakeParams);
+        _offeredModels = new HashSet<string>(_options.ModelsOf(makes).Select(m => m.Name), StringComparer.OrdinalIgnoreCase);
 
         // Values that cannot be read are ignored, like an empty field; a typed date that cannot be read is an error.
         _filter = new CarSearchDto
         {
-            Category = Category,
-            Make = Make,
-            // A model left over from another make is dropped, so the dropdown and the results agree.
-            Model = _options.Models.FirstOrDefault(m => Same(ModelParam, m)),
-            Year = ParseInt(YearParam),
-            Color = Color,
+            Categories = Values(CategoryParams),
+            Makes = makes,
+            // Models that no longer match the selected makes are dropped, so the panel and the results agree.
+            Models = Values(ModelParams).Where(_offeredModels.Contains).ToList(),
+            YearFrom = ParseInt(YearFromParam),
+            YearTo = ParseInt(YearToParam),
+            Color = string.IsNullOrWhiteSpace(ColorParam) ? null : ColorParam.Trim(),
             MileageFrom = ParseInt(MileageFromParam),
             MileageTo = ParseInt(MileageToParam),
             PriceFrom = ParseDecimal(PriceFromParam),
@@ -282,14 +357,22 @@
 
     private static bool Same(string? a, string? b) => string.Equals(a?.Trim(), b, StringComparison.OrdinalIgnoreCase);
 
+    private static bool Has(IEnumerable<string> values, string value) => values.Contains(value, StringComparer.OrdinalIgnoreCase);
+
+    private static List<string> Values(string[]? values) =>
+        values?.Select(v => v?.Trim()).Where(v => !string.IsNullOrEmpty(v)).Select(v => v!)
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList() ?? [];
+
     private static int? ParseInt(string? value) =>
         int.TryParse(value?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n : null;
 
     private static decimal? ParseDecimal(string? value) =>
         decimal.TryParse(value?.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out var n) ? n : null;
 
+    private static string? Invariant(int? value) => value?.ToString(CultureInfo.InvariantCulture);
+
     private static string? Invariant(decimal? value) => value?.ToString(CultureInfo.InvariantCulture);
 
-    /// <summary>The same search on another page (every other filter kept).</summary>
+    /// <summary>The same search on another page (every other filter kept, repeated keys included).</summary>
     private string PageLink(int page) => Navigation.GetUriWithQueryParameter("page", page > 1 ? page : null);
 }

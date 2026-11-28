@@ -35,7 +35,7 @@ public partial class BookingService
 
         await using var db = await _contextFactory.CreateDbContextAsync();
         var settings = await SettingsAsync(db);
-        var query = Filtered(db, filter);
+        var query = await FilteredAsync(db, filter);
 
         int? days = null;
         if (filter.PickupLocal is DateTime pickupLocal && filter.ReturnLocal is DateTime returnLocal)
@@ -171,27 +171,31 @@ public partial class BookingService
             settings.PendingExpiryMinutes);
     }
 
-    /// <summary>Visible cars (D32) narrowed by the search filters. Text filters match whole values.</summary>
-    private static IQueryable<Car> Filtered(AppDbContext db, CarSearchDto filter)
+    /// <summary>
+    /// Visible cars (D32) narrowed by the search filters. Text filters match whole values (trimmed, case as
+    /// the database collation, case-insensitive by default); list filters match any of their values.
+    /// </summary>
+    private static async Task<IQueryable<Car>> FilteredAsync(AppDbContext db, CarSearchDto filter)
     {
-        var query = db.Cars.AsNoTracking().Where(c => c.IsActive && c.Status != CarStatus.OutOfService);
+        var query = CarCatalogService.Visible(db);
 
-        if (!string.IsNullOrWhiteSpace(filter.Category))
+        var slugs = CarCatalogService.Clean(filter.Categories).Select(s => s.ToLowerInvariant()).ToList();
+        if (slugs.Count > 0)
         {
-            var slug = filter.Category.Trim().ToLowerInvariant();
-            query = query.Where(c => c.Category!.Slug == slug);
+            query = query.Where(c => slugs.Contains(c.Category!.Slug));
         }
 
-        if (!string.IsNullOrWhiteSpace(filter.Make))
+        var makes = CarCatalogService.Clean(filter.Makes);
+        if (makes.Count > 0)
         {
-            var make = filter.Make.Trim();
-            query = query.Where(c => c.Make == make);
+            query = query.Where(c => makes.Contains(c.Make));
         }
 
-        if (!string.IsNullOrWhiteSpace(filter.Model))
+        // A model left over from a make that is no longer selected is dropped, not matched.
+        var models = await CarCatalogService.KeepModelsOfMakesAsync(db, makes, CarCatalogService.Clean(filter.Models));
+        if (models.Count > 0)
         {
-            var model = filter.Model.Trim();
-            query = query.Where(c => c.Model == model);
+            query = query.Where(c => models.Contains(c.Model));
         }
 
         if (!string.IsNullOrWhiteSpace(filter.Color))
@@ -200,9 +204,14 @@ public partial class BookingService
             query = query.Where(c => c.Color == color);
         }
 
-        if (filter.Year is int year)
+        if (filter.YearFrom is int yearFrom)
         {
-            query = query.Where(c => c.Year == year);
+            query = query.Where(c => c.Year >= yearFrom);
+        }
+
+        if (filter.YearTo is int yearTo)
+        {
+            query = query.Where(c => c.Year <= yearTo);
         }
 
         if (filter.MileageFrom is int mileageFrom)

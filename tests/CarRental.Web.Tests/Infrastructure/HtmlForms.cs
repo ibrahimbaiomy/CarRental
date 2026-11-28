@@ -26,6 +26,14 @@ public static partial class HtmlForms
         return Attribute(tag, "value");
     }
 
+    /// <summary>True when the checkbox with this name and value (case-insensitive) is rendered checked.</summary>
+    public static bool IsChecked(string html, string name, string value)
+    {
+        var tag = Assert.Single(InputRegex().Matches(html).Select(m => m.Value),
+            t => Attribute(t, "name") == name && string.Equals(Attribute(t, "value"), value, StringComparison.OrdinalIgnoreCase));
+        return Regex.IsMatch(tag, @"\schecked(\s|=|/|>)");
+    }
+
     public static async Task<HttpResponseMessage> PostAsync(HttpClient client, string url, IDictionary<string, string> fields) =>
         await client.PostAsync(url, new FormUrlEncodedContent(fields));
 

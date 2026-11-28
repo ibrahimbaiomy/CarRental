@@ -68,10 +68,21 @@ public sealed class CarRentalWebFactory : WebApplicationFactory<Program>, IAsync
 
     public DateTimeOffset Utc(DateTime local) => Clock.ToUtc(local).Value;
 
-    public async Task<int> CarAsync(string make, string model, decimal dailyPrice, string? color = null, int year = 2024)
+    public async Task<string> CategoryAsync()
     {
         await using var db = await DbAsync();
         var category = new CarCategory { NameAr = "فئة", NameEn = "Category", Slug = $"w-{Guid.NewGuid():N}"[..20], DepositAmount = 1000m };
+        db.CarCategories.Add(category);
+        await db.SaveChangesAsync();
+        return category.Slug;
+    }
+
+    public async Task<int> CarAsync(string make, string model, decimal dailyPrice, string? color = null, int year = 2024, string? categorySlug = null)
+    {
+        await using var db = await DbAsync();
+        var category = categorySlug is null
+            ? new CarCategory { NameAr = "فئة", NameEn = "Category", Slug = $"w-{Guid.NewGuid():N}"[..20], DepositAmount = 1000m }
+            : await db.CarCategories.SingleAsync(c => c.Slug == categorySlug);
         var car = new Car
         {
             Make = make,

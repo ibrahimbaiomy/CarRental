@@ -31,7 +31,7 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
         await _data.RawBookingAsync(busy, await _data.CustomerAsync(), _data.Utc(_data.LocalAt(20, 10)), _data.Utc(_data.LocalAt(21, 10)), BookingStatus.Confirmed);
 
         ActAsVisitor();
-        var result = await _data.Bookings().SearchAsync(new CarSearchDto { Category = category, PickupLocal = _data.LocalAt(20, 10), ReturnLocal = _data.LocalAt(22, 10) });
+        var result = await _data.Bookings().SearchAsync(new CarSearchDto { Categories = [category], PickupLocal = _data.LocalAt(20, 10), ReturnLocal = _data.LocalAt(22, 10) });
 
         Assert.True(result.IsSuccess, string.Join(",", result.Errors.Select(e => e.Code)));
         var offer = Assert.Single(result.Value.Items);
@@ -51,7 +51,7 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
         await _data.RawBookingAsync(booked, await _data.CustomerAsync(), Now.AddHours(-1), Now.AddDays(2), BookingStatus.PickedUp);
 
         ActAsVisitor();
-        var page = (await _data.Bookings().SearchAsync(new CarSearchDto { Category = category })).Value;
+        var page = (await _data.Bookings().SearchAsync(new CarSearchDto { Categories = [category] })).Value;
 
         Assert.Equal([free, booked], page.Items.Select(o => o.Car.Id)); // cheapest first
         Assert.All(page.Items, o => Assert.Null(o.TotalAmount));
@@ -59,9 +59,9 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
     }
 
     [Fact]
-    public async Task Search_filters_by_make_model_year_color_mileage_and_daily_price()
+    public async Task Search_filters_by_model_year_range_color_mileage_and_daily_price()
     {
-        var make = "Mk" + Guid.NewGuid().ToString("N")[..8];
+        var make = NewMake();
         var a = await CarWithAsync(make, "Alpha", 2022, "White", 10_000, 700m);
         var b = await CarWithAsync(make, "Alpha", 2023, "Black", 40_000, 900m);
         var c = await CarWithAsync(make, "Beta", 2023, "White", 80_000, 1200m);
@@ -70,29 +70,82 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
         ActAsVisitor();
         async Task<int[]> Ids(CarSearchDto filter)
         {
-            filter.Make = make;
-            var result = await _data.Bookings().SearchAsync(filter);
-            Assert.True(result.IsSuccess);
-            return result.Value.Items.Select(o => o.Car.Id).ToArray();
+            filter.Makes = [make];
+            return await IdsAsync(filter);
         }
 
         Assert.Equal([a, b, c, d], await Ids(new CarSearchDto()));
-        Assert.Equal([a, b], await Ids(new CarSearchDto { Model = "Alpha" }));
-        Assert.Equal([a, b], await Ids(new CarSearchDto { Model = " alpha " })); // trimmed, case-insensitive
-        Assert.Equal([b, c], await Ids(new CarSearchDto { Year = 2023 }));
+        Assert.Equal([a, b], await Ids(new CarSearchDto { Models = ["Alpha"] }));
+        Assert.Equal([a, b], await Ids(new CarSearchDto { Models = [" alpha "] })); // trimmed, case-insensitive
         Assert.Equal([a, c], await Ids(new CarSearchDto { Color = "White" }));
         Assert.Equal([b, c], await Ids(new CarSearchDto { MileageFrom = 40_000 }));
         Assert.Equal([a, b, d], await Ids(new CarSearchDto { MileageTo = 40_000 }));
         Assert.Equal([b], await Ids(new CarSearchDto { MileageFrom = 20_000, MileageTo = 50_000 }));
         Assert.Equal([b, c], await Ids(new CarSearchDto { PriceFrom = 900m, PriceTo = 1200m }));
-        Assert.Equal([c], await Ids(new CarSearchDto { Model = "Beta", Year = 2023, Color = "White", PriceTo = 1200m }));
-        Assert.Empty(await Ids(new CarSearchDto { Model = "Gamma" }));
+        Assert.Equal([c], await Ids(new CarSearchDto { Models = ["Beta"], YearFrom = 2023, YearTo = 2023, Color = "White", PriceTo = 1200m }));
+        // "Gamma" is not a model of the selected make, so it is dropped (D1) and the make's cars show.
+        Assert.Equal([a, b, c, d], await Ids(new CarSearchDto { Models = ["Gamma"] }));
+        // With no make selected a model is kept as asked: an unknown one matches nothing.
+        Assert.Empty(await IdsAsync(new CarSearchDto { Models = ["Gamma" + make] }));
+    }
+
+    [Fact]
+    public async Task Search_year_range_is_inclusive_and_each_end_is_optional()
+    {
+        var make = NewMake();
+        var y2020 = await CarWithAsync(make, "Alpha", 2020, null, 0, 500m);
+        var y2022 = await CarWithAsync(make, "Alpha", 2022, null, 0, 600m);
+        var y2024 = await CarWithAsync(make, "Alpha", 2024, null, 0, 700m);
+
+        ActAsVisitor();
+        Assert.Equal([y2022, y2024], await IdsAsync(new CarSearchDto { Makes = [make], YearFrom = 2022 }));
+        Assert.Equal([y2020, y2022], await IdsAsync(new CarSearchDto { Makes = [make], YearTo = 2022 }));
+        Assert.Equal([y2022], await IdsAsync(new CarSearchDto { Makes = [make], YearFrom = 2021, YearTo = 2023 }));
+        Assert.Equal([y2020, y2022, y2024], await IdsAsync(new CarSearchDto { Makes = [make], YearFrom = 2020, YearTo = 2024 }));
+        Assert.Empty(await IdsAsync(new CarSearchDto { Makes = [make], YearFrom = 2025 }));
+        Assert.Empty(await IdsAsync(new CarSearchDto { Makes = [make], YearFrom = 2024, YearTo = 2020 })); // reversed range matches nothing
+    }
+
+    [Fact]
+    public async Task Search_category_make_and_model_take_several_values()
+    {
+        var (toyota, kia, fiat) = (NewMake(), NewMake(), NewMake());
+        var (cat1, cat2, cat3) = (await NewCategoryAsync(), await NewCategoryAsync(), await NewCategoryAsync());
+        var corolla = await CarWithAsync(toyota, "Corolla", 2023, null, 0, 500m, cat1);
+        var yaris = await CarWithAsync(toyota, "Yaris", 2023, null, 0, 600m, cat2);
+        var rio = await CarWithAsync(kia, "Rio", 2023, null, 0, 700m, cat1);
+        var tipo = await CarWithAsync(fiat, "Tipo", 2023, null, 0, 800m, cat3);
+
+        ActAsVisitor();
+        Assert.Equal([corolla, yaris, rio], await IdsAsync(new CarSearchDto { Makes = [toyota, kia] }));
+        Assert.Equal([corolla, yaris, rio], await IdsAsync(new CarSearchDto { Makes = [toyota.ToLowerInvariant(), kia, kia, " "] }));
+        Assert.Equal([corolla, rio, tipo], await IdsAsync(new CarSearchDto { Categories = [cat1, cat3] }));
+        Assert.Equal([corolla, rio], await IdsAsync(new CarSearchDto { Categories = [cat1], Makes = [toyota, kia, fiat] }));
+        Assert.Equal([yaris, rio], await IdsAsync(new CarSearchDto { Makes = [toyota, kia], Models = ["Yaris", "Rio"] }));
+        Assert.Equal([corolla, tipo], await IdsAsync(new CarSearchDto { Categories = [cat1, cat3], Models = ["Corolla", "Tipo"] }));
+    }
+
+    [Fact]
+    public async Task Search_drops_selected_models_that_do_not_belong_to_the_selected_makes()
+    {
+        var (toyota, kia) = (NewMake(), NewMake());
+        var corolla = await CarWithAsync(toyota, "Corolla", 2023, null, 0, 500m);
+        var yaris = await CarWithAsync(toyota, "Yaris", 2023, null, 0, 600m);
+        var rio = await CarWithAsync(kia, "Rio", 2023, null, 0, 700m);
+
+        ActAsVisitor();
+        // Rio was picked while Kia was selected; Kia is now unticked: Rio is dropped, not matched.
+        Assert.Equal([corolla, yaris], await IdsAsync(new CarSearchDto { Makes = [toyota], Models = ["Rio"] }));
+        // A model that still matches stays.
+        Assert.Equal([yaris], await IdsAsync(new CarSearchDto { Makes = [toyota], Models = ["Rio", "Yaris"] }));
+        // With no make selected every model counts.
+        Assert.Contains(rio, await IdsAsync(new CarSearchDto { Models = ["Rio"] }));
     }
 
     [Fact]
     public async Task Search_with_dates_combines_the_filters_with_availability()
     {
-        var make = "Mk" + Guid.NewGuid().ToString("N")[..8];
+        var make = NewMake();
         var free = await CarWithAsync(make, "Alpha", 2023, "White", 10_000, 700m);
         var busy = await CarWithAsync(make, "Alpha", 2023, "White", 10_000, 800m);
         await CarWithAsync(make, "Alpha", 2023, "Black", 10_000, 900m);
@@ -102,7 +155,7 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
         ActAsVisitor();
         var result = await _data.Bookings().SearchAsync(new CarSearchDto
         {
-            Make = make,
+            Makes = [make],
             Color = "White",
             PickupLocal = _data.LocalAt(10, 10),
             ReturnLocal = _data.LocalAt(11, 10),
@@ -284,10 +337,21 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
         return car.Id;
     }
 
-    private async Task<int> CarWithAsync(string make, string model, int year, string? color, int mileage, decimal price)
+    private static string NewMake() => "Mk" + Guid.NewGuid().ToString("N")[..8];
+
+    private async Task<int[]> IdsAsync(CarSearchDto filter)
+    {
+        var result = await _data.Bookings().SearchAsync(filter);
+        Assert.True(result.IsSuccess, string.Join(",", result.Errors.Select(e => e.Code)));
+        return result.Value.Items.Select(o => o.Car.Id).ToArray();
+    }
+
+    private async Task<int> CarWithAsync(string make, string model, int year, string? color, int mileage, decimal price, string? categorySlug = null)
     {
         await using var db = await _data.DbAsync();
-        var category = new CarCategory { NameAr = "فئة", NameEn = "Filter", Slug = $"f-{Guid.NewGuid():N}"[..20], DepositAmount = 0m };
+        var category = categorySlug is null
+            ? new CarCategory { NameAr = "فئة", NameEn = "Filter", Slug = $"f-{Guid.NewGuid():N}"[..20], DepositAmount = 0m }
+            : await db.CarCategories.SingleAsync(c => c.Slug == categorySlug);
         var car = new Car
         {
             Make = make,

@@ -48,13 +48,13 @@ public class CarCatalogServiceTests : IClassFixture<CoreServicesFixture>
     {
         var (economy, _) = await SeedAsync();
 
-        var filtered = (await Search().SearchAsync(new CarSearchDto { Category = economy })).Value;
+        var filtered = (await Search().SearchAsync(new CarSearchDto { Categories = [economy] })).Value;
         Assert.All(filtered.Items, i => Assert.Equal("Economy", i.Car.CategoryNameEn));
         Assert.Equal(2, filtered.TotalCount);
 
-        Assert.Empty((await Search().SearchAsync(new CarSearchDto { Category = "no-such-category" })).Value.Items);
+        Assert.Empty((await Search().SearchAsync(new CarSearchDto { Categories = ["no-such-category"] })).Value.Items);
 
-        var page99 = (await Search().SearchAsync(new CarSearchDto { Category = economy, Page = 99 })).Value;
+        var page99 = (await Search().SearchAsync(new CarSearchDto { Categories = [economy], Page = 99 })).Value;
         Assert.Empty(page99.Items);
         Assert.Equal(BookingService.SearchPageSize, page99.PageSize);
     }
@@ -64,14 +64,30 @@ public class CarCatalogServiceTests : IClassFixture<CoreServicesFixture>
     {
         await SeedAsync();
 
-        var options = await Catalog().FilterOptionsAsync(null);
+        var options = await Catalog().FilterOptionsAsync();
         Assert.Equal(["Hyundai", "Kia", "Toyota"], options.Makes); // not the retired Nissan or the out-of-service Fiat
-        Assert.Equal(["Accent", "Land Cruiser", "Rio"], options.Models);
+        Assert.Equal(["Accent", "Land Cruiser", "Rio"], options.Models.Select(m => m.Name));
+        Assert.Equal(["Kia"], options.Models.Single(m => m.Name == "Rio").Makes);
         Assert.Equal(["Black", "White"], options.Colors); // a car without a color adds nothing
         Assert.Equal(["Economy", "SUV"], options.Categories.Select(c => c.NameEn));
 
-        Assert.Equal(["Rio"], (await Catalog().FilterOptionsAsync("Kia")).Models);
-        Assert.Empty((await Catalog().FilterOptionsAsync("Fiat")).Models);
+        // Make -> model narrowing (D1): models of the selected makes, all models when none is selected.
+        Assert.Equal(["Rio"], options.ModelsOf(["Kia"]).Select(m => m.Name));
+        Assert.Equal(["Land Cruiser", "Rio"], options.ModelsOf(["kia", "Toyota"]).Select(m => m.Name));
+        Assert.Equal(["Accent", "Land Cruiser", "Rio"], options.ModelsOf([]).Select(m => m.Name));
+        Assert.Equal(["Accent", "Land Cruiser", "Rio"], options.ModelsOf([" ", ""]).Select(m => m.Name));
+        Assert.Empty(options.ModelsOf(["Fiat"])); // out of service: not offered
+    }
+
+    [Fact]
+    public void A_model_shared_by_several_makes_is_offered_for_any_of_them()
+    {
+        var options = new PublicCarFilterOptionsDto([], ["Kia", "Hyundai", "Toyota"],
+            [new PublicModelOptionDto("Accent", ["Hyundai", "Kia"]), new PublicModelOptionDto("Yaris", ["Toyota"])], []);
+
+        Assert.Equal(["Accent"], options.ModelsOf(["Kia"]).Select(m => m.Name));
+        Assert.Equal(["Accent"], options.ModelsOf(["Hyundai"]).Select(m => m.Name));
+        Assert.Equal(["Accent", "Yaris"], options.ModelsOf(["Hyundai", "Toyota"]).Select(m => m.Name));
     }
 
     private CarCatalogService Catalog() => _core.CreateScope().ServiceProvider.GetRequiredService<CarCatalogService>();

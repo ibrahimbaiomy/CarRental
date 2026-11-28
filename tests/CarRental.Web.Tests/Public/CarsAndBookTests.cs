@@ -36,19 +36,115 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
 
         var browser = _app.CreateBrowser();
         var all = await browser.GetStringAsync($"cars?make={make}");
-        Assert.Contains("Alpha", all);
-        Assert.Contains("Beta", all);
-        Assert.Contains($"<option value=\"{make}\" selected", all); // make dropdown built from the cars
+        Assert.Equal(["Alpha", "Beta"], Models(all));
+        Assert.True(IsChecked(all, "make", make)); // make checkboxes built from the cars
+        Assert.Contains("offcanvas-lg offcanvas-start", all); // side panel, offcanvas on phones
         Assert.Contains("Account/Login?ReturnUrl=", all); // visitors sign in to book
         Assert.DoesNotContain("name=\"b.CarId\"", all);
 
         Assert.Equal(["Alpha"], Models(await browser.GetStringAsync($"cars?make={make}&color=White")));
-        Assert.Equal(["Beta"], Models(await browser.GetStringAsync($"cars?make={make}&year=2024")));
         Assert.Equal(["Beta"], Models(await browser.GetStringAsync($"cars?make={make}&priceFrom=800&priceTo=1000")));
         Assert.Equal(["Alpha", "Beta"], Models(await browser.GetStringAsync($"cars?make={make}&mileageFrom=10000&mileageTo=30000")));
         Assert.Empty(Models(await browser.GetStringAsync($"cars?make={make}&mileageFrom=30000")));
         Assert.Equal(["Alpha"], Models(await browser.GetStringAsync($"cars?make={make}&model=Alpha")));
-        Assert.Equal(["Alpha", "Beta"], Models(await browser.GetStringAsync($"cars?make={make}&year=not-a-number"))); // unreadable = not set
+        Assert.Equal(["Alpha", "Beta"], Models(await browser.GetStringAsync($"cars?make={make}&yearFrom=not-a-number"))); // unreadable = not set
+    }
+
+    [Fact]
+    public async Task Cars_year_range_from_and_to()
+    {
+        var make = NewMake();
+        await _app.CarAsync(make, "Old", 500m, year: 2019);
+        await _app.CarAsync(make, "Mid", 600m, year: 2022);
+        await _app.CarAsync(make, "New", 700m, year: 2025);
+
+        var browser = _app.CreateBrowser();
+        Assert.Equal(["Mid", "New"], Models(await browser.GetStringAsync($"cars?make={make}&yearFrom=2022")));
+        Assert.Equal(["Old", "Mid"], Models(await browser.GetStringAsync($"cars?make={make}&yearTo=2022")));
+        var both = await browser.GetStringAsync($"cars?make={make}&yearFrom=2020&yearTo=2024");
+        Assert.Equal(["Mid"], Models(both));
+        Assert.Equal("2020", InputValue(both, "yearFrom")); // the panel keeps the range
+        Assert.Equal("2024", InputValue(both, "yearTo"));
+    }
+
+    [Fact]
+    public async Task Cars_category_make_and_model_take_repeated_keys_and_the_panel_keeps_them_ticked()
+    {
+        var (toyota, kia, fiat) = (NewMake(), NewMake(), NewMake());
+        var (cat1, cat2) = (await _app.CategoryAsync(), await _app.CategoryAsync());
+        await _app.CarAsync(toyota, "Corolla", 500m, categorySlug: cat1);
+        await _app.CarAsync(toyota, "Yaris", 600m, categorySlug: cat2);
+        await _app.CarAsync(kia, "Rio", 700m, categorySlug: cat1);
+        await _app.CarAsync(fiat, "Tipo", 800m, categorySlug: cat2);
+
+        var browser = _app.CreateBrowser();
+        var makes = await browser.GetStringAsync($"cars?make={toyota}&make={kia.ToLowerInvariant()}");
+        Assert.Equal(["Corolla", "Yaris", "Rio"], Models(makes));
+        Assert.True(IsChecked(makes, "make", toyota));
+        Assert.True(IsChecked(makes, "make", kia)); // matched case-insensitively
+        Assert.False(IsChecked(makes, "make", fiat));
+
+        var categories = await browser.GetStringAsync($"cars?category={cat1}&category={cat2}&make={toyota}&make={kia}&make={fiat}");
+        Assert.Equal(["Corolla", "Yaris", "Rio", "Tipo"], Models(categories));
+        Assert.True(IsChecked(categories, "category", cat1));
+        Assert.True(IsChecked(categories, "category", cat2));
+        Assert.Equal(["Corolla", "Rio"], Models(await browser.GetStringAsync($"cars?category={cat1}&make={toyota}&make={kia}&make={fiat}")));
+
+        var models = await browser.GetStringAsync($"cars?make={toyota}&make={kia}&model=Yaris&model=Rio");
+        Assert.Equal(["Yaris", "Rio"], Models(models));
+        Assert.True(IsChecked(models, "model", "Yaris"));
+        Assert.True(IsChecked(models, "model", "Rio"));
+    }
+
+    [Fact]
+    public async Task Cars_model_list_follows_the_selected_makes_and_drops_models_that_no_longer_match()
+    {
+        var (toyota, kia) = (NewMake(), NewMake());
+        await _app.CarAsync(toyota, "Corolla", 500m);
+        await _app.CarAsync(toyota, "Yaris", 600m);
+        await _app.CarAsync(kia, "Sportage", 700m);
+
+        var browser = _app.CreateBrowser();
+
+        // No make selected: every model is offered.
+        var none = await browser.GetStringAsync("cars");
+        Assert.Subset(OfferedModels(none).ToHashSet(), new HashSet<string> { "Corolla", "Yaris", "Sportage" });
+
+        // Toyota selected: only Toyota models are offered; Kia's stay in the page hidden, for the script.
+        var onlyToyota = await browser.GetStringAsync($"cars?make={toyota}");
+        Assert.Contains("Corolla", OfferedModels(onlyToyota));
+        Assert.Contains("Yaris", OfferedModels(onlyToyota));
+        Assert.DoesNotContain("Sportage", OfferedModels(onlyToyota));
+        Assert.Contains("Sportage", HiddenModels(onlyToyota));
+
+        // Sportage was picked with Kia, then Kia was unticked: Sportage is dropped (not ticked, not applied).
+        var stale = await browser.GetStringAsync($"cars?make={toyota}&model=Sportage");
+        Assert.Equal(["Corolla", "Yaris"], Models(stale));
+        Assert.False(IsChecked(stale, "model", "Sportage"));
+
+        // A model that still matches is kept with the stale one dropped.
+        var mixed = await browser.GetStringAsync($"cars?make={toyota}&model=Sportage&model=Yaris");
+        Assert.Equal(["Yaris"], Models(mixed));
+        Assert.True(IsChecked(mixed, "model", "Yaris"));
+    }
+
+    [Fact]
+    public async Task Cars_paging_keeps_the_repeated_keys()
+    {
+        var (a, b) = (NewMake(), NewMake());
+        for (var i = 0; i < 7; i++)
+        {
+            await _app.CarAsync(a, "Page", 100m + i);
+            await _app.CarAsync(b, "Page", 200m + i);
+        }
+
+        var browser = _app.CreateBrowser();
+        var first = await browser.GetStringAsync($"cars?make={a}&make={b}");
+        var next = System.Text.RegularExpressions.Regex.Match(first, @"href=""([^""]*page=2[^""]*)""").Groups[1].Value;
+        var url = new Uri(browser.BaseAddress!, System.Net.WebUtility.HtmlDecode(next));
+        Assert.Contains($"make={a}", url.Query);
+        Assert.Contains($"make={b}", url.Query);
+        Assert.Equal(2, Models(await browser.GetStringAsync(url)).Count); // 14 cars, 12 per page
     }
 
     [Fact]
@@ -211,6 +307,15 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
         System.Text.RegularExpressions.Regex.Matches(html, @"<h2 class=""h5 card-title mb-1"">Mk\w+ (\w+) ")
             .Select(m => m.Groups[1].Value)
             .ToList();
+
+    /// <summary>Model names in the filter panel, offered (visible) or hidden (not a model of the selected makes).</summary>
+    private static List<string> OfferedModels(string html) => ModelOptions(html).Where(o => !o.Hidden).Select(o => o.Name).ToList();
+
+    private static List<string> HiddenModels(string html) => ModelOptions(html).Where(o => o.Hidden).Select(o => o.Name).ToList();
+
+    private static IEnumerable<(string Name, bool Hidden)> ModelOptions(string html) =>
+        System.Text.RegularExpressions.Regex.Matches(html, @"<div class=""form-check"" data-model-option([^>]*)>\s*<input[^>]*value=""([^""]*)""")
+            .Select(m => (System.Net.WebUtility.HtmlDecode(m.Groups[2].Value), System.Text.RegularExpressions.Regex.IsMatch(m.Groups[1].Value, @"\shidden\b")));
 
     /// <summary>The /book form fields (token, car) with new dates and the button pressed.</summary>
     private static Dictionary<string, string> BookFields(string bookPage, DateTime pickup, DateTime ret, string step)

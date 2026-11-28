@@ -1090,6 +1090,9 @@
   <data name="Public_Filter_Any" xml:space="preserve">
     <value>الكل</value>
   </data>
+  <data name="Public_Filter_ButtonCount" xml:space="preserve">
+    <value>تصفية ({0})</value>
+  </data>
   <data name="Public_Filter_Clear" xml:space="preserve">
     <value>مسح كل عوامل البحث</value>
   </data>
@@ -1102,11 +1105,23 @@
   <data name="Public_Filter_MileageTo" xml:space="preserve">
     <value>العداد إلى (كم)</value>
   </data>
+  <data name="Public_Filter_ModelsHint" xml:space="preserve">
+    <value>تظهر موديلات الماركات المختارة فقط، أو كل الموديلات إذا لم تختر ماركة.</value>
+  </data>
   <data name="Public_Filter_PriceFrom" xml:space="preserve">
     <value>السعر اليومي من</value>
   </data>
   <data name="Public_Filter_PriceTo" xml:space="preserve">
     <value>السعر اليومي إلى</value>
+  </data>
+  <data name="Public_Filter_Title" xml:space="preserve">
+    <value>تصفية</value>
+  </data>
+  <data name="Public_Filter_YearFrom" xml:space="preserve">
+    <value>السنة من</value>
+  </data>
+  <data name="Public_Filter_YearTo" xml:space="preserve">
+    <value>السنة إلى</value>
   </data>
   <data name="Public_Search_None" xml:space="preserve">
     <value>لا توجد سيارة متاحة في هذه المواعيد. جرّب مواعيد أخرى.</value>

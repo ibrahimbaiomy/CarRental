@@ -6,19 +6,23 @@ using CarRental.Core.Settings;
 namespace CarRental.Core.Bookings;
 
 /// <summary>
-/// Public car search (D1): every filter is optional. Pickup and return are company-local times and go
-/// together: with both, only cars free for those dates are listed, with the total for that period.
+/// Public car search (D1): every filter is optional. Category, make and model take several values (any of
+/// them matches; empty = all). Models that do not belong to the selected makes are dropped. Pickup and
+/// return are company-local times and go together: with both, only cars free for those dates are listed,
+/// with the total for that period.
 /// </summary>
 public sealed class CarSearchDto
 {
-    /// <summary>Category slug (D48), not the id.</summary>
-    public string? Category { get; set; }
+    /// <summary>Category slugs (D48), not ids.</summary>
+    public IReadOnlyList<string> Categories { get; set; } = [];
 
-    public string? Make { get; set; }
+    public IReadOnlyList<string> Makes { get; set; } = [];
 
-    public string? Model { get; set; }
+    public IReadOnlyList<string> Models { get; set; } = [];
 
-    public int? Year { get; set; }
+    public int? YearFrom { get; set; }
+
+    public int? YearTo { get; set; }
 
     public string? Color { get; set; }
 
