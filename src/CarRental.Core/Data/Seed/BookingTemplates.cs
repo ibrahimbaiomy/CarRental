@@ -1,71 +1,124 @@
-using CarRental.Core.Customers;
 using CarRental.Core.Notifications;
+using static CarRental.Core.Data.Seed.NotificationTemplateSeeder;
 
 namespace CarRental.Core.Data.Seed;
 
 /// <summary>
-/// Default ar/en templates for booking events (D33; Instructions §7). Placeholders: {{FullName}},
-/// {{Number}}, {{Car}}, {{Pickup}}, {{Return}} (company-local time), {{Total}}, {{Fee}}, {{Customer}},
-/// {{Phone}}, {{Amount}}.
+/// Default ar/en templates for booking and payment events (D33, D57; Instructions §7), plain text, one paragraph
+/// per line. Placeholders: see <see cref="NotificationTemplateCatalog.BookingPlaceholders"/> (dates in company-local time).
 /// </summary>
 internal static class BookingTemplates
 {
     public static IEnumerable<NotificationTemplate> Defaults() =>
     [
-        Ar(NotificationTemplateKeys.BookingCreated, "طلب حجز جديد {{Number}}",
-            "<p>طلب حجز جديد <b>{{Number}}</b>.</p><p>العميل: {{Customer}} — {{Phone}}</p><p>السيارة: {{Car}}</p><p>من {{Pickup}} إلى {{Return}}</p><p>الإجمالي: {{Total}}</p>"),
-        En(NotificationTemplateKeys.BookingCreated, "New booking request {{Number}}",
-            "<p>New booking request <b>{{Number}}</b>.</p><p>Customer: {{Customer}} — {{Phone}}</p><p>Car: {{Car}}</p><p>From {{Pickup}} to {{Return}}</p><p>Total: {{Total}}</p>"),
+        Ar(NotificationTemplateKeys.BookingCreated, "طلب حجز جديد {{Number}}", """
+            طلب حجز جديد {{Number}}.
+            العميل: {{Customer}} — {{Phone}}
+            السيارة: {{Car}}
+            من {{Pickup}} إلى {{Return}}
+            الإجمالي: {{Total}}
+            """),
+        En(NotificationTemplateKeys.BookingCreated, "New booking request {{Number}}", """
+            New booking request {{Number}}.
+            Customer: {{Customer}} — {{Phone}}
+            Car: {{Car}}
+            From {{Pickup}} to {{Return}}
+            Total: {{Total}}
+            """),
 
-        Ar(NotificationTemplateKeys.BookingConfirmed, "تم تأكيد حجزك {{Number}}",
-            "<p>مرحباً {{FullName}}،</p><p>تم تأكيد حجزك <b>{{Number}}</b>.</p><p>السيارة: {{Car}}</p><p>الاستلام: {{Pickup}}<br/>الإرجاع: {{Return}}</p><p>الإجمالي: {{Total}}</p><p>يُرجى إحضار الرخصة والهوية الأصلية عند الاستلام.</p>"),
-        En(NotificationTemplateKeys.BookingConfirmed, "Your booking {{Number}} is confirmed",
-            "<p>Hello {{FullName}},</p><p>Your booking <b>{{Number}}</b> is confirmed.</p><p>Car: {{Car}}</p><p>Pickup: {{Pickup}}<br/>Return: {{Return}}</p><p>Total: {{Total}}</p><p>Please bring your original license and ID at pickup.</p>"),
+        Ar(NotificationTemplateKeys.BookingConfirmed, "تم تأكيد حجزك {{Number}}", """
+            مرحباً {{FullName}}،
+            تم تأكيد حجزك {{Number}}.
+            السيارة: {{Car}}
+            الاستلام: {{Pickup}}
+            الإرجاع: {{Return}}
+            الإجمالي: {{Total}}
+            يُرجى إحضار الرخصة والهوية الأصلية عند الاستلام.
+            """),
+        En(NotificationTemplateKeys.BookingConfirmed, "Your booking {{Number}} is confirmed", """
+            Hello {{FullName}},
+            Your booking {{Number}} is confirmed.
+            Car: {{Car}}
+            Pickup: {{Pickup}}
+            Return: {{Return}}
+            Total: {{Total}}
+            Please bring your original license and ID at pickup.
+            """),
 
-        Ar(NotificationTemplateKeys.BookingCancelled, "تم إلغاء حجزك {{Number}}",
-            "<p>مرحباً {{FullName}}،</p><p>تم إلغاء حجزك <b>{{Number}}</b> ({{Car}}، من {{Pickup}}).</p><p>رسوم الإلغاء: {{Fee}}</p>"),
-        En(NotificationTemplateKeys.BookingCancelled, "Your booking {{Number}} is cancelled",
-            "<p>Hello {{FullName}},</p><p>Your booking <b>{{Number}}</b> ({{Car}}, from {{Pickup}}) has been cancelled.</p><p>Cancellation fee: {{Fee}}</p>"),
+        Ar(NotificationTemplateKeys.BookingCancelled, "تم إلغاء حجزك {{Number}}", """
+            مرحباً {{FullName}}،
+            تم إلغاء حجزك {{Number}} ({{Car}}، من {{Pickup}}).
+            رسوم الإلغاء: {{Fee}}
+            """),
+        En(NotificationTemplateKeys.BookingCancelled, "Your booking {{Number}} is cancelled", """
+            Hello {{FullName}},
+            Your booking {{Number}} ({{Car}}, from {{Pickup}}) has been cancelled.
+            Cancellation fee: {{Fee}}
+            """),
 
-        Ar(NotificationTemplateKeys.BookingExpired, "انتهت صلاحية حجزك {{Number}}",
-            "<p>مرحباً {{FullName}}،</p><p>انتهت صلاحية حجزك <b>{{Number}}</b> ({{Car}}، من {{Pickup}}) لعدم إتمام الدفع في الموعد. لا توجد رسوم.</p><p>يمكنك حجز السيارة من جديد إن كانت متاحة.</p>"),
-        En(NotificationTemplateKeys.BookingExpired, "Your booking {{Number}} has expired",
-            "<p>Hello {{FullName}},</p><p>Your booking <b>{{Number}}</b> ({{Car}}, from {{Pickup}}) has expired because the payment was not completed in time. There is no fee.</p><p>You can book again if the car is still available.</p>"),
+        Ar(NotificationTemplateKeys.BookingExpired, "انتهت صلاحية حجزك {{Number}}", """
+            مرحباً {{FullName}}،
+            انتهت صلاحية حجزك {{Number}} ({{Car}}، من {{Pickup}}) لعدم إتمام الدفع في الموعد. لا توجد رسوم.
+            يمكنك حجز السيارة من جديد إن كانت متاحة.
+            """),
+        En(NotificationTemplateKeys.BookingExpired, "Your booking {{Number}} has expired", """
+            Hello {{FullName}},
+            Your booking {{Number}} ({{Car}}, from {{Pickup}}) has expired because the payment was not completed in time. There is no fee.
+            You can book again if the car is still available.
+            """),
 
-        Ar(NotificationTemplateKeys.BookingPaidAwaitingConfirmation, "حجز مدفوع ينتظر التأكيد {{Number}}",
-            "<p>تم استلام الدفع للحجز <b>{{Number}}</b> وهو ينتظر التأكيد.</p><p>العميل: {{Customer}} — {{Phone}}</p><p>السيارة: {{Car}}، من {{Pickup}} إلى {{Return}}</p>"),
-        En(NotificationTemplateKeys.BookingPaidAwaitingConfirmation, "Paid booking awaiting confirmation {{Number}}",
-            "<p>The payment for booking <b>{{Number}}</b> was received and the booking is waiting for confirmation.</p><p>Customer: {{Customer}} — {{Phone}}</p><p>Car: {{Car}}, from {{Pickup}} to {{Return}}</p>"),
+        Ar(NotificationTemplateKeys.BookingPaidAwaitingConfirmation, "حجز مدفوع ينتظر التأكيد {{Number}}", """
+            تم استلام الدفع للحجز {{Number}} وهو ينتظر التأكيد.
+            العميل: {{Customer}} — {{Phone}}
+            السيارة: {{Car}}، من {{Pickup}} إلى {{Return}}
+            """),
+        En(NotificationTemplateKeys.BookingPaidAwaitingConfirmation, "Paid booking awaiting confirmation {{Number}}", """
+            The payment for booking {{Number}} was received and the booking is waiting for confirmation.
+            Customer: {{Customer}} — {{Phone}}
+            Car: {{Car}}, from {{Pickup}} to {{Return}}
+            """),
 
-        Ar(NotificationTemplateKeys.BookingExtended, "تم تمديد حجزك {{Number}}",
-            "<p>مرحباً {{FullName}}،</p><p>تم تمديد حجزك <b>{{Number}}</b> ({{Car}}).</p><p>موعد الإرجاع الجديد: {{Return}}</p><p>الإجمالي الجديد: {{Total}}</p>"),
-        En(NotificationTemplateKeys.BookingExtended, "Your booking {{Number}} was extended",
-            "<p>Hello {{FullName}},</p><p>Your booking <b>{{Number}}</b> ({{Car}}) was extended.</p><p>New return: {{Return}}</p><p>New total: {{Total}}</p>"),
+        Ar(NotificationTemplateKeys.BookingExtended, "تم تمديد حجزك {{Number}}", """
+            مرحباً {{FullName}}،
+            تم تمديد حجزك {{Number}} ({{Car}}).
+            موعد الإرجاع الجديد: {{Return}}
+            الإجمالي الجديد: {{Total}}
+            """),
+        En(NotificationTemplateKeys.BookingExtended, "Your booking {{Number}} was extended", """
+            Hello {{FullName}},
+            Your booking {{Number}} ({{Car}}) was extended.
+            New return: {{Return}}
+            New total: {{Total}}
+            """),
 
-        Ar(NotificationTemplateKeys.BookingReassigned, "تغيير السيارة في حجزك {{Number}}",
-            "<p>مرحباً {{FullName}}،</p><p>تم تغيير السيارة في حجزك <b>{{Number}}</b>.</p><p>السيارة الجديدة: {{Car}}</p><p>الاستلام: {{Pickup}}<br/>الإرجاع: {{Return}}</p><p>الإجمالي: {{Total}}</p>"),
-        En(NotificationTemplateKeys.BookingReassigned, "A different car for your booking {{Number}}",
-            "<p>Hello {{FullName}},</p><p>The car for your booking <b>{{Number}}</b> has changed.</p><p>New car: {{Car}}</p><p>Pickup: {{Pickup}}<br/>Return: {{Return}}</p><p>Total: {{Total}}</p>"),
+        Ar(NotificationTemplateKeys.BookingReassigned, "تغيير السيارة في حجزك {{Number}}", """
+            مرحباً {{FullName}}،
+            تم تغيير السيارة في حجزك {{Number}}.
+            السيارة الجديدة: {{Car}}
+            الاستلام: {{Pickup}}
+            الإرجاع: {{Return}}
+            الإجمالي: {{Total}}
+            """),
+        En(NotificationTemplateKeys.BookingReassigned, "A different car for your booking {{Number}}", """
+            Hello {{FullName}},
+            The car for your booking {{Number}} has changed.
+            New car: {{Car}}
+            Pickup: {{Pickup}}
+            Return: {{Return}}
+            Total: {{Total}}
+            """),
 
-        Ar(NotificationTemplateKeys.PaymentNeedsRefund, "دفعة إلكترونية تحتاج إلى استرداد — {{Number}}",
-            "<p>وصلت دفعة إلكترونية بقيمة <b>{{Amount}}</b> للحجز <b>{{Number}}</b> ولم يمكن قبولها تلقائياً (متأخرة والسيارة أو الموعد لم يعودا متاحين، أو مبلغ مختلف، أو الحجز مدفوع أو ملغي).</p><p>العميل: {{Customer}} — {{Phone}}</p><p>السيارة: {{Car}}، من {{Pickup}} إلى {{Return}}</p><p>يُرجى رد المبلغ من لوحة بوابة الدفع ثم تسجيل الاسترداد (إلكتروني) في الحجز، أو تأكيد الحجز يدوياً إن أمكن.</p>"),
-        En(NotificationTemplateKeys.PaymentNeedsRefund, "Online payment to refund — {{Number}}",
-            "<p>An online payment of <b>{{Amount}}</b> for booking <b>{{Number}}</b> arrived and could not be accepted automatically (late and the car or time is no longer available, a different amount, or the booking is already paid or cancelled).</p><p>Customer: {{Customer}} — {{Phone}}</p><p>Car: {{Car}}, from {{Pickup}} to {{Return}}</p><p>Please refund it in the payment gateway dashboard, then record the refund (Online) on the booking, or confirm the booking by hand if that is still possible.</p>"),
+        Ar(NotificationTemplateKeys.PaymentNeedsRefund, "دفعة إلكترونية تحتاج إلى استرداد — {{Number}}", """
+            وصلت دفعة إلكترونية بقيمة {{Amount}} للحجز {{Number}} ولم يمكن قبولها تلقائياً (متأخرة والسيارة أو الموعد لم يعودا متاحين، أو مبلغ مختلف، أو الحجز مدفوع أو ملغي).
+            العميل: {{Customer}} — {{Phone}}
+            السيارة: {{Car}}، من {{Pickup}} إلى {{Return}}
+            يُرجى رد المبلغ من لوحة بوابة الدفع ثم تسجيل الاسترداد (إلكتروني) في الحجز، أو تأكيد الحجز يدوياً إن أمكن.
+            """),
+        En(NotificationTemplateKeys.PaymentNeedsRefund, "Online payment to refund — {{Number}}", """
+            An online payment of {{Amount}} for booking {{Number}} arrived and could not be accepted automatically (late and the car or time is no longer available, a different amount, or the booking is already paid or cancelled).
+            Customer: {{Customer}} — {{Phone}}
+            Car: {{Car}}, from {{Pickup}} to {{Return}}
+            Please refund it in the payment gateway dashboard, then record the refund (Online) on the booking, or confirm the booking by hand if that is still possible.
+            """),
     ];
-
-    private static NotificationTemplate Ar(string key, string subject, string body) => new()
-    {
-        Key = key,
-        Language = Languages.Arabic,
-        Subject = subject,
-        Body = $"<div dir=\"rtl\" style=\"font-family:Tahoma,Arial,sans-serif\">{body}</div>",
-    };
-
-    private static NotificationTemplate En(string key, string subject, string body) => new()
-    {
-        Key = key,
-        Language = Languages.English,
-        Subject = subject,
-        Body = $"<div style=\"font-family:Arial,sans-serif\">{body}</div>",
-    };
 }

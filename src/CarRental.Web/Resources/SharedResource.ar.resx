@@ -958,6 +958,30 @@
   <data name="Error.Settings.UnknownTimeZone" xml:space="preserve">
     <value>المنطقة الزمنية غير معروفة على الخادم.</value>
   </data>
+  <data name="Error.Templates.BodyRequired" xml:space="preserve">
+    <value>نص الرسالة مطلوب.</value>
+  </data>
+  <data name="Error.Templates.BodyTooLong" xml:space="preserve">
+    <value>نص الرسالة طويل جداً (4000 حرف كحد أقصى).</value>
+  </data>
+  <data name="Error.Templates.LinkNotInSubject" xml:space="preserve">
+    <value>لا يمكن وضع {{Link}} في العنوان.</value>
+  </data>
+  <data name="Error.Templates.RequiredPlaceholderMissing" xml:space="preserve">
+    <value>المتغير {{{{{0}}}}} مطلوب في نص الرسالة.</value>
+  </data>
+  <data name="Error.Templates.SubjectOneLine" xml:space="preserve">
+    <value>العنوان يجب أن يكون في سطر واحد.</value>
+  </data>
+  <data name="Error.Templates.SubjectRequired" xml:space="preserve">
+    <value>العنوان مطلوب.</value>
+  </data>
+  <data name="Error.Templates.SubjectTooLong" xml:space="preserve">
+    <value>العنوان طويل جداً (200 حرف كحد أقصى).</value>
+  </data>
+  <data name="Error.Templates.UnknownPlaceholder" xml:space="preserve">
+    <value>المتغير {{{{{0}}}}} غير متاح في هذا القالب.</value>
+  </data>
   <data name="Error.Time.InvalidLocalTime" xml:space="preserve">
     <value>هذا الوقت غير موجود بسبب التوقيت الصيفي. اختر وقتاً آخر.</value>
   </data>
@@ -2037,6 +2061,60 @@
   </data>
   <data name="Template_Payment_NeedsRefund" xml:space="preserve">
     <value>دفعة تحتاج استرداد (للعمليات)</value>
+  </data>
+  <data name="TemplateAudience_AccountUser" xml:space="preserve">
+    <value>صاحب الحساب</value>
+  </data>
+  <data name="TemplateAudience_Operations" xml:space="preserve">
+    <value>فريق العمليات</value>
+  </data>
+  <data name="TemplateAudience_Renter" xml:space="preserve">
+    <value>المستأجر</value>
+  </data>
+  <data name="Templates_Arabic" xml:space="preserve">
+    <value>العربية</value>
+  </data>
+  <data name="Templates_Audience" xml:space="preserve">
+    <value>المستلم</value>
+  </data>
+  <data name="Templates_Body" xml:space="preserve">
+    <value>نص الرسالة</value>
+  </data>
+  <data name="Templates_BodyHelp" xml:space="preserve">
+    <value>نص عادي بدون HTML. كل سطر فقرة، وضع {{Link}} في سطر وحده ليظهر كزر.</value>
+  </data>
+  <data name="Templates_EditArabic" xml:space="preserve">
+    <value>العربية</value>
+  </data>
+  <data name="Templates_Edited" xml:space="preserve">
+    <value>معدّل</value>
+  </data>
+  <data name="Templates_EditEnglish" xml:space="preserve">
+    <value>الإنجليزية</value>
+  </data>
+  <data name="Templates_English" xml:space="preserve">
+    <value>الإنجليزية</value>
+  </data>
+  <data name="Templates_Intro" xml:space="preserve">
+    <value>عدّل عنوان كل رسالة ونصها لكل لغة. الشكل ثابت (الشعار واسم الشركة والتذييل)، وكل سطر يصبح فقرة، و{{Link}} يظهر كزر.</value>
+  </data>
+  <data name="Templates_Placeholders" xml:space="preserve">
+    <value>المتغيرات المتاحة</value>
+  </data>
+  <data name="Templates_Preview" xml:space="preserve">
+    <value>معاينة</value>
+  </data>
+  <data name="Templates_RefreshPreview" xml:space="preserve">
+    <value>تحديث المعاينة</value>
+  </data>
+  <data name="Templates_Required" xml:space="preserve">
+    <value>مطلوب</value>
+  </data>
+  <data name="Templates_RestoreDefault" xml:space="preserve">
+    <value>استعادة النص الافتراضي</value>
+  </data>
+  <data name="Templates_Title" xml:space="preserve">
+    <value>قوالب الرسائل</value>
   </data>
   <data name="Users_Active" xml:space="preserve">
     <value>نشط</value>

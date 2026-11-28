@@ -83,4 +83,6 @@ public static class Languages
 
     public static string OrDefault(string? language) =>
         language is Arabic or English ? language : Arabic;
+
+    public static bool IsSupported(string? language) => language is Arabic or English;
 }

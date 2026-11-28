@@ -12,6 +12,8 @@ public sealed class TestAccountLinkBuilder : IAccountLinkBuilder
     public string PasswordReset(string encodedCode) =>
         $"{BaseUrl}Account/ResetPassword?code={encodedCode}";
 
+    public string? PublicFileUrl(string publicPath) => $"{BaseUrl}media/{publicPath}";
+
     /// <summary>Extracts the "code" query value from a link found in an email body.</summary>
     public static string ExtractCode(string body)
     {

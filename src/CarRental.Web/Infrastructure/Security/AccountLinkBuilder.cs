@@ -1,11 +1,12 @@
 using System.Globalization;
 using CarRental.Core.Users;
+using CarRental.Web.Infrastructure.Storage;
 
 namespace CarRental.Web.Infrastructure.Security;
 
 /// <summary>
-/// Builds absolute account links. Uses <c>App:PublicBaseUrl</c> when set (recommended behind a proxy),
-/// otherwise the scheme and host of the current request.
+/// Builds absolute email links. Uses <c>App:PublicBaseUrl</c> when set (recommended behind a proxy, and needed
+/// for the logo in emails written by the background worker), otherwise the scheme and host of the current request.
 /// </summary>
 public sealed class AccountLinkBuilder : IAccountLinkBuilder
 {
@@ -24,7 +25,18 @@ public sealed class AccountLinkBuilder : IAccountLinkBuilder
     public string PasswordReset(string encodedCode) =>
         $"{BaseUrl()}Account/ResetPassword?code={Uri.EscapeDataString(encodedCode)}";
 
-    private string BaseUrl()
+    public string? PublicFileUrl(string publicPath)
+    {
+        var baseUrl = TryBaseUrl();
+        return baseUrl is null || string.IsNullOrWhiteSpace(publicPath)
+            ? null
+            : $"{baseUrl}{StorageSetup.PublicRequestPath.Trim('/')}/{publicPath.TrimStart('/')}";
+    }
+
+    private string BaseUrl() => TryBaseUrl()
+        ?? throw new InvalidOperationException("App:PublicBaseUrl is not set and there is no current request to build account links from.");
+
+    private string? TryBaseUrl()
     {
         var configured = _configuration["App:PublicBaseUrl"];
         if (!string.IsNullOrWhiteSpace(configured))
@@ -32,9 +44,7 @@ public sealed class AccountLinkBuilder : IAccountLinkBuilder
             return configured.EndsWith('/') ? configured : configured + "/";
         }
 
-        var request = _httpContextAccessor.HttpContext?.Request
-            ?? throw new InvalidOperationException("App:PublicBaseUrl is not set and there is no current request to build account links from.");
-
-        return $"{request.Scheme}://{request.Host}{request.PathBase}/";
+        var request = _httpContextAccessor.HttpContext?.Request;
+        return request is null ? null : $"{request.Scheme}://{request.Host}{request.PathBase}/";
     }
 }

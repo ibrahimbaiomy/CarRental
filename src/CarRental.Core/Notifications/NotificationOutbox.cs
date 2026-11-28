@@ -1,20 +1,27 @@
-using System.Net;
-using System.Text.RegularExpressions;
 using CarRental.Core.Customers;
 using CarRental.Core.Data;
+using CarRental.Core.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Core.Notifications;
 
 /// <summary>
 /// Writes outbox rows (D33). Callers pass their own <see cref="AppDbContext"/> and save it themselves,
-/// so the row commits in the same transaction as the business change (D46a).
+/// so the row commits in the same transaction as the business change (D46a). The email is rendered here,
+/// once: the plain-text template inside the fixed branded layout, every value HTML-encoded (D57).
 /// </summary>
-public partial class NotificationOutbox
+public class NotificationOutbox
 {
+    private readonly IAccountLinkBuilder _links;
+
+    public NotificationOutbox(IAccountLinkBuilder links)
+    {
+        _links = links;
+    }
+
     /// <summary>
     /// Renders <paramref name="templateKey"/> in <paramref name="language"/> and adds a pending email row.
-    /// Values are HTML-encoded in the body. Does not call SaveChanges.
+    /// Does not call SaveChanges.
     /// </summary>
     public async Task<Notification> EnqueueEmailAsync(
         AppDbContext db,
@@ -30,12 +37,15 @@ public partial class NotificationOutbox
             .SingleOrDefaultAsync(t => t.Key == templateKey && t.Language == lang)
             ?? throw new InvalidOperationException($"Notification template '{templateKey}' ({lang}) is missing. Check the seed.");
 
+        var branding = await EmailBrandingDto.LoadAsync(db, _links, lang);
+        var linkLabel = NotificationTemplateCatalog.Find(templateKey)?.LinkLabel(lang) ?? string.Empty;
+
         var notification = new Notification
         {
             Channel = NotificationChannel.Email,
             Recipient = recipient,
-            Subject = Render(template.Subject, values, htmlEncode: false),
-            Body = Render(template.Body, values, htmlEncode: true),
+            Subject = Truncate(EmailRenderer.RenderSubject(template.Subject, values), 300),
+            Body = EmailRenderer.RenderEmail(template.Body, values, branding, lang, linkLabel),
             TemplateKey = templateKey,
             Language = lang,
             Status = NotificationStatus.Pending,
@@ -47,19 +57,5 @@ public partial class NotificationOutbox
         return notification;
     }
 
-    internal static string Render(string text, IReadOnlyDictionary<string, string> values, bool htmlEncode)
-    {
-        return PlaceholderRegex().Replace(text, match =>
-        {
-            if (!values.TryGetValue(match.Groups[1].Value, out var value))
-            {
-                return match.Value;
-            }
-
-            return htmlEncode ? WebUtility.HtmlEncode(value) : value;
-        });
-    }
-
-    [GeneratedRegex(@"\{\{\s*([A-Za-z0-9_]+)\s*\}\}")]
-    private static partial Regex PlaceholderRegex();
+    private static string Truncate(string value, int length) => value.Length <= length ? value : value[..length];
 }

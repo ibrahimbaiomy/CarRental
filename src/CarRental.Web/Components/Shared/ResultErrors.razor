@@ -11,7 +11,7 @@
         else
         {
             <ul class="mb-0">
-                @foreach (var error in Errors.DistinctBy(e => e.Code))
+                @foreach (var error in Errors.DistinctBy(e => L.ErrorText(e)))
                 {
                     <li>@L.ErrorText(error)</li>
                 }

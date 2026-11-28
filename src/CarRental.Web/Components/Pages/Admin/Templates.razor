@@ -1,0 +1,224 @@
+@page "/admin/templates"
+@attribute [Authorize(Roles = AppRoles.Admin)]
+@using CarRental.Core.Common
+@using CarRental.Core.Customers
+@using CarRental.Core.Notifications
+@inject NotificationTemplateService TemplateService
+
+@* Email templates (D57), Admin only: one row per template key, edit each language in a popup (D48). Admins edit
+   the subject and a plain-text body; the fixed branded layout and the encoding are applied by the system. *@
+<PageTitle>@L["Templates_Title"]</PageTitle>
+
+<h1 class="h3 mb-1">@L["Templates_Title"]</h1>
+<p class="text-body-secondary mb-3">@L["Templates_Intro"]</p>
+
+<ResultErrors Errors="_listErrors" />
+
+@if (_rows is null)
+{
+    @if (_listErrors is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>@L["Notifications_Template"]</th>
+                    <th class="d-none d-md-table-cell">@L["Templates_Audience"]</th>
+                    <th class="d-none d-lg-table-cell">@L["Notifications_Subject"]</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in _rows)
+                {
+                    <tr>
+                        <td>@TemplateName(row.Key)</td>
+                        <td class="d-none d-md-table-cell">@L[$"TemplateAudience_{row.Audience}"]</td>
+                        <td class="d-none d-lg-table-cell">
+                            <div dir="rtl" class="text-start">@row.SubjectAr</div>
+                            <div dir="ltr" class="text-start small text-body-secondary">@row.SubjectEn</div>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => OpenAsync(row.Key, Languages.Arabic)">
+                                @L["Templates_EditArabic"]
+                                @if (row.EditedAr)
+                                {
+                                    <span class="badge text-bg-info ms-1">@L["Templates_Edited"]</span>
+                                }
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary ms-1" @onclick="() => OpenAsync(row.Key, Languages.English)">
+                                @L["Templates_EditEnglish"]
+                                @if (row.EditedEn)
+                                {
+                                    <span class="badge text-bg-info ms-1">@L["Templates_Edited"]</span>
+                                }
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<Popup @bind-IsOpen="_editing" Title="@EditorTitle" Size="PopupSize.Large" CloseOnBackdropClick="false">
+    <ChildContent>
+        @if (_form is not null)
+        {
+            <ResultErrors Errors="_errors" />
+            <EditForm Model="_form" OnValidSubmit="SaveAsync" FormName="template" id="template-form">
+                <DataAnnotationsValidator />
+                <div class="row g-3">
+                    <div class="col-12 col-lg-6">
+                        <div class="mb-3">
+                            <label class="form-label" for="tpl-subject">@L["Notifications_Subject"]</label>
+                            <InputText id="tpl-subject" class="form-control" dir="@Dir" @bind-Value="_form.Subject" />
+                            <ValidationMessage For="() => _form.Subject" />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label" for="tpl-body">@L["Templates_Body"]</label>
+                            <InputTextArea id="tpl-body" class="form-control" dir="@Dir" rows="12" @bind-Value="_form.Body" />
+                            <ValidationMessage For="() => _form.Body" />
+                            <div class="form-text">@L["Templates_BodyHelp"]</div>
+                        </div>
+                        <div class="mb-2">
+                            <div class="form-label mb-1">@L["Templates_Placeholders"]</div>
+                            @foreach (var name in _form.Placeholders)
+                            {
+                                <code dir="ltr" class="d-inline-block me-2 mb-1">{{@name}}</code>
+                                @if (_form.Required.Contains(name))
+                                {
+                                    <span class="badge text-bg-warning me-2">@L["Templates_Required"]</span>
+                                }
+                            }
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="form-label mb-0">@L["Templates_Preview"]</span>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="PreviewAsync">@L["Templates_RefreshPreview"]</button>
+                        </div>
+                        @if (_preview is not null)
+                        {
+                            <div class="small mb-1"><strong>@L["Notifications_Subject"]:</strong> <span dir="@Dir">@_preview.Subject</span></div>
+                            @* sandbox without permissions: no scripts, no forms, links do not navigate *@
+                            <iframe class="w-100 border rounded" style="height:420px" sandbox="" srcdoc="@_preview.Html" title="@L["Templates_Preview"]"></iframe>
+                        }
+                    </div>
+                </div>
+            </EditForm>
+        }
+        else
+        {
+            <ResultErrors Errors="_errors" />
+        }
+    </ChildContent>
+    <Footer>
+        <button type="button" class="btn btn-outline-secondary me-auto" disabled="@(_form is null || _busy)" @onclick="RestoreDefaultAsync">@L["Templates_RestoreDefault"]</button>
+        <button type="button" class="btn btn-secondary" @onclick="() => _editing = false">@L["Common_Cancel"]</button>
+        <button type="submit" form="template-form" class="btn btn-primary" disabled="@(_form is null || _busy)">@L["Common_Save"]</button>
+    </Footer>
+</Popup>
+
+@code {
+    private IReadOnlyList<NotificationTemplateListDto>? _rows;
+    private IReadOnlyList<Error>? _listErrors;
+    private bool _editing;
+    private NotificationTemplateEditDto? _form;
+    private NotificationPreviewDto? _preview;
+    private IReadOnlyList<Error>? _errors;
+    private bool _busy;
+
+    private string Dir => _form?.Language == Languages.English ? "ltr" : "rtl";
+
+    private string EditorTitle => _form is null
+        ? L["Templates_Title"]
+        : $"{TemplateName(_form.Key)} — {L[_form.Language == Languages.English ? "Templates_English" : "Templates_Arabic"]}";
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private string TemplateName(string key) => L[$"Template_{key.Replace('.', '_')}"];
+
+    private async Task LoadAsync()
+    {
+        var result = await TemplateService.ListAsync();
+        _rows = result.IsSuccess ? result.Value : null;
+        _listErrors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private async Task OpenAsync(string key, string language)
+    {
+        _errors = null;
+        _preview = null;
+        var result = await TemplateService.GetAsync(key, language);
+        _form = result.IsSuccess ? result.Value : null;
+        _errors = result.IsSuccess ? null : result.Errors;
+        _editing = true;
+        if (_form is not null)
+        {
+            await PreviewAsync();
+        }
+    }
+
+    private async Task PreviewAsync()
+    {
+        if (_form is null)
+        {
+            return;
+        }
+
+        var result = await TemplateService.PreviewAsync(_form.Key, _form.Language, _form.Subject, _form.Body);
+        _preview = result.IsSuccess ? result.Value : null;
+    }
+
+    private async Task RestoreDefaultAsync()
+    {
+        if (_form is null)
+        {
+            return;
+        }
+
+        var result = TemplateService.GetDefault(_form.Key, _form.Language);
+        if (result.IsSuccess)
+        {
+            (_form.Subject, _form.Body) = result.Value;
+            await PreviewAsync();
+        }
+        else
+        {
+            _errors = result.Errors;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_form is null)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var result = await TemplateService.SaveAsync(_form);
+            if (result.IsSuccess)
+            {
+                _editing = false;
+                await LoadAsync();
+                return;
+            }
+
+            _errors = result.Errors;
+            await PreviewAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

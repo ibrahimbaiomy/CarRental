@@ -88,4 +88,7 @@ public static class AppSettingKeys
 {
     /// <summary>Comma-separated emails of operations staff for alerts (D22, D33).</summary>
     public const string OpsEmails = "Notifications.OpsEmails";
+
+    /// <summary>Format of the stored notification templates (D57); the template seeder replaces older ones.</summary>
+    public const string TemplateFormat = "Notifications.TemplateFormat";
 }

@@ -958,6 +958,30 @@
   <data name="Error.Settings.UnknownTimeZone" xml:space="preserve">
     <value>The time zone is not known on this server.</value>
   </data>
+  <data name="Error.Templates.BodyRequired" xml:space="preserve">
+    <value>The message text is required.</value>
+  </data>
+  <data name="Error.Templates.BodyTooLong" xml:space="preserve">
+    <value>The message text is too long (4000 characters at most).</value>
+  </data>
+  <data name="Error.Templates.LinkNotInSubject" xml:space="preserve">
+    <value>{{Link}} cannot be used in the subject.</value>
+  </data>
+  <data name="Error.Templates.RequiredPlaceholderMissing" xml:space="preserve">
+    <value>The placeholder {{{{{0}}}}} is required in the message text.</value>
+  </data>
+  <data name="Error.Templates.SubjectOneLine" xml:space="preserve">
+    <value>The subject must be one line.</value>
+  </data>
+  <data name="Error.Templates.SubjectRequired" xml:space="preserve">
+    <value>The subject is required.</value>
+  </data>
+  <data name="Error.Templates.SubjectTooLong" xml:space="preserve">
+    <value>The subject is too long (200 characters at most).</value>
+  </data>
+  <data name="Error.Templates.UnknownPlaceholder" xml:space="preserve">
+    <value>The placeholder {{{{{0}}}}} is not available in this template.</value>
+  </data>
   <data name="Error.Time.InvalidLocalTime" xml:space="preserve">
     <value>This time does not exist because of daylight saving time. Choose another time.</value>
   </data>
@@ -2037,6 +2061,60 @@
   </data>
   <data name="Template_Payment_NeedsRefund" xml:space="preserve">
     <value>Payment needs a refund (operations)</value>
+  </data>
+  <data name="TemplateAudience_AccountUser" xml:space="preserve">
+    <value>Account holder</value>
+  </data>
+  <data name="TemplateAudience_Operations" xml:space="preserve">
+    <value>Operations</value>
+  </data>
+  <data name="TemplateAudience_Renter" xml:space="preserve">
+    <value>Renter</value>
+  </data>
+  <data name="Templates_Arabic" xml:space="preserve">
+    <value>Arabic</value>
+  </data>
+  <data name="Templates_Audience" xml:space="preserve">
+    <value>Sent to</value>
+  </data>
+  <data name="Templates_Body" xml:space="preserve">
+    <value>Message text</value>
+  </data>
+  <data name="Templates_BodyHelp" xml:space="preserve">
+    <value>Plain text, no HTML. Each line is a paragraph; put {{Link}} on its own line to show it as a button.</value>
+  </data>
+  <data name="Templates_EditArabic" xml:space="preserve">
+    <value>Arabic</value>
+  </data>
+  <data name="Templates_Edited" xml:space="preserve">
+    <value>Edited</value>
+  </data>
+  <data name="Templates_EditEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Templates_English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Templates_Intro" xml:space="preserve">
+    <value>Edit the subject and text of each email per language. The layout is fixed (logo, company name, footer); each line becomes a paragraph and {{Link}} shows as a button.</value>
+  </data>
+  <data name="Templates_Placeholders" xml:space="preserve">
+    <value>Available placeholders</value>
+  </data>
+  <data name="Templates_Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Templates_RefreshPreview" xml:space="preserve">
+    <value>Refresh preview</value>
+  </data>
+  <data name="Templates_Required" xml:space="preserve">
+    <value>Required</value>
+  </data>
+  <data name="Templates_RestoreDefault" xml:space="preserve">
+    <value>Restore default</value>
+  </data>
+  <data name="Templates_Title" xml:space="preserve">
+    <value>Email templates</value>
   </data>
   <data name="Users_Active" xml:space="preserve">
     <value>Active</value>

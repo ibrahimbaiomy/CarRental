@@ -42,13 +42,55 @@ public class NotificationOutboxTests : IClassFixture<NotificationFixture>
     }
 
     [Fact]
-    public void Render_replaces_placeholders_and_encodes_html_in_body()
+    public async Task Enqueue_encodes_user_entered_values_in_the_branded_layout_with_the_link_as_a_button()
     {
-        var values = new Dictionary<string, string> { ["FullName"] = "<b>Ali</b>", ["Link"] = "https://x/?a=1&b=2" };
+        await using (var db = await _core.CreateDbContextAsync())
+        {
+            var settings = await db.RentalSettings.SingleAsync();
+            settings.CompanyNameEn = "Nile <Cars>";
+            settings.LogoPath = "logo.webp";
+            await db.SaveChangesAsync();
+        }
 
-        Assert.Equal("Hi <b>Ali</b>", NotificationOutbox.Render("Hi {{FullName}}", values, htmlEncode: false));
-        Assert.Equal("Hi &lt;b&gt;Ali&lt;/b&gt; https://x/?a=1&amp;b=2 {{Unknown}}",
-            NotificationOutbox.Render("Hi {{ FullName }} {{Link}} {{Unknown}}", values, htmlEncode: true));
+        var outbox = _core.Services.GetRequiredService<NotificationOutbox>();
+        await using var context = await _core.CreateDbContextAsync();
+        var row = await outbox.EnqueueEmailAsync(context, NotificationTemplateKeys.ConfirmEmail, "en", "r@test.local",
+            new Dictionary<string, string> { ["FullName"] = "<a href=\"https://evil.test\">Sara</a>", ["Link"] = "https://app/confirm?a=1&b=2" });
+
+        Assert.DoesNotContain("<a href=\"https://evil.test\"", row.Body);
+        Assert.Contains("&lt;a href=&quot;https://evil.test&quot;&gt;Sara&lt;/a&gt;", row.Body);
+        Assert.Contains("<a href=\"https://app/confirm?a=1&amp;b=2\"", row.Body);
+        Assert.Contains(">Confirm email</a>", row.Body);
+        Assert.Contains("Nile &lt;Cars&gt;", row.Body);
+        Assert.Contains($"<img src=\"{TestAccountLinkBuilder.BaseUrl}media/logo.webp\"", row.Body);
+        Assert.Contains("dir=\"ltr\"", row.Body);
+    }
+
+    [Fact]
+    public async Task Seed_replaces_stored_templates_of_an_older_format_once()
+    {
+        await using (var db = await _core.CreateDbContextAsync())
+        {
+            var template = await db.NotificationTemplates.SingleAsync(t => t.Key == NotificationTemplateKeys.BookingConfirmed && t.Language == "ar");
+            template.Body = "<div dir=\"rtl\"><p>old html</p></div>";
+            var marker = await db.AppSettings.SingleAsync(a => a.Key == CarRental.Core.Settings.AppSettingKeys.TemplateFormat);
+            marker.Value = "1";
+            await db.SaveChangesAsync();
+        }
+
+        await using (var scope = _core.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<NotificationTemplateSeeder>().SeedAsync();
+        }
+
+        await using (var db = await _core.CreateDbContextAsync())
+        {
+            var template = await db.NotificationTemplates.SingleAsync(t => t.Key == NotificationTemplateKeys.BookingConfirmed && t.Language == "ar");
+            Assert.Equal(NotificationTemplateSeeder.DefaultFor(template.Key, template.Language)!.Body, template.Body);
+            Assert.Equal(NotificationTemplateSeeder.FormatVersion.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                (await db.AppSettings.SingleAsync(a => a.Key == CarRental.Core.Settings.AppSettingKeys.TemplateFormat)).Value);
+            Assert.DoesNotContain(await db.NotificationTemplates.Select(t => t.Body).ToListAsync(), b => b.Contains('<'));
+        }
     }
 
     [Theory]
