@@ -220,4 +220,10 @@ Code builds, tests for the phase pass, screens work in Arabic RTL and English, m
 
 ## 12. Demo mode (D53)
 
-The product is also shown publicly. `Demo:Seed` seeds demo categories, cars with photos, customers, bookings in every status, invoices, and one demo account per role. `Demo:ResetDaily` restores that data every night on the public demo. Payments run in Paymob test mode and email goes to a test SMTP inbox until a real client picks providers. Both flags are off by default and never enabled in a client deployment.
+The product is also shown publicly. Payments run in Paymob test mode and email goes to a test SMTP inbox until a real client picks providers. The demo flags are off by default and never enabled in a client deployment.
+
+- `Demo:Seed` + `Demo:Password`: at startup, a database without cars, customers or bookings gets the demo data: fictional company settings, one account per role (`demo-{role}@example.com`, all with `Demo:Password`), three categories, one car per folder of `seed/demo-photos/` (`Demo:PhotosPath`), eleven customers, eighteen bookings in every status with their invoices, payments, deposits, refunds, a correction and maintenance. The database is then marked as a demo database and never seeded again.
+- All demo data goes through the Core services, as the demo user who would do it, at the moment it would happen (demo time provider shifted only inside the seed). No direct inserts.
+- Photos: one subfolder per car; the folder name gives make, model and optionally the year (`BMW_320i_2024`, `toyota-corolla`, `ToyotaCorolla`); all jpg/png/webp files are its photos, uploaded through the normal pipeline in file-name order (first = primary). The seed's table gives year, color, category, price and plate by make and model. An empty folder gives drawn placeholders.
+- `Demo:ResetDaily` (needs `Demo:Seed`): every night at `Demo:ResetTime` (company-local, default 03:00) the demo database is dropped and recreated, the upload folders are emptied and the seed runs again; a database without the demo marker is refused.
+- Browser checks with demo data: `./scripts/e2e.ps1 -Demo -DemoPassword <password>` (throwaway E2E database, D54).

@@ -4,6 +4,7 @@ using CarRental.Core.Users;
 using CarRental.Web.Components;
 using CarRental.Web.Infrastructure;
 using CarRental.Web.Infrastructure.Background;
+using CarRental.Web.Infrastructure.Demo;
 using CarRental.Web.Infrastructure.Notifications;
 using CarRental.Core.Notifications;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -41,8 +42,11 @@ try
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddScoped<CurrentUser>();
     builder.Services.AddScoped<ICurrentUser>(sp => sp.GetRequiredService<CurrentUser>());
+    builder.Services.AddScoped<IActingUser>(sp => sp.GetRequiredService<CurrentUser>());
     builder.Services.AddScoped<CircuitHandler, CurrentUserCircuitHandler>();
 
+    // D53: demo mode (time provider, photos, nightly reset) before AddCore; nothing when Demo:Seed is off.
+    builder.AddDemo();
     builder.Services.AddCore(builder.Configuration);
 
     // Identity: Core registers users, roles, stores and rules; the web host adds sign-in, tokens and cookies.

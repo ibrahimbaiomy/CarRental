@@ -90,7 +90,7 @@ public class IdentitySeeder
         }
     }
 
-    private static async Task CreateUserAsync(UserManager<ApplicationUser> userManager, string email, string password, string fullName, string role)
+    internal static async Task<ApplicationUser> CreateUserAsync(UserManager<ApplicationUser> userManager, string email, string password, string fullName, string role)
     {
         var user = new ApplicationUser
         {
@@ -103,9 +103,10 @@ public class IdentitySeeder
 
         Ensure(await userManager.CreateAsync(user, password), $"create user for role {role}");
         Ensure(await userManager.AddToRoleAsync(user, role), $"add role {role}");
+        return user;
     }
 
-    private static void Ensure(IdentityResult result, string action)
+    internal static void Ensure(IdentityResult result, string action)
     {
         if (!result.Succeeded)
         {

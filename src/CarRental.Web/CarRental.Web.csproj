@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CarRental.Core\CarRental.Core.csproj" />
+    <InternalsVisibleTo Include="CarRental.Web.Tests" />
   </ItemGroup>
 
   <ItemGroup>

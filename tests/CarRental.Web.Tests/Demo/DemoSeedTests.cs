@@ -1,0 +1,51 @@
+using CarRental.Core.Bookings;
+using CarRental.Core.Demo;
+using CarRental.Web.Infrastructure.Demo;
+using CarRental.Web.Tests.Infrastructure;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
+
+namespace CarRental.Web.Tests.Demo;
+
+/// <summary>The real app with <c>Demo:Seed</c> on and an empty photo folder (drawn placeholders).</summary>
+public sealed class DemoWebFactory : CarRentalWebFactory
+{
+    protected override void AddSettings(IWebHostBuilder builder)
+    {
+        var photos = Directory.CreateDirectory(Path.Combine(DataRoot, "demo-photos")).FullName;
+        builder.UseSetting(DemoSeeder.SeedFlag, "true");
+        builder.UseSetting(DemoSeeder.PasswordKey, "Demo-Passw0rd");
+        builder.UseSetting(FolderDemoPhotoSource.PathKey, photos);
+    }
+}
+
+// D53: the startup seed runs through the web host's own wiring (demo time, acting user, photos, SkiaSharp, disk).
+public class DemoSeedTests : IClassFixture<DemoWebFactory>
+{
+    private readonly DemoWebFactory _app;
+
+    public DemoSeedTests(DemoWebFactory app)
+    {
+        _app = app;
+    }
+
+    [Fact]
+    public async Task Startup_seeds_the_demo_and_the_public_pages_show_its_cars_and_photos()
+    {
+        await using var db = await _app.DbAsync();
+        Assert.True(await DemoSeeder.IsDemoDatabaseAsync(db));
+        Assert.Equal(Enum.GetValues<BookingStatus>().Length, await db.Bookings.Select(b => b.Status).Distinct().CountAsync());
+        Assert.True(await db.Bookings.MinAsync(b => b.CreatedAt) < _app.Clock.UtcNow.AddDays(-40));
+
+        var thumbnails = await db.CarImages.Select(i => i.ThumbnailPath).ToListAsync();
+        Assert.Equal(8, thumbnails.Count);
+
+        var browser = _app.CreateBrowser();
+        var cars = await browser.GetStringAsync("cars");
+        Assert.Contains("Corolla", cars, StringComparison.Ordinal);
+        Assert.Contains(thumbnails[0], cars, StringComparison.Ordinal);
+
+        var image = await browser.GetAsync($"media/{thumbnails[0]}");
+        Assert.Equal("image/webp", image.Content.Headers.ContentType?.MediaType);
+    }
+}

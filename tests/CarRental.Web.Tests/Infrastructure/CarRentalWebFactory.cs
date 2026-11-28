@@ -19,7 +19,7 @@ namespace CarRental.Web.Tests.Infrastructure;
 /// The real web app (Program) in memory over a throwaway SQL Server database created from the migrations,
 /// with its own data folder and no real email. One instance per test class (xUnit class fixture).
 /// </summary>
-public sealed class CarRentalWebFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public class CarRentalWebFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string RenterPassword = "Passw0rdX!";
 
@@ -41,12 +41,21 @@ public sealed class CarRentalWebFactory : WebApplicationFactory<Program>, IAsync
         builder.UseSetting("Smtp:Host", "localhost");
         builder.UseSetting("Smtp:FromAddress", "noreply@test.local");
         builder.UseSetting("App:PublicBaseUrl", "https://localhost");
+        AddSettings(builder);
 
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<INotificationSender>();
             services.AddSingleton<INotificationSender, NullEmailSender>();
         });
+    }
+
+    /// <summary>This instance's data folder (uploads, logs), removed after the tests.</summary>
+    protected string DataRoot => _dataRoot;
+
+    /// <summary>Extra settings for derived factories (for example the demo seed).</summary>
+    protected virtual void AddSettings(IWebHostBuilder builder)
+    {
     }
 
     public HttpClient CreateBrowser() => CreateClient(new WebApplicationFactoryClientOptions
