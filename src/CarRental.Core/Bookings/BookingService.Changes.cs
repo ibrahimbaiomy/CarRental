@@ -71,7 +71,7 @@ public partial class BookingService
             return Result.Failure(BookingErrors.CarNotAvailable);
         }
 
-        var days = BookingPricing.RentalDays(_clock.ToLocal(booking.PickupDate).DateTime, newReturnLocal, settings.GraceMinutes);
+        var days = BookingPricing.RentalDays(_clock.ToLocal(booking.PickupDate).DateTime, newReturnLocal, booking.GraceMinutes); // saved grace (D25)
         var quote = BookingPricing.Quote(days, booking.DailyPrice, booking.WithDriver, booking.DriverDailyFee, booking.TaxPercent);
         booking.ReturnDate = newReturn.Value;
         booking.RentalDays = days;

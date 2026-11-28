@@ -106,8 +106,12 @@ public sealed class BookingTestData
         BookingStatus status, DateTimeOffset? expiresAt = null, Action<Booking>? change = null)
     {
         await using var db = await _core.CreateDbContextAsync();
+        var settings = await db.RentalSettings.AsNoTracking().SingleAsync();
         var booking = new Booking
         {
+            // Saved at creation like a real booking (D11, D25).
+            GraceMinutes = settings.GraceMinutes,
+            LateFeePerHour = settings.LateFeePerHour,
             Number = $"T-{Guid.NewGuid():N}"[..20],
             CarId = carId,
             CustomerId = customerId,

@@ -154,7 +154,7 @@ public partial class BookingService
         return new BookingActionsDto(
             Confirm: confirmable,
             Cancel: open,
-            NoShow: b.Status == BookingStatus.Confirmed && now >= b.PickupDate.AddMinutes(settings.GraceMinutes),
+            NoShow: b.Status == BookingStatus.Confirmed && now >= b.PickupDate.AddMinutes(b.GraceMinutes),
             Extend: b.Status is BookingStatus.Confirmed or BookingStatus.PickedUp,
             Reassign: open,
             Pickup: b.Status == BookingStatus.Confirmed && !b.IsLapsed && _clock.Today >= LocalDay(b.PickupDate),
@@ -174,7 +174,7 @@ public partial class BookingService
         ExpiresAt = d.ExpiresAt, ConfirmedAt = d.ConfirmedAt, CancelledAt = d.CancelledAt,
         CancellationReason = d.CancellationReason, CancellationFeeAmount = d.CancellationFeeAmount,
         CancellationFeeTax = d.CancellationFeeTax, Notes = d.Notes, CreatedAt = d.CreatedAt, RowVersion = d.RowVersion,
-        CarMileage = d.CarMileage, LateHours = d.LateHours, LateFeeAmount = d.LateFeeAmount, Handovers = handovers,
+        CarMileage = d.CarMileage, GraceMinutes = d.GraceMinutes, LateHours = d.LateHours, LateFeeAmount = d.LateFeeAmount, Handovers = handovers,
         Actions = actions,
     };
 
@@ -217,6 +217,7 @@ public partial class BookingService
             CancellationFeeTax = b.CancellationFeeTax,
             Notes = b.Notes,
             CarMileage = b.Car.Mileage,
+            GraceMinutes = b.GraceMinutes,
             LateHours = b.LateHours,
             LateFeeAmount = b.LateFeeAmount,
             CreatedAt = b.CreatedAt,

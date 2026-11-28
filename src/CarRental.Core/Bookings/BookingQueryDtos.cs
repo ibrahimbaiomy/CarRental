@@ -122,6 +122,9 @@ public sealed class BookingDetailsDto
     /// <summary>The car's current mileage: the lowest odometer a pickup accepts (D56).</summary>
     public int CarMileage { get; init; }
 
+    /// <summary>Grace minutes saved on the booking (D25): no-show timing, extension days and late billing.</summary>
+    public int GraceMinutes { get; init; }
+
     /// <summary>Calculated once at return (D25); null before.</summary>
     public int? LateHours { get; init; }
 

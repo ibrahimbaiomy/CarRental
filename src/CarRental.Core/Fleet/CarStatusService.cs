@@ -63,6 +63,8 @@ public class CarStatusService
         var changed = 0;
         foreach (var row in rows)
         {
+            // Only a real change is written: an unchanged car keeps its RowVersion, so an open car editor is
+            // not disturbed by the worker cycle.
             var status = Derive(row.Rented, row.InMaintenance, row.Booked);
             if (row.Car.Status != status)
             {

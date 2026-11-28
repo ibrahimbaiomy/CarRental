@@ -130,6 +130,27 @@ public class CarStatusTests : IClassFixture<BookingFixture>
         Assert.Equal(CarStatus.Booked, await StatusAsync(car));
     }
 
+    [Fact]
+    public async Task A_cycle_without_a_status_change_leaves_the_car_row_untouched()
+    {
+        var car = await _data.CarAsync();
+        await ConfirmedDueNowAsync(car, await _data.LicensedCustomerAsync());
+        Assert.Equal(CarStatus.Booked, await StatusAsync(car));
+        var before = await CarVersionAsync(car);
+
+        await StatusService().RefreshAllAsync();
+        await StatusService().RefreshAsync(car);
+
+        Assert.Equal(before, await CarVersionAsync(car));
+        Assert.Equal(CarStatus.Booked, await StatusAsync(car));
+    }
+
+    private async Task<byte[]> CarVersionAsync(int car)
+    {
+        await using var db = await _data.DbAsync();
+        return await db.Cars.Where(c => c.Id == car).Select(c => c.RowVersion).SingleAsync();
+    }
+
     private Task<Result<BookingCreatedDto>> Create(int car, int customer, DateTime pickup, DateTime ret, bool confirmNow) =>
         _data.Bookings().CreateAsync(new BookingRequestDto { CarId = car, CustomerId = customer, PickupLocal = pickup, ReturnLocal = ret, ConfirmNow = confirmNow });
 

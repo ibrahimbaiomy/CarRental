@@ -160,7 +160,7 @@ public partial class BookingService
     }
 
     /// <summary>
-    /// Confirmed → NoShow (D24): staff only, after pickup time + GraceMinutes. Charged like a late
+    /// Confirmed → NoShow (D24): staff only, after pickup time + the booking's saved GraceMinutes (D25). Charged like a late
     /// cancellation with the saved policy and no free window; calculated once and stored.
     /// </summary>
     public async Task<Result> MarkNoShowAsync(int bookingId, string? reason, byte[] rowVersion)
@@ -187,9 +187,8 @@ public partial class BookingService
             return Result.Failure(BookingErrors.InvalidTransition);
         }
 
-        var settings = await SettingsAsync(db);
         var now = _clock.UtcNow;
-        if (now < booking.PickupDate.AddMinutes(settings.GraceMinutes))
+        if (now < booking.PickupDate.AddMinutes(booking.GraceMinutes)) // saved grace (D25)
         {
             return Result.Failure(BookingErrors.NoShowTooEarly);
         }
