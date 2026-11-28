@@ -1,0 +1,284 @@
+@page "/admin/reports"
+@using System.Globalization
+@using CarRental.Core.Common
+@using CarRental.Core.Reports
+@using CarRental.Web.Infrastructure.Reports
+@inject ReportService ReportService
+@inject IClock Clock
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+@* Basic reports (Instructions §5, D60). The report and its days are in the query string (no ids, D48), so a
+   report can be reloaded or shared; the service decides which reports the role may open. *@
+
+<PageTitle>@L["Reports_Title"]</PageTitle>
+
+<h1 class="h3 mb-3">@L["Reports_Title"]</h1>
+
+@if (_kind is { } printed)
+{
+    <p class="d-none d-print-block">@L[$"Reports_{printed}"] · @_from?.ToString("d", CultureInfo.CurrentCulture) – @_to?.ToString("d", CultureInfo.CurrentCulture)</p>
+}
+
+<ul class="nav nav-tabs mb-3 d-print-none">
+    @foreach (var kind in ReportService.Available)
+    {
+        <li class="nav-item">
+            <a class="nav-link @(kind == _kind ? "active" : null)" aria-current="@(kind == _kind ? "page" : null)"
+               href="@ReportQuery.Url("admin/reports", kind, _from, _to)">@L[$"Reports_{kind}"]</a>
+        </li>
+    }
+</ul>
+
+<form class="row g-2 align-items-end mb-3 d-print-none" @onsubmit="Show" @onsubmit:preventDefault>
+    <div class="col-6 col-md-3 col-lg-2">
+        <label class="form-label small mb-0" for="rp-from">@L["Reports_From"]</label>
+        <input id="rp-from" type="date" class="form-control" @bind="_from" />
+    </div>
+    <div class="col-6 col-md-3 col-lg-2">
+        <label class="form-label small mb-0" for="rp-to">@L["Reports_To"]</label>
+        <input id="rp-to" type="date" class="form-control" @bind="_to" />
+    </div>
+    <div class="col-12 col-md-auto d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">@L["Reports_Show"]</button>
+        @if (_errors is null && _kind is { } exportKind)
+        {
+            <a class="btn btn-outline-secondary" href="@ReportQuery.Url("reports/export", exportKind, _from, _to)" download>@L["Reports_ExportCsv"]</a>
+        }
+        <button type="button" class="btn btn-outline-secondary" @onclick="PrintAsync">@L["Reports_Print"]</button>
+    </div>
+    <div class="col-12 form-text mt-1">@string.Format(L["Reports_RangeHint"], ReportRangeDto.MaxDays)</div>
+</form>
+
+<ResultErrors Errors="_errors" />
+
+@switch (_kind)
+{
+    case null:
+        <AccessDeniedMessage />
+        break;
+
+    case ReportKind.Bookings when _bookings is { } r:
+        <div class="row g-3 mb-3">
+            <Stat Label="@L["Reports_BookingsCount"]">@r.Summary.Count</Stat>
+            <Stat Label="@L["Reports_BookedValue"]"><Money Value="r.Summary.BookedValue" /></Stat>
+            <Stat Label="@L["Reports_CancellationFees"]"><Money Value="r.Summary.CancellationFees" /></Stat>
+        </div>
+        <p class="small text-body-secondary">@L["Reports_BookingsHint"]</p>
+        <CountList Items="Counts(r.Summary.ByStatus, skipZero: true)" />
+        <CountList Items="Counts(r.Summary.BySource)" />
+        <ReportTable Columns="ReportTables.Bookings" Rows="r.Rows" BookingId="row => row.Id" OnOpen="Open" OnPageChanged="GoToPage" />
+        break;
+
+    case ReportKind.Revenue when _revenue is { } r:
+        <div class="row g-3 mb-3">
+            <Stat Label="@L["Reports_InvoiceCount"]">@r.Summary.Count</Stat>
+            <Stat Label="@L["Reports_Col_Subtotal"]"><Money Value="r.Summary.Subtotal" /></Stat>
+            <Stat Label="@L["Reports_Col_Tax"]"><Money Value="r.Summary.Tax" /></Stat>
+            <Stat Label="@L["Reports_Col_Total"]"><Money Value="r.Summary.Total" /></Stat>
+            <Stat Label="@L["Reports_Col_Paid"]"><Money Value="r.Summary.Paid" /></Stat>
+            <Stat Label="@L["Reports_Col_Balance"]"><Money Value="r.Summary.Balance" /></Stat>
+        </div>
+        <p class="small text-body-secondary">
+            @L["InvoiceType_Rental"]: <Money Value="r.Summary.RentalTotal" /> · @L["InvoiceType_CancellationFee"]: <Money Value="r.Summary.CancellationFeeTotal" />
+            <br />@L["Reports_RevenueHint"]
+        </p>
+        <section class="card mb-3">
+            <div class="card-body">
+                <RevenueChart Days="r.Summary.Daily" />
+            </div>
+        </section>
+        <ReportTable Columns="ReportTables.Revenue" Rows="r.Rows" BookingId="row => row.BookingId" OnOpen="Open" OnPageChanged="GoToPage" />
+        break;
+
+    case ReportKind.Payments when _payments is { } r:
+        <div class="row g-3 mb-3">
+            <Stat Label="@L["Reports_NetCollected"]"><Money Value="r.Summary.NetCollected" /></Stat>
+            <Stat Label="@L["Reports_DepositCollected"]"><Money Value="r.Summary.DepositCollected" /></Stat>
+            <Stat Label="@L["Reports_DepositApplied"]"><Money Value="r.Summary.DepositApplied" /></Stat>
+            <Stat Label="@L["Reports_DepositReturned"]"><Money Value="r.Summary.DepositReturned" /></Stat>
+        </div>
+        <div class="table-responsive mb-2">
+            <table class="table table-sm w-auto">
+                <thead>
+                    <tr>
+                        <th>@L["Reports_Col_Method"]</th>
+                        <th class="text-end">@L["PaymentKind_Payment"]</th>
+                        <th class="text-end">@L["PaymentKind_DepositApplied"]</th>
+                        <th class="text-end">@L["PaymentKind_Refund"]</th>
+                        <th class="text-end">@L["Reports_Net"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in r.Summary.ByMethod)
+                    {
+                        <tr>
+                            <td>@L[$"PaymentMethod_{m.Method}"]</td>
+                            <td class="text-end"><Money Value="m.Payments" /></td>
+                            <td class="text-end"><Money Value="m.DepositApplied" /></td>
+                            <td class="text-end"><Money Value="m.Refunds" /></td>
+                            <td class="text-end fw-semibold"><Money Value="m.Net" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="small text-body-secondary">
+            @L["Reports_PaymentsHint"]
+            @if (r.Summary.NeedsRefundReceived > 0 || r.Summary.NeedsRefundGivenBack > 0)
+            {
+                <br />
+                @L["Reports_NeedsRefundReceived"]<text>: </text><Money Value="r.Summary.NeedsRefundReceived" />
+                <text> · </text>@L["Reports_NeedsRefundGivenBack"]<text>: </text><Money Value="r.Summary.NeedsRefundGivenBack" />
+            }
+        </p>
+        <ReportTable Columns="ReportTables.Payments" Rows="r.Rows" BookingId="row => row.BookingId" OnOpen="Open" OnPageChanged="GoToPage" />
+        break;
+
+    case ReportKind.Utilization when _utilization is { } r:
+        <div class="row g-3 mb-3">
+            <Stat Label="@L["Reports_FleetUtilization"]">@r.Summary.UtilizationPercent.ToString("N1", CultureInfo.CurrentCulture)%</Stat>
+            <Stat Label="@L["Reports_Cars"]">@r.Summary.Cars</Stat>
+            <Stat Label="@L["Reports_Col_RentedHours"]">@r.Summary.RentedHours.ToString("N0", CultureInfo.CurrentCulture)</Stat>
+            <Stat Label="@L["Reports_Col_MaintenanceHours"]">@r.Summary.MaintenanceHours.ToString("N0", CultureInfo.CurrentCulture)</Stat>
+        </div>
+        <p class="small text-body-secondary">@string.Format(L["Reports_UtilizationHint"], r.Summary.MeasuredHours.ToString("N0", CultureInfo.CurrentCulture))</p>
+        <ReportTable Columns="ReportTables.Utilization" Rows="r.Rows" OnPageChanged="GoToPage" />
+        break;
+
+    case ReportKind.Incidents when _incidents is { } r:
+        <div class="row g-3 mb-3">
+            <Stat Label="@L["Reports_IncidentCount"]">@r.Summary.Count</Stat>
+            <Stat Label="@L["Reports_Col_EstimatedCost"]"><Money Value="r.Summary.EstimatedCost" /></Stat>
+        </div>
+        <CountList Items="Counts(r.Summary.BySeverity)" />
+        <CountList Items="Counts(r.Summary.ByStatus)" />
+        @if (r.Summary.ByCar.Count > 0)
+        {
+            <div class="table-responsive mb-2">
+                <table class="table table-sm w-auto">
+                    <thead><tr><th>@L["Reports_Col_Car"]</th><th>@L["Reports_Col_Plate"]</th><th class="text-end">@L["Reports_IncidentCount"]</th><th class="text-end">@L["Reports_Col_EstimatedCost"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var c in r.Summary.ByCar)
+                        {
+                            <tr><td>@c.CarName</td><td dir="ltr" class="text-start">@c.PlateNumber</td><td class="text-end">@c.Count</td><td class="text-end"><Money Value="c.EstimatedCost" /></td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <p class="small text-body-secondary">@L["Reports_IncidentsHint"]</p>
+        <ReportTable Columns="ReportTables.Incidents" Rows="r.Rows" OnPageChanged="GoToPage" />
+        break;
+
+    default:
+        @if (_errors is null)
+        {
+            <p>@L["Common_Loading"]</p>
+        }
+        break;
+}
+
+<BookingDetailsDialog @bind-IsOpen="_viewing" BookingId="_bookingId" OnChanged="LoadAsync" />
+
+@code {
+    private const int PageSize = 50;
+
+    [SupplyParameterFromQuery(Name = "report")]
+    public string? ReportName { get; set; }
+
+    [SupplyParameterFromQuery(Name = "from")]
+    public string? FromText { get; set; }
+
+    [SupplyParameterFromQuery(Name = "to")]
+    public string? ToText { get; set; }
+
+    [SupplyParameterFromQuery(Name = "page")]
+    public int? PageNumber { get; set; }
+
+    private ReportKind? _kind;
+    private DateOnly? _from;
+    private DateOnly? _to;
+    private IReadOnlyList<Error>? _errors;
+    private ReportDto<BookingsSummaryDto, BookingReportRowDto>? _bookings;
+    private ReportDto<RevenueSummaryDto, RevenueReportRowDto>? _revenue;
+    private ReportDto<PaymentsSummaryDto, PaymentReportRowDto>? _payments;
+    private ReportDto<UtilizationSummaryDto, UtilizationReportRowDto>? _utilization;
+    private ReportDto<IncidentsSummaryDto, IncidentReportRowDto>? _incidents;
+    private bool _viewing;
+    private int _bookingId;
+
+    protected override Task OnParametersSetAsync()
+    {
+        // An unknown or missing report opens the first one the role may see.
+        var asked = ReportQuery.Kind(ReportName);
+        _kind = asked is { } k && ReportService.CanView(k) ? k : ReportService.Available.Cast<ReportKind?>().FirstOrDefault();
+        var range = ReportQuery.Range(FromText, ToText, Clock.Today);
+        (_from, _to) = (range.From, range.To);
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        (_bookings, _revenue, _payments, _utilization, _incidents, _errors) = (null, null, null, null, null, null);
+        if (_kind is not { } kind)
+        {
+            return;
+        }
+
+        var range = new ReportRangeDto(_from, _to);
+        var page = new PageRequest(PageNumber ?? 1, PageSize);
+        switch (kind)
+        {
+            case ReportKind.Bookings:
+                _bookings = Take(await ReportService.BookingsAsync(range, page));
+                break;
+            case ReportKind.Revenue:
+                _revenue = Take(await ReportService.RevenueAsync(range, page));
+                break;
+            case ReportKind.Payments:
+                _payments = Take(await ReportService.PaymentsAsync(range, page));
+                break;
+            case ReportKind.Utilization:
+                _utilization = Take(await ReportService.UtilizationAsync(range, page));
+                break;
+            default:
+                _incidents = Take(await ReportService.IncidentsAsync(range, page));
+                break;
+        }
+    }
+
+    private T? Take<T>(Result<T> result) where T : class
+    {
+        _errors = result.IsSuccess ? null : result.Errors;
+        return result.IsSuccess ? result.Value : null;
+    }
+
+    private void Show()
+    {
+        if (_kind is { } kind)
+        {
+            Navigation.NavigateTo(ReportQuery.Url("admin/reports", kind, _from, _to));
+        }
+    }
+
+    private void GoToPage(int page)
+    {
+        if (_kind is { } kind)
+        {
+            Navigation.NavigateTo(ReportQuery.Url("admin/reports", kind, _from, _to, page));
+        }
+    }
+
+    /// <summary>Summary counts with their enum labels (<c>{Enum}_{Value}</c>).</summary>
+    private IEnumerable<(string, int)> Counts<T>(IEnumerable<CountDto<T>> items, bool skipZero = false) where T : struct, Enum =>
+        items.Where(c => !skipZero || c.Count > 0).Select(c => (L[$"{typeof(T).Name}_{c.Key}"].Value, c.Count));
+
+    private async Task PrintAsync() => await JS.InvokeVoidAsync("print");
+
+    private void Open(int bookingId)
+    {
+        _bookingId = bookingId;
+        _viewing = true;
+    }
+}

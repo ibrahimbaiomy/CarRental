@@ -469,6 +469,9 @@
   <data name="Common_Loading" xml:space="preserve">
     <value>جارٍ التحميل…</value>
   </data>
+  <data name="Common_No" xml:space="preserve">
+    <value>لا</value>
+  </data>
   <data name="Common_Reload" xml:space="preserve">
     <value>إعادة التحميل</value>
   </data>
@@ -480,6 +483,9 @@
   </data>
   <data name="Common_View" xml:space="preserve">
     <value>عرض</value>
+  </data>
+  <data name="Common_Yes" xml:space="preserve">
+    <value>نعم</value>
   </data>
   <data name="Currency_EGP" xml:space="preserve">
     <value>ج.م</value>
@@ -1029,6 +1035,15 @@
   </data>
   <data name="Error.Notifications.NotFailed" xml:space="preserve">
     <value>لا يمكن إعادة المحاولة إلا لرسالة فشل إرسالها.</value>
+  </data>
+  <data name="Error.Reports.RangeRequired" xml:space="preserve">
+    <value>اختر يوم البداية ويوم النهاية.</value>
+  </data>
+  <data name="Error.Reports.RangeReversed" xml:space="preserve">
+    <value>يوم البداية بعد يوم النهاية.</value>
+  </data>
+  <data name="Error.Reports.RangeTooLong" xml:space="preserve">
+    <value>الفترة أطول من 366 يومًا.</value>
   </data>
   <data name="Error.Settings.AdvancePercentRequired" xml:space="preserve">
     <value>أدخل نسبة مقدم بين 1 و100.</value>
@@ -2068,8 +2083,200 @@
   <data name="Reconnect_RetryIn" xml:space="preserve">
     <value>فشلت إعادة الاتصال. محاولة جديدة بعد (ثوانٍ):</value>
   </data>
+  <data name="Reports_BookedValue" xml:space="preserve">
+    <value>قيمة الحجوزات</value>
+  </data>
+  <data name="Reports_Bookings" xml:space="preserve">
+    <value>الحجوزات</value>
+  </data>
+  <data name="Reports_BookingsCount" xml:space="preserve">
+    <value>عدد الحجوزات</value>
+  </data>
+  <data name="Reports_BookingsHint" xml:space="preserve">
+    <value>حجوزات يقع موعد استلامها في الفترة. قيمة الحجوزات تشمل المعلّقة والمؤكدة والمستلمة والمكتملة؛ الرسوم شاملة الضريبة.</value>
+  </data>
+  <data name="Reports_CancellationFees" xml:space="preserve">
+    <value>رسوم الإلغاء وعدم الحضور</value>
+  </data>
+  <data name="Reports_Cars" xml:space="preserve">
+    <value>السيارات</value>
+  </data>
+  <data name="Reports_Col_Active" xml:space="preserve">
+    <value>نشطة</value>
+  </data>
+  <data name="Reports_Col_Amount" xml:space="preserve">
+    <value>المبلغ</value>
+  </data>
+  <data name="Reports_Col_Balance" xml:space="preserve">
+    <value>المتبقي</value>
+  </data>
+  <data name="Reports_Col_Booking" xml:space="preserve">
+    <value>الحجز</value>
+  </data>
+  <data name="Reports_Col_CancellationFee" xml:space="preserve">
+    <value>رسوم الإلغاء</value>
+  </data>
+  <data name="Reports_Col_Car" xml:space="preserve">
+    <value>السيارة</value>
+  </data>
+  <data name="Reports_Col_Customer" xml:space="preserve">
+    <value>العميل</value>
+  </data>
+  <data name="Reports_Col_Days" xml:space="preserve">
+    <value>الأيام</value>
+  </data>
+  <data name="Reports_Col_EstimatedCost" xml:space="preserve">
+    <value>التكلفة التقديرية</value>
+  </data>
+  <data name="Reports_Col_Incident" xml:space="preserve">
+    <value>الحادث</value>
+  </data>
+  <data name="Reports_Col_Invoice" xml:space="preserve">
+    <value>الفاتورة</value>
+  </data>
+  <data name="Reports_Col_IssueDate" xml:space="preserve">
+    <value>تاريخ الإصدار</value>
+  </data>
+  <data name="Reports_Col_Kind" xml:space="preserve">
+    <value>النوع</value>
+  </data>
+  <data name="Reports_Col_Location" xml:space="preserve">
+    <value>المكان</value>
+  </data>
+  <data name="Reports_Col_MaintenanceHours" xml:space="preserve">
+    <value>ساعات الصيانة</value>
+  </data>
+  <data name="Reports_Col_Method" xml:space="preserve">
+    <value>طريقة الدفع</value>
+  </data>
+  <data name="Reports_Col_NeedsRefund" xml:space="preserve">
+    <value>مطلوب ردّه</value>
+  </data>
+  <data name="Reports_Col_OccurredAt" xml:space="preserve">
+    <value>وقت الحادث</value>
+  </data>
+  <data name="Reports_Col_Paid" xml:space="preserve">
+    <value>المدفوع</value>
+  </data>
+  <data name="Reports_Col_PaidAt" xml:space="preserve">
+    <value>وقت الدفع</value>
+  </data>
+  <data name="Reports_Col_Pickup" xml:space="preserve">
+    <value>الاستلام</value>
+  </data>
+  <data name="Reports_Col_Plate" xml:space="preserve">
+    <value>رقم اللوحة</value>
+  </data>
+  <data name="Reports_Col_Rentals" xml:space="preserve">
+    <value>مرات الإيجار</value>
+  </data>
+  <data name="Reports_Col_RentedHours" xml:space="preserve">
+    <value>ساعات الإيجار</value>
+  </data>
+  <data name="Reports_Col_Return" xml:space="preserve">
+    <value>الإرجاع</value>
+  </data>
+  <data name="Reports_Col_Severity" xml:space="preserve">
+    <value>الخطورة</value>
+  </data>
+  <data name="Reports_Col_Source" xml:space="preserve">
+    <value>المصدر</value>
+  </data>
+  <data name="Reports_Col_Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Reports_Col_Subtotal" xml:space="preserve">
+    <value>المجموع قبل الضريبة</value>
+  </data>
+  <data name="Reports_Col_Tax" xml:space="preserve">
+    <value>الضريبة</value>
+  </data>
+  <data name="Reports_Col_Total" xml:space="preserve">
+    <value>الإجمالي</value>
+  </data>
+  <data name="Reports_Col_Type" xml:space="preserve">
+    <value>النوع</value>
+  </data>
+  <data name="Reports_Col_Utilization" xml:space="preserve">
+    <value>الاستخدام %</value>
+  </data>
   <data name="Reports_Day" xml:space="preserve">
     <value>اليوم</value>
+  </data>
+  <data name="Reports_DepositApplied" xml:space="preserve">
+    <value>تأمين خُصم للفواتير</value>
+  </data>
+  <data name="Reports_DepositCollected" xml:space="preserve">
+    <value>تأمين مُستلم</value>
+  </data>
+  <data name="Reports_DepositReturned" xml:space="preserve">
+    <value>تأمين مُرتجع</value>
+  </data>
+  <data name="Reports_ExportCsv" xml:space="preserve">
+    <value>تصدير CSV</value>
+  </data>
+  <data name="Reports_FleetUtilization" xml:space="preserve">
+    <value>استخدام الأسطول</value>
+  </data>
+  <data name="Reports_From" xml:space="preserve">
+    <value>من يوم</value>
+  </data>
+  <data name="Reports_IncidentCount" xml:space="preserve">
+    <value>عدد الحوادث</value>
+  </data>
+  <data name="Reports_Incidents" xml:space="preserve">
+    <value>الحوادث</value>
+  </data>
+  <data name="Reports_IncidentsHint" xml:space="preserve">
+    <value>حوادث وقعت في الفترة. التكلفة التقديرية للمعلومية فقط ولا تُفوتر.</value>
+  </data>
+  <data name="Reports_InvoiceCount" xml:space="preserve">
+    <value>عدد الفواتير</value>
+  </data>
+  <data name="Reports_NeedsRefundGivenBack" xml:space="preserve">
+    <value>تم ردّها</value>
+  </data>
+  <data name="Reports_NeedsRefundReceived" xml:space="preserve">
+    <value>مدفوعات إلكترونية مطلوب ردّها (لا تُحتسب)</value>
+  </data>
+  <data name="Reports_Net" xml:space="preserve">
+    <value>الصافي</value>
+  </data>
+  <data name="Reports_NetCollected" xml:space="preserve">
+    <value>صافي المحصّل</value>
+  </data>
+  <data name="Reports_Payments" xml:space="preserve">
+    <value>المدفوعات</value>
+  </data>
+  <data name="Reports_PaymentsHint" xml:space="preserve">
+    <value>الصافي = المدفوعات + التأمين المخصوم − المبالغ المستردة. التأمين مال محتجز وليس إيرادًا.</value>
+  </data>
+  <data name="Reports_Print" xml:space="preserve">
+    <value>طباعة</value>
+  </data>
+  <data name="Reports_RangeHint" xml:space="preserve">
+    <value>الأيام بتوقيت الشركة، ويشمل اليومين، بحد أقصى {0} يومًا. التصدير يشمل كل الصفوف وليس الصفحة الظاهرة فقط.</value>
+  </data>
+  <data name="Reports_Revenue" xml:space="preserve">
+    <value>الإيرادات</value>
+  </data>
+  <data name="Reports_RevenueHint" xml:space="preserve">
+    <value>فواتير غير ملغاة حسب يوم الإصدار، بدون التأمين. فاتورة الإيجار تبقى مفتوحة حتى اكتمال الحجز وقد يزيد إجماليها.</value>
+  </data>
+  <data name="Reports_Show" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="Reports_Title" xml:space="preserve">
+    <value>التقارير</value>
+  </data>
+  <data name="Reports_To" xml:space="preserve">
+    <value>إلى يوم</value>
+  </data>
+  <data name="Reports_Utilization" xml:space="preserve">
+    <value>استخدام السيارات</value>
+  </data>
+  <data name="Reports_UtilizationHint" xml:space="preserve">
+    <value>الوقت المقيس {0} ساعة لكل سيارة (حتى الآن، بدون المستقبل). الإيجار من تسليم السيارة إلى إرجاعها؛ الصيانة المفتوحة حتى الآن.</value>
   </data>
   <data name="Revenue_Chart" xml:space="preserve">
     <value>الإيرادات اليومية</value>

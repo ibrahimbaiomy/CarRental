@@ -1,0 +1,66 @@
+@typeparam TRow
+@using CarRental.Core.Common
+@using CarRental.Web.Infrastructure.Reports
+@inject IClock Clock
+
+@* The rows of a report with the columns shared with the CSV export. Rows of a booking get View (booking popup, D48). *@
+@if (Rows.TotalCount == 0)
+{
+    <p class="text-body-secondary">@L["Common_Empty"]</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+            <thead>
+                <tr>
+                    @foreach (var c in Columns)
+                    {
+                        <th class="text-nowrap">@L[c.HeaderKey]</th>
+                    }
+                    @if (BookingId is not null)
+                    {
+                        <th></th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Rows.Items)
+                {
+                    <tr>
+                        @foreach (var c in Columns)
+                        {
+                            var value = c.Value(row);
+                            <td class="@(ReportTables.IsNumber(value) ? "text-end text-nowrap" : null)">@ReportTables.Display(value, Clock, L)</td>
+                        }
+                        @if (BookingId?.Invoke(row) is int id)
+                        {
+                            <td class="text-end">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => OnOpen.InvokeAsync(id)">@L["Common_View"]</button>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <Pager Page="Rows" OnPageChanged="OnPageChanged" />
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<ReportColumn<TRow>> Columns { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public PagedResult<TRow> Rows { get; set; } = default!;
+
+    /// <summary>The booking of a row, for its View button; null for reports without bookings.</summary>
+    [Parameter]
+    public Func<TRow, int?>? BookingId { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnOpen { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageChanged { get; set; }
+}

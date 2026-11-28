@@ -181,3 +181,11 @@ body.invoice-print {
     font-weight: 600;
     line-height: 1.2;
 }
+
+/* Reports print with the browser's print: only the report itself. */
+@media print {
+    .admin-sidebar,
+    .admin-topbar {
+        display: none !important;
+    }
+}

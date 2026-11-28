@@ -1,0 +1,12 @@
+@* Counts of a report summary as a row of labelled badges (statuses, sources, severities). *@
+<div class="d-flex flex-wrap gap-2 mb-2">
+    @foreach (var (label, count) in Items)
+    {
+        <span class="badge text-bg-light border">@label: @count</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IEnumerable<(string Label, int Count)> Items { get; set; } = [];
+}
