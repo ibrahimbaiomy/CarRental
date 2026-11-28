@@ -10,6 +10,7 @@ using CarRental.Core.Fleet;
 using CarRental.Core.Incidents;
 using CarRental.Core.Maintenance;
 using CarRental.Core.Notifications;
+using CarRental.Core.Reports;
 using CarRental.Core.Settings;
 using CarRental.Core.Users;
 using Microsoft.EntityFrameworkCore;
@@ -60,6 +61,7 @@ public static class DependencyInjection
         services.AddScoped<BookingReminderService>();
         services.AddScoped<MaintenanceService>();
         services.AddScoped<IncidentService>();
+        services.AddScoped<DashboardService>();
 
         services.AddSingleton<NotificationOutbox>();
         services.AddScoped<NotificationDispatcher>();

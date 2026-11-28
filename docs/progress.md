@@ -213,9 +213,11 @@ Session 9 notes:
 
 ## Session 10 — Reports and dashboard
 
+Plan (approved, with changes: CSV export per report through a Controller, one inline-SVG daily revenue chart on the dashboard and the revenue report, no auto-refresh): steps 1 dashboard service, 2 dashboard page with the chart, 3 report service, 4 reports page and CSV export, 5 docs.
+
 | Phase | Status | Notes |
 |---|---|---|
-| Dashboard (today pickups/returns, fleet status, overdue, revenue snapshot, needs-action list: paid bookings awaiting confirmation, payments flagged `NeedsRefund`, overdue returns that put the next booking at risk, held bookings overlapped by a maintenance record (incl. damage at return) that still need a new car, failed notifications); "today" is the company-local day | pending | D50, D52, D31, D33. The maintenance-overlap item: Pending/Confirmed bookings whose car has an overlapping maintenance record |
+| Dashboard (today pickups/returns, fleet status, overdue, revenue snapshot, needs-action list: paid bookings awaiting confirmation, payments flagged `NeedsRefund`, overdue returns that put the next booking at risk, held bookings overlapped by a maintenance record (incl. damage at return) that still need a new car, failed notifications); "today" is the company-local day | in progress | D50, D52, D31, D33. Step 1 done: `DashboardService` (Core `Reports/`), roles decided in the service (Admin all; Operations no money; Accountant money and `NeedsRefund`; Reception today, fleet, overdue, Pending requests; failed notifications Admin only). Today's Confirmed pickups (still holding) and PickedUp returns on the local day; active cars by status; overdue past the saved grace with the car's next held booking, at risk when its pickup minus the turnaround is within 24 h; paid Pending (required payment in, always listed, old highlighted) and unpaid Pending without a deadline older than 24 h; `NeedsRefund` money; held bookings overlapped by maintenance with the turnaround; failed outbox count; revenue today, month to date and the last 30 days (invoiced = non-void invoice totals by issue day; collected = Payment + DepositApplied − Refund, succeeded, never `NeedsRefund`). Tests incl. local-day edges and a DST day |
 | Basic reports (bookings, revenue, payments, car utilization, incidents) with date filters | pending | |
 
 ## Session 11 — Hardening and delivery
