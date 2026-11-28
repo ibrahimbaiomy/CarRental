@@ -24,7 +24,8 @@ public sealed class BookingNotifications
         _clock = clock;
     }
 
-    internal async Task ToRenterAsync(AppDbContext db, Booking booking, string templateKey)
+    /// <param name="amount">Shown as {{Amount}} (for example the payment received).</param>
+    internal async Task ToRenterAsync(AppDbContext db, Booking booking, string templateKey, decimal? amount = null)
     {
         var customer = await db.Customers.AsNoTracking().SingleAsync(c => c.Id == booking.CustomerId);
         if (string.IsNullOrWhiteSpace(customer.Email))
@@ -34,7 +35,7 @@ public sealed class BookingNotifications
 
         var language = Languages.OrDefault(customer.PreferredLanguage);
         await _outbox.EnqueueEmailAsync(db, templateKey, language, customer.Email,
-            await ValuesAsync(db, booking, customer, language), nameof(Booking), booking.Id);
+            await ValuesAsync(db, booking, customer, language, amount), nameof(Booking), booking.Id);
     }
 
     /// <param name="amount">Shown as {{Amount}} (for example a payment to refund).</param>

@@ -15,6 +15,7 @@ public static class NotificationTemplateKeys
     public const string BookingExtended = "Booking.Extended";
     public const string BookingReassigned = "Booking.Reassigned";
 
+    public const string PaymentReceived = "Payment.Received";
     public const string PaymentNeedsRefund = "Payment.NeedsRefund";
 
     public const string MaintenanceOverlapsBookings = "Maintenance.OverlapsBookings";

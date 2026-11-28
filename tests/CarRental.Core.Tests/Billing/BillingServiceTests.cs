@@ -71,6 +71,26 @@ public class BillingServiceTests : IClassFixture<BookingFixture>
     }
 
     [Fact]
+    public async Task A_staff_payment_emails_the_renter_a_receipt_but_the_deposit_does_not()
+    {
+        var customer = await _data.LicensedCustomerAsync($"pay.{Guid.NewGuid():N}@test.local");
+        var request = Request(await _data.CarAsync(1000m, 500m), 3, confirmNow: true);
+        request.CustomerId = customer;
+        var created = await _data.Bookings().CreateAsync(request);
+        Assert.True(created.IsSuccess, string.Join(", ", created.Errors.Select(e => e.Code)));
+        var id = created.Value.Id;
+
+        Assert.True((await Pay(id, 140m)).IsSuccess);
+        await ToPickupAsync(id);
+        Assert.True((await PickupAsync(id, PaymentMethod.Cash)).IsSuccess);
+
+        await using var db = await _data.DbAsync();
+        var receipts = await db.Notifications.Where(n => n.RelatedEntityId == id && n.TemplateKey == CarRental.Core.Notifications.NotificationTemplateKeys.PaymentReceived).ToListAsync();
+        var receipt = Assert.Single(receipts);
+        Assert.Contains(140m.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo(receipt.Language == "en" ? "en-US" : "ar-EG")), receipt.Body);
+    }
+
+    [Fact]
     public async Task A_payment_on_a_pending_booking_waits_for_the_invoice()
     {
         var created = await _data.Bookings().CreateAsync(Request(await _data.CarAsync(), 3));

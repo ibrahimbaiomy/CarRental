@@ -108,6 +108,21 @@ internal static class BookingTemplates
             Total: {{Total}}
             """),
 
+        Ar(NotificationTemplateKeys.PaymentReceived, "تم استلام دفعتك للحجز {{Number}}", """
+            مرحباً {{FullName}}،
+            استلمنا دفعتك بقيمة {{Amount}} للحجز {{Number}} ({{Car}}).
+            الاستلام: {{Pickup}}
+            إجمالي الحجز: {{Total}}
+            شكراً لك.
+            """),
+        En(NotificationTemplateKeys.PaymentReceived, "Payment received for booking {{Number}}", """
+            Hello {{FullName}},
+            We received your payment of {{Amount}} for booking {{Number}} ({{Car}}).
+            Pickup: {{Pickup}}
+            Booking total: {{Total}}
+            Thank you.
+            """),
+
         Ar(NotificationTemplateKeys.PaymentNeedsRefund, "دفعة إلكترونية تحتاج إلى استرداد — {{Number}}", """
             وصلت دفعة إلكترونية بقيمة {{Amount}} للحجز {{Number}} ولم يمكن قبولها تلقائياً (متأخرة والسيارة أو الموعد لم يعودا متاحين، أو مبلغ مختلف، أو الحجز مدفوع أو ملغي).
             العميل: {{Customer}} — {{Phone}}

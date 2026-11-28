@@ -128,6 +128,7 @@ public class BillingService
         }
 
         _invoicing.AddPayment(db, payments!, booking, invoice, PaymentKind.Payment, dto.Amount, dto.Method, Clean(dto.Notes));
+        await _bookings.NotifyPaymentReceivedAsync(db, booking, dto.Amount);
         if (booking.ExpiresAt is not null)
         {
             var settings = await BookingService.SettingsAsync(db);

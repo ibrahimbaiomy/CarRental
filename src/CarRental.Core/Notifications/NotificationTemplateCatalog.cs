@@ -49,6 +49,7 @@ public static class NotificationTemplateCatalog
         Booking(NotificationTemplateKeys.BookingPaidAwaitingConfirmation, TemplateAudience.Operations),
         Booking(NotificationTemplateKeys.BookingExtended, TemplateAudience.Renter),
         Booking(NotificationTemplateKeys.BookingReassigned, TemplateAudience.Renter),
+        Booking(NotificationTemplateKeys.PaymentReceived, TemplateAudience.Renter),
         Booking(NotificationTemplateKeys.PaymentNeedsRefund, TemplateAudience.Operations),
         new(NotificationTemplateKeys.MaintenanceOverlapsBookings, TemplateAudience.Operations, MaintenancePlaceholders, [], "فتح", "Open"),
     }.ToDictionary(e => e.Key, StringComparer.Ordinal);

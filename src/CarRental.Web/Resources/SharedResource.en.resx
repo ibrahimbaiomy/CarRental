@@ -2062,6 +2062,9 @@
   <data name="Template_Payment_NeedsRefund" xml:space="preserve">
     <value>Payment needs a refund (operations)</value>
   </data>
+  <data name="Template_Payment_Received" xml:space="preserve">
+    <value>Payment received</value>
+  </data>
   <data name="TemplateAudience_AccountUser" xml:space="preserve">
     <value>Account holder</value>
   </data>

@@ -63,6 +63,10 @@ public partial class BookingService
     internal Task NotifyPaymentNeedsRefundAsync(AppDbContext db, Booking booking, decimal amount) =>
         _notifications.ToOperationsAsync(db, booking, NotificationTemplateKeys.PaymentNeedsRefund, amount);
 
+    /// <summary>The renter is told that a payment (staff cash or card, or an accepted online payment) was received (Instructions §7).</summary>
+    internal Task NotifyPaymentReceivedAsync(AppDbContext db, Booking booking, decimal amount) =>
+        _notifications.ToRenterAsync(db, booking, NotificationTemplateKeys.PaymentReceived, amount);
+
     /// <summary>After a committed online payment, brings the car's display status up to date (D32).</summary>
     internal Task RefreshCarAsync(int carId) => _carStatus.RefreshAsync(carId);
 }

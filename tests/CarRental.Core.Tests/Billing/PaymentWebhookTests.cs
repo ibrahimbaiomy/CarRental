@@ -45,6 +45,10 @@ public class PaymentWebhookTests : IClassFixture<BookingFixture>, IAsyncLifetime
         Assert.Equal((342m, 798m), (money.NetPaid, money.BalanceDue));
         await using var db = await _data.DbAsync();
         Assert.Equal(InvoiceStatus.PartiallyPaid, (await db.Invoices.SingleAsync(i => i.Id == payment.InvoiceId)).Status);
+
+        // The renter gets a receipt for the accepted online payment (Instructions §7).
+        var receipt = await db.Notifications.SingleAsync(n => n.RelatedEntityId == id && n.TemplateKey == NotificationTemplateKeys.PaymentReceived);
+        Assert.Contains(342m.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo(receipt.Language == "en" ? "en-US" : "ar-EG")), receipt.Body);
     }
 
     [Fact]
@@ -60,6 +64,10 @@ public class PaymentWebhookTests : IClassFixture<BookingFixture>, IAsyncLifetime
         Assert.Equal(PaymentStatus.Failed, (await _kit.PaymentAsync(session.Reference)).Status);
         Assert.NotNull((await _data.LoadAsync(id)).ExpiresAt);
         Assert.Equal(0m, (await _kit.MoneyAsync(id)).NetPaid);
+        await using (var db = await _data.DbAsync())
+        {
+            Assert.False(await db.Notifications.AnyAsync(n => n.RelatedEntityId == id && n.TemplateKey == NotificationTemplateKeys.PaymentReceived));
+        }
 
         var again = await _kit.StartAsync(userId, id);
         Assert.Equal(WebhookOutcome.Accepted, await _kit.WebhookAsync(_kit.Transaction(again)));

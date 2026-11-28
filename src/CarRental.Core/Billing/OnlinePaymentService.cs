@@ -238,6 +238,7 @@ public class OnlinePaymentService
         if (!lapsed)
         {
             Apply(payment, current, payments);
+            await _bookings.NotifyPaymentReceivedAsync(db, booking, payment.Amount);
             var outcome = Invoicing.NetPaid(payments) >= Invoicing.RequiredPayment(settings, before.Due)
                 ? await RequiredPaymentReceivedAsync(db, booking, car, settings)
                 : WebhookOutcome.Accepted;
@@ -255,6 +256,7 @@ public class OnlinePaymentService
         // An invoice voided on expiry stays void: the payment waits for the one confirmation issues (D51).
         var voided = booking.Status == BookingStatus.Expired && booking.ExpiredFromStatus == BookingStatus.Confirmed;
         Apply(payment, voided ? null : current, payments);
+        await _bookings.NotifyPaymentReceivedAsync(db, booking, payment.Amount);
         var fromConfirmed = booking.Status == BookingStatus.Confirmed || booking.ExpiredFromStatus == BookingStatus.Confirmed;
         if (fromConfirmed || settings.ConfirmationMode == ConfirmationMode.AutoOnPayment)
         {

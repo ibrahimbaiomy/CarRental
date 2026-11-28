@@ -2062,6 +2062,9 @@
   <data name="Template_Payment_NeedsRefund" xml:space="preserve">
     <value>دفعة تحتاج استرداد (للعمليات)</value>
   </data>
+  <data name="Template_Payment_Received" xml:space="preserve">
+    <value>استلام دفعة</value>
+  </data>
   <data name="TemplateAudience_AccountUser" xml:space="preserve">
     <value>صاحب الحساب</value>
   </data>

@@ -116,6 +116,7 @@ public class LatePaymentTests : IClassFixture<BookingFixture>, IAsyncLifetime
         var money = await _kit.MoneyAsync(id);
         Assert.Equal((0m, 0m, 1140m), (money.NetPaid, money.RefundDue, money.OnlineToRefund));
         Assert.True(await NotifiedAsync(id, NotificationTemplateKeys.PaymentNeedsRefund));
+        Assert.False(await NotifiedAsync(id, NotificationTemplateKeys.PaymentReceived)); // money not accepted: no receipt
 
         // Cash cannot clear online money; an Online refund of it does, and nothing else changes.
         _data.ActAsStaff(AppRoles.Accountant);
