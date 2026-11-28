@@ -1307,7 +1307,7 @@
     <value>Time zone</value>
   </data>
   <data name="Settings_TimeZone_Warning" xml:space="preserve">
-    <value>Do not change the time zone once bookings exist: pickup and return times and rental days are computed in it. The change will be blocked automatically once bookings are added.</value>
+    <value>The time zone cannot be changed once bookings exist: pickup and return times and rental days are computed in it.</value>
   </data>
   <data name="Settings_Timing_AfterConfirmation" xml:space="preserve">
     <value>After confirmation</value>

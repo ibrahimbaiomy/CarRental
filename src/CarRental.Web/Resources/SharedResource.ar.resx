@@ -1307,7 +1307,7 @@
     <value>المنطقة الزمنية</value>
   </data>
   <data name="Settings_TimeZone_Warning" xml:space="preserve">
-    <value>لا تغيّر المنطقة الزمنية بعد وجود حجوزات: أوقات الاستلام والإرجاع وعدد الأيام تُحسب بها. سيُمنع التغيير تلقائياً عند إضافة الحجوزات.</value>
+    <value>لا يمكن تغيير المنطقة الزمنية بعد وجود حجوزات: أوقات الاستلام والإرجاع وعدد الأيام تُحسب بها.</value>
   </data>
   <data name="Settings_Timing_AfterConfirmation" xml:space="preserve">
     <value>بعد التأكيد</value>

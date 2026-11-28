@@ -12,7 +12,7 @@ public enum LicenseField
 /// <summary>
 /// License status shown to staff and the renter (D16). Complete = national ID, license number,
 /// license expiry and date of birth are filled in (document photos are not required; staff check the
-/// originals at pickup). Expired or under-age is a warning here; Session 4 blocks confirmation.
+/// originals at pickup). Expired or under-age is a warning here; confirmation blocks it (D16).
 /// </summary>
 public sealed record LicenseStatusDto(
     bool IsComplete,

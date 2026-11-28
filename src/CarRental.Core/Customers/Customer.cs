@@ -33,7 +33,7 @@ public class Customer : BaseEntity<int>
     /// <summary>"ar" or "en"; drives the language of emails and messages (D21).</summary>
     public string PreferredLanguage { get; set; } = Languages.Arabic;
 
-    /// <summary>Set by Admin/Operations with a reason; never shown to the renter; blocks confirmation (Session 4).</summary>
+    /// <summary>Set by Admin/Operations with a reason; never shown to the renter; blocks confirmation (D16).</summary>
     public bool IsBlacklisted { get; set; }
 
     public string? BlacklistReason { get; set; }
