@@ -111,7 +111,7 @@
                 }
                 @if (_mode == Mode.View)
                 {
-                    <BookingBillingPanel BookingId="_b.Id" BookingVersion="_b.RowVersion" OnChanged="LoadAndNotifyAsync" />
+                    <BookingBillingPanel BookingId="_b.Id" BookingVersion="_b.RowVersion" OnChanged="LoadAndNotifyAsync" OpenInvoice="OpenInvoice" />
                 }
                 @if (_b.Handovers.Count > 0 && _mode == Mode.View)
                 {
@@ -383,6 +383,8 @@
     </Footer>
 </Popup>
 
+<InvoiceDialog @bind-IsOpen="_invoiceOpen" InvoiceId="_invoiceId" OnChanged="LoadAndNotifyAsync" />
+
 @code {
     private enum Mode
     {
@@ -412,6 +414,14 @@
     private ReturnPreviewDto? _returnPreview;
     private DateTime _newDeadline;
     private decimal? _balanceDue;
+    private bool _invoiceOpen;
+    private int _invoiceId;
+
+    private void OpenInvoice(int invoiceId)
+    {
+        _invoiceId = invoiceId;
+        _invoiceOpen = true;
+    }
 
     [Parameter]
     public bool IsOpen { get; set; }

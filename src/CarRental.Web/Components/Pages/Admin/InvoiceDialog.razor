@@ -1,0 +1,200 @@
+@using CarRental.Core.Billing
+@using CarRental.Core.Common
+@inject BillingService Billing
+@inject IJSRuntime JS
+
+@* Staff invoice popup (D48): view and print; Admin and Accountant can correct it (D8): void with a reason
+   and reissue with edited lines, starting from a copy of the current ones. The correction sends the version
+   shown here; a changed invoice reloads instead (D55). *@
+<Popup IsOpen="IsOpen" IsOpenChanged="IsOpenChanged" Title="@Title" Size="PopupSize.Large" CloseOnBackdropClick="@(!_correcting)">
+    <ChildContent>
+        <ResultErrors Errors="_errors" />
+        @if (_invoice is null)
+        {
+            @if (_errors is null)
+            {
+                <p>@L["Common_Loading"]</p>
+            }
+        }
+        else if (!_correcting)
+        {
+            <InvoiceSheet @ref="_sheet" Invoice="_invoice" />
+        }
+        else
+        {
+            <div class="alert alert-warning small">@L["Invoice_CorrectHint"]</div>
+            <label class="form-label" for="ic-reason">@L["Invoice_CorrectReason"]</label>
+            <textarea id="ic-reason" class="form-control mb-3" rows="2" maxlength="500" @bind="_edit.Reason" @bind:event="oninput"></textarea>
+            @for (var i = 0; i < _edit.Lines.Count; i++)
+            {
+                var line = _edit.Lines[i];
+                var n = i;
+                <div class="border rounded p-2 mb-2" @key="line">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-12 col-sm-4">
+                            <label class="form-label small" for="ic-kind-@n">@L["Invoice_Item"]</label>
+                            <select id="ic-kind-@n" class="form-select form-select-sm" @bind="line.Kind">
+                                @foreach (var kind in Enum.GetValues<InvoiceLineKind>())
+                                {
+                                    <option value="@kind">@L[$"InvoiceLine_{kind}"]</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-8">
+                            <label class="form-label small" for="ic-desc-@n">@L["Billing_ExtraDescription"]</label>
+                            <input id="ic-desc-@n" class="form-control form-control-sm" maxlength="200" @bind="line.Description" />
+                        </div>
+                        <div class="col-4 col-sm-2">
+                            <label class="form-label small" for="ic-qty-@n">@L["Invoice_Quantity"]</label>
+                            <input id="ic-qty-@n" type="number" class="form-control form-control-sm" dir="ltr" min="1" max="9999" @bind="line.Quantity" />
+                        </div>
+                        <div class="col-8 col-sm-4">
+                            <label class="form-label small" for="ic-price-@n">@L["Invoice_UnitPrice"]</label>
+                            <input id="ic-price-@n" type="number" class="form-control form-control-sm" dir="ltr" min="0" step="0.01" @bind="line.UnitPrice" />
+                        </div>
+                        <div class="col-8 col-sm-4">
+                            <div class="form-check">
+                                <input id="ic-tax-@n" type="checkbox" class="form-check-input" @bind="line.IsTaxable" />
+                                <label class="form-check-label small" for="ic-tax-@n">@L["Billing_Taxable"]</label>
+                            </div>
+                        </div>
+                        <div class="col-4 col-sm-2 text-end">
+                            <button type="button" class="btn btn-sm btn-outline-danger" aria-label="@L["Common_Delete"]"
+                                    @onclick="() => _edit.Lines.Remove(line)">×</button>
+                        </div>
+                    </div>
+                </div>
+            }
+            @if (_edit.Lines.Count < InvoiceReissueDto.MaxLines)
+            {
+                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => _edit.Lines.Add(new InvoiceLineEditDto())">@L["Invoice_AddLine"]</button>
+            }
+            <div class="mt-2 small">@L["Bookings_Subtotal"]: <Money Value="_edit.Lines.Sum(l => l.Quantity * l.UnitPrice)" /></div>
+        }
+    </ChildContent>
+    <Footer>
+        @if (_correcting)
+        {
+            <button type="button" class="btn btn-outline-secondary" @onclick="() => _correcting = false" disabled="@_busy">@L["Bookings_Back"]</button>
+            <button type="button" class="btn btn-danger" @onclick="ReissueAsync" disabled="@(_busy || string.IsNullOrWhiteSpace(_edit.Reason))">@L["Invoice_Reissue"]</button>
+        }
+        else
+        {
+            @if (_invoice is not null)
+            {
+                <button type="button" class="btn btn-primary" @onclick="PrintAsync">@L["Invoice_Print"]</button>
+                @if (_invoice.CanCorrect)
+                {
+                    <button type="button" class="btn btn-outline-danger" @onclick="StartCorrection">@L["Invoice_Correct"]</button>
+                }
+            }
+            <button type="button" class="btn btn-outline-secondary" @onclick="() => IsOpenChanged.InvokeAsync(false)">@L["Common_Close"]</button>
+        }
+    </Footer>
+</Popup>
+
+@code {
+    private InvoiceDto? _invoice;
+    private IReadOnlyList<Error>? _errors;
+    private InvoiceSheet? _sheet;
+    private InvoiceReissueDto _edit = new();
+    private bool _correcting;
+    private bool _busy;
+    private int? _loadedFor;
+
+    [Parameter]
+    public bool IsOpen { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsOpenChanged { get; set; }
+
+    [Parameter]
+    public int InvoiceId { get; set; }
+
+    /// <summary>Raised after a correction (lists and the booking popup refresh).</summary>
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private string Title => _invoice is null ? L["Invoice_Title"] : $"{L["Invoice_Title"]} {_invoice.Number}";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!IsOpen)
+        {
+            _loadedFor = null;
+            return;
+        }
+
+        if (_loadedFor == InvoiceId)
+        {
+            return;
+        }
+
+        _loadedFor = InvoiceId;
+        _correcting = false;
+        await LoadAsync(InvoiceId);
+    }
+
+    private async Task LoadAsync(int invoiceId)
+    {
+        _invoice = null;
+        _errors = null;
+        var result = await Billing.GetInvoiceAsync(invoiceId);
+        _invoice = result.IsSuccess ? result.Value : null;
+        _errors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private async Task PrintAsync()
+    {
+        if (_sheet is not null)
+        {
+            await JS.InvokeVoidAsync("invoicePrint", _sheet.ElementId, _invoice!.Number);
+        }
+    }
+
+    private void StartCorrection()
+    {
+        _errors = null;
+        _edit = new InvoiceReissueDto
+        {
+            Lines = _invoice!.Lines.Select(l => new InvoiceLineEditDto
+            {
+                Kind = l.Kind,
+                Description = l.Description,
+                Quantity = l.Quantity,
+                UnitPrice = l.UnitPrice,
+                IsTaxable = l.IsTaxable,
+            }).ToList(),
+        };
+        _correcting = true;
+    }
+
+    private async Task ReissueAsync()
+    {
+        _busy = true;
+        try
+        {
+            var result = await Billing.ReissueAsync(_invoice!.Id, _edit, _invoice.RowVersion);
+            if (result.IsSuccess)
+            {
+                _correcting = false;
+                _loadedFor = result.Value;
+                await LoadAsync(result.Value);
+                await OnChanged.InvokeAsync();
+                return;
+            }
+
+            if (result.Errors.Any(e => e.Code == CommonErrors.ConcurrencyConflict))
+            {
+                _correcting = false;
+                await LoadAsync(_invoice.Id);
+            }
+
+            _errors = result.Errors;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

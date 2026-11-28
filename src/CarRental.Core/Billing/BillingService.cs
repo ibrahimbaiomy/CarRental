@@ -243,6 +243,154 @@ public class BillingService
         }
     }
 
+    /// <summary>One invoice for the staff view and print (any staff role).</summary>
+    public async Task<Result<InvoiceDto>> GetInvoiceAsync(int invoiceId)
+    {
+        if (!CanView)
+        {
+            return Result<InvoiceDto>.Failure(CommonErrors.Forbidden);
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var invoice = await InvoiceAsync(db, db.Invoices.Where(i => i.Id == invoiceId));
+        return invoice is null ? Result<InvoiceDto>.Failure(CommonErrors.NotFound) : invoice;
+    }
+
+    /// <summary>Staff invoice list: newest first, filtered by number, customer, status, type and local issue day.</summary>
+    public async Task<Result<PagedResult<InvoiceListDto>>> ListInvoicesAsync(InvoiceFilterDto filter)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        if (!CanView)
+        {
+            return Result<PagedResult<InvoiceListDto>>.Failure(CommonErrors.Forbidden);
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var query = db.Invoices.AsNoTracking();
+        if (filter.Status is { } status)
+        {
+            query = query.Where(i => i.Status == status);
+        }
+
+        if (filter.Type is { } type)
+        {
+            query = query.Where(i => i.Type == type);
+        }
+
+        if (filter.IssuedFrom is { } from)
+        {
+            var start = _clock.GetUtcRange(from).StartUtc;
+            query = query.Where(i => i.IssueDate >= start);
+        }
+
+        if (filter.IssuedTo is { } to)
+        {
+            var end = _clock.GetUtcRange(to).EndUtc;
+            query = query.Where(i => i.IssueDate < end);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var term = filter.Search.Trim();
+            query = query.Where(i => i.Number.Contains(term) || i.Booking!.Number.Contains(term) || i.CustomerName.Contains(term));
+        }
+
+        var total = await query.CountAsync();
+        var page = filter.Page;
+        var items = await query
+            .OrderByDescending(i => i.IssueDate).ThenByDescending(i => i.Id)
+            .Skip(page.Skip).Take(page.SafePageSize)
+            .Select(i => new InvoiceListDto(i.Id, i.Number, i.Type, i.Status, i.IssueDate, i.Booking!.Number, i.CustomerName, i.Total,
+                db.Payments.Where(p => p.InvoiceId == i.Id && p.Status == PaymentStatus.Succeeded)
+                    .Sum(p => p.Kind == PaymentKind.Refund ? -p.Amount : p.Amount)))
+            .ToListAsync();
+
+        return new PagedResult<InvoiceListDto>(items, total, page.SafePage, page.SafePageSize);
+    }
+
+    /// <summary>The signed-in renter's invoices, non-void only (D14): never another customer's.</summary>
+    public async Task<Result<IReadOnlyList<MyInvoiceDto>>> MyInvoicesAsync()
+    {
+        if (!_currentUser.IsInRole(AppRoles.Customer) || _currentUser.UserId is not int userId)
+        {
+            return Result<IReadOnlyList<MyInvoiceDto>>.Failure(CommonErrors.Forbidden);
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var customerIds = db.Customers.Where(c => c.ApplicationUserId == userId).Select(c => c.Id);
+        var items = await db.Invoices.AsNoTracking()
+            .Where(i => customerIds.Contains(i.CustomerId) && i.Status != InvoiceStatus.Void)
+            .OrderByDescending(i => i.IssueDate)
+            .Select(i => new MyInvoiceDto(i.Id, i.BookingId, i.Number, i.Type, i.Status, i.IssueDate, i.Total))
+            .ToListAsync();
+        return items;
+    }
+
+    /// <summary>One of the signed-in renter's own non-void invoices; anything else looks missing (D14, D48).</summary>
+    public async Task<Result<InvoiceDto>> GetMyInvoiceAsync(int invoiceId)
+    {
+        if (!_currentUser.IsInRole(AppRoles.Customer) || _currentUser.UserId is not int userId)
+        {
+            return Result<InvoiceDto>.Failure(CommonErrors.Forbidden);
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var customerIds = db.Customers.Where(c => c.ApplicationUserId == userId).Select(c => c.Id);
+        var invoice = await InvoiceAsync(db, db.Invoices.Where(i =>
+            i.Id == invoiceId && customerIds.Contains(i.CustomerId) && i.Status != InvoiceStatus.Void), forRenter: true);
+        return invoice is null ? Result<InvoiceDto>.Failure(CommonErrors.NotFound) : invoice;
+    }
+
+    private async Task<InvoiceDto?> InvoiceAsync(AppDbContext db, IQueryable<Invoice> query, bool forRenter = false)
+    {
+        var invoice = await query.AsNoTracking().Include(i => i.Lines).Include(i => i.Booking!).ThenInclude(b => b.Car).SingleOrDefaultAsync();
+        if (invoice is null)
+        {
+            return null;
+        }
+
+        var payments = await db.Payments.AsNoTracking().Where(p => p.InvoiceId == invoice.Id).OrderBy(p => p.PaidAt).ToListAsync();
+        var booking = invoice.Booking!;
+        return new InvoiceDto
+        {
+            Id = invoice.Id,
+            Number = invoice.Number,
+            Type = invoice.Type,
+            Status = invoice.Status,
+            IssueDate = invoice.IssueDate,
+            BookingNumber = booking.Number,
+            PickupDate = booking.PickupDate,
+            ReturnDate = booking.ReturnDate,
+            CarName = $"{booking.Car!.Make} {booking.Car.Model} {booking.Car.Year}",
+            PlateNumber = booking.Car.PlateNumber,
+            LateHours = booking.LateHours,
+            CustomerName = invoice.CustomerName,
+            CustomerPhone = invoice.CustomerPhone,
+            CustomerNationalId = invoice.CustomerNationalId,
+            CompanyNameAr = invoice.CompanyNameAr,
+            CompanyNameEn = invoice.CompanyNameEn,
+            CompanyPhone = invoice.CompanyPhone,
+            CompanyEmail = invoice.CompanyEmail,
+            CompanyAddress = invoice.CompanyAddress,
+            TaxRegistrationNumber = invoice.TaxRegistrationNumber,
+            CompanyLogoPath = invoice.CompanyLogoPath,
+            TaxPercent = invoice.TaxPercent,
+            Subtotal = invoice.Subtotal,
+            TaxAmount = invoice.TaxAmount,
+            Total = invoice.Total,
+            Paid = payments.Sum(p => p.PaidEffect),
+            VoidedAt = invoice.VoidedAt,
+            VoidCause = invoice.VoidCause,
+            VoidReason = invoice.VoidReason,
+            Lines = invoice.Lines.OrderBy(l => l.SortOrder)
+                .Select(l => new InvoiceLineDto(l.Kind, l.Description, l.Quantity, l.UnitPrice, l.Amount, l.IsTaxable)).ToList(),
+            Payments = payments.Where(p => p.Status == PaymentStatus.Succeeded)
+                .Select(p => new InvoicePaymentDto(p.Kind, p.Method, p.Amount, p.PaidAt)).ToList(),
+            RowVersion = invoice.RowVersion,
+            CanCorrect = !forRenter && CanCorrect && invoice.Status != InvoiceStatus.Void,
+        };
+    }
+
     private static List<Error> LineErrors(InvoiceReissueDto dto)
     {
         var errors = new List<Error>();

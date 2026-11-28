@@ -1,14 +1,17 @@
 @page "/my/bookings"
 @using System.Globalization
+@using CarRental.Core.Billing
 @using CarRental.Core.Bookings
 @using CarRental.Core.Common
 @using CarRental.Core.Settings
 @using CarRental.Web.Infrastructure.Bookings
 @inject BookingService BookingService
 @inject IClock Clock
+@inject BillingService Billing
+@inject IJSRuntime JS
 
 @* The renter's own bookings (D14): the service filters by the signed-in customer. Cancel shows the fee first
-   (D24) and sends the version shown (D55). *@
+   (D24) and sends the version shown (D55). The renter sees their own non-void invoices and can print them. *@
 <PageTitle>@L["My_Bookings_Title"]</PageTitle>
 
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
@@ -68,6 +71,15 @@ else
                                 <dd class="col-7"><Money Value="fee" /></dd>
                             }
                         </dl>
+                        @foreach (var invoice in InvoicesOf(b.Id))
+                        {
+                            <div class="d-flex flex-wrap align-items-center gap-2 small mb-2">
+                                <span>@L[$"InvoiceType_{invoice.Type}"]</span>
+                                <span dir="ltr">@invoice.Number</span>
+                                <InvoiceStatusBadge Status="invoice.Status" />
+                                <button type="button" class="btn btn-sm btn-link p-0" @onclick="() => OpenInvoiceAsync(invoice.Id)">@L["Billing_View"]</button>
+                            </div>
+                        }
                         @if (b.Status == BookingStatus.Pending && !b.IsLapsed)
                         {
                             <p class="small text-body-secondary">@L["My_Bookings_PendingHint"]</p>
@@ -84,6 +96,23 @@ else
         }
     </div>
 }
+
+<Popup @bind-IsOpen="_invoiceOpen" Title="@L["Invoice_Title"]" Size="PopupSize.Large">
+    <ChildContent>
+        <ResultErrors Errors="_invoiceErrors" />
+        @if (_invoice is not null)
+        {
+            <InvoiceSheet @ref="_sheet" Invoice="_invoice" />
+        }
+    </ChildContent>
+    <Footer>
+        @if (_invoice is not null)
+        {
+            <button type="button" class="btn btn-primary" @onclick="PrintAsync">@L["Invoice_Print"]</button>
+        }
+        <button type="button" class="btn btn-outline-secondary" @onclick="() => _invoiceOpen = false">@L["Common_Close"]</button>
+    </Footer>
+</Popup>
 
 <Popup @bind-IsOpen="_cancelOpen" Title="@L["Bookings_Action_Cancel"]" Size="PopupSize.Small">
     <ChildContent>
@@ -121,6 +150,11 @@ else
 
 @code {
     private IReadOnlyList<MyBookingDto>? _bookings;
+    private IReadOnlyList<MyInvoiceDto> _invoices = [];
+    private bool _invoiceOpen;
+    private InvoiceDto? _invoice;
+    private IReadOnlyList<Error>? _invoiceErrors;
+    private InvoiceSheet? _sheet;
     private IReadOnlyList<Error>? _listErrors;
     private bool _showSent = true;
     private bool _cancelOpen;
@@ -156,6 +190,27 @@ else
         var result = await BookingService.MyBookingsAsync();
         _bookings = result.IsSuccess ? result.Value : null;
         _listErrors = result.IsSuccess ? null : result.Errors;
+        var invoices = await Billing.MyInvoicesAsync();
+        _invoices = invoices.IsSuccess ? invoices.Value : [];
+    }
+
+    private IEnumerable<MyInvoiceDto> InvoicesOf(int bookingId) => _invoices.Where(i => i.BookingId == bookingId);
+
+    private async Task OpenInvoiceAsync(int invoiceId)
+    {
+        _invoice = null;
+        _invoiceOpen = true;
+        var result = await Billing.GetMyInvoiceAsync(invoiceId);
+        _invoice = result.IsSuccess ? result.Value : null;
+        _invoiceErrors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private async Task PrintAsync()
+    {
+        if (_sheet is not null)
+        {
+            await JS.InvokeVoidAsync("invoicePrint", _sheet.ElementId, _invoice!.Number);
+        }
     }
 
     private async Task AskCancelAsync(MyBookingDto booking)

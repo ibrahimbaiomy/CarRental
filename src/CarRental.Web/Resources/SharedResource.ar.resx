@@ -1201,6 +1201,105 @@
   <data name="Home_Welcome" xml:space="preserve">
     <value>مرحباً بك</value>
   </data>
+  <data name="Invoice_AddLine" xml:space="preserve">
+    <value>إضافة بند</value>
+  </data>
+  <data name="Invoice_Amount" xml:space="preserve">
+    <value>المبلغ</value>
+  </data>
+  <data name="Invoice_BilledTo" xml:space="preserve">
+    <value>العميل</value>
+  </data>
+  <data name="Invoice_Correct" xml:space="preserve">
+    <value>تصحيح</value>
+  </data>
+  <data name="Invoice_CorrectHint" xml:space="preserve">
+    <value>سيتم إلغاء هذه الفاتورة وإصدار فاتورة جديدة بالبنود أدناه، وتُنقل المدفوعات إليها.</value>
+  </data>
+  <data name="Invoice_CorrectReason" xml:space="preserve">
+    <value>سبب التصحيح</value>
+  </data>
+  <data name="Invoice_DepositNote" xml:space="preserve">
+    <value>التأمين مبلغ محتجز يُرد عند الإرجاع، وليس جزءاً من الفاتورة.</value>
+  </data>
+  <data name="Invoice_IssueDate" xml:space="preserve">
+    <value>تاريخ الإصدار</value>
+  </data>
+  <data name="Invoice_Item" xml:space="preserve">
+    <value>البند</value>
+  </data>
+  <data name="Invoice_NationalId" xml:space="preserve">
+    <value>الرقم القومي / جواز السفر</value>
+  </data>
+  <data name="Invoice_NotTaxable" xml:space="preserve">
+    <value>غير خاضع للضريبة</value>
+  </data>
+  <data name="Invoice_Payments" xml:space="preserve">
+    <value>المدفوعات على الفاتورة</value>
+  </data>
+  <data name="Invoice_Print" xml:space="preserve">
+    <value>طباعة</value>
+  </data>
+  <data name="Invoice_Quantity" xml:space="preserve">
+    <value>الكمية</value>
+  </data>
+  <data name="Invoice_Reissue" xml:space="preserve">
+    <value>إلغاء وإصدار فاتورة جديدة</value>
+  </data>
+  <data name="Invoice_TaxRegistration" xml:space="preserve">
+    <value>رقم التسجيل الضريبي</value>
+  </data>
+  <data name="Invoice_Title" xml:space="preserve">
+    <value>فاتورة</value>
+  </data>
+  <data name="Invoice_TitleCancellationFee" xml:space="preserve">
+    <value>فاتورة رسوم إلغاء</value>
+  </data>
+  <data name="Invoice_UnitPrice" xml:space="preserve">
+    <value>سعر الوحدة</value>
+  </data>
+  <data name="InvoiceLine_CancellationFee" xml:space="preserve">
+    <value>رسوم الإلغاء</value>
+  </data>
+  <data name="InvoiceLine_Driver" xml:space="preserve">
+    <value>سائق (أيام)</value>
+  </data>
+  <data name="InvoiceLine_DriverExtension" xml:space="preserve">
+    <value>تمديد السائق (أيام)</value>
+  </data>
+  <data name="InvoiceLine_Extension" xml:space="preserve">
+    <value>تمديد الإيجار (أيام)</value>
+  </data>
+  <data name="InvoiceLine_Extra" xml:space="preserve">
+    <value>رسوم إضافية</value>
+  </data>
+  <data name="InvoiceLine_LateFee" xml:space="preserve">
+    <value>رسوم تأخير الإرجاع</value>
+  </data>
+  <data name="InvoiceLine_LateFeeHours" xml:space="preserve">
+    <value>رسوم تأخير الإرجاع ({0} ساعة)</value>
+  </data>
+  <data name="InvoiceLine_Rental" xml:space="preserve">
+    <value>إيجار السيارة (أيام)</value>
+  </data>
+  <data name="Invoices_AllStatuses" xml:space="preserve">
+    <value>كل الحالات</value>
+  </data>
+  <data name="Invoices_AllTypes" xml:space="preserve">
+    <value>كل الأنواع</value>
+  </data>
+  <data name="Invoices_IssuedFrom" xml:space="preserve">
+    <value>صدرت من</value>
+  </data>
+  <data name="Invoices_IssuedTo" xml:space="preserve">
+    <value>صدرت حتى</value>
+  </data>
+  <data name="Invoices_Search" xml:space="preserve">
+    <value>رقم الفاتورة أو الحجز أو اسم العميل</value>
+  </data>
+  <data name="Invoices_Title" xml:space="preserve">
+    <value>الفواتير</value>
+  </data>
   <data name="InvoiceStatus_Issued" xml:space="preserve">
     <value>صادرة</value>
   </data>

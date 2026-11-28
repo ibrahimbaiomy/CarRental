@@ -1,0 +1,146 @@
+@page "/admin/invoices"
+@using CarRental.Core.Billing
+@using CarRental.Core.Common
+@inject BillingService Billing
+@inject IClock Clock
+
+@* Staff invoice list (D39): search by invoice or booking number or customer, status, type and local issue
+   day; each row opens the invoice popup (no ids in the URL, D48). *@
+<PageTitle>@L["Invoices_Title"]</PageTitle>
+
+<h1 class="h3 mb-3">@L["Invoices_Title"]</h1>
+
+<div class="row g-2 mb-3">
+    <div class="col-12 col-lg-4">
+        <input type="search" class="form-control" placeholder="@L["Invoices_Search"]" aria-label="@L["Invoices_Search"]"
+               @bind="_filter.Search" @bind:event="oninput" @bind:after="SearchAsync" />
+    </div>
+    <div class="col-6 col-sm-3 col-lg-2">
+        <select class="form-select" aria-label="@L["Billing_Status"]" @bind="StatusFilter" @bind:after="SearchAsync">
+            <option value="">@L["Invoices_AllStatuses"]</option>
+            @foreach (var status in Enum.GetValues<InvoiceStatus>())
+            {
+                <option value="@status">@L[$"InvoiceStatus_{status}"]</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-sm-3 col-lg-2">
+        <select class="form-select" aria-label="@L["Billing_Type"]" @bind="TypeFilter" @bind:after="SearchAsync">
+            <option value="">@L["Invoices_AllTypes"]</option>
+            @foreach (var type in Enum.GetValues<InvoiceType>())
+            {
+                <option value="@type">@L[$"InvoiceType_{type}"]</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-sm-3 col-lg-2">
+        <label class="visually-hidden" for="inv-from">@L["Invoices_IssuedFrom"]</label>
+        <input id="inv-from" type="date" class="form-control" title="@L["Invoices_IssuedFrom"]" @bind="_filter.IssuedFrom" @bind:after="SearchAsync" />
+    </div>
+    <div class="col-6 col-sm-3 col-lg-2">
+        <label class="visually-hidden" for="inv-to">@L["Invoices_IssuedTo"]</label>
+        <input id="inv-to" type="date" class="form-control" title="@L["Invoices_IssuedTo"]" @bind="_filter.IssuedTo" @bind:after="SearchAsync" />
+    </div>
+</div>
+
+<ResultErrors Errors="_listErrors" />
+
+@if (_page is null)
+{
+    @if (_listErrors is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+}
+else if (_page.TotalCount == 0)
+{
+    <p class="text-body-secondary">@L["Common_Empty"]</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>@L["Billing_Invoice"]</th>
+                    <th class="d-none d-md-table-cell">@L["Bookings_Booking"]</th>
+                    <th>@L["Bookings_Customer"]</th>
+                    <th class="d-none d-lg-table-cell">@L["Invoice_IssueDate"]</th>
+                    <th class="d-none d-sm-table-cell">@L["Billing_Type"]</th>
+                    <th class="text-end">@L["Billing_Total"]</th>
+                    <th class="text-end d-none d-md-table-cell">@L["Billing_Paid"]</th>
+                    <th>@L["Billing_Status"]</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var i in _page.Items)
+                {
+                    <tr>
+                        <td dir="ltr" class="text-start text-nowrap">@i.Number</td>
+                        <td dir="ltr" class="text-start text-nowrap d-none d-md-table-cell">@i.BookingNumber</td>
+                        <td>@i.CustomerName</td>
+                        <td class="text-nowrap d-none d-lg-table-cell">@Clock.ToLocal(i.IssueDate).ToString("d")</td>
+                        <td class="d-none d-sm-table-cell">@L[$"InvoiceType_{i.Type}"]</td>
+                        <td class="text-end"><Money Value="i.Total" /></td>
+                        <td class="text-end d-none d-md-table-cell"><Money Value="i.Paid" /></td>
+                        <td><InvoiceStatusBadge Status="i.Status" /></td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => Open(i.Id)">@L["Common_View"]</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <Pager Page="_page" OnPageChanged="GoToPageAsync" />
+}
+
+<InvoiceDialog @bind-IsOpen="_viewing" InvoiceId="_invoiceId" OnChanged="LoadAsync" />
+
+@code {
+    private readonly InvoiceFilterDto _filter = new();
+    private PagedResult<InvoiceListDto>? _page;
+    private IReadOnlyList<Error>? _listErrors;
+    private bool _viewing;
+    private int _invoiceId;
+
+    private string StatusFilter
+    {
+        get => _filter.Status?.ToString() ?? string.Empty;
+        set => _filter.Status = Enum.TryParse<InvoiceStatus>(value, out var s) ? s : null;
+    }
+
+    private string TypeFilter
+    {
+        get => _filter.Type?.ToString() ?? string.Empty;
+        set => _filter.Type = Enum.TryParse<InvoiceType>(value, out var t) ? t : null;
+    }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private Task SearchAsync()
+    {
+        _filter.Page = new PageRequest(1);
+        return LoadAsync();
+    }
+
+    private Task GoToPageAsync(int page)
+    {
+        _filter.Page = new PageRequest(page);
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var result = await Billing.ListInvoicesAsync(_filter);
+        _page = result.IsSuccess ? result.Value : null;
+        _listErrors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private void Open(int invoiceId)
+    {
+        _invoiceId = invoiceId;
+        _viewing = true;
+    }
+}

@@ -125,3 +125,115 @@ public sealed record BookingBillingDto(
     bool CanRecordCard,
     bool CanRefund,
     bool CanCorrect);
+
+public sealed record InvoiceLineDto(InvoiceLineKind Kind, string? Description, int Quantity, decimal UnitPrice, decimal Amount, bool IsTaxable);
+
+public sealed record InvoicePaymentDto(PaymentKind Kind, PaymentMethod Method, decimal Amount, DateTimeOffset PaidAt);
+
+/// <summary>
+/// An invoice as printed (ar/en): the snapshots taken at issue (D11), the lines, and what was paid on it.
+/// <see cref="Paid"/> is Payment + DepositApplied − Refund on this invoice; the deposit itself is never on it (D40).
+/// </summary>
+public sealed class InvoiceDto
+{
+    public int Id { get; init; }
+
+    public string Number { get; init; } = string.Empty;
+
+    public InvoiceType Type { get; init; }
+
+    public InvoiceStatus Status { get; init; }
+
+    public DateTimeOffset IssueDate { get; init; }
+
+    public string BookingNumber { get; init; } = string.Empty;
+
+    public DateTimeOffset PickupDate { get; init; }
+
+    public DateTimeOffset ReturnDate { get; init; }
+
+    public string CarName { get; init; } = string.Empty;
+
+    public string? PlateNumber { get; init; }
+
+    public int? LateHours { get; init; }
+
+    public string CustomerName { get; init; } = string.Empty;
+
+    public string? CustomerPhone { get; init; }
+
+    public string? CustomerNationalId { get; init; }
+
+    public string? CompanyNameAr { get; init; }
+
+    public string? CompanyNameEn { get; init; }
+
+    public string? CompanyPhone { get; init; }
+
+    public string? CompanyEmail { get; init; }
+
+    public string? CompanyAddress { get; init; }
+
+    public string? TaxRegistrationNumber { get; init; }
+
+    public string? CompanyLogoPath { get; init; }
+
+    public decimal TaxPercent { get; init; }
+
+    public decimal Subtotal { get; init; }
+
+    public decimal TaxAmount { get; init; }
+
+    public decimal Total { get; init; }
+
+    public decimal Paid { get; init; }
+
+    public decimal Balance => Status == InvoiceStatus.Void ? 0m : Math.Max(0m, Total - Paid);
+
+    public DateTimeOffset? VoidedAt { get; init; }
+
+    public InvoiceVoidCause? VoidCause { get; init; }
+
+    public string? VoidReason { get; init; }
+
+    public IReadOnlyList<InvoiceLineDto> Lines { get; init; } = [];
+
+    public IReadOnlyList<InvoicePaymentDto> Payments { get; init; } = [];
+
+    public byte[] RowVersion { get; init; } = [];
+
+    /// <summary>Staff only: the viewer may correct it (void + reissue, D8).</summary>
+    public bool CanCorrect { get; init; }
+}
+
+/// <summary>Staff invoice list filter; filters and paging may sit in the query string (no ids, D48).</summary>
+public sealed class InvoiceFilterDto
+{
+    /// <summary>Invoice or booking number, or customer name.</summary>
+    [TextLength(100)]
+    public string? Search { get; set; }
+
+    public InvoiceStatus? Status { get; set; }
+
+    public InvoiceType? Type { get; set; }
+
+    public DateOnly? IssuedFrom { get; set; }
+
+    public DateOnly? IssuedTo { get; set; }
+
+    public Common.PageRequest Page { get; set; } = new();
+}
+
+public sealed record InvoiceListDto(
+    int Id,
+    string Number,
+    InvoiceType Type,
+    InvoiceStatus Status,
+    DateTimeOffset IssueDate,
+    string BookingNumber,
+    string CustomerName,
+    decimal Total,
+    decimal Paid);
+
+/// <summary>A renter's own invoice in "my bookings" (non-void only).</summary>
+public sealed record MyInvoiceDto(int Id, int BookingId, string Number, InvoiceType Type, InvoiceStatus Status, DateTimeOffset IssueDate, decimal Total);

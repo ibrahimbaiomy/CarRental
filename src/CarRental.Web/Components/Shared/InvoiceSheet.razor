@@ -1,0 +1,168 @@
+@using System.Globalization
+@using CarRental.Core.Billing
+@using CarRental.Core.Common
+@inject IClock Clock
+
+@* One invoice as issued (D39): company and customer details from the snapshots taken at issue (D11), never
+   the current settings; line labels in the reader's language; the deposit is never on it (D40). The element
+   id is a random value for printing (invoice-print.js), not the invoice id (D48). *@
+<div class="invoice-sheet" id="@ElementId">
+    <div class="d-flex flex-wrap justify-content-between gap-3 mb-3">
+        <div>
+            @if (!string.IsNullOrEmpty(Invoice.CompanyLogoPath))
+            {
+                <img src="@MediaUrl.For(Invoice.CompanyLogoPath)" alt="" class="invoice-logo mb-2 d-block" />
+            }
+            <div class="fw-semibold fs-5">@CompanyName</div>
+            @if (Invoice.CompanyAddress is not null)
+            {
+                <div class="small">@Invoice.CompanyAddress</div>
+            }
+            @if (Invoice.CompanyPhone is not null)
+            {
+                <div class="small text-start" dir="ltr">@Invoice.CompanyPhone</div>
+            }
+            @if (Invoice.CompanyEmail is not null)
+            {
+                <div class="small text-start" dir="ltr">@Invoice.CompanyEmail</div>
+            }
+            @if (Invoice.TaxRegistrationNumber is not null)
+            {
+                <div class="small">@L["Invoice_TaxRegistration"]: <span dir="ltr">@Invoice.TaxRegistrationNumber</span></div>
+            }
+        </div>
+        <div class="text-end">
+            <div class="fs-4 fw-semibold">@L[Invoice.Type == InvoiceType.Rental ? "Invoice_Title" : "Invoice_TitleCancellationFee"]</div>
+            <div dir="ltr">@Invoice.Number</div>
+            <div class="small">@L["Invoice_IssueDate"]: @Clock.ToLocal(Invoice.IssueDate).ToString("d")</div>
+            <div class="mt-1"><InvoiceStatusBadge Status="Invoice.Status" /></div>
+        </div>
+    </div>
+
+    @if (Invoice.Status == InvoiceStatus.Void)
+    {
+        <div class="alert alert-secondary small py-2">
+            @L["InvoiceStatus_Void"]@(Invoice.VoidedAt is { } at ? $" · {Clock.ToLocal(at):g}" : null)
+            @if (Invoice.VoidCause is { } cause)
+            {
+                <span> · @L[$"InvoiceVoidCause_{cause}"]</span>
+            }
+            @if (Invoice.VoidReason is not null)
+            {
+                <div class="text-break">@Invoice.VoidReason</div>
+            }
+        </div>
+    }
+
+    <div class="row g-3 mb-3 small">
+        <div class="col-sm-6">
+            <div class="fw-semibold">@L["Invoice_BilledTo"]</div>
+            <div>@Invoice.CustomerName</div>
+            @if (Invoice.CustomerPhone is not null)
+            {
+                <div class="text-start" dir="ltr">@Invoice.CustomerPhone</div>
+            }
+            @if (Invoice.CustomerNationalId is not null)
+            {
+                <div>@L["Invoice_NationalId"]: <span dir="ltr">@Invoice.CustomerNationalId</span></div>
+            }
+        </div>
+        <div class="col-sm-6">
+            <div class="fw-semibold">@L["Bookings_Booking"] <span dir="ltr">@Invoice.BookingNumber</span></div>
+            <div>@Invoice.CarName @if (Invoice.PlateNumber is not null) { <span dir="ltr">(@Invoice.PlateNumber)</span> }</div>
+            <div>@L["Bookings_Pickup"]: @Clock.ToLocal(Invoice.PickupDate).ToString("g")</div>
+            <div>@L["Bookings_Return"]: @Clock.ToLocal(Invoice.ReturnDate).ToString("g")</div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-sm invoice-lines">
+            <thead>
+                <tr>
+                    <th>@L["Invoice_Item"]</th>
+                    <th class="text-end">@L["Invoice_Quantity"]</th>
+                    <th class="text-end">@L["Invoice_UnitPrice"]</th>
+                    <th class="text-end">@L["Invoice_Amount"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var line in Invoice.Lines)
+                {
+                    <tr>
+                        <td class="text-break">
+                            @Label(line)
+                            @if (!line.IsTaxable && Invoice.TaxPercent > 0)
+                            {
+                                <span class="small text-body-secondary"> (@L["Invoice_NotTaxable"])</span>
+                            }
+                        </td>
+                        <td class="text-end">@line.Quantity.ToString("N0", CultureInfo.CurrentCulture)</td>
+                        <td class="text-end"><Money Value="line.UnitPrice" /></td>
+                        <td class="text-end"><Money Value="line.Amount" /></td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="3" class="text-end">@L["Bookings_Subtotal"]</th>
+                    <td class="text-end"><Money Value="Invoice.Subtotal" /></td>
+                </tr>
+                <tr>
+                    <th colspan="3" class="text-end">@string.Format(L["Bookings_TaxPercent"], Invoice.TaxPercent.ToString("0.##", CultureInfo.CurrentCulture))</th>
+                    <td class="text-end"><Money Value="Invoice.TaxAmount" /></td>
+                </tr>
+                <tr>
+                    <th colspan="3" class="text-end">@L["Bookings_Total"]</th>
+                    <td class="text-end fw-semibold"><Money Value="Invoice.Total" /></td>
+                </tr>
+                @if (Invoice.Status != InvoiceStatus.Void)
+                {
+                    <tr>
+                        <th colspan="3" class="text-end">@L["Billing_Paid"]</th>
+                        <td class="text-end"><Money Value="Invoice.Paid" /></td>
+                    </tr>
+                    <tr>
+                        <th colspan="3" class="text-end">@L["Billing_BalanceDue"]</th>
+                        <td class="text-end fw-semibold"><Money Value="Invoice.Balance" /></td>
+                    </tr>
+                }
+            </tfoot>
+        </table>
+    </div>
+
+    @if (Invoice.Payments.Count > 0)
+    {
+        <div class="small">
+            <div class="fw-semibold">@L["Invoice_Payments"]</div>
+            <ul class="list-unstyled mb-2">
+                @foreach (var p in Invoice.Payments)
+                {
+                    <li>
+                        @Clock.ToLocal(p.PaidAt).ToString("g") · @L[$"PaymentKind_{p.Kind}"] · @L[$"PaymentMethod_{p.Method}"] ·
+                        <Money Value="p.Kind == PaymentKind.Refund ? -p.Amount : p.Amount" />
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+    <p class="small text-body-secondary mb-0">@L["Invoice_DepositNote"]</p>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public InvoiceDto Invoice { get; set; } = default!;
+
+    /// <summary>Random element id used by the print script.</summary>
+    public string ElementId { get; } = $"invoice-{Guid.NewGuid():N}";
+
+    private string CompanyName => (AppCultures.CurrentLanguage == "ar"
+        ? Invoice.CompanyNameAr ?? Invoice.CompanyNameEn
+        : Invoice.CompanyNameEn ?? Invoice.CompanyNameAr) ?? L["App_Name"];
+
+    private string Label(InvoiceLineDto line) => line.Kind switch
+    {
+        InvoiceLineKind.Extra => line.Description ?? L["InvoiceLine_Extra"],
+        InvoiceLineKind.LateFee when Invoice.LateHours is > 0 => string.Format(L["InvoiceLine_LateFeeHours"], Invoice.LateHours),
+        _ => line.Description ?? L[$"InvoiceLine_{line.Kind}"],
+    };
+}
