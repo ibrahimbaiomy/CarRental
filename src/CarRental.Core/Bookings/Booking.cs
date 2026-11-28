@@ -106,4 +106,16 @@ public class Booking : BaseEntity<int>
     public decimal CancellationRefund { get; set; }
 
     public string? Notes { get; set; }
+
+    /// <summary>Grace minutes saved at creation; late hours at return use this value (D11, D25).</summary>
+    public int GraceMinutes { get; set; }
+
+    /// <summary>Late fee per hour saved at creation (D11, D25).</summary>
+    public decimal LateFeePerHour { get; set; }
+
+    /// <summary>Hours late at return (real elapsed time, rounded up), calculated once at return (D25); null before.</summary>
+    public int? LateHours { get; set; }
+
+    /// <summary>Late fee before tax, calculated once at return and invoiced in Session 6 (D25); null before.</summary>
+    public decimal? LateFeeAmount { get; set; }
 }

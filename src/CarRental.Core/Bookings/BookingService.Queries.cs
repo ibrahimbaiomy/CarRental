@@ -92,7 +92,7 @@ public partial class BookingService
         }
 
         var settings = await SettingsAsync(db);
-        return WithActions(details, StaffActions(details, settings, _clock.UtcNow));
+        return WithActions(details, StaffActions(details, settings, _clock.UtcNow), await HandoversAsync(db, bookingId));
     }
 
     /// <summary>
@@ -156,10 +156,12 @@ public partial class BookingService
             Cancel: open,
             NoShow: b.Status == BookingStatus.Confirmed && now >= b.PickupDate.AddMinutes(settings.GraceMinutes),
             Extend: b.Status is BookingStatus.Confirmed or BookingStatus.PickedUp,
-            Reassign: open);
+            Reassign: open,
+            Pickup: b.Status == BookingStatus.Confirmed && !b.IsLapsed && _clock.Today >= LocalDay(b.PickupDate),
+            Return: b.Status == BookingStatus.PickedUp);
     }
 
-    private static BookingDetailsDto WithActions(BookingDetailsDto d, BookingActionsDto actions) => new()
+    private static BookingDetailsDto WithActions(BookingDetailsDto d, BookingActionsDto actions, IReadOnlyList<Handovers.HandoverDto> handovers) => new()
     {
         Id = d.Id, Number = d.Number, Status = d.Status, ExpiredFromStatus = d.ExpiredFromStatus, IsLapsed = d.IsLapsed,
         Source = d.Source, CustomerId = d.CustomerId, CustomerName = d.CustomerName, CustomerPhone = d.CustomerPhone,
@@ -172,6 +174,7 @@ public partial class BookingService
         ExpiresAt = d.ExpiresAt, ConfirmedAt = d.ConfirmedAt, CancelledAt = d.CancelledAt,
         CancellationReason = d.CancellationReason, CancellationFeeAmount = d.CancellationFeeAmount,
         CancellationFeeTax = d.CancellationFeeTax, Notes = d.Notes, CreatedAt = d.CreatedAt, RowVersion = d.RowVersion,
+        CarMileage = d.CarMileage, LateHours = d.LateHours, LateFeeAmount = d.LateFeeAmount, Handovers = handovers,
         Actions = actions,
     };
 
@@ -213,6 +216,9 @@ public partial class BookingService
             CancellationFeeAmount = b.CancellationFeeAmount,
             CancellationFeeTax = b.CancellationFeeTax,
             Notes = b.Notes,
+            CarMileage = b.Car.Mileage,
+            LateHours = b.LateHours,
+            LateFeeAmount = b.LateFeeAmount,
             CreatedAt = b.CreatedAt,
             RowVersion = b.RowVersion,
         });

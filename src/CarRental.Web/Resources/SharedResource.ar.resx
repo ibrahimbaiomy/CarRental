@@ -121,8 +121,14 @@
   <data name="Bookings_Action_NoShow" xml:space="preserve">
     <value>لم يحضر</value>
   </data>
+  <data name="Bookings_Action_Pickup" xml:space="preserve">
+    <value>تسليم السيارة</value>
+  </data>
   <data name="Bookings_Action_Reassign" xml:space="preserve">
     <value>تغيير السيارة</value>
+  </data>
+  <data name="Bookings_Action_Return" xml:space="preserve">
+    <value>استلام السيارة</value>
   </data>
   <data name="Bookings_AllStatuses" xml:space="preserve">
     <value>كل الحالات</value>
@@ -181,8 +187,14 @@
   <data name="Bookings_Do_NoShow" xml:space="preserve">
     <value>تسجيل عدم الحضور</value>
   </data>
+  <data name="Bookings_Do_Pickup" xml:space="preserve">
+    <value>حفظ التسليم</value>
+  </data>
   <data name="Bookings_Do_Reassign" xml:space="preserve">
     <value>نقل إلى السيارة المختارة</value>
+  </data>
+  <data name="Bookings_Do_Return" xml:space="preserve">
+    <value>حفظ الاستلام</value>
   </data>
   <data name="Bookings_DriverDailyFee" xml:space="preserve">
     <value>أجر السائق اليومي</value>
@@ -661,6 +673,36 @@
   <data name="Error.Fleet.YearOutOfRange" xml:space="preserve">
     <value>سنة الصنع يجب أن تكون من 1990 حتى العام القادم.</value>
   </data>
+  <data name="Error.Handovers.BookingLapsed" xml:space="preserve">
+    <value>انتهت مهلة الدفع لهذا الحجز. مدّد المهلة أو أكّد الحجز من جديد أولاً.</value>
+  </data>
+  <data name="Error.Handovers.CarInMaintenance" xml:space="preserve">
+    <value>السيارة في الصيانة خلال فترة هذا الحجز. أغلق الصيانة أو انقل الحجز إلى سيارة أخرى.</value>
+  </data>
+  <data name="Error.Handovers.CarStillRented" xml:space="preserve">
+    <value>السيارة ما زالت مع عميل آخر. سجّل استلامها أولاً.</value>
+  </data>
+  <data name="Error.Handovers.DamageNotesRequired" xml:space="preserve">
+    <value>اكتب الأضرار التي تحتاج إصلاحاً.</value>
+  </data>
+  <data name="Error.Handovers.OdometerBelowCurrent" xml:space="preserve">
+    <value>قراءة العداد أقل من عداد السيارة الحالي.</value>
+  </data>
+  <data name="Error.Handovers.OdometerBelowPickup" xml:space="preserve">
+    <value>قراءة العداد أقل من قراءة التسليم.</value>
+  </data>
+  <data name="Error.Handovers.PickupTooEarly" xml:space="preserve">
+    <value>لا يمكن التسليم قبل يوم الاستلام.</value>
+  </data>
+  <data name="Error.Handovers.ReturnBeforePickup" xml:space="preserve">
+    <value>وقت الإرجاع قبل وقت التسليم.</value>
+  </data>
+  <data name="Error.Handovers.ReturnInFuture" xml:space="preserve">
+    <value>وقت الإرجاع لا يمكن أن يكون في المستقبل.</value>
+  </data>
+  <data name="Error.Handovers.TooManyPhotos" xml:space="preserve">
+    <value>تم الوصول إلى الحد الأقصى لعدد الصور.</value>
+  </data>
   <data name="Error.Identity.DuplicateEmail" xml:space="preserve">
     <value>هذا البريد الإلكتروني مسجل بالفعل. سجّل الدخول أو استعد كلمة المرور.</value>
   </data>
@@ -918,6 +960,78 @@
   </data>
   <data name="Fleet_Year" xml:space="preserve">
     <value>سنة الصنع</value>
+  </data>
+  <data name="FuelLevel_Empty" xml:space="preserve">
+    <value>فارغ</value>
+  </data>
+  <data name="FuelLevel_Full" xml:space="preserve">
+    <value>ممتلئ</value>
+  </data>
+  <data name="FuelLevel_Half" xml:space="preserve">
+    <value>نصف</value>
+  </data>
+  <data name="FuelLevel_Quarter" xml:space="preserve">
+    <value>ربع</value>
+  </data>
+  <data name="FuelLevel_ThreeQuarters" xml:space="preserve">
+    <value>ثلاثة أرباع</value>
+  </data>
+  <data name="Handovers_ActualReturn" xml:space="preserve">
+    <value>وقت الإرجاع الفعلي</value>
+  </data>
+  <data name="Handovers_ActualReturnHint" xml:space="preserve">
+    <value>اتركه فارغاً لاستخدام الوقت الحالي، أو أدخل وقتاً سابقاً إن سُجّل الإرجاع متأخراً.</value>
+  </data>
+  <data name="Handovers_AddPhotos" xml:space="preserve">
+    <value>إضافة صور</value>
+  </data>
+  <data name="Handovers_Damage" xml:space="preserve">
+    <value>الأضرار</value>
+  </data>
+  <data name="Handovers_DepositToCollect" xml:space="preserve">
+    <value>التأمين المطلوب تحصيله</value>
+  </data>
+  <data name="Handovers_ExistingDamage" xml:space="preserve">
+    <value>أضرار موجودة عند التسليم</value>
+  </data>
+  <data name="Handovers_Fuel" xml:space="preserve">
+    <value>الوقود</value>
+  </data>
+  <data name="Handovers_LateSummary" xml:space="preserve">
+    <value>تأخير {0} ساعة. رسوم التأخير:</value>
+  </data>
+  <data name="Handovers_NeedsRepair" xml:space="preserve">
+    <value>الأضرار تحتاج إصلاحاً</value>
+  </data>
+  <data name="Handovers_NeedsRepairHint" xml:space="preserve">
+    <value>تُفتح صيانة إصلاح للسيارة من وقت الإرجاع وتبقى السيارة محجوبة حتى إغلاقها.</value>
+  </data>
+  <data name="Handovers_Odometer" xml:space="preserve">
+    <value>عداد الكيلومترات</value>
+  </data>
+  <data name="Handovers_OdometerMin" xml:space="preserve">
+    <value>لا يقل عن {0} كم.</value>
+  </data>
+  <data name="Handovers_OnTime" xml:space="preserve">
+    <value>في الموعد: لا توجد رسوم تأخير.</value>
+  </data>
+  <data name="Handovers_OpenedMaintenance" xml:space="preserve">
+    <value>فُتحت صيانة</value>
+  </data>
+  <data name="Handovers_PhotosAfterSave" xml:space="preserve">
+    <value>يمكن إضافة الصور بعد الحفظ من تفاصيل الحجز.</value>
+  </data>
+  <data name="Handovers_PhotosHint" xml:space="preserve">
+    <value>JPG أو PNG أو WebP حتى 8 ميجابايت لكل صورة، وحتى {0} صورة. الصور خاصة ويفتحها الموظفون فقط.</value>
+  </data>
+  <data name="Handovers_Title" xml:space="preserve">
+    <value>التسليم والاستلام</value>
+  </data>
+  <data name="Handovers_Type_Pickup" xml:space="preserve">
+    <value>تسليم للعميل</value>
+  </data>
+  <data name="Handovers_Type_Return" xml:space="preserve">
+    <value>استلام من العميل</value>
   </data>
   <data name="Home_Intro" xml:space="preserve">
     <value>احجز سيارتك بسهولة.</value>

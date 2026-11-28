@@ -66,6 +66,29 @@ public static class BookingPricing
         return new CancellationCharge(fee, tax);
     }
 
+    /// <summary>
+    /// Late return (D25), from the values saved on the booking (D11): nothing until
+    /// <paramref name="returnDate"/> + <paramref name="graceMinutes"/>; after that the hours from the
+    /// booked return to the actual return in real elapsed time (D52), rounded up, times
+    /// <paramref name="feePerHour"/>, capped at one day's rate (<paramref name="dayRate"/> = daily price +
+    /// driver fee) for each started 24 hours late. The fee is before tax.
+    /// </summary>
+    public static (int Hours, decimal Fee) LateFee(
+        DateTimeOffset returnDate, DateTimeOffset actualReturn, int graceMinutes, decimal feePerHour, decimal dayRate)
+    {
+        if (actualReturn <= returnDate.AddMinutes(graceMinutes))
+        {
+            return (0, 0m);
+        }
+
+        var late = (actualReturn - returnDate).Ticks;
+        var hours = (int)((late + TimeSpan.TicksPerHour - 1) / TimeSpan.TicksPerHour);
+        var fullDays = hours / 24;
+        var rest = hours % 24;
+        var fee = (fullDays * Math.Min(24 * feePerHour, dayRate)) + Math.Min(rest * feePerHour, dayRate);
+        return (hours, Round(fee));
+    }
+
     /// <summary>Money rounding (D27): 2 decimals, halves away from zero.</summary>
     public static decimal Round(decimal amount) => Math.Round(amount, 2, MidpointRounding.AwayFromZero);
 }

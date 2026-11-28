@@ -121,8 +121,14 @@
   <data name="Bookings_Action_NoShow" xml:space="preserve">
     <value>No-show</value>
   </data>
+  <data name="Bookings_Action_Pickup" xml:space="preserve">
+    <value>Record pickup</value>
+  </data>
   <data name="Bookings_Action_Reassign" xml:space="preserve">
     <value>Change car</value>
+  </data>
+  <data name="Bookings_Action_Return" xml:space="preserve">
+    <value>Record return</value>
   </data>
   <data name="Bookings_AllStatuses" xml:space="preserve">
     <value>All statuses</value>
@@ -181,8 +187,14 @@
   <data name="Bookings_Do_NoShow" xml:space="preserve">
     <value>Mark no-show</value>
   </data>
+  <data name="Bookings_Do_Pickup" xml:space="preserve">
+    <value>Save pickup</value>
+  </data>
   <data name="Bookings_Do_Reassign" xml:space="preserve">
     <value>Move to selected car</value>
+  </data>
+  <data name="Bookings_Do_Return" xml:space="preserve">
+    <value>Save return</value>
   </data>
   <data name="Bookings_DriverDailyFee" xml:space="preserve">
     <value>Driver per day</value>
@@ -661,6 +673,36 @@
   <data name="Error.Fleet.YearOutOfRange" xml:space="preserve">
     <value>The year must be between 1990 and next year.</value>
   </data>
+  <data name="Error.Handovers.BookingLapsed" xml:space="preserve">
+    <value>The payment deadline of this booking has passed. Extend it or confirm the booking again first.</value>
+  </data>
+  <data name="Error.Handovers.CarInMaintenance" xml:space="preserve">
+    <value>The car is in maintenance during this booking. Close the maintenance or move the booking to another car.</value>
+  </data>
+  <data name="Error.Handovers.CarStillRented" xml:space="preserve">
+    <value>The car is still out with another renter. Record that return first.</value>
+  </data>
+  <data name="Error.Handovers.DamageNotesRequired" xml:space="preserve">
+    <value>Describe the damage that needs repair.</value>
+  </data>
+  <data name="Error.Handovers.OdometerBelowCurrent" xml:space="preserve">
+    <value>The odometer is below the car's current mileage.</value>
+  </data>
+  <data name="Error.Handovers.OdometerBelowPickup" xml:space="preserve">
+    <value>The odometer is below the pickup reading.</value>
+  </data>
+  <data name="Error.Handovers.PickupTooEarly" xml:space="preserve">
+    <value>The car can be picked up from the pickup day only.</value>
+  </data>
+  <data name="Error.Handovers.ReturnBeforePickup" xml:space="preserve">
+    <value>The return time is before the pickup.</value>
+  </data>
+  <data name="Error.Handovers.ReturnInFuture" xml:space="preserve">
+    <value>The return time cannot be in the future.</value>
+  </data>
+  <data name="Error.Handovers.TooManyPhotos" xml:space="preserve">
+    <value>The maximum number of photos has been reached.</value>
+  </data>
   <data name="Error.Identity.DuplicateEmail" xml:space="preserve">
     <value>This email is already registered. Sign in or reset your password.</value>
   </data>
@@ -918,6 +960,78 @@
   </data>
   <data name="Fleet_Year" xml:space="preserve">
     <value>Year</value>
+  </data>
+  <data name="FuelLevel_Empty" xml:space="preserve">
+    <value>Empty</value>
+  </data>
+  <data name="FuelLevel_Full" xml:space="preserve">
+    <value>Full</value>
+  </data>
+  <data name="FuelLevel_Half" xml:space="preserve">
+    <value>1/2</value>
+  </data>
+  <data name="FuelLevel_Quarter" xml:space="preserve">
+    <value>1/4</value>
+  </data>
+  <data name="FuelLevel_ThreeQuarters" xml:space="preserve">
+    <value>3/4</value>
+  </data>
+  <data name="Handovers_ActualReturn" xml:space="preserve">
+    <value>Actual return time</value>
+  </data>
+  <data name="Handovers_ActualReturnHint" xml:space="preserve">
+    <value>Leave empty for now, or enter an earlier time when the return is recorded late.</value>
+  </data>
+  <data name="Handovers_AddPhotos" xml:space="preserve">
+    <value>Add photos</value>
+  </data>
+  <data name="Handovers_Damage" xml:space="preserve">
+    <value>Damage</value>
+  </data>
+  <data name="Handovers_DepositToCollect" xml:space="preserve">
+    <value>Deposit to collect</value>
+  </data>
+  <data name="Handovers_ExistingDamage" xml:space="preserve">
+    <value>Damage already on the car</value>
+  </data>
+  <data name="Handovers_Fuel" xml:space="preserve">
+    <value>Fuel</value>
+  </data>
+  <data name="Handovers_LateSummary" xml:space="preserve">
+    <value>Late by {0} hours. Late fee:</value>
+  </data>
+  <data name="Handovers_NeedsRepair" xml:space="preserve">
+    <value>The damage needs repair</value>
+  </data>
+  <data name="Handovers_NeedsRepairHint" xml:space="preserve">
+    <value>Opens a repair maintenance record from the return time; the car stays blocked until it is closed.</value>
+  </data>
+  <data name="Handovers_Odometer" xml:space="preserve">
+    <value>Odometer (km)</value>
+  </data>
+  <data name="Handovers_OdometerMin" xml:space="preserve">
+    <value>At least {0} km.</value>
+  </data>
+  <data name="Handovers_OnTime" xml:space="preserve">
+    <value>On time: no late fee.</value>
+  </data>
+  <data name="Handovers_OpenedMaintenance" xml:space="preserve">
+    <value>Maintenance opened</value>
+  </data>
+  <data name="Handovers_PhotosAfterSave" xml:space="preserve">
+    <value>Photos can be added after saving, from the booking details.</value>
+  </data>
+  <data name="Handovers_PhotosHint" xml:space="preserve">
+    <value>JPG, PNG or WebP up to 8 MB each, up to {0} photos. Photos are private: only staff can open them.</value>
+  </data>
+  <data name="Handovers_Title" xml:space="preserve">
+    <value>Handovers</value>
+  </data>
+  <data name="Handovers_Type_Pickup" xml:space="preserve">
+    <value>Pickup</value>
+  </data>
+  <data name="Handovers_Type_Return" xml:space="preserve">
+    <value>Return</value>
   </data>
   <data name="Home_Intro" xml:space="preserve">
     <value>Book your car with ease.</value>

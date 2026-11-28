@@ -1,6 +1,7 @@
 @using System.Globalization
 @using CarRental.Core.Bookings
 @using CarRental.Core.Common
+@using CarRental.Core.Handovers
 @using CarRental.Core.Settings
 @using CarRental.Web.Infrastructure.Bookings
 @inject BookingService BookingService
@@ -98,6 +99,24 @@
                         <p class="small text-break mb-0">@_b.Notes</p>
                     </div>
                 }
+                @if (_b.LateHours is int lateHours && lateHours > 0)
+                {
+                    <div class="col-12">
+                        <div class="alert alert-warning small mb-0">
+                            @string.Format(L["Handovers_LateSummary"], lateHours) <Money Value="_b.LateFeeAmount ?? 0" />
+                        </div>
+                    </div>
+                }
+                @if (_b.Handovers.Count > 0 && _mode == Mode.View)
+                {
+                    <div class="col-12">
+                        <h3 class="h6">@L["Handovers_Title"]</h3>
+                        @foreach (var h in _b.Handovers)
+                        {
+                            <HandoverPanel @key="h.Id" Handover="h" OnChanged="LoadAsync" />
+                        }
+                    </div>
+                }
             </div>
 
             @if (_mode != Mode.View)
@@ -133,6 +152,81 @@
                            @bind="_newReturn" @bind:format="yyyy-MM-ddTHH:mm" />
                     <div class="form-text">@L["Bookings_ExtendHint"]</div>
                     break;
+                case Mode.Pickup:
+                    <div class="alert alert-info small" role="status">
+                        @L["Handovers_DepositToCollect"]: <Money Value="_b.DepositAmount" />
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-sm-6">
+                            <label class="form-label" for="ho-odo">@L["Handovers_Odometer"]</label>
+                            <input id="ho-odo" type="number" class="form-control" dir="ltr" min="@_b.CarMileage" @bind="_pickup.Odometer" />
+                            <div class="form-text">@string.Format(L["Handovers_OdometerMin"], _b.CarMileage.ToString("N0"))</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="ho-fuel">@L["Handovers_Fuel"]</label>
+                            <select id="ho-fuel" class="form-select" @bind="_pickup.FuelLevel">
+                                @foreach (var level in Enum.GetValues<FuelLevel>())
+                                {
+                                    <option value="@level">@L[$"FuelLevel_{level}"]</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="ho-damage">@L["Handovers_ExistingDamage"]</label>
+                            <textarea id="ho-damage" class="form-control" rows="2" maxlength="2000" @bind="_pickup.DamageNotes"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-text">@L["Handovers_PhotosAfterSave"]</div>
+                    break;
+                case Mode.Return:
+                    <div class="row g-2">
+                        <div class="col-sm-6">
+                            <label class="form-label" for="ho-actual">@L["Handovers_ActualReturn"]</label>
+                            <input id="ho-actual" type="datetime-local" class="form-control"
+                                   @bind="_return.ActualReturnLocal" @bind:format="yyyy-MM-ddTHH:mm" @bind:after="PreviewReturnAsync" />
+                            <div class="form-text">@L["Handovers_ActualReturnHint"]</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="ho-odo">@L["Handovers_Odometer"]</label>
+                            <input id="ho-odo" type="number" class="form-control" dir="ltr" min="@PickupOdometer" @bind="_return.Odometer" />
+                            <div class="form-text">@string.Format(L["Handovers_OdometerMin"], PickupOdometer.ToString("N0"))</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="ho-fuel">@L["Handovers_Fuel"]</label>
+                            <select id="ho-fuel" class="form-select" @bind="_return.FuelLevel">
+                                @foreach (var level in Enum.GetValues<FuelLevel>())
+                                {
+                                    <option value="@level">@L[$"FuelLevel_{level}"]</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="ho-damage">@L["Handovers_Damage"]</label>
+                            <textarea id="ho-damage" class="form-control" rows="2" maxlength="2000" @bind="_return.DamageNotes"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input id="ho-repair" type="checkbox" class="form-check-input" @bind="_return.NeedsRepair" />
+                                <label class="form-check-label" for="ho-repair">@L["Handovers_NeedsRepair"]</label>
+                                <div class="form-text">@L["Handovers_NeedsRepairHint"]</div>
+                            </div>
+                        </div>
+                    </div>
+                    @if (_returnPreview is not null)
+                    {
+                        <div class="alert @(_returnPreview.LateHours > 0 ? "alert-warning" : "alert-success") small mt-2 mb-0" role="status">
+                            @if (_returnPreview.LateHours > 0)
+                            {
+                                @string.Format(L["Handovers_LateSummary"], _returnPreview.LateHours) <Money Value="_returnPreview.LateFeeAmount" />
+                            }
+                            else
+                            {
+                                @L["Handovers_OnTime"]
+                            }
+                        </div>
+                    }
+                    <div class="form-text">@L["Handovers_PhotosAfterSave"]</div>
+                    break;
                 case Mode.Reassign:
                     @if (_cars is null)
                     {
@@ -163,6 +257,14 @@
                 @if (_b.Actions.Confirm)
                 {
                     <button type="button" class="btn btn-success" @onclick="ConfirmAsync" disabled="@_busy">@L["Bookings_Confirm"]</button>
+                }
+                @if (_b.Actions.Pickup)
+                {
+                    <button type="button" class="btn btn-primary" @onclick="() => StartAsync(Mode.Pickup)">@L["Bookings_Action_Pickup"]</button>
+                }
+                @if (_b.Actions.Return)
+                {
+                    <button type="button" class="btn btn-primary" @onclick="() => StartAsync(Mode.Return)">@L["Bookings_Action_Return"]</button>
                 }
                 @if (_b.Actions.Extend)
                 {
@@ -200,6 +302,8 @@
         NoShow,
         Extend,
         Reassign,
+        Pickup,
+        Return,
     }
 
     private BookingDetailsDto? _b;
@@ -213,6 +317,9 @@
     private IReadOnlyList<AvailableCarDto>? _cars;
     private int _newCarId;
     private bool _recalculate;
+    private HandoverPickupDto _pickup = new();
+    private HandoverReturnDto _return = new();
+    private ReturnPreviewDto? _returnPreview;
 
     [Parameter]
     public bool IsOpen { get; set; }
@@ -257,6 +364,9 @@
 
     private string Local(DateTimeOffset utc) => Clock.ToLocal(utc).ToString("g");
 
+    /// <summary>The lowest odometer a return accepts: the pickup reading (D56).</summary>
+    private int PickupOdometer => _b?.Handovers.FirstOrDefault(h => h.Type == HandoverType.Pickup)?.Odometer ?? 0;
+
     private async Task LoadAsync()
     {
         _mode = Mode.View;
@@ -285,6 +395,13 @@
             case Mode.Extend:
                 _newReturn = Clock.ToLocal(_b!.ReturnDate).DateTime.AddDays(1);
                 break;
+            case Mode.Pickup:
+                _pickup = new HandoverPickupDto { Odometer = _b!.CarMileage };
+                break;
+            case Mode.Return:
+                _return = new HandoverReturnDto { Odometer = PickupOdometer };
+                await PreviewReturnAsync();
+                break;
             case Mode.Reassign:
                 _cars = null;
                 _newCarId = 0;
@@ -304,6 +421,14 @@
         _errors = result.IsSuccess ? null : result.Errors;
     }
 
+    /// <summary>Late hours and fee for the entered (or current) return time, from the saved values (D25).</summary>
+    private async Task PreviewReturnAsync()
+    {
+        var result = await BookingService.PreviewReturnAsync(_b!.Id, _return.ActualReturnLocal);
+        _returnPreview = result.IsSuccess ? result.Value : null;
+        _errors = result.IsSuccess ? null : result.Errors;
+    }
+
     private void Back()
     {
         _errors = null;
@@ -318,6 +443,8 @@
         Mode.NoShow => ActAsync(() => BookingService.MarkNoShowAsync(_b!.Id, _reason, _b.RowVersion)),
         Mode.Extend => ActAsync(() => BookingService.ExtendAsync(_b!.Id, _newReturn, _b.RowVersion)),
         Mode.Reassign => ActAsync(() => BookingService.ReassignAsync(_b!.Id, _newCarId, _recalculate, _b.RowVersion)),
+        Mode.Pickup => ActAsync(() => BookingService.PickupAsync(_b!.Id, _pickup, _b.RowVersion)),
+        Mode.Return => ActAsync(() => BookingService.ReturnAsync(_b!.Id, _return, _b.RowVersion)),
         _ => Task.CompletedTask,
     };
 

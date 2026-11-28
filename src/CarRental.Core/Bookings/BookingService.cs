@@ -1,9 +1,12 @@
+using CarRental.Core.Attachments;
 using CarRental.Core.Common;
 using CarRental.Core.Data;
+using CarRental.Core.Maintenance;
 using CarRental.Core.Notifications;
 using CarRental.Core.Settings;
 using CarRental.Core.Users;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace CarRental.Core.Bookings;
 
@@ -20,17 +23,26 @@ public partial class BookingService
     private readonly ICurrentUser _currentUser;
     private readonly IClock _clock;
     private readonly BookingNotifications _notifications;
+    private readonly AttachmentService _attachments;
+    private readonly MaintenanceService _maintenance;
+    private readonly UploadOptions _uploadOptions;
 
     public BookingService(
         IDbContextFactory<AppDbContext> contextFactory,
         ICurrentUser currentUser,
         IClock clock,
-        BookingNotifications notifications)
+        BookingNotifications notifications,
+        AttachmentService attachments,
+        MaintenanceService maintenance,
+        IOptions<UploadOptions> uploadOptions)
     {
         _contextFactory = contextFactory;
         _currentUser = currentUser;
         _clock = clock;
         _notifications = notifications;
+        _attachments = attachments;
+        _maintenance = maintenance;
+        _uploadOptions = uploadOptions.Value;
     }
 
     public bool IsStaff => StaffRoles.Any(_currentUser.IsInRole);
@@ -188,6 +200,8 @@ public partial class BookingService
             CancellationFeeValue = settings.CancellationFeeValue,
             FreeCancellationHours = settings.FreeCancellationHours,
             CancellationFeeTaxable = settings.CancellationFeeTaxable,
+            GraceMinutes = settings.GraceMinutes,
+            LateFeePerHour = settings.LateFeePerHour,
             Status = BookingStatus.Pending,
             Source = staff ? BookingSource.Staff : BookingSource.Website,
             // D44: an online booking waiting for payment before confirmation expires if unpaid.

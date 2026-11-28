@@ -1,0 +1,164 @@
+@using CarRental.Core.Attachments
+@using CarRental.Core.Bookings
+@using CarRental.Core.Common
+@using CarRental.Core.Handovers
+@using CarRental.Web.Infrastructure.Storage
+@using Microsoft.Extensions.Options
+@inject BookingService BookingService
+@inject FileTokenService Tokens
+@inject IClock Clock
+@inject IOptions<UploadOptions> UploadOptions
+
+@* One saved handover (D56): readings, damage notes and its private photos. Staff can add photos any
+   time; only Admin can remove one (evidence). Photo links carry a 10-minute token, never the id (D48). *@
+<div class="border rounded p-2 mb-2">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <span class="fw-semibold">@L[$"Handovers_Type_{Handover.Type}"]</span>
+        <span class="small text-body-secondary">@Clock.ToLocal(Handover.HandledAt).ToString("g")</span>
+        @if (Handover.HandledByName is not null)
+        {
+            <span class="small text-body-secondary">· @Handover.HandledByName</span>
+        }
+        @if (Handover.OpenedMaintenance)
+        {
+            <span class="badge text-bg-warning">@L["Handovers_OpenedMaintenance"]</span>
+        }
+    </div>
+    <div class="small">
+        @L["Handovers_Odometer"]: <span dir="ltr">@Handover.Odometer.ToString("N0")</span>
+        · @L["Handovers_Fuel"]: @L[$"FuelLevel_{Handover.FuelLevel}"]
+    </div>
+    @if (Handover.DamageNotes is not null)
+    {
+        <div class="small text-break mt-1">@L["Handovers_Damage"]: @Handover.DamageNotes</div>
+    }
+
+    @if (Handover.Photos.Count > 0)
+    {
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            @foreach (var photo in Handover.Photos)
+            {
+                var url = Tokens.CreateUrl(photo.Id);
+                <div class="position-relative">
+                    <a href="@url" target="_blank" rel="noopener">
+                        <img src="@url" alt="@photo.FileName" class="rounded border object-fit-cover" width="88" height="66" loading="lazy" />
+                    </a>
+                    @if (BookingService.CanDeleteHandoverPhotos)
+                    {
+                        <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 py-0 px-1" aria-label="@L["Common_Delete"]"
+                                @onclick="() => AskDelete(photo)" disabled="@_busy">×</button>
+                    }
+                </div>
+            }
+        </div>
+    }
+
+    @if (_errors.Count > 0)
+    {
+        <div class="alert alert-warning small mt-2 mb-0" role="alert">
+            <ul class="mb-0">
+                @foreach (var (file, error) in _errors)
+                {
+                    <li><span dir="ltr">@file</span>: @L.ErrorText(error)</li>
+                }
+            </ul>
+        </div>
+    }
+
+    @if (Handover.Photos.Count < UploadOptions.Value.MaxPhotosPerHandover)
+    {
+        <div class="mt-2">
+            <label class="form-label small mb-1" for="@_id">@L["Handovers_AddPhotos"]</label>
+            <InputFile id="@_id" class="form-control form-control-sm" multiple accept="image/jpeg,image/png,image/webp"
+                       OnChange="UploadAsync" disabled="@_busy" />
+            <div class="form-text">@string.Format(L["Handovers_PhotosHint"], UploadOptions.Value.MaxPhotosPerHandover)</div>
+        </div>
+    }
+</div>
+
+<ConfirmDialog @bind-IsOpen="_confirmDelete" Title="@L["Common_Delete"]"
+               Message="@string.Format(L["Documents_Delete_Confirm"], _deleteTarget?.FileName)"
+               ConfirmText="@L["Common_Delete"]" Busy="_busy" Errors="_deleteErrors" OnConfirm="DeleteAsync" />
+
+@code {
+    private readonly string _id = $"hp-{Guid.NewGuid():N}";
+    private readonly List<(string File, Error Error)> _errors = [];
+    private IReadOnlyList<Error>? _deleteErrors;
+    private AttachmentDto? _deleteTarget;
+    private bool _confirmDelete;
+    private bool _busy;
+
+    [Parameter, EditorRequired]
+    public HandoverDto Handover { get; set; } = default!;
+
+    /// <summary>Raised after photos were added or removed (the parent reloads).</summary>
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private async Task UploadAsync(InputFileChangeEventArgs e)
+    {
+        _errors.Clear();
+        IReadOnlyList<IBrowserFile> files;
+        try
+        {
+            files = e.GetMultipleFiles(UploadOptions.Value.MaxPhotosPerHandover);
+        }
+        catch (InvalidOperationException)
+        {
+            _errors.Add((string.Empty, new Error(HandoverErrors.TooManyPhotos)));
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            foreach (var file in files)
+            {
+                using var buffer = await BrowserFiles.ReadAsync(file, UploadOptions.Value.HandoverPhotoMaxBytes);
+                if (buffer is null)
+                {
+                    _errors.Add((file.Name, new Error(UploadErrors.TooLarge)));
+                    continue;
+                }
+
+                var result = await BookingService.UploadHandoverPhotoAsync(Handover.Id, file.Name, buffer);
+                if (result.IsFailure)
+                {
+                    _errors.AddRange(result.Errors.Select(err => (file.Name, err)));
+                }
+            }
+
+            await OnChanged.InvokeAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void AskDelete(AttachmentDto photo)
+    {
+        _deleteTarget = photo;
+        _deleteErrors = null;
+        _confirmDelete = true;
+    }
+
+    private async Task DeleteAsync()
+    {
+        _busy = true;
+        try
+        {
+            var result = await BookingService.DeleteHandoverPhotoAsync(Handover.Id, _deleteTarget!.Id);
+            _deleteErrors = result.IsSuccess ? null : result.Errors;
+            if (result.IsSuccess)
+            {
+                _confirmDelete = false;
+                await OnChanged.InvokeAsync();
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

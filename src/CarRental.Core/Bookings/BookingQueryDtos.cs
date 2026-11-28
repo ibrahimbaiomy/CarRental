@@ -38,11 +38,12 @@ public sealed record BookingListDto(
     decimal TotalAmount);
 
 /// <summary>What the current user may do with the booking now (the services check again).</summary>
-public sealed record BookingActionsDto(bool Confirm, bool Cancel, bool NoShow, bool Extend, bool Reassign)
+public sealed record BookingActionsDto(
+    bool Confirm, bool Cancel, bool NoShow, bool Extend, bool Reassign, bool Pickup = false, bool Return = false)
 {
     public static BookingActionsDto None { get; } = new(false, false, false, false, false);
 
-    public bool Any => Confirm || Cancel || NoShow || Extend || Reassign;
+    public bool Any => Confirm || Cancel || NoShow || Extend || Reassign || Pickup || Return;
 }
 
 /// <summary>Booking popup content. Times are UTC; screens show them through IClock (D52).</summary>
@@ -117,6 +118,16 @@ public sealed class BookingDetailsDto
     public decimal? CancellationFeeTax { get; init; }
 
     public string? Notes { get; init; }
+
+    /// <summary>The car's current mileage: the lowest odometer a pickup accepts (D56).</summary>
+    public int CarMileage { get; init; }
+
+    /// <summary>Calculated once at return (D25); null before.</summary>
+    public int? LateHours { get; init; }
+
+    public decimal? LateFeeAmount { get; init; }
+
+    public IReadOnlyList<Handovers.HandoverDto> Handovers { get; init; } = [];
 
     public DateTimeOffset CreatedAt { get; init; }
 

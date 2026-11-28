@@ -10,6 +10,36 @@ namespace CarRental.Core.Tests.Bookings;
 public class BookingPricingTests
 {
     [Theory]
+    // D25: nothing within the grace; then hours from the booked return, rounded up, capped at a day rate per 24 hours.
+    [InlineData(60, 60, 0, 0)]       // exactly at the end of the grace
+    [InlineData(61, 60, 2, 200)]     // 1 h 01 min late: 2 hours
+    [InlineData(120, 60, 2, 200)]
+    [InlineData(30, 0, 1, 100)]      // no grace: any lateness counts
+    [InlineData(15 * 60, 60, 15, 1000)] // 15 h x 100 = 1500, capped at the day rate 1000
+    [InlineData(30 * 60, 60, 30, 1600)] // 24 h capped at 1000 + 6 h x 100
+    [InlineData(-90, 60, 0, 0)]      // early return: no fee
+    public void Late_fee_counts_rounded_up_hours_after_the_grace_with_a_daily_cap(int minutesLate, int grace, int hours, decimal fee)
+    {
+        var due = new DateTimeOffset(2026, 5, 3, 8, 0, 0, TimeSpan.Zero);
+
+        var result = BookingPricing.LateFee(due, due.AddMinutes(minutesLate), grace, feePerHour: 100m, dayRate: 1000m);
+
+        Assert.Equal((hours, fee), result);
+    }
+
+    [Theory]
+    // Europe/Berlin: return due 01:00 local. Spring forward (2026-03-29): back at 04:00 local is 3 wall-clock
+    // hours but 2 real hours. Fall back (2026-10-25): back at 03:00 local is 2 wall-clock hours but 3 real hours.
+    [InlineData("2026-03-29T00:00:00Z", "2026-03-29T02:00:00Z", 2)]
+    [InlineData("2026-10-24T23:00:00Z", "2026-10-25T02:00:00Z", 3)]
+    public void Late_hours_use_real_elapsed_time_across_dst(string dueUtc, string actualUtc, int expected)
+    {
+        var result = BookingPricing.LateFee(DateTimeOffset.Parse(dueUtc), DateTimeOffset.Parse(actualUtc), 0, 50m, 10_000m);
+
+        Assert.Equal((expected, expected * 50m), result);
+    }
+
+    [Theory]
     // D25 examples: 10:00 -> next day 11:00 is 1 day with 60 grace minutes, 2 days with 0.
     [InlineData("2026-05-01T10:00", "2026-05-02T11:00", 60, 1)]
     [InlineData("2026-05-01T10:00", "2026-05-02T11:00", 0, 2)]

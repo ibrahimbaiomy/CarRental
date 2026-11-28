@@ -60,7 +60,7 @@ public class AttachmentService
             : new AttachmentFileDto(stream, attachment.ContentType, attachment.OriginalFileName);
     }
 
-    /// <summary>Validates and stores a private document. No permission check: the caller has done it.</summary>
+    /// <summary>Validates and stores a private file (a document unless <paramref name="uploadKind"/> says otherwise). No permission check: the caller has done it.</summary>
     /// <param name="content">Seekable stream with the whole upload.</param>
     internal async Task<Result<AttachmentDto>> StorePrivateAsync(
         string entityType,
@@ -68,10 +68,11 @@ public class AttachmentService
         AttachmentKind kind,
         string? originalFileName,
         Stream content,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        UploadKind uploadKind = UploadKind.Document)
     {
         var header = await UploadRules.ReadHeaderAsync(content, cancellationToken);
-        var check = UploadRules.Validate(UploadKind.Document, content.Length, header, _options);
+        var check = UploadRules.Validate(uploadKind, content.Length, header, _options);
         if (check.IsFailure)
         {
             return Result<AttachmentDto>.FromFailure(check);

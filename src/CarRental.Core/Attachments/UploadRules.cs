@@ -18,8 +18,11 @@ public enum UploadKind
     /// <summary>Company logo (jpg/png/webp).</summary>
     Logo,
 
-    /// <summary>Private document: license, ID, photos, maintenance files (jpg/png/webp/pdf).</summary>
+    /// <summary>Private document: license, ID, maintenance files (jpg/png/webp/pdf).</summary>
     Document,
+
+    /// <summary>Private handover photo (jpg/png/webp), stored as uploaded as evidence (D56).</summary>
+    HandoverPhoto,
 }
 
 /// <summary>Upload limits (configuration section <c>Uploads</c>, D17).</summary>
@@ -32,6 +35,10 @@ public sealed class UploadOptions
     public long DocumentMaxBytes { get; set; } = 10 * 1024 * 1024;
 
     public int MaxImagesPerCar { get; set; } = 12;
+
+    public long HandoverPhotoMaxBytes { get; set; } = 8 * 1024 * 1024;
+
+    public int MaxPhotosPerHandover { get; set; } = 12;
 }
 
 public static class UploadErrors
@@ -82,7 +89,12 @@ public static class UploadRules
             return Result<FileKind>.Failure(UploadErrors.Empty);
         }
 
-        var maxBytes = uploadKind == UploadKind.Document ? options.DocumentMaxBytes : options.ImageMaxBytes;
+        var maxBytes = uploadKind switch
+        {
+            UploadKind.Document => options.DocumentMaxBytes,
+            UploadKind.HandoverPhoto => options.HandoverPhotoMaxBytes,
+            _ => options.ImageMaxBytes,
+        };
         if (length > maxBytes)
         {
             return Result<FileKind>.Failure(UploadErrors.TooLarge);

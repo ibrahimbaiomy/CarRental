@@ -60,9 +60,9 @@ public class BookingQueryTests : IClassFixture<BookingFixture>
         var completed = await _data.RawBookingAsync(await _data.CarAsync(), customer, Now.AddDays(-3), Now.AddDays(-2), BookingStatus.Completed);
 
         Assert.Equal(new BookingActionsDto(true, true, false, false, true), await ActionsAsync(pending));
-        Assert.Equal(new BookingActionsDto(false, true, true, true, true), await ActionsAsync(confirmedStarted));
+        Assert.Equal(new BookingActionsDto(false, true, true, true, true, Pickup: true), await ActionsAsync(confirmedStarted));
         Assert.Equal(new BookingActionsDto(false, true, false, true, true), await ActionsAsync(confirmedAhead));
-        Assert.Equal(new BookingActionsDto(false, false, false, true, false), await ActionsAsync(pickedUp));
+        Assert.Equal(new BookingActionsDto(false, false, false, true, false, Return: true), await ActionsAsync(pickedUp));
         Assert.Equal(new BookingActionsDto(true, false, false, false, false), await ActionsAsync(expiredAhead));
         Assert.Equal(new BookingActionsDto(false, true, false, false, true), await ActionsAsync(lapsedPassed));
         Assert.Equal(BookingActionsDto.None, await ActionsAsync(completed));
