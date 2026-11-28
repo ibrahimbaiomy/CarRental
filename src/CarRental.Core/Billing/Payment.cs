@@ -53,6 +53,9 @@ public class Payment : BaseEntity<int>
 
     public PaymentStatus Status { get; set; } = PaymentStatus.Succeeded;
 
+    /// <summary>Random reference sent to the gateway for an Online payment (D48); never the booking id.</summary>
+    public Guid? GatewayReference { get; set; }
+
     public string? GatewayTransactionId { get; set; }
 
     public DateTimeOffset PaidAt { get; set; }

@@ -50,6 +50,9 @@ public class CarRentalWebFactory : WebApplicationFactory<Program>, IAsyncLifetim
         });
     }
 
+    /// <summary>This instance's throwaway database.</summary>
+    public string ConnectionString => _connectionString;
+
     /// <summary>This instance's data folder (uploads, logs), removed after the tests.</summary>
     protected string DataRoot => _dataRoot;
 

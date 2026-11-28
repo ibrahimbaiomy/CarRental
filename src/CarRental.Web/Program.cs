@@ -5,6 +5,7 @@ using CarRental.Web.Components;
 using CarRental.Web.Infrastructure;
 using CarRental.Web.Infrastructure.Background;
 using CarRental.Web.Infrastructure.Demo;
+using CarRental.Web.Infrastructure.Payments;
 using CarRental.Web.Infrastructure.Notifications;
 using CarRental.Core.Notifications;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -48,6 +49,9 @@ try
     // D53: demo mode (time provider, photos, nightly reset) before AddCore; nothing when Demo:Seed is off.
     builder.AddDemo();
     builder.Services.AddCore(builder.Configuration);
+
+    // D34: online payment gateway (Payments:Gateway); the fake one is checked against the database at startup.
+    builder.AddPaymentGateway();
 
     // Identity: Core registers users, roles, stores and rules; the web host adds sign-in, tokens and cookies.
     new IdentityBuilder(typeof(ApplicationUser), typeof(ApplicationRole), builder.Services)

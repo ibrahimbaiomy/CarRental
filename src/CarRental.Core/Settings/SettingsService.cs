@@ -1,4 +1,5 @@
 using CarRental.Core.Attachments;
+using CarRental.Core.Billing;
 using CarRental.Core.Common;
 using CarRental.Core.Data;
 using CarRental.Core.Fleet;
@@ -17,6 +18,7 @@ public class SettingsService
     private readonly IFileStorage _storage;
     private readonly IImageProcessor _images;
     private readonly UploadOptions _uploadOptions;
+    private readonly bool _hasPaymentGateway;
 
     public SettingsService(
         IDbContextFactory<AppDbContext> contextFactory,
@@ -24,8 +26,10 @@ public class SettingsService
         CachedRuntimeSettings runtimeSettings,
         IFileStorage storage,
         IImageProcessor images,
-        IOptions<UploadOptions> uploadOptions)
+        IOptions<UploadOptions> uploadOptions,
+        IEnumerable<IPaymentGateway> paymentGateways)
     {
+        _hasPaymentGateway = paymentGateways.Any();
         _contextFactory = contextFactory;
         _currentUser = currentUser;
         _runtimeSettings = runtimeSettings;
@@ -109,7 +113,14 @@ public class SettingsService
             return Result<RentalSettingsDto>.Failure(CommonErrors.Forbidden);
         }
 
-        var errors = RentalSettingsRules.Validate(dto);
+        var errors = RentalSettingsRules.Validate(dto).ToList();
+
+        // D34: online payment needs a configured gateway (Payments:Gateway).
+        if (dto.OnlinePaymentTiming != OnlinePaymentTiming.None && !_hasPaymentGateway)
+        {
+            errors.Add(new Error(SettingsErrors.NoPaymentGateway, nameof(dto.OnlinePaymentTiming)));
+        }
+
         if (errors.Count > 0)
         {
             return Result<RentalSettingsDto>.Failure(errors);

@@ -16,6 +16,7 @@ public sealed class DemoWebFactory : CarRentalWebFactory
         builder.UseSetting(DemoSeeder.SeedFlag, "true");
         builder.UseSetting(DemoSeeder.PasswordKey, "Demo-Passw0rd");
         builder.UseSetting(FolderDemoPhotoSource.PathKey, photos);
+        builder.UseSetting("Payments:Gateway", "Fake"); // allowed: the seed marks this database as the demo one
     }
 }
 

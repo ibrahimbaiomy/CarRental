@@ -83,6 +83,13 @@ public sealed class DemoSeeder
                 ?? throw new InvalidOperationException($"{SeedFlag} needs the {nameof(DemoTimeProvider)} registered as the TimeProvider.");
             _clock = scope.ServiceProvider.GetRequiredService<IClock>();
 
+            // The demo settings take online payment after confirmation, which needs a gateway (D34: the fake one).
+            if (!scope.ServiceProvider.GetServices<IPaymentGateway>().Any())
+            {
+                _logger.LogWarning("{Flag} is on but no payment gateway is configured (Payments:Gateway = Fake); demo data not seeded", SeedFlag);
+                return false;
+            }
+
             await using var db = await scope.ServiceProvider.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContextAsync(cancellationToken);
             if (await IsDemoDatabaseAsync(db, cancellationToken))
             {

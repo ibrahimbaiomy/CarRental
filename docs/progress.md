@@ -147,9 +147,11 @@ Session 6 notes:
 
 ## Session 7 — Online payments
 
+Plan (approved): fake gateway only, behind `IPaymentGateway`; steps 1 gateway + session, 2 webhook and processing, 3 late payment (D45) and `NeedsRefund`, 4 renter Pay button and fake checkout page, 5 docs.
+
 | Phase | Status | Notes |
 |---|---|---|
-| `IPaymentGateway` + gateway implementation (confirm provider with client) | pending | D34 |
+| `IPaymentGateway` + gateway implementation (fake gateway only; Paymob deferred until a client signs up) | done | D34. Step 1. `IPaymentGateway` (Core): create a checkout session, verify a webhook signature, look a transaction up (status, amount, currency come from the gateway, never from the payload). `FakePaymentGateway` (Web): in-memory sessions and transactions, webhooks signed with HMAC-SHA256 (key made at startup). `Payments:Gateway` = None (default) or Fake; Fake is allowed only in Development or on a database with the demo marker `Demo.SeededAt`, otherwise startup stops with the reason (tests for each case). `OnlinePaymentService.StartAsync` (renter, own booking): a Pending Online payment row with a random `GatewayReference` (D48) for the required amount still unpaid, session ending at the deadline and within `PendingExpiryMinutes`; unique filtered indexes on `GatewayReference` and `GatewayTransactionId` (migration `OnlinePaymentReference`). Settings refuse online payment timing without a gateway; the demo seed needs the fake gateway; `e2e.ps1` turns it on |
 | Payment flow per `OnlinePaymentTiming` / `OnlinePaymentAmount` (`Advance` / `Total`); Paymob test mode for the demo; gateway reference is a random Guid, not the booking id | pending | D23, D48, D53 |
 | Webhook Controller (signature check, idempotent) and auto-confirm | pending | D5 |
 | Late payment (status `Expired` or `Pending` past `ExpiresAt`): verify status/amount/currency with the gateway, re-run confirm rules incl. pickup in future and lead time; outcome by `ExpiredFromStatus` (back to Confirmed, or paid Pending in Manual mode), else `NeedsRefund` + alert; gateway session timeout <= `PendingExpiryMinutes` | pending | D45 |

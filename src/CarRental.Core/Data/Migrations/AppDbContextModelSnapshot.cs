@@ -362,6 +362,9 @@ namespace CarRental.Core.Data.Migrations
                     b.Property<int?>("DeletedBy")
                         .HasColumnType("int");
 
+                    b.Property<Guid?>("GatewayReference")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("GatewayTransactionId")
                         .HasMaxLength(100)
                         .IsUnicode(false)
@@ -417,6 +420,14 @@ namespace CarRental.Core.Data.Migrations
 
                     b.HasIndex("BookingId")
                         .HasFilter("[IsDeleted] = 0");
+
+                    b.HasIndex("GatewayReference")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0 AND [GatewayReference] IS NOT NULL");
+
+                    b.HasIndex("GatewayTransactionId")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0 AND [GatewayTransactionId] IS NOT NULL");
 
                     b.HasIndex("InvoiceId")
                         .HasFilter("[IsDeleted] = 0 AND [InvoiceId] IS NOT NULL");

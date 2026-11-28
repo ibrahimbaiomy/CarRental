@@ -64,6 +64,10 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.HasIndex(x => x.InvoiceId).HasFilter("[IsDeleted] = 0 AND [InvoiceId] IS NOT NULL");
         builder.HasIndex(x => x.PaidAt).HasFilter("[IsDeleted] = 0");
 
+        // D34: one row per gateway session and per gateway transaction, so a repeated webhook finds the row it already processed.
+        builder.HasIndex(x => x.GatewayReference).IsUnique().HasFilter("[IsDeleted] = 0 AND [GatewayReference] IS NOT NULL");
+        builder.HasIndex(x => x.GatewayTransactionId).IsUnique().HasFilter("[IsDeleted] = 0 AND [GatewayTransactionId] IS NOT NULL");
+
         builder.HasOne(x => x.Booking).WithMany().HasForeignKey(x => x.BookingId);
         builder.HasOne(x => x.Invoice).WithMany().HasForeignKey(x => x.InvoiceId);
     }

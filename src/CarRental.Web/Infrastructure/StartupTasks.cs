@@ -2,6 +2,7 @@ using CarRental.Core.Data;
 using CarRental.Core.Data.Seed;
 using CarRental.Core.Demo;
 using CarRental.Core.Settings;
+using CarRental.Web.Infrastructure.Payments;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Web.Infrastructure;
@@ -11,7 +12,7 @@ public static class StartupTasks
     /// <summary>
     /// Applies migrations when <c>Database:MigrateOnStartup</c> is true (Development default; client
     /// deployments run migrations explicitly, D38), then seeds roles, the first Admin and, with
-    /// <c>Demo:Seed</c>, the demo data (D53).
+    /// <c>Demo:Seed</c>, the demo data (D53), and checks the payment gateway is allowed here (D34).
     /// </summary>
     public static async Task InitializeDatabaseAsync(this WebApplication app)
     {
@@ -29,6 +30,9 @@ public static class StartupTasks
         }
 
         await SeedAsync(app.Services, app.Environment.IsDevelopment());
+
+        // D34: the fake gateway only in Development or on the demo database; otherwise startup stops here.
+        await PaymentGatewaySetup.EnsureAllowedAsync(app.Services, app.Environment);
     }
 
     /// <summary>Startup seed on a migrated database; also run by the nightly demo reset.</summary>

@@ -670,6 +670,9 @@
   <data name="Error.Billing.NothingToRefund" xml:space="preserve">
     <value>لا يوجد مبلغ للاسترداد.</value>
   </data>
+  <data name="Error.Billing.OnlinePaymentUnavailable" xml:space="preserve">
+    <value>الدفع الإلكتروني غير متاح حاليًا.</value>
+  </data>
   <data name="Error.Billing.ReasonRequired" xml:space="preserve">
     <value>اكتب سبب التصحيح.</value>
   </data>
@@ -936,6 +939,9 @@
   </data>
   <data name="Error.Settings.InvalidOpsEmail" xml:space="preserve">
     <value>أحد عناوين بريد العمليات غير صحيح.</value>
+  </data>
+  <data name="Error.Settings.NoPaymentGateway" xml:space="preserve">
+    <value>لا توجد بوابة دفع مفعّلة، لذلك يجب اختيار «لا يوجد دفع إلكتروني».</value>
   </data>
   <data name="Error.Settings.PercentFeeOver100" xml:space="preserve">
     <value>نسبة رسوم الإلغاء لا تتجاوز 100%.</value>

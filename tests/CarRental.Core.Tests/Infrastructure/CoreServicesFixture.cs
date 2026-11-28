@@ -31,6 +31,9 @@ public sealed class CoreServicesFixture : IAsyncLifetime
     /// <summary>Fake image re-encoder (the web host uses SkiaSharp).</summary>
     public FakeImageProcessor Images { get; } = new();
 
+    /// <summary>Online payment gateway (the web host uses the fake gateway or none, D34).</summary>
+    public TestPaymentGateway PaymentGateway { get; } = new();
+
     /// <summary>Controllable clock; starts at the real current time.</summary>
     public FakeTimeProvider Time { get; } = new(DateTimeOffset.UtcNow);
 
@@ -63,6 +66,7 @@ public sealed class CoreServicesFixture : IAsyncLifetime
         services.AddSingleton<IAccountLinkBuilder, TestAccountLinkBuilder>();
         services.AddSingleton<CarRental.Core.Attachments.IFileStorage>(Storage);
         services.AddSingleton<CarRental.Core.Fleet.IImageProcessor>(Images);
+        services.AddSingleton<CarRental.Core.Billing.IPaymentGateway>(PaymentGateway);
         services.AddCore(configuration);
         new IdentityBuilder(typeof(ApplicationUser), typeof(ApplicationRole), services).AddDefaultTokenProviders();
         ConfigureServices?.Invoke(services);

@@ -45,13 +45,15 @@ if ($Demo) {
     $env:Demo__Seed = "true"
     $env:Demo__Password = $DemoPassword
 }
+# D34: online payments through the fake gateway (allowed: Development).
+$env:Payments__Gateway = "Fake"
 
 Write-Host "E2E run: database '$Database', data folder '$dataPath'. Press Ctrl+C to stop; the database is dropped on shutdown."
 try {
     dotnet run --project $webProject --launch-profile https
 }
 finally {
-    Remove-Item Env:E2E__Database, Env:Storage__DataRoot, Env:Demo__Seed, Env:Demo__Password -ErrorAction SilentlyContinue
+    Remove-Item Env:E2E__Database, Env:Storage__DataRoot, Env:Demo__Seed, Env:Demo__Password, Env:Payments__Gateway -ErrorAction SilentlyContinue
     if (Test-Path $dataPath) {
         # Test uploads and keys only: the folder exists only for this run.
         Remove-Item -Recurse -Force $dataPath

@@ -670,6 +670,9 @@
   <data name="Error.Billing.NothingToRefund" xml:space="preserve">
     <value>There is nothing to refund.</value>
   </data>
+  <data name="Error.Billing.OnlinePaymentUnavailable" xml:space="preserve">
+    <value>Online payment is not available.</value>
+  </data>
   <data name="Error.Billing.ReasonRequired" xml:space="preserve">
     <value>Enter the reason for the correction.</value>
   </data>
@@ -936,6 +939,9 @@
   </data>
   <data name="Error.Settings.InvalidOpsEmail" xml:space="preserve">
     <value>One of the operations emails is not valid.</value>
+  </data>
+  <data name="Error.Settings.NoPaymentGateway" xml:space="preserve">
+    <value>No payment gateway is set up, so choose "No online payment".</value>
   </data>
   <data name="Error.Settings.PercentFeeOver100" xml:space="preserve">
     <value>A percent cancellation fee cannot exceed 100%.</value>

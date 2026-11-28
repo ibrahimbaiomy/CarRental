@@ -17,6 +17,7 @@ public static class BillingErrors
     public const string ReasonRequired = "Billing.ReasonRequired";
     public const string LineInvalid = "Billing.LineInvalid";
     public const string TooManyLines = "Billing.TooManyLines";
+    public const string OnlinePaymentUnavailable = "Billing.OnlinePaymentUnavailable";
 }
 
 /// <summary>An extra charge staff add at return (damage, cleaning, ...), billed on the rental invoice (D39).</summary>
