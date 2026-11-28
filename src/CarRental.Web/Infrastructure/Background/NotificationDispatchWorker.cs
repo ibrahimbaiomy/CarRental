@@ -1,4 +1,5 @@
 using CarRental.Core.Bookings;
+using CarRental.Core.Fleet;
 using CarRental.Core.Notifications;
 
 namespace CarRental.Web.Infrastructure.Background;
@@ -34,6 +35,9 @@ public sealed class NotificationDispatchWorker : BackgroundService
                 await using (var expiryScope = _scopeFactory.CreateAsyncScope())
                 {
                     await expiryScope.ServiceProvider.GetRequiredService<BookingService>().ExpireDueAsync(cancellationToken: stoppingToken);
+
+                    // D32: Booked and Maintenance also change with the time of day (and after expiry).
+                    await expiryScope.ServiceProvider.GetRequiredService<CarStatusService>().RefreshAllAsync(stoppingToken);
                 }
 
                 await using var scope = _scopeFactory.CreateAsyncScope();

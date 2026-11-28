@@ -47,6 +47,7 @@ public static class DependencyInjection
 
         services.AddOptions<UploadOptions>();
         services.AddScoped<AttachmentService>();
+        services.AddScoped<CarStatusService>();
         services.AddScoped<FleetService>();
         services.AddScoped<CarCatalogService>();
         services.AddScoped<BookingService>();

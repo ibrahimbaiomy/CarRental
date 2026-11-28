@@ -1,6 +1,7 @@
 using CarRental.Core.Attachments;
 using CarRental.Core.Common;
 using CarRental.Core.Data;
+using CarRental.Core.Fleet;
 using CarRental.Core.Maintenance;
 using CarRental.Core.Notifications;
 using CarRental.Core.Settings;
@@ -26,6 +27,7 @@ public partial class BookingService
     private readonly AttachmentService _attachments;
     private readonly MaintenanceService _maintenance;
     private readonly UploadOptions _uploadOptions;
+    private readonly CarStatusService _carStatus;
 
     public BookingService(
         IDbContextFactory<AppDbContext> contextFactory,
@@ -34,7 +36,8 @@ public partial class BookingService
         BookingNotifications notifications,
         AttachmentService attachments,
         MaintenanceService maintenance,
-        IOptions<UploadOptions> uploadOptions)
+        IOptions<UploadOptions> uploadOptions,
+        CarStatusService carStatus)
     {
         _contextFactory = contextFactory;
         _currentUser = currentUser;
@@ -43,6 +46,7 @@ public partial class BookingService
         _attachments = attachments;
         _maintenance = maintenance;
         _uploadOptions = uploadOptions.Value;
+        _carStatus = carStatus;
     }
 
     public bool IsStaff => StaffRoles.Any(_currentUser.IsInRole);
@@ -238,8 +242,23 @@ public partial class BookingService
         await _notifications.ToOperationsAsync(db, booking, NotificationTemplateKeys.BookingCreated);
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+        if (confirmNow)
+        {
+            await _carStatus.RefreshAsync(car.Id);
+        }
 
         return new BookingCreatedDto(booking.Id, booking.Number);
+    }
+
+    /// <summary>After a committed change, brings the cars' display status up to date (D32).</summary>
+    private async Task<Result> RefreshedAsync(Result result, params int[] carIds)
+    {
+        if (result.IsSuccess)
+        {
+            await _carStatus.RefreshAsync(carIds);
+        }
+
+        return result;
     }
 
     internal static Task<RentalSettings> SettingsAsync(AppDbContext db, CancellationToken cancellationToken = default) =>

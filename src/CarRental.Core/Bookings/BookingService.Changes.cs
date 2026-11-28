@@ -139,6 +139,7 @@ public partial class BookingService
             return Result.Failure(BookingErrors.CarNotAvailable);
         }
 
+        var previousCarId = booking.CarId;
         booking.CarId = car.Id;
         if (recalculatePrice)
         {
@@ -151,6 +152,6 @@ public partial class BookingService
         }
 
         await _notifications.ToRenterAsync(db, booking, NotificationTemplateKeys.BookingReassigned);
-        return await SaveAsync(db, transaction);
+        return await RefreshedAsync(await SaveAsync(db, transaction), previousCarId, car.Id);
     }
 }

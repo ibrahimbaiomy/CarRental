@@ -86,7 +86,7 @@ public partial class BookingService
         booking.ExpiresAt = PaymentDeadline(settings, now, booking.PickupDate);
 
         await _notifications.ToRenterAsync(db, booking, NotificationTemplateKeys.BookingConfirmed);
-        return await SaveAsync(db, transaction);
+        return await RefreshedAsync(await SaveAsync(db, transaction), booking.CarId);
     }
 
     /// <summary>The fee the renter or staff will see before cancelling (D24), from the saved policy.</summary>
@@ -156,7 +156,7 @@ public partial class BookingService
         booking.ExpiresAt = null;
 
         await _notifications.ToRenterAsync(db, booking, NotificationTemplateKeys.BookingCancelled);
-        return await SaveAsync(db, transaction: null);
+        return await RefreshedAsync(await SaveAsync(db, transaction: null), booking.CarId);
     }
 
     /// <summary>
@@ -203,7 +203,7 @@ public partial class BookingService
         booking.CancellationTakenFromPaid = 0m;
         booking.CancellationRefund = 0m;
         booking.ExpiresAt = null;
-        return await SaveAsync(db, transaction: null);
+        return await RefreshedAsync(await SaveAsync(db, transaction: null), booking.CarId);
     }
 
     /// <summary>

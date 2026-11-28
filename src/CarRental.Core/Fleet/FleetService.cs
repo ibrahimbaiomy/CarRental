@@ -35,6 +35,7 @@ public class FleetService
     private readonly IFileStorage _storage;
     private readonly IImageProcessor _images;
     private readonly UploadOptions _uploadOptions;
+    private readonly CarStatusService _carStatus;
 
     public FleetService(
         IDbContextFactory<AppDbContext> contextFactory,
@@ -42,8 +43,10 @@ public class FleetService
         IClock clock,
         IFileStorage storage,
         IImageProcessor images,
-        IOptions<UploadOptions> uploadOptions)
+        IOptions<UploadOptions> uploadOptions,
+        CarStatusService carStatus)
     {
+        _carStatus = carStatus;
         _contextFactory = contextFactory;
         _currentUser = currentUser;
         _clock = clock;
@@ -357,7 +360,14 @@ public class FleetService
         car.Status = dto.Status;
         car.IsActive = dto.IsActive;
 
-        return await SaveAsync(db, () => car.Id, onUniqueViolation: FleetErrors.DuplicatePlate);
+        var saved = await SaveAsync(db, () => car.Id, onUniqueViolation: FleetErrors.DuplicatePlate);
+        if (saved.IsSuccess && statusChanged && dto.Status == CarStatus.Available)
+        {
+            // Back from OutOfService: the display status follows bookings and maintenance again (D32).
+            await _carStatus.RefreshAsync(saved.Value);
+        }
+
+        return saved;
     }
 
     /// <summary>Soft delete with the images (D8); blocked when the car has any booking or maintenance record.</summary>

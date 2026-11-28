@@ -4,6 +4,7 @@ using CarRental.Core.Bookings;
 using CarRental.Core.Common;
 using CarRental.Core.Customers;
 using CarRental.Core.Data;
+using CarRental.Core.Fleet;
 using CarRental.Core.Notifications;
 using CarRental.Core.Users;
 using Microsoft.EntityFrameworkCore;
@@ -27,19 +28,22 @@ public class MaintenanceService
     private readonly IClock _clock;
     private readonly AttachmentService _attachments;
     private readonly NotificationOutbox _outbox;
+    private readonly CarStatusService _carStatus;
 
     public MaintenanceService(
         IDbContextFactory<AppDbContext> contextFactory,
         ICurrentUser currentUser,
         IClock clock,
         AttachmentService attachments,
-        NotificationOutbox outbox)
+        NotificationOutbox outbox,
+        CarStatusService carStatus)
     {
         _contextFactory = contextFactory;
         _currentUser = currentUser;
         _clock = clock;
         _attachments = attachments;
         _outbox = outbox;
+        _carStatus = carStatus;
     }
 
     public bool CanManage => ManageRoles.Any(_currentUser.IsInRole);
@@ -243,6 +247,7 @@ public class MaintenanceService
         }
 
         await transaction.CommitAsync(cancellationToken);
+        await _carStatus.RefreshAsync(carId);
         return record.Id;
     }
 
@@ -283,6 +288,7 @@ public class MaintenanceService
             return Result.Failure(CommonErrors.ConcurrencyConflict);
         }
 
+        await _carStatus.RefreshAsync(record.CarId);
         return Result.Success();
     }
 
@@ -304,6 +310,7 @@ public class MaintenanceService
         await AttachmentService.SoftDeleteAllAsync(db, AttachmentEntityTypes.Maintenance, record.Id);
         db.MaintenanceRecords.Remove(record);
         await db.SaveChangesAsync();
+        await _carStatus.RefreshAsync(record.CarId);
         return Result.Success();
     }
 

@@ -114,7 +114,7 @@ public partial class BookingService
         car.Mileage = dto.Odometer;
         booking.Status = BookingStatus.PickedUp;
         booking.ExpiresAt = null;
-        return await SaveAsync(db, transaction);
+        return await RefreshedAsync(await SaveAsync(db, transaction), car.Id);
     }
 
     /// <summary>Late hours and fee if the car came back at <paramref name="actualReturnLocal"/> (empty = now), D25.</summary>
@@ -257,7 +257,7 @@ public partial class BookingService
             }
         }
 
-        return await SaveAsync(db, transaction);
+        return await RefreshedAsync(await SaveAsync(db, transaction), car.Id);
     }
 
     /// <summary>
