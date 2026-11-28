@@ -108,6 +108,10 @@
                         </div>
                     </div>
                 }
+                @if (_mode == Mode.View)
+                {
+                    <BookingBillingPanel BookingId="_b.Id" BookingVersion="_b.RowVersion" OnChanged="LoadAndNotifyAsync" />
+                }
                 @if (_b.Handovers.Count > 0 && _mode == Mode.View)
                 {
                     <div class="col-12">
@@ -158,6 +162,16 @@
                         @L["Handovers_DepositToCollect"]: <Money Value="_b.DepositAmount" />
                     </div>
                     <div class="row g-2">
+                        @if (_b.DepositAmount > 0)
+                        {
+                            <div class="col-sm-6">
+                                <label class="form-label" for="ho-dep-method">@L["Handovers_DepositMethod"]</label>
+                                <select id="ho-dep-method" class="form-select" @bind="_pickup.DepositMethod">
+                                    <option value="@PaymentMethod.Cash">@L["PaymentMethod_Cash"]</option>
+                                    <option value="@PaymentMethod.Card">@L["PaymentMethod_Card"]</option>
+                                </select>
+                            </div>
+                        }
                         <div class="col-sm-6">
                             <label class="form-label" for="ho-odo">@L["Handovers_Odometer"]</label>
                             <input id="ho-odo" type="number" class="form-control" dir="ltr" min="@_b.CarMileage" @bind="_pickup.Odometer" />
@@ -247,6 +261,26 @@
                         </button>
                     }
                     <div class="form-text">@L["Billing_ExtraChargesHint"]</div>
+                    @if (_returnPreview is { DepositHeld: > 0 })
+                    {
+                        <h4 class="h6 mt-3">@L["Billing_DepositHeld"]: <Money Value="_returnPreview.DepositHeld" /></h4>
+                        <div class="row g-2">
+                            <div class="col-sm-6">
+                                <div class="form-check">
+                                    <input id="ho-apply-dep" type="checkbox" class="form-check-input" @bind="_return.ApplyDepositToBalance" />
+                                    <label class="form-check-label" for="ho-apply-dep">@L["Handovers_ApplyDeposit"]</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="ho-dep-refund">@L["Handovers_DepositRefundMethod"]</label>
+                                <select id="ho-dep-refund" class="form-select" @bind="_return.DepositRefundMethod">
+                                    <option value="@PaymentMethod.Cash">@L["PaymentMethod_Cash"]</option>
+                                    <option value="@PaymentMethod.Card">@L["PaymentMethod_Card"]</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-text">@L["Handovers_DepositSettleHint"]</div>
+                    }
                     @if (_returnPreview is not null)
                     {
                         <div class="alert @(_returnPreview.LateHours > 0 ? "alert-warning" : "alert-success") small mt-2 mb-0" role="status">
@@ -411,6 +445,13 @@
         {
             _errors = result.Errors;
         }
+    }
+
+    /// <summary>A payment changed the booking's version: reload it and refresh the list.</summary>
+    private async Task LoadAndNotifyAsync()
+    {
+        await LoadAsync();
+        await OnChanged.InvokeAsync();
     }
 
     private async Task StartAsync(Mode mode)

@@ -1,0 +1,306 @@
+using CarRental.Core.Bookings;
+using CarRental.Core.Common;
+using CarRental.Core.Data;
+using CarRental.Core.Users;
+using Microsoft.EntityFrameworkCore;
+
+namespace CarRental.Core.Billing;
+
+/// <summary>
+/// Staff billing (D24, D39, D40, Instructions §5): Admin and Accountant record cash and card payments,
+/// Reception records cash only; refunds and corrections (void + reissue, D8) are Admin and Accountant.
+/// The deposit is collected and settled in the pickup and return handovers (BookingService). Every action
+/// takes the booking or invoice version the screen loaded and changes nothing if it moved since (D55); a
+/// payment also bumps the booking's version, so two payments recorded at once cannot overpay.
+/// </summary>
+public class BillingService
+{
+    private readonly IDbContextFactory<AppDbContext> _contextFactory;
+    private readonly ICurrentUser _currentUser;
+    private readonly Invoicing _invoicing;
+
+    public BillingService(IDbContextFactory<AppDbContext> contextFactory, ICurrentUser currentUser, Invoicing invoicing)
+    {
+        _contextFactory = contextFactory;
+        _currentUser = currentUser;
+        _invoicing = invoicing;
+    }
+
+    public bool CanView => AppRoles.Staff.Any(_currentUser.IsInRole);
+
+    public bool CanRecordPayment => CanRecordCard || _currentUser.IsInRole(AppRoles.Reception);
+
+    public bool CanRecordCard => _currentUser.IsInRole(AppRoles.Admin) || _currentUser.IsInRole(AppRoles.Accountant);
+
+    /// <summary>Refunds and invoice corrections (void + reissue).</summary>
+    public bool CanCorrect => CanRecordCard;
+
+    public async Task<Result<BookingBillingDto>> GetBookingBillingAsync(int bookingId)
+    {
+        if (!CanView)
+        {
+            return Result<BookingBillingDto>.Failure(CommonErrors.Forbidden);
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var booking = await db.Bookings.AsNoTracking().SingleOrDefaultAsync(b => b.Id == bookingId);
+        if (booking is null)
+        {
+            return Result<BookingBillingDto>.Failure(CommonErrors.NotFound);
+        }
+
+        var invoices = await db.Invoices.AsNoTracking().Where(i => i.BookingId == bookingId).OrderBy(i => i.Id).ToListAsync();
+        var payments = await db.Payments.AsNoTracking().Where(p => p.BookingId == bookingId).OrderBy(p => p.Id).ToListAsync();
+        var current = invoices.LastOrDefault(i => i.Status != InvoiceStatus.Void);
+        var users = await UserNamesAsync(db, payments.Select(p => p.CreatedBy));
+        var numbers = invoices.ToDictionary(i => i.Id, i => i.Number);
+
+        return new BookingBillingDto(
+            booking.Id,
+            booking.RowVersion,
+            booking.DepositAmount,
+            Invoicing.Money(booking, current, payments),
+            invoices.Select(i => new InvoiceSummaryDto(i.Id, i.Number, i.Type, i.Status, i.IssueDate, i.Total,
+                payments.Where(p => p.InvoiceId == i.Id).Sum(p => p.PaidEffect), i.VoidCause, i.VoidReason)).ToList(),
+            payments.Select(p => new PaymentDto(p.Id, p.Kind, p.Method, p.Status, p.Amount, p.PaidAt,
+                p.InvoiceId is int invoiceId ? numbers.GetValueOrDefault(invoiceId) : null,
+                p.CreatedBy is int by ? users.GetValueOrDefault(by) : null, p.Notes, p.NeedsRefund)).ToList(),
+            CanRecordPayment,
+            CanRecordCard,
+            CanCorrect,
+            CanCorrect);
+    }
+
+    /// <summary>
+    /// A cash or card payment toward what the booking owes now (D39): its current invoice, or its total while
+    /// Pending (allocated when the invoice is issued). At most the balance due.
+    /// </summary>
+    public async Task<Result> RecordPaymentAsync(int bookingId, PaymentRecordDto dto, byte[] bookingRowVersion)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+        if (!CanRecordPayment)
+        {
+            return Result.Failure(CommonErrors.Forbidden);
+        }
+
+        if (dto.Method is not (PaymentMethod.Cash or PaymentMethod.Card) || (dto.Method == PaymentMethod.Card && !CanRecordCard))
+        {
+            return Result.Failure(BillingErrors.MethodNotAllowed, nameof(dto.Method));
+        }
+
+        if (!IsMoney(dto.Amount))
+        {
+            return Result.Failure(BillingErrors.AmountInvalid, nameof(dto.Amount));
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var (booking, invoice, payments, error) = await LoadAsync(db, bookingId, bookingRowVersion);
+        if (error is not null)
+        {
+            return Result.Failure([error]);
+        }
+
+        var money = Invoicing.Money(booking!, invoice, payments!);
+        if (money.BalanceDue <= 0m)
+        {
+            return Result.Failure(BillingErrors.NothingDue);
+        }
+
+        if (dto.Amount > money.BalanceDue)
+        {
+            return Result.Failure(BillingErrors.AmountAboveBalance, nameof(dto.Amount));
+        }
+
+        _invoicing.AddPayment(db, payments!, booking!, invoice, PaymentKind.Payment, dto.Amount, dto.Method, Clean(dto.Notes));
+        return await SaveAsync(db, booking!);
+    }
+
+    /// <summary>
+    /// A manual refund of paid money (D24, D50): at most what was paid beyond what the booking owes now (for
+    /// a cancelled booking: everything the fee did not take). Online = refunded in the gateway dashboard.
+    /// </summary>
+    public async Task<Result> RecordRefundAsync(int bookingId, RefundRecordDto dto, byte[] bookingRowVersion)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+        if (!CanCorrect)
+        {
+            return Result.Failure(CommonErrors.Forbidden);
+        }
+
+        if (!Enum.IsDefined(dto.Method))
+        {
+            return Result.Failure(BillingErrors.MethodNotAllowed, nameof(dto.Method));
+        }
+
+        if (!IsMoney(dto.Amount))
+        {
+            return Result.Failure(BillingErrors.AmountInvalid, nameof(dto.Amount));
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var (booking, invoice, payments, error) = await LoadAsync(db, bookingId, bookingRowVersion);
+        if (error is not null)
+        {
+            return Result.Failure([error]);
+        }
+
+        var money = Invoicing.Money(booking!, invoice, payments!);
+        if (money.RefundDue <= 0m)
+        {
+            return Result.Failure(BillingErrors.NothingToRefund);
+        }
+
+        if (dto.Amount > money.RefundDue)
+        {
+            return Result.Failure(BillingErrors.AmountAboveRefundable, nameof(dto.Amount));
+        }
+
+        _invoicing.AddPayment(db, payments!, booking!, invoice, PaymentKind.Refund, dto.Amount, dto.Method, Clean(dto.Notes));
+        return await SaveAsync(db, booking!);
+    }
+
+    /// <summary>
+    /// Correction (D8): voids the invoice with a reason and issues a new one of the same type with the given
+    /// lines; the payments move to it. Allowed on any non-void invoice, also after Completed.
+    /// </summary>
+    public async Task<Result<int>> ReissueAsync(int invoiceId, InvoiceReissueDto dto, byte[] invoiceRowVersion)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+        if (!CanCorrect)
+        {
+            return Result<int>.Failure(CommonErrors.Forbidden);
+        }
+
+        var errors = LineErrors(dto);
+        if (errors.Count > 0)
+        {
+            return Result<int>.Failure(errors);
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var invoice = await db.Invoices.SingleOrDefaultAsync(i => i.Id == invoiceId);
+        if (invoice is null)
+        {
+            return Result<int>.Failure(CommonErrors.NotFound);
+        }
+
+        if (!invoice.RowVersion.AsSpan().SequenceEqual(invoiceRowVersion))
+        {
+            return Result<int>.Failure(CommonErrors.ConcurrencyConflict);
+        }
+
+        if (invoice.Status == InvoiceStatus.Void)
+        {
+            return Result<int>.Failure(BillingErrors.InvoiceVoid);
+        }
+
+        var booking = await db.Bookings.SingleAsync(b => b.Id == invoice.BookingId);
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        await _invoicing.VoidCurrentAsync(db, booking.Id, InvoiceVoidCause.Correction, dto.Reason.Trim());
+        db.Entry(booking).State = EntityState.Modified; // the booking's version moves: open screens reload
+        try
+        {
+            await db.SaveChangesAsync(); // the void first: one current invoice at a time (D39)
+            var lines = dto.Lines.Select(l =>
+            {
+                var line = Invoicing.Line(l.Kind, l.Quantity, l.UnitPrice, l.IsTaxable);
+                line.Description = string.IsNullOrWhiteSpace(l.Description) ? null : l.Description.Trim();
+                return line;
+            }).ToList();
+            var next = await _invoicing.IssueAsync(db, booking, invoice.Type, lines);
+            await db.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return next.Id;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Result<int>.Failure(CommonErrors.ConcurrencyConflict);
+        }
+    }
+
+    private static List<Error> LineErrors(InvoiceReissueDto dto)
+    {
+        var errors = new List<Error>();
+        if (string.IsNullOrWhiteSpace(dto.Reason) || dto.Reason.Trim().Length > 500)
+        {
+            errors.Add(new Error(BillingErrors.ReasonRequired, nameof(dto.Reason)));
+        }
+
+        if (dto.Lines.Count > InvoiceReissueDto.MaxLines)
+        {
+            errors.Add(new Error(BillingErrors.TooManyLines, nameof(dto.Lines)));
+            return errors;
+        }
+
+        for (var i = 0; i < dto.Lines.Count; i++)
+        {
+            var l = dto.Lines[i];
+            var description = l.Description?.Trim();
+            var bad = !Enum.IsDefined(l.Kind)
+                || l.Quantity is < 1 or > 9999
+                || l.UnitPrice < 0m || l.UnitPrice > 1_000_000m || BookingPricing.Round(l.UnitPrice) != l.UnitPrice
+                || (description?.Length ?? 0) > 200
+                || (l.Kind == InvoiceLineKind.Extra && string.IsNullOrEmpty(description));
+            if (bad)
+            {
+                errors.Add(new Error(BillingErrors.LineInvalid, $"{nameof(dto.Lines)}[{i}]"));
+            }
+        }
+
+        return errors;
+    }
+
+    /// <summary>The booking (tracked, version checked), its current invoice and its payment rows.</summary>
+    private static async Task<(Booking? Booking, Invoice? Invoice, List<Payment>? Payments, Error? Error)> LoadAsync(
+        AppDbContext db, int bookingId, byte[] rowVersion)
+    {
+        var booking = await db.Bookings.SingleOrDefaultAsync(b => b.Id == bookingId);
+        if (booking is null)
+        {
+            return (null, null, null, new Error(CommonErrors.NotFound));
+        }
+
+        if (!booking.RowVersion.AsSpan().SequenceEqual(rowVersion))
+        {
+            return (null, null, null, new Error(CommonErrors.ConcurrencyConflict));
+        }
+
+        return (booking, await Invoicing.CurrentAsync(db, bookingId), await Invoicing.PaymentsAsync(db, bookingId), null);
+    }
+
+    /// <summary>Saves with the booking marked changed, so its RowVersion guards against a parallel payment.</summary>
+    private static async Task<Result> SaveAsync(AppDbContext db, Booking booking)
+    {
+        db.Entry(booking).State = EntityState.Modified;
+        try
+        {
+            await db.SaveChangesAsync();
+            return Result.Success();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Result.Failure(CommonErrors.ConcurrencyConflict);
+        }
+    }
+
+    private static bool IsMoney(decimal amount) => amount > 0m && amount <= 10_000_000m && BookingPricing.Round(amount) == amount;
+
+    private static string? Clean(string? notes)
+    {
+        if (string.IsNullOrWhiteSpace(notes))
+        {
+            return null;
+        }
+
+        var trimmed = notes.Trim();
+        return trimmed.Length <= 500 ? trimmed : trimmed[..500];
+    }
+
+    private static async Task<Dictionary<int, string>> UserNamesAsync(AppDbContext db, IEnumerable<int?> ids)
+    {
+        var wanted = ids.OfType<int>().Distinct().ToList();
+        return wanted.Count == 0
+            ? []
+            : await db.Users.Where(u => wanted.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.FullName);
+    }
+}

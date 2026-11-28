@@ -29,6 +29,9 @@ public class HandoverPickupDto
     /// <summary>Damage already on the car when it is handed over.</summary>
     [TextLength(2000)]
     public string? DamageNotes { get; set; }
+
+    /// <summary>How the deposit is collected (Cash or Card; never online, D40). Ignored when the deposit is 0.</summary>
+    public PaymentMethod DepositMethod { get; set; } = PaymentMethod.Cash;
 }
 
 /// <summary>Return form (D56). Times are company-local wall-clock times (D52).</summary>
@@ -50,10 +53,16 @@ public class HandoverReturnDto
 
     /// <summary>Extra charges billed on the rental invoice with the late fee (D39); checked by the service.</summary>
     public List<ExtraChargeDto> ExtraCharges { get; set; } = [];
+
+    /// <summary>D40: the held deposit pays the unpaid invoice amount first; the rest is refunded.</summary>
+    public bool ApplyDepositToBalance { get; set; } = true;
+
+    /// <summary>How the deposit remainder is given back (Cash or Card).</summary>
+    public PaymentMethod DepositRefundMethod { get; set; } = PaymentMethod.Cash;
 }
 
-/// <summary>Late hours and fee for a return at the given time, from the values saved on the booking (D11, D25).</summary>
-public sealed record ReturnPreviewDto(DateTimeOffset ActualReturn, int LateHours, decimal LateFeeAmount);
+/// <summary>Late hours and fee for a return at the given time, and the deposit held (D40), from the values saved on the booking (D11, D25).</summary>
+public sealed record ReturnPreviewDto(DateTimeOffset ActualReturn, int LateHours, decimal LateFeeAmount, decimal DepositHeld);
 
 public sealed record HandoverDto(
     int Id,

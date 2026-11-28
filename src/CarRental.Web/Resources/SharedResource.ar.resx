@@ -118,6 +118,15 @@
   <data name="Billing_Amount" xml:space="preserve">
     <value>المبلغ</value>
   </data>
+  <data name="Billing_BalanceDue" xml:space="preserve">
+    <value>المتبقي</value>
+  </data>
+  <data name="Billing_DepositHeld" xml:space="preserve">
+    <value>التأمين المحتجز</value>
+  </data>
+  <data name="Billing_Due" xml:space="preserve">
+    <value>المستحق</value>
+  </data>
   <data name="Billing_ExtraCharges" xml:space="preserve">
     <value>رسوم إضافية</value>
   </data>
@@ -127,8 +136,59 @@
   <data name="Billing_ExtraDescription" xml:space="preserve">
     <value>الوصف</value>
   </data>
+  <data name="Billing_Invoice" xml:space="preserve">
+    <value>الفاتورة</value>
+  </data>
+  <data name="Billing_Kind" xml:space="preserve">
+    <value>البند</value>
+  </data>
+  <data name="Billing_Method" xml:space="preserve">
+    <value>طريقة الدفع</value>
+  </data>
+  <data name="Billing_NeedsRefund" xml:space="preserve">
+    <value>يحتاج استرداد</value>
+  </data>
+  <data name="Billing_Notes" xml:space="preserve">
+    <value>ملاحظات</value>
+  </data>
+  <data name="Billing_OnlineRefundHint" xml:space="preserve">
+    <value>سجّل الاسترداد الإلكتروني هنا بعد تنفيذه من لوحة بوابة الدفع.</value>
+  </data>
+  <data name="Billing_Paid" xml:space="preserve">
+    <value>المدفوع</value>
+  </data>
+  <data name="Billing_PaidAt" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="Billing_RecordedBy" xml:space="preserve">
+    <value>سجّله</value>
+  </data>
+  <data name="Billing_RecordPayment" xml:space="preserve">
+    <value>تسجيل دفعة</value>
+  </data>
+  <data name="Billing_RecordRefund" xml:space="preserve">
+    <value>تسجيل استرداد</value>
+  </data>
+  <data name="Billing_RefundDue" xml:space="preserve">
+    <value>مستحق الاسترداد</value>
+  </data>
+  <data name="Billing_Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
   <data name="Billing_Taxable" xml:space="preserve">
     <value>خاضع للضريبة</value>
+  </data>
+  <data name="Billing_Title" xml:space="preserve">
+    <value>الفواتير والمدفوعات</value>
+  </data>
+  <data name="Billing_Total" xml:space="preserve">
+    <value>الإجمالي</value>
+  </data>
+  <data name="Billing_Type" xml:space="preserve">
+    <value>النوع</value>
+  </data>
+  <data name="Billing_View" xml:space="preserve">
+    <value>عرض</value>
   </data>
   <data name="Bookings_Action_Cancel" xml:space="preserve">
     <value>إلغاء الحجز</value>
@@ -535,14 +595,44 @@
   <data name="Error.Account.InvalidLink" xml:space="preserve">
     <value>الرابط غير صالح أو منتهي الصلاحية أو مستخدم من قبل.</value>
   </data>
+  <data name="Error.Billing.AmountAboveBalance" xml:space="preserve">
+    <value>المبلغ أكبر من المتبقي.</value>
+  </data>
+  <data name="Error.Billing.AmountAboveRefundable" xml:space="preserve">
+    <value>المبلغ أكبر من المستحق استرداده.</value>
+  </data>
+  <data name="Error.Billing.AmountInvalid" xml:space="preserve">
+    <value>المبلغ يجب أن يكون أكبر من صفر وبحد أقصى رقمين عشريين.</value>
+  </data>
   <data name="Error.Billing.ExtraAmountInvalid" xml:space="preserve">
     <value>مبلغ الرسم الإضافي يجب أن يكون أكبر من صفر وبحد أقصى رقمين عشريين.</value>
   </data>
   <data name="Error.Billing.ExtraDescriptionRequired" xml:space="preserve">
     <value>اكتب وصف الرسم الإضافي.</value>
   </data>
+  <data name="Error.Billing.InvoiceVoid" xml:space="preserve">
+    <value>الفاتورة ملغاة بالفعل.</value>
+  </data>
+  <data name="Error.Billing.LineInvalid" xml:space="preserve">
+    <value>أحد البنود غير صحيح: الكمية من 1 إلى 9999، والسعر من 0 برقمين عشريين، والبند الإضافي يحتاج وصفاً.</value>
+  </data>
+  <data name="Error.Billing.MethodNotAllowed" xml:space="preserve">
+    <value>طريقة الدفع هذه غير مسموحة هنا.</value>
+  </data>
+  <data name="Error.Billing.NothingDue" xml:space="preserve">
+    <value>لا يوجد مبلغ مستحق على هذا الحجز.</value>
+  </data>
+  <data name="Error.Billing.NothingToRefund" xml:space="preserve">
+    <value>لا يوجد مبلغ للاسترداد.</value>
+  </data>
+  <data name="Error.Billing.ReasonRequired" xml:space="preserve">
+    <value>اكتب سبب التصحيح.</value>
+  </data>
   <data name="Error.Billing.TooManyExtras" xml:space="preserve">
     <value>عدد الرسوم الإضافية أكبر من المسموح.</value>
+  </data>
+  <data name="Error.Billing.TooManyLines" xml:space="preserve">
+    <value>عدد البنود أكبر من المسموح.</value>
   </data>
   <data name="Error.Bookings.CancelAfterPickup" xml:space="preserve">
     <value>لا يمكن الإلغاء بعد موعد الاستلام. يرجى التواصل معنا.</value>
@@ -1012,8 +1102,20 @@
   <data name="Handovers_AddPhotos" xml:space="preserve">
     <value>إضافة صور</value>
   </data>
+  <data name="Handovers_ApplyDeposit" xml:space="preserve">
+    <value>خصم المبلغ غير المدفوع من التأمين</value>
+  </data>
   <data name="Handovers_Damage" xml:space="preserve">
     <value>الأضرار</value>
+  </data>
+  <data name="Handovers_DepositMethod" xml:space="preserve">
+    <value>طريقة تحصيل التأمين</value>
+  </data>
+  <data name="Handovers_DepositRefundMethod" xml:space="preserve">
+    <value>طريقة رد باقي التأمين</value>
+  </data>
+  <data name="Handovers_DepositSettleHint" xml:space="preserve">
+    <value>يُخصم من التأمين ما لم يُدفع من الفاتورة بعد إضافة رسوم التأخير والرسوم الإضافية، ويُرد الباقي للعميل الآن.</value>
   </data>
   <data name="Handovers_DepositToCollect" xml:space="preserve">
     <value>التأمين المطلوب تحصيله</value>
@@ -1065,6 +1167,39 @@
   </data>
   <data name="Home_Welcome" xml:space="preserve">
     <value>مرحباً بك</value>
+  </data>
+  <data name="InvoiceStatus_Issued" xml:space="preserve">
+    <value>صادرة</value>
+  </data>
+  <data name="InvoiceStatus_Paid" xml:space="preserve">
+    <value>مدفوعة</value>
+  </data>
+  <data name="InvoiceStatus_PartiallyPaid" xml:space="preserve">
+    <value>مدفوعة جزئياً</value>
+  </data>
+  <data name="InvoiceStatus_Void" xml:space="preserve">
+    <value>ملغاة</value>
+  </data>
+  <data name="InvoiceType_CancellationFee" xml:space="preserve">
+    <value>رسوم إلغاء</value>
+  </data>
+  <data name="InvoiceType_Rental" xml:space="preserve">
+    <value>إيجار</value>
+  </data>
+  <data name="InvoiceVoidCause_Cancellation" xml:space="preserve">
+    <value>إلغاء الحجز</value>
+  </data>
+  <data name="InvoiceVoidCause_Correction" xml:space="preserve">
+    <value>تصحيح</value>
+  </data>
+  <data name="InvoiceVoidCause_Expiry" xml:space="preserve">
+    <value>انتهاء مهلة الدفع</value>
+  </data>
+  <data name="InvoiceVoidCause_NoShow" xml:space="preserve">
+    <value>عدم حضور</value>
+  </data>
+  <data name="InvoiceVoidCause_Reassign" xml:space="preserve">
+    <value>تغيير السيارة بسعر جديد</value>
   </data>
   <data name="Language_Arabic" xml:space="preserve">
     <value>العربية</value>
@@ -1236,6 +1371,39 @@
   </data>
   <data name="Pager_Status" xml:space="preserve">
     <value>صفحة {0} من {1} ({2} عنصر)</value>
+  </data>
+  <data name="PaymentKind_Deposit" xml:space="preserve">
+    <value>تأمين مُحصّل</value>
+  </data>
+  <data name="PaymentKind_DepositApplied" xml:space="preserve">
+    <value>خصم من التأمين</value>
+  </data>
+  <data name="PaymentKind_DepositRefund" xml:space="preserve">
+    <value>رد التأمين</value>
+  </data>
+  <data name="PaymentKind_Payment" xml:space="preserve">
+    <value>دفعة</value>
+  </data>
+  <data name="PaymentKind_Refund" xml:space="preserve">
+    <value>استرداد</value>
+  </data>
+  <data name="PaymentMethod_Card" xml:space="preserve">
+    <value>بطاقة</value>
+  </data>
+  <data name="PaymentMethod_Cash" xml:space="preserve">
+    <value>نقداً</value>
+  </data>
+  <data name="PaymentMethod_Online" xml:space="preserve">
+    <value>إلكتروني</value>
+  </data>
+  <data name="PaymentStatus_Failed" xml:space="preserve">
+    <value>فشلت</value>
+  </data>
+  <data name="PaymentStatus_Pending" xml:space="preserve">
+    <value>قيد التنفيذ</value>
+  </data>
+  <data name="PaymentStatus_Succeeded" xml:space="preserve">
+    <value>ناجحة</value>
   </data>
   <data name="Profile_Complete" xml:space="preserve">
     <value>أكمل بيانات الرخصة</value>

@@ -1,0 +1,17 @@
+@using CarRental.Core.Billing
+
+@* Invoice status (D39). *@
+<span class="badge @Css">@L[$"InvoiceStatus_{Status}"]</span>
+
+@code {
+    [Parameter]
+    public InvoiceStatus Status { get; set; }
+
+    private string Css => Status switch
+    {
+        InvoiceStatus.Paid => "text-bg-success",
+        InvoiceStatus.PartiallyPaid => "text-bg-warning",
+        InvoiceStatus.Issued => "text-bg-primary",
+        _ => "text-bg-secondary",
+    };
+}

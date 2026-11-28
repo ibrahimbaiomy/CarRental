@@ -52,6 +52,7 @@ public static class DependencyInjection
         services.AddScoped<FleetService>();
         services.AddScoped<CarCatalogService>();
         services.AddScoped<Invoicing>();
+        services.AddScoped<BillingService>();
         services.AddScoped<BookingService>();
         services.AddScoped<BookingNotifications>();
         services.AddScoped<MaintenanceService>();

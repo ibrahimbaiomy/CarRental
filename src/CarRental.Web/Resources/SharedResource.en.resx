@@ -118,6 +118,15 @@
   <data name="Billing_Amount" xml:space="preserve">
     <value>Amount</value>
   </data>
+  <data name="Billing_BalanceDue" xml:space="preserve">
+    <value>Balance due</value>
+  </data>
+  <data name="Billing_DepositHeld" xml:space="preserve">
+    <value>Deposit held</value>
+  </data>
+  <data name="Billing_Due" xml:space="preserve">
+    <value>Due</value>
+  </data>
   <data name="Billing_ExtraCharges" xml:space="preserve">
     <value>Extra charges</value>
   </data>
@@ -127,8 +136,59 @@
   <data name="Billing_ExtraDescription" xml:space="preserve">
     <value>Description</value>
   </data>
+  <data name="Billing_Invoice" xml:space="preserve">
+    <value>Invoice</value>
+  </data>
+  <data name="Billing_Kind" xml:space="preserve">
+    <value>Entry</value>
+  </data>
+  <data name="Billing_Method" xml:space="preserve">
+    <value>Method</value>
+  </data>
+  <data name="Billing_NeedsRefund" xml:space="preserve">
+    <value>Needs refund</value>
+  </data>
+  <data name="Billing_Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Billing_OnlineRefundHint" xml:space="preserve">
+    <value>Record an online refund here after making it in the payment gateway dashboard.</value>
+  </data>
+  <data name="Billing_Paid" xml:space="preserve">
+    <value>Paid</value>
+  </data>
+  <data name="Billing_PaidAt" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Billing_RecordedBy" xml:space="preserve">
+    <value>Recorded by</value>
+  </data>
+  <data name="Billing_RecordPayment" xml:space="preserve">
+    <value>Record payment</value>
+  </data>
+  <data name="Billing_RecordRefund" xml:space="preserve">
+    <value>Record refund</value>
+  </data>
+  <data name="Billing_RefundDue" xml:space="preserve">
+    <value>Refund due</value>
+  </data>
+  <data name="Billing_Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
   <data name="Billing_Taxable" xml:space="preserve">
     <value>Taxable</value>
+  </data>
+  <data name="Billing_Title" xml:space="preserve">
+    <value>Invoices and payments</value>
+  </data>
+  <data name="Billing_Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="Billing_Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Billing_View" xml:space="preserve">
+    <value>View</value>
   </data>
   <data name="Bookings_Action_Cancel" xml:space="preserve">
     <value>Cancel booking</value>
@@ -535,14 +595,44 @@
   <data name="Error.Account.InvalidLink" xml:space="preserve">
     <value>The link is invalid, expired or already used.</value>
   </data>
+  <data name="Error.Billing.AmountAboveBalance" xml:space="preserve">
+    <value>The amount is more than the balance due.</value>
+  </data>
+  <data name="Error.Billing.AmountAboveRefundable" xml:space="preserve">
+    <value>The amount is more than the refund due.</value>
+  </data>
+  <data name="Error.Billing.AmountInvalid" xml:space="preserve">
+    <value>The amount must be above 0 with at most 2 decimals.</value>
+  </data>
   <data name="Error.Billing.ExtraAmountInvalid" xml:space="preserve">
     <value>The extra charge amount must be above 0 with at most 2 decimals.</value>
   </data>
   <data name="Error.Billing.ExtraDescriptionRequired" xml:space="preserve">
     <value>Enter a description for the extra charge.</value>
   </data>
+  <data name="Error.Billing.InvoiceVoid" xml:space="preserve">
+    <value>The invoice is already void.</value>
+  </data>
+  <data name="Error.Billing.LineInvalid" xml:space="preserve">
+    <value>A line is not valid: quantity 1 to 9999, price from 0 with 2 decimals, and an extra line needs a description.</value>
+  </data>
+  <data name="Error.Billing.MethodNotAllowed" xml:space="preserve">
+    <value>This payment method is not allowed here.</value>
+  </data>
+  <data name="Error.Billing.NothingDue" xml:space="preserve">
+    <value>Nothing is due on this booking.</value>
+  </data>
+  <data name="Error.Billing.NothingToRefund" xml:space="preserve">
+    <value>There is nothing to refund.</value>
+  </data>
+  <data name="Error.Billing.ReasonRequired" xml:space="preserve">
+    <value>Enter the reason for the correction.</value>
+  </data>
   <data name="Error.Billing.TooManyExtras" xml:space="preserve">
     <value>Too many extra charges.</value>
+  </data>
+  <data name="Error.Billing.TooManyLines" xml:space="preserve">
+    <value>Too many lines.</value>
   </data>
   <data name="Error.Bookings.CancelAfterPickup" xml:space="preserve">
     <value>The booking cannot be cancelled after the pickup time. Please contact us.</value>
@@ -1012,8 +1102,20 @@
   <data name="Handovers_AddPhotos" xml:space="preserve">
     <value>Add photos</value>
   </data>
+  <data name="Handovers_ApplyDeposit" xml:space="preserve">
+    <value>Pay the unpaid amount from the deposit</value>
+  </data>
   <data name="Handovers_Damage" xml:space="preserve">
     <value>Damage</value>
+  </data>
+  <data name="Handovers_DepositMethod" xml:space="preserve">
+    <value>Deposit collected by</value>
+  </data>
+  <data name="Handovers_DepositRefundMethod" xml:space="preserve">
+    <value>Return the rest of the deposit by</value>
+  </data>
+  <data name="Handovers_DepositSettleHint" xml:space="preserve">
+    <value>The deposit pays what is still unpaid on the invoice after the late fee and extra charges; the rest is given back to the renter now.</value>
   </data>
   <data name="Handovers_DepositToCollect" xml:space="preserve">
     <value>Deposit to collect</value>
@@ -1065,6 +1167,39 @@
   </data>
   <data name="Home_Welcome" xml:space="preserve">
     <value>Welcome</value>
+  </data>
+  <data name="InvoiceStatus_Issued" xml:space="preserve">
+    <value>Issued</value>
+  </data>
+  <data name="InvoiceStatus_Paid" xml:space="preserve">
+    <value>Paid</value>
+  </data>
+  <data name="InvoiceStatus_PartiallyPaid" xml:space="preserve">
+    <value>Partially paid</value>
+  </data>
+  <data name="InvoiceStatus_Void" xml:space="preserve">
+    <value>Void</value>
+  </data>
+  <data name="InvoiceType_CancellationFee" xml:space="preserve">
+    <value>Cancellation fee</value>
+  </data>
+  <data name="InvoiceType_Rental" xml:space="preserve">
+    <value>Rental</value>
+  </data>
+  <data name="InvoiceVoidCause_Cancellation" xml:space="preserve">
+    <value>Booking cancelled</value>
+  </data>
+  <data name="InvoiceVoidCause_Correction" xml:space="preserve">
+    <value>Correction</value>
+  </data>
+  <data name="InvoiceVoidCause_Expiry" xml:space="preserve">
+    <value>Payment deadline passed</value>
+  </data>
+  <data name="InvoiceVoidCause_NoShow" xml:space="preserve">
+    <value>No-show</value>
+  </data>
+  <data name="InvoiceVoidCause_Reassign" xml:space="preserve">
+    <value>Moved to another car with a new price</value>
   </data>
   <data name="Language_Arabic" xml:space="preserve">
     <value>العربية</value>
@@ -1236,6 +1371,39 @@
   </data>
   <data name="Pager_Status" xml:space="preserve">
     <value>Page {0} of {1} ({2} items)</value>
+  </data>
+  <data name="PaymentKind_Deposit" xml:space="preserve">
+    <value>Deposit collected</value>
+  </data>
+  <data name="PaymentKind_DepositApplied" xml:space="preserve">
+    <value>Paid from deposit</value>
+  </data>
+  <data name="PaymentKind_DepositRefund" xml:space="preserve">
+    <value>Deposit returned</value>
+  </data>
+  <data name="PaymentKind_Payment" xml:space="preserve">
+    <value>Payment</value>
+  </data>
+  <data name="PaymentKind_Refund" xml:space="preserve">
+    <value>Refund</value>
+  </data>
+  <data name="PaymentMethod_Card" xml:space="preserve">
+    <value>Card</value>
+  </data>
+  <data name="PaymentMethod_Cash" xml:space="preserve">
+    <value>Cash</value>
+  </data>
+  <data name="PaymentMethod_Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="PaymentStatus_Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="PaymentStatus_Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="PaymentStatus_Succeeded" xml:space="preserve">
+    <value>Succeeded</value>
   </data>
   <data name="Profile_Complete" xml:space="preserve">
     <value>Complete your license data</value>

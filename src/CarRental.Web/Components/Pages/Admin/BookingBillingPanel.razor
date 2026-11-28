@@ -1,0 +1,256 @@
+@using CarRental.Core.Billing
+@using CarRental.Core.Common
+@inject BillingService Billing
+@inject IClock Clock
+
+@* Invoices, payments and balances of one booking (D39, D40) inside the booking details popup. Recording a
+   payment or refund sends the booking version this panel loaded (D55); after any change the parent popup
+   reloads the booking, since its version moved. *@
+@if (_billing is not null)
+{
+    var m = _billing.Money;
+    <div class="col-12">
+        <h3 class="h6">@L["Billing_Title"]</h3>
+        <dl class="row small mb-2">
+            <dt class="col-7 col-sm-4">@L["Billing_Due"]</dt>
+            <dd class="col-5 col-sm-2 text-end"><Money Value="m.Due" /></dd>
+            <dt class="col-7 col-sm-4">@L["Billing_Paid"]</dt>
+            <dd class="col-5 col-sm-2 text-end"><Money Value="m.NetPaid" /></dd>
+            <dt class="col-7 col-sm-4">@L["Billing_BalanceDue"]</dt>
+            <dd class="col-5 col-sm-2 text-end fw-semibold @(m.BalanceDue > 0 ? "text-danger" : null)"><Money Value="m.BalanceDue" /></dd>
+            @if (m.RefundDue > 0)
+            {
+                <dt class="col-7 col-sm-4">@L["Billing_RefundDue"]</dt>
+                <dd class="col-5 col-sm-2 text-end fw-semibold text-warning-emphasis"><Money Value="m.RefundDue" /></dd>
+            }
+            @if (_billing.DepositAmount > 0 || m.DepositHeld > 0)
+            {
+                <dt class="col-7 col-sm-4">@L["Billing_DepositHeld"]</dt>
+                <dd class="col-5 col-sm-2 text-end"><Money Value="m.DepositHeld" /></dd>
+            }
+        </dl>
+
+        @if (_billing.Invoices.Count > 0)
+        {
+            <div class="table-responsive">
+                <table class="table table-sm small align-middle mb-2">
+                    <thead>
+                        <tr>
+                            <th>@L["Billing_Invoice"]</th>
+                            <th>@L["Billing_Type"]</th>
+                            <th>@L["Billing_Status"]</th>
+                            <th class="text-end">@L["Billing_Total"]</th>
+                            <th class="text-end">@L["Billing_Paid"]</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var invoice in _billing.Invoices)
+                        {
+                            <tr class="@(invoice.Status == InvoiceStatus.Void ? "text-body-secondary" : null)">
+                                <td dir="ltr" class="text-start text-nowrap">@invoice.Number</td>
+                                <td>@L[$"InvoiceType_{invoice.Type}"]</td>
+                                <td>
+                                    <InvoiceStatusBadge Status="invoice.Status" />
+                                    @if (invoice.VoidCause is { } cause)
+                                    {
+                                        <div class="small">@L[$"InvoiceVoidCause_{cause}"]@(invoice.VoidReason is null ? null : $": {invoice.VoidReason}")</div>
+                                    }
+                                </td>
+                                <td class="text-end"><Money Value="invoice.Total" /></td>
+                                <td class="text-end"><Money Value="invoice.Paid" /></td>
+                                <td class="text-end">
+                                    @if (OpenInvoice.HasDelegate)
+                                    {
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => OpenInvoice.InvokeAsync(invoice.Id)">@L["Billing_View"]</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (_billing.Payments.Count > 0)
+        {
+            <div class="table-responsive">
+                <table class="table table-sm small align-middle mb-2">
+                    <thead>
+                        <tr>
+                            <th>@L["Billing_PaidAt"]</th>
+                            <th>@L["Billing_Kind"]</th>
+                            <th>@L["Billing_Method"]</th>
+                            <th class="text-end">@L["Billing_Amount"]</th>
+                            <th>@L["Billing_RecordedBy"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in _billing.Payments)
+                        {
+                            <tr>
+                                <td class="text-nowrap">@Clock.ToLocal(p.PaidAt).ToString("g")</td>
+                                <td>
+                                    @L[$"PaymentKind_{p.Kind}"]
+                                    @if (p.Status != PaymentStatus.Succeeded)
+                                    {
+                                        <span class="badge text-bg-secondary">@L[$"PaymentStatus_{p.Status}"]</span>
+                                    }
+                                    @if (p.NeedsRefund)
+                                    {
+                                        <span class="badge text-bg-danger">@L["Billing_NeedsRefund"]</span>
+                                    }
+                                    @if (p.Notes is not null)
+                                    {
+                                        <div class="text-body-secondary text-break">@p.Notes</div>
+                                    }
+                                </td>
+                                <td>@L[$"PaymentMethod_{p.Method}"]</td>
+                                <td class="text-end"><Money Value="p.Amount" /></td>
+                                <td>@p.RecordedBy</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <ResultErrors Errors="_errors" />
+        @if (_form != Form.None)
+        {
+            <div class="border rounded p-2 mb-2">
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-sm-4">
+                        <label class="form-label small" for="bp-amount">@L["Billing_Amount"]</label>
+                        <input id="bp-amount" type="number" class="form-control" dir="ltr" min="0.01" step="0.01" @bind="_amount" />
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <label class="form-label small" for="bp-method">@L["Billing_Method"]</label>
+                        <select id="bp-method" class="form-select" @bind="_method">
+                            @foreach (var method in Methods)
+                            {
+                                <option value="@method">@L[$"PaymentMethod_{method}"]</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <label class="form-label small" for="bp-notes">@L["Billing_Notes"]</label>
+                        <input id="bp-notes" class="form-control" maxlength="500" @bind="_notes" />
+                    </div>
+                </div>
+                @if (_form == Form.Refund && _method == PaymentMethod.Online)
+                {
+                    <div class="form-text">@L["Billing_OnlineRefundHint"]</div>
+                }
+                <div class="d-flex gap-2 justify-content-end mt-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => _form = Form.None" disabled="@_busy">@L["Common_Cancel"]</button>
+                    <button type="button" class="btn btn-sm btn-primary" @onclick="SaveAsync" disabled="@(_busy || _amount <= 0)">
+                        @L[_form == Form.Payment ? "Billing_RecordPayment" : "Billing_RecordRefund"]
+                    </button>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-wrap gap-2">
+                @if (_billing.CanRecordPayment && m.BalanceDue > 0)
+                {
+                    <button type="button" class="btn btn-sm btn-outline-success" @onclick="() => Start(Form.Payment)">@L["Billing_RecordPayment"]</button>
+                }
+                @if (_billing.CanRefund && m.RefundDue > 0)
+                {
+                    <button type="button" class="btn btn-sm btn-outline-warning" @onclick="() => Start(Form.Refund)">@L["Billing_RecordRefund"]</button>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private enum Form
+    {
+        None,
+        Payment,
+        Refund,
+    }
+
+    private BookingBillingDto? _billing;
+    private IReadOnlyList<Error>? _errors;
+    private Form _form;
+    private decimal _amount;
+    private PaymentMethod _method;
+    private string? _notes;
+    private bool _busy;
+
+    [Parameter, EditorRequired]
+    public int BookingId { get; set; }
+
+    /// <summary>Changes whenever the parent reloaded the booking, so the panel reloads too.</summary>
+    [Parameter]
+    public byte[]? BookingVersion { get; set; }
+
+    /// <summary>Raised after a payment or refund was recorded (the parent reloads the booking).</summary>
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OpenInvoice { get; set; }
+
+    private byte[]? _loadedVersion;
+
+    private IEnumerable<PaymentMethod> Methods => _form == Form.Refund
+        ? [PaymentMethod.Cash, PaymentMethod.Card, PaymentMethod.Online]
+        : _billing!.CanRecordCard ? [PaymentMethod.Cash, PaymentMethod.Card] : [PaymentMethod.Cash];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_billing is not null && ReferenceEquals(_loadedVersion, BookingVersion))
+        {
+            return;
+        }
+
+        _loadedVersion = BookingVersion;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var result = await Billing.GetBookingBillingAsync(BookingId);
+        _billing = result.IsSuccess ? result.Value : null;
+        _errors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private void Start(Form form)
+    {
+        _errors = null;
+        _form = form;
+        _method = PaymentMethod.Cash;
+        _notes = null;
+        _amount = form == Form.Payment ? _billing!.Money.BalanceDue : _billing!.Money.RefundDue;
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        try
+        {
+            var version = _billing!.BookingRowVersion;
+            var result = _form == Form.Payment
+                ? await Billing.RecordPaymentAsync(BookingId, new PaymentRecordDto { Amount = _amount, Method = _method, Notes = _notes }, version)
+                : await Billing.RecordRefundAsync(BookingId, new RefundRecordDto { Amount = _amount, Method = _method, Notes = _notes }, version);
+            var conflict = result.Errors.Any(e => e.Code == CommonErrors.ConcurrencyConflict);
+            if (result.IsSuccess || conflict)
+            {
+                _form = result.IsSuccess ? Form.None : _form;
+                await LoadAsync();
+                await OnChanged.InvokeAsync();
+            }
+
+            _errors = result.IsSuccess ? null : result.Errors;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

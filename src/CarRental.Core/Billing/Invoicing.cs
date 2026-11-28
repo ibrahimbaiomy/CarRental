@@ -41,6 +41,66 @@ public class Invoicing
     /// <summary>Paid toward invoices: Payment + DepositApplied − Refund (succeeded rows only).</summary>
     internal static decimal NetPaid(IEnumerable<Payment> payments) => payments.Sum(p => p.PaidEffect);
 
+    /// <summary>Held deposit: Deposit − DepositApplied − DepositRefund (succeeded rows only, D40).</summary>
+    internal static decimal DepositHeld(IEnumerable<Payment> payments) => payments
+        .Where(p => p.Status == PaymentStatus.Succeeded)
+        .Sum(p => p.Kind switch
+        {
+            PaymentKind.Deposit => p.Amount,
+            PaymentKind.DepositApplied or PaymentKind.DepositRefund => -p.Amount,
+            _ => 0m,
+        });
+
+    /// <summary>
+    /// What the booking owes now: its current invoice's total; without an invoice the booking total while it
+    /// is Pending (paid before confirmation, D39), nothing once it is cancelled, a no-show or expired.
+    /// </summary>
+    internal static decimal Due(Booking booking, Invoice? current) => current?.Total
+        ?? (booking.Status is BookingStatus.Pending or BookingStatus.Confirmed or BookingStatus.PickedUp or BookingStatus.Completed
+            ? booking.TotalAmount
+            : 0m);
+
+    /// <summary>The booking's money picture from its current invoice and payment rows.</summary>
+    internal static BookingMoney Money(Booking booking, Invoice? current, IReadOnlyCollection<Payment> payments)
+    {
+        var due = Due(booking, current);
+        var paid = NetPaid(payments);
+        return new BookingMoney(due, paid, Math.Max(0m, due - paid), Math.Max(0m, paid - due), DepositHeld(payments));
+    }
+
+    /// <summary>
+    /// Adds a succeeded payment row (D39, D40). Invoice money goes on <paramref name="current"/> when there is
+    /// one; deposit rows never do. The row is also added to <paramref name="payments"/> and the invoice status
+    /// is recalculated from that list.
+    /// </summary>
+    internal Payment AddPayment(AppDbContext db, List<Payment> payments, Booking booking, Invoice? current,
+        PaymentKind kind, decimal amount, PaymentMethod method, string? notes = null)
+    {
+        var payment = new Payment
+        {
+            BookingId = booking.Id,
+            Kind = kind,
+            Amount = amount,
+            Method = method,
+            Status = PaymentStatus.Succeeded,
+            PaidAt = _clock.UtcNow,
+            Notes = notes,
+        };
+        if (payment.IsInvoiceMoney && current is not null)
+        {
+            payment.Invoice = current;
+        }
+
+        db.Payments.Add(payment);
+        payments.Add(payment);
+        if (current is not null)
+        {
+            Recalculate(current, payments);
+        }
+
+        return payment;
+    }
+
     /// <summary>
     /// Issues the Rental invoice from the booking's saved amounts (D11, D39): a rental line (days × daily
     /// price) and a driver line when chosen, both taxable. Payments already on the booking are allocated.
@@ -195,7 +255,8 @@ public class Invoicing
         Recalculate(invoice, await PaymentsAsync(db, invoice.BookingId));
     }
 
-    private async Task<Invoice> IssueAsync(AppDbContext db, Booking booking, InvoiceType type, List<InvoiceLine> lines)
+    /// <summary>Issues an invoice with the given lines (corrections, D8); payments without an invoice move onto it.</summary>
+    internal async Task<Invoice> IssueAsync(AppDbContext db, Booking booking, InvoiceType type, List<InvoiceLine> lines)
     {
         var customer = await db.Customers.AsNoTracking()
             .Where(c => c.Id == booking.CustomerId)
@@ -240,7 +301,7 @@ public class Invoicing
         return invoice;
     }
 
-    private static InvoiceLine Line(InvoiceLineKind kind, int quantity, decimal unitPrice, bool taxable) => new()
+    internal static InvoiceLine Line(InvoiceLineKind kind, int quantity, decimal unitPrice, bool taxable) => new()
     {
         Kind = kind,
         Quantity = quantity,
@@ -249,3 +310,9 @@ public class Invoicing
         IsTaxable = taxable,
     };
 }
+
+/// <summary>
+/// Due = current invoice total (or the booking total while Pending); NetPaid = Payment + DepositApplied −
+/// Refund; BalanceDue and RefundDue are the shortfall and the excess; DepositHeld is the deposit still held.
+/// </summary>
+public sealed record BookingMoney(decimal Due, decimal NetPaid, decimal BalanceDue, decimal RefundDue, decimal DepositHeld);

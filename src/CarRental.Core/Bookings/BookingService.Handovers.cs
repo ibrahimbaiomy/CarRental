@@ -97,6 +97,11 @@ public partial class BookingService
             errors.Add(new Error(HandoverErrors.OdometerBelowCurrent, nameof(dto.Odometer)));
         }
 
+        if (booking.DepositAmount > 0m && dto.DepositMethod is not (PaymentMethod.Cash or PaymentMethod.Card))
+        {
+            errors.Add(new Error(BillingErrors.MethodNotAllowed, nameof(dto.DepositMethod)));
+        }
+
         if (errors.Count > 0)
         {
             return Result.Failure(errors);
@@ -115,6 +120,12 @@ public partial class BookingService
         car.Mileage = dto.Odometer;
         booking.Status = BookingStatus.PickedUp;
         booking.ExpiresAt = null;
+        if (booking.DepositAmount > 0m)
+        {
+            // D40: the deposit is collected here, by cash or card, and held apart from the invoice.
+            _invoicing.AddPayment(db, await Invoicing.PaymentsAsync(db, booking.Id), booking, current: null,
+                PaymentKind.Deposit, booking.DepositAmount, dto.DepositMethod);
+        }
         return await RefreshedAsync(await SaveAsync(db, transaction), car.Id);
     }
 
@@ -140,7 +151,8 @@ public partial class BookingService
         }
 
         var (hours, fee) = LateFee(booking, actual.Value);
-        return new ReturnPreviewDto(actual.Value, hours, fee);
+        var held = Invoicing.DepositHeld(await db.Payments.AsNoTracking().Where(p => p.BookingId == bookingId).ToListAsync());
+        return new ReturnPreviewDto(actual.Value, hours, fee, held);
     }
 
     /// <summary>
@@ -205,6 +217,11 @@ public partial class BookingService
         }
 
         errors.AddRange(ExtraChargeErrors(dto.ExtraCharges));
+        if (dto.DepositRefundMethod is not (PaymentMethod.Cash or PaymentMethod.Card))
+        {
+            errors.Add(new Error(BillingErrors.MethodNotAllowed, nameof(dto.DepositRefundMethod)));
+        }
+
         if (errors.Count > 0)
         {
             return Result.Failure(errors);
@@ -215,6 +232,7 @@ public partial class BookingService
         booking.LateFeeAmount = fee;
         booking.Status = BookingStatus.Completed;
         await _invoicing.OnReturnedAsync(db, booking, dto.ExtraCharges); // D39: late fee and extras; final from now on
+        await SettleDepositAsync(db, booking, dto);
         if (dto.Odometer > car.Mileage)
         {
             car.Mileage = dto.Odometer;
@@ -332,6 +350,33 @@ public partial class BookingService
         }
 
         return list;
+    }
+
+    /// <summary>
+    /// D40 at return: the held deposit pays the unpaid invoice amount first (DepositApplied, when chosen) and
+    /// the rest goes back to the renter (DepositRefund) by the chosen method.
+    /// </summary>
+    private async Task SettleDepositAsync(AppDbContext db, Booking booking, HandoverReturnDto dto)
+    {
+        var payments = await Invoicing.PaymentsAsync(db, booking.Id);
+        var invoice = await Invoicing.CurrentAsync(db, booking.Id);
+        var money = Invoicing.Money(booking, invoice, payments);
+        if (money.DepositHeld <= 0m)
+        {
+            return;
+        }
+
+        var apply = dto.ApplyDepositToBalance ? Math.Min(money.DepositHeld, money.BalanceDue) : 0m;
+        if (apply > 0m)
+        {
+            var depositMethod = payments.Where(p => p.Kind == PaymentKind.Deposit).OrderBy(p => p.Id).Last().Method;
+            _invoicing.AddPayment(db, payments, booking, invoice, PaymentKind.DepositApplied, apply, depositMethod);
+        }
+
+        if (money.DepositHeld - apply > 0m)
+        {
+            _invoicing.AddPayment(db, payments, booking, invoice, PaymentKind.DepositRefund, money.DepositHeld - apply, dto.DepositRefundMethod);
+        }
     }
 
     /// <summary>Each extra charge needs a description and an amount above 0 (2 decimals); at most 20 per return.</summary>

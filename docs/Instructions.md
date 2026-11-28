@@ -140,9 +140,10 @@ Rules:
 | Bookings: create / edit / confirm | ✔ | ✔ | | ✔ | create/cancel own |
 | Cancel / no-show | ✔ | ✔ | | ✔ | own, until pickup (fee per D24) |
 | Extend booking (D28) | ✔ | ✔ | | ✔ | |
-| Handovers | ✔ | ✔ | | ✔ | |
-| Invoices & payments (record) | ✔ | | ✔ | record cash | view own |
-| Void invoice, refunds | ✔ | | ✔ | | |
+| Handovers, incl. collecting the deposit at pickup and settling it at return (D40) | ✔ | ✔ | | ✔ | |
+| View invoices and payments | ✔ | ✔ | ✔ | ✔ | own |
+| Record payments (cash, card) | ✔ | | ✔ | cash only | |
+| Refunds (cash, card, online), invoice corrections (void + reissue, D8) | ✔ | | ✔ | | |
 | Incidents | ✔ | ✔ | view | create | |
 | Reports & dashboard | ✔ | ✔ (ops) | ✔ (financial) | basic | |
 | Notification templates | ✔ | | | | |
