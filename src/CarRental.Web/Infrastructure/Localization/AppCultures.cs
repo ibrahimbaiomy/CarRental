@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using Microsoft.Extensions.WebEncoders;
+using CarRental.Core.Common;
 using CarRental.Core.Common.Validation;
 using CarRental.Core.Settings;
 using Microsoft.AspNetCore.Localization;
@@ -12,12 +13,13 @@ namespace CarRental.Web.Infrastructure.Localization;
 /// <summary>
 /// Supported cultures (D21). Arabic is the default. "ar-EG" is used instead of neutral "ar" so dates
 /// use the Gregorian calendar (neutral "ar" defaults to Umm al-Qura); resx files are ".ar"/".en" and
-/// are found through the parent culture.
+/// are found through the parent culture. Requests use the shared <see cref="DisplayCultures"/> instances (Western digits
+/// and punctuation in both languages, D21).
 /// </summary>
 public static class AppCultures
 {
-    public const string Arabic = "ar-EG";
-    public const string English = "en-US";
+    public const string Arabic = DisplayCultures.ArabicName;
+    public const string English = DisplayCultures.EnglishName;
 
     public static readonly string[] Supported = [Arabic, English];
 
@@ -38,9 +40,12 @@ public static class AppCultures
             options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
         services.Configure<RequestLocalizationOptions>(options =>
         {
-            options.SetDefaultCulture(Arabic)
-                .AddSupportedCultures(Supported)
-                .AddSupportedUICultures(Supported);
+            // The customized instances, not culture names: the middleware hands these exact objects to the request
+            // (and to the Blazor circuit), so every page formats with Western digits and punctuation (D21).
+            CultureInfo[] cultures = [DisplayCultures.Arabic, DisplayCultures.English];
+            options.DefaultRequestCulture = new RequestCulture(DisplayCultures.Arabic, DisplayCultures.Arabic);
+            options.SupportedCultures = cultures;
+            options.SupportedUICultures = cultures;
 
             // D21: the cookie when the switcher is visible, otherwise (and without a cookie) DefaultLanguage.
             // Never Accept-Language.

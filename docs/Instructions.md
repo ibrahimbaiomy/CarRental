@@ -200,7 +200,7 @@ Events (template key): new booking to operations (`Booking.Created`); booking co
 - `IStringLocalizer` everywhere; resx files `ar` (default) and `en`.
 - RTL/LTR switches with the culture; the choice is remembered (cookie).
 - Hide the switcher when `LanguageSwitcherVisible` is false.
-- Dates and numbers format per culture; times shown in company-local time (D52).
+- Dates and numbers format per culture with Western digits (0-9) and Western number punctuation in both languages, on pages, invoices and emails (`DisplayCultures`, D21); times shown in company-local time (D52).
 
 ## 9. Conventions
 

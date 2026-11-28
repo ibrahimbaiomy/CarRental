@@ -48,7 +48,7 @@ public class PaymentWebhookTests : IClassFixture<BookingFixture>, IAsyncLifetime
 
         // The renter gets a receipt for the accepted online payment (Instructions §7).
         var receipt = await db.Notifications.SingleAsync(n => n.RelatedEntityId == id && n.TemplateKey == NotificationTemplateKeys.PaymentReceived);
-        Assert.Contains(342m.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo(receipt.Language == "en" ? "en-US" : "ar-EG")), receipt.Body);
+        Assert.Contains("342.00", receipt.Body); // Western digits in both languages (D21)
     }
 
     [Fact]

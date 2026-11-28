@@ -87,7 +87,7 @@ public class BillingServiceTests : IClassFixture<BookingFixture>
         await using var db = await _data.DbAsync();
         var receipts = await db.Notifications.Where(n => n.RelatedEntityId == id && n.TemplateKey == CarRental.Core.Notifications.NotificationTemplateKeys.PaymentReceived).ToListAsync();
         var receipt = Assert.Single(receipts);
-        Assert.Contains(140m.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo(receipt.Language == "en" ? "en-US" : "ar-EG")), receipt.Body);
+        Assert.Contains("140.00", receipt.Body); // Western digits in both languages (D21)
     }
 
     [Fact]

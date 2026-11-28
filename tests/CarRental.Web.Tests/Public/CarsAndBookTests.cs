@@ -19,7 +19,7 @@ namespace CarRental.Web.Tests.Public;
 /// </summary>
 public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
 {
-    private static readonly CultureInfo Arabic = new("ar-EG");
+    private static readonly CultureInfo Arabic = CarRental.Core.Common.DisplayCultures.Arabic;
     private readonly CarRentalWebFactory _app;
 
     public CarsAndBookTests(CarRentalWebFactory app)
@@ -167,7 +167,9 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
         var browser = _app.CreateBrowser();
         var page = await browser.GetStringAsync($"cars?make={make}&pickup={Param(_app.LocalAt(10, 12))}&return={Param(_app.LocalAt(12, 12))}");
         Assert.Equal(["Free"], Models(page));
-        Assert.Contains(Money(2000m), page); // 2 days x 1000 (default settings: no tax)
+        Assert.Contains("2,000.00", page); // 2 days x 1000 (default settings: no tax), Western format on the Arabic page (D21)
+        Assert.DoesNotContain('٫', page); // Arabic decimal separator
+        Assert.DoesNotContain('٬', page); // Arabic thousands separator
 
         var half = await browser.GetStringAsync($"cars?make={make}&pickup={Param(_app.LocalAt(10, 12))}");
         Assert.Contains(Text("Error.Bookings.DatesIncomplete"), half);
@@ -328,7 +330,8 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
 
     private static string Local(DateTime local) => local.ToString("ddd d MMM yyyy HH:mm", Arabic);
 
-    private static string Money(decimal value) => value.ToString("N2", Arabic);
+    // D21: Western digits and punctuation on Arabic pages too (1,000.00).
+    private static string Money(decimal value) => value.ToString("N2", CultureInfo.InvariantCulture);
 
     /// <summary>Model names of the listed car cards (card titles are "Make Model Year").</summary>
     private static List<string> Models(string html) =>

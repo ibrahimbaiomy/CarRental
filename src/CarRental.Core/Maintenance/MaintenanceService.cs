@@ -382,7 +382,7 @@ public class MaintenanceService
         }
 
         var english = language == Languages.English;
-        var culture = CultureInfo.GetCultureInfo(english ? "en-US" : "ar-EG");
+        var culture = english ? DisplayCultures.English : DisplayCultures.Arabic;
         string When(DateTimeOffset utc) => _clock.ToLocal(utc).ToString("dddd d MMMM yyyy HH:mm", culture);
         var values = new Dictionary<string, string>
         {

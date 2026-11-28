@@ -28,6 +28,9 @@ try
     // D54: browser checks run against a throwaway E2E database (scripts/e2e.ps1), never the dev one.
     E2EDatabase.Apply(builder);
 
+    // Emails need the public address for links and the logo; required outside Development.
+    PublicBaseUrlSetup.Validate(builder);
+
     // Serilog: console + rolling file, configured in the "Serilog" section (D36).
     builder.Services.AddSerilog((services, configuration) => configuration
         .ReadFrom.Configuration(builder.Configuration)

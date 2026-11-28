@@ -57,7 +57,7 @@ public sealed class BookingNotifications
 
     private async Task<Dictionary<string, string>> ValuesAsync(AppDbContext db, Booking booking, Customer customer, string language, decimal? amount = null)
     {
-        var culture = CultureInfo.GetCultureInfo(language == Languages.English ? "en-US" : "ar-EG");
+        var culture = DisplayCultures.For(language);
         var car = await db.Cars.AsNoTracking().IgnoreQueryFilters()
             .Where(c => c.Id == booking.CarId)
             .Select(c => new { c.Make, c.Model, c.PlateNumber })

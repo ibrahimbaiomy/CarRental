@@ -25,6 +25,20 @@ scripts\run.bat
 The connection string and the first Admin account come from user-secrets (`Seed:Admin:Email`,
 `Seed:Admin:Password`), never from source files.
 
+## Environment variables (outside Development)
+
+Set these as environment variables (`__` separates sections) or in a settings file outside source control.
+Secrets never go in `appsettings.json` (D18). The full list with defaults comes with the delivery guide (D38).
+
+| Variable | Required | Meaning |
+|---|---|---|
+| `ConnectionStrings__DefaultConnection` | yes | SQL Server connection string |
+| `App__PublicBaseUrl` | yes | Public address of the site, an absolute **https** URL (for example `https://cars.example.com/`). Used for every link and the logo in emails, also those sent by the background worker. Startup stops if it is missing or not https (D18). |
+| `Smtp__Host`, `Smtp__Port`, `Smtp__Security`, `Smtp__UserName`, `Smtp__Password`, `Smtp__FromAddress`, `Smtp__FromName` | Host and FromAddress | Outgoing email (D15, D33) |
+| `Seed__Admin__Email`, `Seed__Admin__Password` | first start | The first Admin account |
+| `Storage__DataRoot` (or `Storage__PublicRoot`, `Storage__PrivateRoot`), `DataProtection__KeysPath` | no | Upload folders and Data Protection keys; back them up with the database (D17, D38) |
+| `Payments__Gateway` | no | `None` (default); `Fake` only in Development or on the demo (D34) |
+
 ## Other commands
 
 ```
