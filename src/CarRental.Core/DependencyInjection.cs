@@ -7,6 +7,7 @@ using CarRental.Core.Bookings;
 using CarRental.Core.Common;
 using CarRental.Core.Customers;
 using CarRental.Core.Fleet;
+using CarRental.Core.Incidents;
 using CarRental.Core.Maintenance;
 using CarRental.Core.Notifications;
 using CarRental.Core.Settings;
@@ -58,6 +59,7 @@ public static class DependencyInjection
         services.AddScoped<BookingNotifications>();
         services.AddScoped<BookingReminderService>();
         services.AddScoped<MaintenanceService>();
+        services.AddScoped<IncidentService>();
 
         services.AddSingleton<NotificationOutbox>();
         services.AddScoped<NotificationDispatcher>();

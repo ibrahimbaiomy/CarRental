@@ -6,6 +6,7 @@ using CarRental.Core.Common;
 using CarRental.Core.Customers;
 using CarRental.Core.Fleet;
 using CarRental.Core.Handovers;
+using CarRental.Core.Incidents;
 using CarRental.Core.Maintenance;
 using CarRental.Core.Notifications;
 using CarRental.Core.Settings;
@@ -61,6 +62,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
     public DbSet<Handover> Handovers => Set<Handover>();
 
+    public DbSet<Incident> Incidents => Set<Incident>();
+
     public DbSet<BookingReminder> BookingReminders => Set<BookingReminder>();
 
     public DbSet<Invoice> Invoices => Set<Invoice>();
@@ -88,6 +91,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
         // D29: booking numbers come from a sequence, never MAX+1.
         modelBuilder.HasSequence<long>(BookingNumbers.SequenceName).StartsAt(1).IncrementsBy(1);
         modelBuilder.HasSequence<long>(InvoiceNumbers.SequenceName).StartsAt(1).IncrementsBy(1);
+        modelBuilder.HasSequence<long>(IncidentNumbers.SequenceName).StartsAt(1).IncrementsBy(1);
 
         ApplyBaseEntityConventions(modelBuilder);
     }

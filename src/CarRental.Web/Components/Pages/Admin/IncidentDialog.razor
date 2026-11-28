@@ -1,0 +1,62 @@
+@* Incident popup (D48): the editor for a new or existing incident; used by the incidents page and the
+   booking details popup. *@
+<Popup IsOpen="IsOpen" IsOpenChanged="IsOpenChanged" Title="@(_incidentId > 0 ? L["Incidents_Edit"] : L["Incidents_New"])"
+       Size="PopupSize.Large" CloseOnBackdropClick="false" OnClosed="OnChanged">
+    <ChildContent>
+        <IncidentEditor @key="_editorKey" IncidentId="_incidentId" CarId="CarId" BookingId="BookingId"
+                        OnSaved="OnSavedAsync" OnClose="() => IsOpenChanged.InvokeAsync(false)" />
+    </ChildContent>
+</Popup>
+
+@code {
+    private int _incidentId;
+    private int _editorKey;
+    private bool _wasOpen;
+
+    [Parameter]
+    public bool IsOpen { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsOpenChanged { get; set; }
+
+    /// <summary>0 = new incident.</summary>
+    [Parameter]
+    public int IncidentId { get; set; }
+
+    /// <summary>New incident only: preset car and booking (from the booking popup).</summary>
+    [Parameter]
+    public int CarId { get; set; }
+
+    [Parameter]
+    public int? BookingId { get; set; }
+
+    /// <summary>Raised when the popup closes or a save completes, so the caller reloads.</summary>
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (IsOpen && !_wasOpen)
+        {
+            _incidentId = IncidentId;
+            _editorKey++;
+        }
+
+        _wasOpen = IsOpen;
+    }
+
+    /// <summary>Complete save closes; a save with file errors stays open on the saved incident.</summary>
+    private async Task OnSavedAsync((int IncidentId, bool Complete) saved)
+    {
+        if (saved.Complete)
+        {
+            await IsOpenChanged.InvokeAsync(false);
+        }
+        else
+        {
+            _incidentId = saved.IncidentId;
+        }
+
+        await OnChanged.InvokeAsync();
+    }
+}

@@ -23,6 +23,9 @@ public enum UploadKind
 
     /// <summary>Private handover photo (jpg/png/webp), stored as uploaded as evidence (D56).</summary>
     HandoverPhoto,
+
+    /// <summary>Private incident file (D59): a photo with the handover photo limit, or a PDF with the document limit.</summary>
+    IncidentFile,
 }
 
 /// <summary>Upload limits (configuration section <c>Uploads</c>, D17).</summary>
@@ -39,6 +42,8 @@ public sealed class UploadOptions
     public long HandoverPhotoMaxBytes { get; set; } = 8 * 1024 * 1024;
 
     public int MaxPhotosPerHandover { get; set; } = 12;
+
+    public int MaxFilesPerIncident { get; set; } = 12;
 }
 
 public static class UploadErrors
@@ -89,10 +94,14 @@ public static class UploadRules
             return Result<FileKind>.Failure(UploadErrors.Empty);
         }
 
+        var kind = Detect(header);
         var maxBytes = uploadKind switch
         {
             UploadKind.Document => options.DocumentMaxBytes,
             UploadKind.HandoverPhoto => options.HandoverPhotoMaxBytes,
+            UploadKind.IncidentFile => kind is FileKind.Jpeg or FileKind.Png or FileKind.Webp
+                ? options.HandoverPhotoMaxBytes
+                : options.DocumentMaxBytes,
             _ => options.ImageMaxBytes,
         };
         if (length > maxBytes)
@@ -100,11 +109,10 @@ public static class UploadRules
             return Result<FileKind>.Failure(UploadErrors.TooLarge);
         }
 
-        var kind = Detect(header);
         var allowed = kind switch
         {
             FileKind.Jpeg or FileKind.Png or FileKind.Webp => true,
-            FileKind.Pdf => uploadKind == UploadKind.Document,
+            FileKind.Pdf => uploadKind is UploadKind.Document or UploadKind.IncidentFile,
             _ => false,
         };
 

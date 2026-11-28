@@ -18,6 +18,7 @@ public static class FleetErrors
     public const string StatusNotEditable = "Fleet.StatusNotEditable";
     public const string CarHasBookings = "Fleet.CarHasBookings";
     public const string CarHasMaintenance = "Fleet.CarHasMaintenance";
+    public const string CarHasIncidents = "Fleet.CarHasIncidents";
 }
 
 /// <summary>
@@ -394,6 +395,11 @@ public class FleetService
         if (await db.MaintenanceRecords.AnyAsync(m => m.CarId == id))
         {
             return Result.Failure(FleetErrors.CarHasMaintenance);
+        }
+
+        if (await db.Incidents.AnyAsync(i => i.CarId == id))
+        {
+            return Result.Failure(FleetErrors.CarHasIncidents);
         }
 
         // D8: child rows are soft deleted too.

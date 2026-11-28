@@ -38,6 +38,7 @@ public static class AttachmentEntityTypes
     public const string Customer = "Customer";
     public const string Maintenance = "Maintenance";
     public const string Handover = "Handover";
+    public const string Incident = "Incident";
 }
 
 /// <summary>Customer document kinds; several files per kind are allowed (e.g. front and back).</summary>

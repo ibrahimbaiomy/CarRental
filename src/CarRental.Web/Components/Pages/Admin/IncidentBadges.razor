@@ -1,0 +1,27 @@
+@using CarRental.Core.Incidents
+
+@* Severity and status badges of an incident (D59). *@
+<span class="badge @SeverityCss">@L[$"IncidentSeverity_{Severity}"]</span>
+<span class="badge @StatusCss">@L[$"IncidentStatus_{Status}"]</span>
+
+@code {
+    [Parameter]
+    public IncidentSeverity Severity { get; set; }
+
+    [Parameter]
+    public IncidentStatus Status { get; set; }
+
+    private string SeverityCss => Severity switch
+    {
+        IncidentSeverity.High => "text-bg-danger",
+        IncidentSeverity.Medium => "text-bg-warning",
+        _ => "text-bg-secondary",
+    };
+
+    private string StatusCss => Status switch
+    {
+        IncidentStatus.Open => "text-bg-primary",
+        IncidentStatus.UnderReview => "text-bg-info",
+        _ => "text-bg-light",
+    };
+}

@@ -123,6 +123,10 @@
                         }
                     </div>
                 }
+                @if (_mode == Mode.View)
+                {
+                    <BookingIncidentsPanel @ref="_incidentsPanel" BookingId="_b.Id" Status="_b.Status" OpenIncident="OpenIncident" />
+                }
             </div>
 
             @if (_mode != Mode.View)
@@ -384,6 +388,7 @@
 </Popup>
 
 <InvoiceDialog @bind-IsOpen="_invoiceOpen" InvoiceId="_invoiceId" OnChanged="LoadAndNotifyAsync" />
+<IncidentDialog @bind-IsOpen="_incidentOpen" IncidentId="_incidentId" CarId="@(_b?.CarId ?? 0)" BookingId="_b?.Id" OnChanged="IncidentChangedAsync" />
 
 @code {
     private enum Mode
@@ -417,11 +422,23 @@
     private bool _invoiceOpen;
     private int _invoiceId;
 
+    private BookingIncidentsPanel? _incidentsPanel;
+    private bool _incidentOpen;
+    private int _incidentId;
+
     private void OpenInvoice(int invoiceId)
     {
         _invoiceId = invoiceId;
         _invoiceOpen = true;
     }
+
+    private void OpenIncident(int incidentId)
+    {
+        _incidentId = incidentId;
+        _incidentOpen = true;
+    }
+
+    private Task IncidentChangedAsync() => _incidentsPanel?.ReloadAndRenderAsync() ?? Task.CompletedTask;
 
     [Parameter]
     public bool IsOpen { get; set; }

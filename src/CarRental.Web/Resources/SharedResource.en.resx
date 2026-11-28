@@ -829,6 +829,9 @@
   <data name="Error.Fleet.CarHasBookings" xml:space="preserve">
     <value>A car with bookings cannot be deleted. Make it inactive instead.</value>
   </data>
+  <data name="Error.Fleet.CarHasIncidents" xml:space="preserve">
+    <value>A car with incidents cannot be deleted. Make it inactive instead.</value>
+  </data>
   <data name="Error.Fleet.CarHasMaintenance" xml:space="preserve">
     <value>A car with maintenance records cannot be deleted. Make it inactive instead.</value>
   </data>
@@ -915,6 +918,33 @@
   </data>
   <data name="Error.Identity.PasswordTooShort" xml:space="preserve">
     <value>The password is too short.</value>
+  </data>
+  <data name="Error.Incidents.BookingNotForCar" xml:space="preserve">
+    <value>The chosen booking is not a picked-up or completed rental of this car.</value>
+  </data>
+  <data name="Error.Incidents.CarNotFound" xml:space="preserve">
+    <value>Choose an active car.</value>
+  </data>
+  <data name="Error.Incidents.Closed" xml:space="preserve">
+    <value>The incident is closed and cannot be changed.</value>
+  </data>
+  <data name="Error.Incidents.DeleteOnlyOpen" xml:space="preserve">
+    <value>Only an open incident can be deleted.</value>
+  </data>
+  <data name="Error.Incidents.DescriptionRequired" xml:space="preserve">
+    <value>A description is required.</value>
+  </data>
+  <data name="Error.Incidents.InvalidCost" xml:space="preserve">
+    <value>The estimated cost cannot be negative.</value>
+  </data>
+  <data name="Error.Incidents.InvalidTransition" xml:space="preserve">
+    <value>The incident cannot move to this status.</value>
+  </data>
+  <data name="Error.Incidents.OccurredInFuture" xml:space="preserve">
+    <value>The incident time cannot be in the future.</value>
+  </data>
+  <data name="Error.Incidents.TooManyFiles" xml:space="preserve">
+    <value>The incident already has the maximum number of files.</value>
   </data>
   <data name="Error.Maintenance.AlreadyClosed" xml:space="preserve">
     <value>This maintenance is already closed.</value>
@@ -1296,6 +1326,120 @@
   </data>
   <data name="Home_Welcome" xml:space="preserve">
     <value>Welcome</value>
+  </data>
+  <data name="Incidents_AllSeverities" xml:space="preserve">
+    <value>All severities</value>
+  </data>
+  <data name="Incidents_AllStatuses" xml:space="preserve">
+    <value>All statuses</value>
+  </data>
+  <data name="Incidents_Booking" xml:space="preserve">
+    <value>Booking</value>
+  </data>
+  <data name="Incidents_BookingHint" xml:space="preserve">
+    <value>Optional: a rental that was picked up or completed. The rental covering the incident time is suggested.</value>
+  </data>
+  <data name="Incidents_Car" xml:space="preserve">
+    <value>Car</value>
+  </data>
+  <data name="Incidents_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Incidents_Close_Confirm" xml:space="preserve">
+    <value>Close incident {0}? A closed incident cannot be edited.</value>
+  </data>
+  <data name="Incidents_Delete_Confirm" xml:space="preserve">
+    <value>Delete incident {0}? Only an open incident can be deleted, to fix an entry mistake.</value>
+  </data>
+  <data name="Incidents_Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Incidents_Edit" xml:space="preserve">
+    <value>Incident</value>
+  </data>
+  <data name="Incidents_EstimatedCost" xml:space="preserve">
+    <value>Estimated cost</value>
+  </data>
+  <data name="Incidents_EstimatedCostHint" xml:space="preserve">
+    <value>For information only; never added to an invoice.</value>
+  </data>
+  <data name="Incidents_Files" xml:space="preserve">
+    <value>Photos and files</value>
+  </data>
+  <data name="Incidents_FilesHint" xml:space="preserve">
+    <value>JPG, PNG or WebP photos up to 8 MB, or PDF up to 10 MB, up to {0} files. Files are private: only staff can open them.</value>
+  </data>
+  <data name="Incidents_Location" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="Incidents_New" xml:space="preserve">
+    <value>Report incident</value>
+  </data>
+  <data name="Incidents_NoBooking" xml:space="preserve">
+    <value>No booking</value>
+  </data>
+  <data name="Incidents_None" xml:space="preserve">
+    <value>No incidents for this booking.</value>
+  </data>
+  <data name="Incidents_Number" xml:space="preserve">
+    <value>Incident number</value>
+  </data>
+  <data name="Incidents_OccurredAt" xml:space="preserve">
+    <value>Occurred at</value>
+  </data>
+  <data name="Incidents_OpenRepair" xml:space="preserve">
+    <value>Open a repair record</value>
+  </data>
+  <data name="Incidents_OpenRepairHint" xml:space="preserve">
+    <value>Opens a Repair maintenance record from now: the car cannot be booked until it is closed, and operations are emailed the bookings it affects.</value>
+  </data>
+  <data name="Incidents_PickCar" xml:space="preserve">
+    <value>Choose a car</value>
+  </data>
+  <data name="Incidents_PoliceReport" xml:space="preserve">
+    <value>Police report number</value>
+  </data>
+  <data name="Incidents_RepairOpened" xml:space="preserve">
+    <value>Repair record opened</value>
+  </data>
+  <data name="Incidents_Report" xml:space="preserve">
+    <value>Report incident</value>
+  </data>
+  <data name="Incidents_Review_Confirm" xml:space="preserve">
+    <value>Start reviewing incident {0}?</value>
+  </data>
+  <data name="Incidents_Search" xml:space="preserve">
+    <value>Search by incident number, plate, make, model or location</value>
+  </data>
+  <data name="Incidents_Severity" xml:space="preserve">
+    <value>Severity</value>
+  </data>
+  <data name="Incidents_StartReview" xml:space="preserve">
+    <value>Start review</value>
+  </data>
+  <data name="Incidents_Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Incidents_Title" xml:space="preserve">
+    <value>Incidents</value>
+  </data>
+  <data name="IncidentSeverity_High" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="IncidentSeverity_Low" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="IncidentSeverity_Medium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="IncidentStatus_Closed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="IncidentStatus_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="IncidentStatus_UnderReview" xml:space="preserve">
+    <value>Under review</value>
   </data>
   <data name="Invoice_AddLine" xml:space="preserve">
     <value>Add line</value>

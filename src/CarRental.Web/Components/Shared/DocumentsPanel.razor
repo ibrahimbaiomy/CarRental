@@ -82,7 +82,7 @@ else if (Documents.Count > 0)
                 }
                 <a href="@Tokens.CreateUrl(doc.Id)" target="_blank" rel="noopener" dir="ltr" class="text-break">@doc.FileName</a>
                 <span class="small text-body-secondary">@BrowserFiles.FormatSize(doc.Size) · @Clock.ToLocal(doc.UploadedAt).ToString("g")</span>
-                @if (CanEdit)
+                @if (CanDelete ?? CanEdit)
                 {
                     <button type="button" class="btn btn-sm btn-outline-danger ms-auto" @onclick="() => AskDelete(doc)" disabled="@Busy">@L["Common_Delete"]</button>
                 }
@@ -119,6 +119,10 @@ else if (Documents.Count > 0)
 
     [Parameter]
     public bool CanEdit { get; set; }
+
+    /// <summary>Who may remove a file when it differs from <see cref="CanEdit"/> (incident files: Admin only).</summary>
+    [Parameter]
+    public bool? CanDelete { get; set; }
 
     /// <summary>False for files without a document kind (maintenance files).</summary>
     [Parameter]

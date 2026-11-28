@@ -1,0 +1,79 @@
+@using CarRental.Core.Bookings
+@using CarRental.Core.Common
+@using CarRental.Core.Incidents
+@inject IncidentService Incidents
+@inject IClock Clock
+
+@* The incidents of a booking in its details popup (D59), with "Report incident" for a rental that has
+   started (PickedUp or Completed). The parent hosts the incident popup outside its own popup (so Escape
+   closes only the top one), opens it through OpenIncident (0 = new, with car and booking filled in) and
+   calls ReloadAndRenderAsync after a change. *@
+@if (_items is not null && (_items.Count > 0 || CanReport))
+{
+    <div class="col-12">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h3 class="h6 mb-0">@L["Incidents_Title"]</h3>
+            @if (CanReport)
+            {
+                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => OpenIncident.InvokeAsync(0)">@L["Incidents_Report"]</button>
+            }
+        </div>
+        @if (_items.Count == 0)
+        {
+            <p class="small text-body-secondary mb-0">@L["Incidents_None"]</p>
+        }
+        else
+        {
+            <ul class="list-group">
+                @foreach (var i in _items)
+                {
+                    <li class="list-group-item d-flex flex-wrap align-items-center gap-2">
+                        <span dir="ltr">@i.Number</span>
+                        <span class="small text-body-secondary">@Clock.ToLocal(i.OccurredAt).ToString("g")</span>
+                        <IncidentBadges Severity="i.Severity" Status="i.Status" />
+                        <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" @onclick="() => OpenIncident.InvokeAsync(i.Id)">
+                            @(Incidents.CanEdit(i.Status) ? L["Common_Edit"] : L["Common_View"])
+                        </button>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<IncidentListDto>? _items;
+    private int? _loadedFor;
+
+    [Parameter, EditorRequired]
+    public int BookingId { get; set; }
+
+    [Parameter, EditorRequired]
+    public BookingStatus Status { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OpenIncident { get; set; }
+
+    private bool CanReport => Incidents.CanCreate && Status is BookingStatus.PickedUp or BookingStatus.Completed;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedFor != BookingId)
+        {
+            _loadedFor = BookingId;
+            await LoadAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        var result = await Incidents.ForBookingAsync(BookingId);
+        _items = result.IsSuccess ? result.Value : [];
+    }
+
+    public Task ReloadAndRenderAsync() => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+}

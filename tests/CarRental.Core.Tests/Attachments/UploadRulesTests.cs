@@ -59,6 +59,21 @@ public class UploadRulesTests
         }
     }
 
+    [Theory]
+    [InlineData("png", 8 * 1024 * 1024, null)]
+    [InlineData("png", 8 * 1024 * 1024 + 1, UploadErrors.TooLarge)]
+    [InlineData("pdf", 10 * 1024 * 1024, null)]
+    [InlineData("pdf", 10 * 1024 * 1024 + 1, UploadErrors.TooLarge)]
+    [InlineData("exe", 1000, UploadErrors.TypeNotAllowed)]
+    public void Incident_files_are_photos_with_the_handover_limit_or_pdf_with_the_document_limit(string type, long length, string? error)
+    {
+        var header = type switch { "pdf" => Pdf, "png" => Png, _ => Exe };
+
+        var result = UploadRules.Validate(UploadKind.IncidentFile, length, header, Options);
+
+        Assert.Equal(error, result.IsSuccess ? null : result.Errors.Single().Code);
+    }
+
     [Fact]
     public void Empty_file_is_rejected()
     {

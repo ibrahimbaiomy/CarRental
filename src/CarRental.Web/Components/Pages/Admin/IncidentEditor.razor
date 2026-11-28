@@ -1,0 +1,358 @@
+@using CarRental.Core.Attachments
+@using CarRental.Core.Common
+@using CarRental.Core.Incidents
+@using Microsoft.Extensions.Options
+@inject IncidentService Incidents
+@inject IClock Clock
+@inject IOptions<UploadOptions> UploadOptions
+
+@* Incident modal (D59): car, optional rental, time, severity, description, files, and "Open a repair
+   record" (ticked for High severity, still optional). Editable by Admin/Operations until Closed. *@
+@if (_loadErrors is not null)
+{
+    <ResultErrors Errors="_loadErrors" />
+}
+else if (_form is null)
+{
+    <p>@L["Common_Loading"]</p>
+}
+else
+{
+    @if (_details is not null)
+    {
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <span class="fw-semibold" dir="ltr">@_details.Number</span>
+            <IncidentBadges Severity="_details.Form.Severity" Status="_details.Status" />
+            @if (_details.HasRepairRecord)
+            {
+                <span class="badge text-bg-warning">@L["Incidents_RepairOpened"]</span>
+            }
+        </div>
+    }
+
+    <EditForm Model="_form" OnValidSubmit="SaveAsync" FormName="incident" id="incident-form">
+        <DataAnnotationsValidator />
+        <ResultErrors Errors="_errors" />
+
+        <fieldset disabled="@(!_canEdit)" class="row g-3">
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="i-car">@L["Incidents_Car"]</label>
+                @if (IncidentId == 0 && CarId == 0)
+                {
+                    <select id="i-car" class="form-select" @bind="_form.CarId" @bind:after="CarChangedAsync">
+                        <option value="0">@L["Incidents_PickCar"]</option>
+                        @foreach (var car in _cars)
+                        {
+                            <option value="@car.Id">@car.Make @car.Model @car.Year — @car.PlateNumber</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <p id="i-car" class="form-control-plaintext mb-0">@CarName <span class="text-body-secondary" dir="ltr">@PlateNumber</span></p>
+                }
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="i-booking">@L["Incidents_Booking"]</label>
+                <select id="i-booking" class="form-select" @bind="_form.BookingId" @bind:after="() => _bookingTouched = true"
+                        disabled="@(_form.CarId == 0)">
+                    <option value="">@L["Incidents_NoBooking"]</option>
+                    @foreach (var b in _bookings)
+                    {
+                        <option value="@b.Id">@b.Number — @b.CustomerName (@Local(b.FromUtc) → @Local(b.ToUtc))</option>
+                    }
+                </select>
+                <div class="form-text">@L["Incidents_BookingHint"]</div>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="i-occurred">@L["Incidents_OccurredAt"]</label>
+                <input id="i-occurred" type="datetime-local" class="form-control" @bind="_form.OccurredLocal" @bind:format="yyyy-MM-ddTHH:mm"
+                       @bind:after="Suggest" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="i-severity">@L["Incidents_Severity"]</label>
+                <select id="i-severity" class="form-select" @bind="_form.Severity" @bind:after="SeverityChanged">
+                    @foreach (var severity in Enum.GetValues<IncidentSeverity>())
+                    {
+                        <option value="@severity">@L[$"IncidentSeverity_{severity}"]</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="i-description">@L["Incidents_Description"]</label>
+                <InputTextArea id="i-description" class="form-control" rows="4" maxlength="2000" @bind-Value="_form.Description" />
+                <ValidationMessage For="() => _form.Description" class="text-danger" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="i-location">@L["Incidents_Location"]</label>
+                <InputText id="i-location" class="form-control" maxlength="200" @bind-Value="_form.Location" />
+                <ValidationMessage For="() => _form.Location" class="text-danger" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="i-police">@L["Incidents_PoliceReport"]</label>
+                <InputText id="i-police" class="form-control" dir="ltr" maxlength="50" @bind-Value="_form.PoliceReportNumber" />
+                <ValidationMessage For="() => _form.PoliceReportNumber" class="text-danger" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="i-cost">@L["Incidents_EstimatedCost"]</label>
+                <InputNumber id="i-cost" class="form-control" dir="ltr" @bind-Value="_form.EstimatedCost" min="0" step="0.01" />
+                <ValidationMessage For="() => _form.EstimatedCost" class="text-danger" />
+                <div class="form-text">@L["Incidents_EstimatedCostHint"]</div>
+            </div>
+            @if (_details?.HasRepairRecord != true)
+            {
+                <div class="col-12">
+                    <div class="form-check">
+                        <input id="i-repair" type="checkbox" class="form-check-input" @bind="_form.OpenRepair" />
+                        <label class="form-check-label" for="i-repair">@L["Incidents_OpenRepair"]</label>
+                        <div class="form-text">@L["Incidents_OpenRepairHint"]</div>
+                    </div>
+                </div>
+            }
+        </fieldset>
+    </EditForm>
+
+    <hr class="my-4" />
+    <h2 class="h5">@L["Incidents_Files"]</h2>
+    <DocumentsPanel Documents="_details?.Files ?? []" Pending="_pending" UploadErrors="_uploadErrors" DeleteErrors="_deleteErrors"
+                    SavedWithErrors="_savedWithErrors" CanEdit="_canAddFiles" CanDelete="Incidents.CanDelete" Busy="_busy" ShowKind="false"
+                    Hint="@string.Format(L["Incidents_FilesHint"], UploadOptions.Value.MaxFilesPerIncident)"
+                    OnFilesPicked="OnFilesPickedAsync" OnDelete="DeleteFileAsync" />
+
+    <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
+        <button type="button" class="btn btn-outline-secondary" @onclick="OnClose" disabled="@_busy">@L["Common_Close"]</button>
+        @if (_canEdit)
+        {
+            <button type="submit" form="incident-form" class="btn btn-primary" disabled="@_busy">@L["Common_Save"]</button>
+        }
+    </div>
+}
+
+@code {
+    private readonly List<(AttachmentKind Kind, IBrowserFile File)> _pending = [];
+    private readonly List<(string File, Error Error)> _uploadErrors = [];
+    private IReadOnlyList<IncidentCarOptionDto> _cars = [];
+    private IReadOnlyList<IncidentBookingOptionDto> _bookings = [];
+    private IncidentEditDto? _form;
+    private IncidentDetailsDto? _details;
+    private IReadOnlyList<Error>? _loadErrors;
+    private IReadOnlyList<Error>? _errors;
+    private IReadOnlyList<Error>? _deleteErrors;
+    private bool _savedWithErrors;
+    private bool _busy;
+    private bool _bookingTouched;
+    private bool _canEdit;
+    private bool _canAddFiles;
+    private int? _loadedId;
+
+    /// <summary>0 = new incident.</summary>
+    [Parameter]
+    public int IncidentId { get; set; }
+
+    /// <summary>New incident only: the car (and booking) it is reported for, from the booking popup.</summary>
+    [Parameter]
+    public int CarId { get; set; }
+
+    [Parameter]
+    public int? BookingId { get; set; }
+
+    /// <summary>Raised after a save. Complete = true when the incident and every picked file were saved.</summary>
+    [Parameter]
+    public EventCallback<(int IncidentId, bool Complete)> OnSaved { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private string? CarName => _details?.CarName
+        ?? (_cars.FirstOrDefault(c => c.Id == _form?.CarId) is { } car ? $"{car.Make} {car.Model} {car.Year}" : null);
+
+    private string? PlateNumber => _details?.PlateNumber ?? _cars.FirstOrDefault(c => c.Id == _form?.CarId)?.PlateNumber;
+
+    private string Local(DateTimeOffset utc) => Clock.ToLocal(utc).ToString("g");
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedId == IncidentId)
+        {
+            return;
+        }
+
+        _loadedId = IncidentId;
+        if (IncidentId == 0)
+        {
+            var cars = await Incidents.CarOptionsAsync();
+            if (cars.IsFailure)
+            {
+                _loadErrors = cars.Errors;
+                return;
+            }
+
+            _cars = cars.Value;
+            _form = Incidents.NewForm(CarId, BookingId);
+            _details = null;
+            _canEdit = Incidents.CanCreate;
+            _canAddFiles = Incidents.CanCreate;
+            _bookingTouched = BookingId is not null;
+            await LoadBookingsAsync();
+            return;
+        }
+
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        var result = await Incidents.GetAsync(IncidentId);
+        if (result.IsFailure)
+        {
+            _loadErrors = result.Errors;
+            return;
+        }
+
+        _details = result.Value;
+        _form = result.Value.Form;
+        _canEdit = Incidents.CanEdit(_details.Status);
+        _canAddFiles = Incidents.CanAddFiles(_details.Status);
+        _bookingTouched = true;
+        await LoadBookingsAsync();
+    }
+
+    private async Task LoadBookingsAsync()
+    {
+        if (_form is null || _form.CarId == 0)
+        {
+            _bookings = [];
+            return;
+        }
+
+        var result = await Incidents.BookingOptionsAsync(_form.CarId);
+        _bookings = result.IsSuccess ? result.Value : [];
+        Suggest();
+    }
+
+    private async Task CarChangedAsync()
+    {
+        _form!.BookingId = null;
+        _bookingTouched = false;
+        await LoadBookingsAsync();
+    }
+
+    /// <summary>Until staff pick one, the rental that covers the incident time is preselected.</summary>
+    private void Suggest()
+    {
+        if (!_bookingTouched && _form is not null)
+        {
+            _form.BookingId = Incidents.SuggestBooking(_bookings, _form.OccurredLocal);
+        }
+    }
+
+    /// <summary>High severity ticks "Open a repair record"; staff may untick it.</summary>
+    private void SeverityChanged()
+    {
+        if (_details?.HasRepairRecord != true)
+        {
+            _form!.OpenRepair = _form.Severity == IncidentSeverity.High;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        _uploadErrors.Clear();
+        _savedWithErrors = false;
+        try
+        {
+            var result = await Incidents.SaveAsync(_form!);
+            if (result.IsFailure)
+            {
+                _errors = result.Errors;
+                if (result.Errors.Any(e => e.Code == CommonErrors.ConcurrencyConflict) && IncidentId > 0)
+                {
+                    await ReloadAsync();
+                }
+
+                return;
+            }
+
+            _errors = null;
+            var incidentId = result.Value;
+
+            // One step for the user: files picked before the first save are uploaded now.
+            if (_pending.Count > 0)
+            {
+                await UploadAsync(incidentId, _pending.Select(p => p.File).ToList());
+                _pending.Clear();
+                _savedWithErrors = _uploadErrors.Count > 0;
+            }
+
+            await OnSaved.InvokeAsync((incidentId, _uploadErrors.Count == 0));
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task OnFilesPickedAsync((AttachmentKind Kind, IReadOnlyList<IBrowserFile> Files) picked)
+    {
+        _uploadErrors.Clear();
+        _savedWithErrors = false;
+        if (IncidentId == 0)
+        {
+            _pending.AddRange(picked.Files.Select(f => (AttachmentKind.Other, f)));
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            await UploadAsync(IncidentId, picked.Files);
+            await ReloadAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    /// <summary>Uploads one by one; a failed file is listed and the others continue. Sizes are checked per type in the service.</summary>
+    private async Task UploadAsync(int incidentId, IReadOnlyList<IBrowserFile> files)
+    {
+        var maxBytes = Math.Max(UploadOptions.Value.DocumentMaxBytes, UploadOptions.Value.HandoverPhotoMaxBytes);
+        foreach (var file in files)
+        {
+            using var buffer = await BrowserFiles.ReadAsync(file, maxBytes);
+            if (buffer is null)
+            {
+                _uploadErrors.Add((file.Name, new Error(UploadErrors.TooLarge)));
+                continue;
+            }
+
+            var result = await Incidents.UploadFileAsync(incidentId, file.Name, buffer);
+            if (result.IsFailure)
+            {
+                _uploadErrors.AddRange(result.Errors.Select(e => (file.Name, e)));
+            }
+        }
+    }
+
+    private async Task<bool> DeleteFileAsync(long attachmentId)
+    {
+        _busy = true;
+        try
+        {
+            var result = await Incidents.DeleteFileAsync(IncidentId, attachmentId);
+            _deleteErrors = result.IsSuccess ? null : result.Errors;
+            if (result.IsSuccess)
+            {
+                await ReloadAsync();
+            }
+
+            return result.IsSuccess;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

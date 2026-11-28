@@ -1,0 +1,224 @@
+@page "/admin/incidents"
+@using CarRental.Core.Common
+@using CarRental.Core.Incidents
+@inject IncidentService IncidentService
+@inject IClock Clock
+
+@* Incidents (D59): every staff role views; Admin, Operations and Reception report; Admin and Operations
+   edit and move the status; Admin deletes an Open incident only. *@
+<PageTitle>@L["Incidents_Title"]</PageTitle>
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">@L["Incidents_Title"]</h1>
+    @if (IncidentService.CanCreate)
+    {
+        <button type="button" class="btn btn-primary" @onclick="() => Open(0)">@L["Incidents_New"]</button>
+    }
+</div>
+
+<div class="row g-2 mb-3">
+    <div class="col-12 col-md-6">
+        <input type="search" class="form-control" placeholder="@L["Incidents_Search"]" aria-label="@L["Incidents_Search"]"
+               @bind="_filter.Search" @bind:event="oninput" @bind:after="SearchAsync" />
+    </div>
+    <div class="col-6 col-md-3">
+        <select class="form-select" aria-label="@L["Incidents_Status"]" @bind="_filter.Status" @bind:after="SearchAsync">
+            <option value="">@L["Incidents_AllStatuses"]</option>
+            @foreach (var status in Enum.GetValues<IncidentStatus>())
+            {
+                <option value="@status">@L[$"IncidentStatus_{status}"]</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-3">
+        <select class="form-select" aria-label="@L["Incidents_Severity"]" @bind="_filter.Severity" @bind:after="SearchAsync">
+            <option value="">@L["Incidents_AllSeverities"]</option>
+            @foreach (var severity in Enum.GetValues<IncidentSeverity>())
+            {
+                <option value="@severity">@L[$"IncidentSeverity_{severity}"]</option>
+            }
+        </select>
+    </div>
+</div>
+
+<ResultErrors Errors="_listErrors" />
+
+@if (_page is null)
+{
+    <p>@L["Common_Loading"]</p>
+}
+else if (_page.TotalCount == 0)
+{
+    <p class="text-body-secondary">@L["Common_Empty"]</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>@L["Incidents_Number"]</th>
+                    <th>@L["Incidents_Car"]</th>
+                    <th>@L["Incidents_OccurredAt"]</th>
+                    <th>@L["Incidents_Status"]</th>
+                    <th class="d-none d-lg-table-cell">@L["Incidents_Booking"]</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var i in _page.Items)
+                {
+                    <tr class="@(i.Severity == IncidentSeverity.High && i.Status != IncidentStatus.Closed ? "table-danger" : null)">
+                        <td class="text-nowrap" dir="ltr">@i.Number</td>
+                        <td>
+                            <div>@i.CarName</div>
+                            <div class="small text-body-secondary" dir="ltr">@i.PlateNumber</div>
+                        </td>
+                        <td class="text-nowrap">@Local(i.OccurredAt)</td>
+                        <td>
+                            <IncidentBadges Severity="i.Severity" Status="i.Status" />
+                            @if (i.HasRepairRecord)
+                            {
+                                <span class="badge text-bg-warning">@L["Incidents_RepairOpened"]</span>
+                            }
+                        </td>
+                        <td class="d-none d-lg-table-cell text-nowrap" dir="ltr">@i.BookingNumber</td>
+                        <td class="text-end text-nowrap">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => Open(i.Id)">
+                                @(IncidentService.CanEdit(i.Status) ? L["Common_Edit"] : L["Common_View"])
+                            </button>
+                            @if (IncidentService.CanManage && i.Status == IncidentStatus.Open)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-info" @onclick="() => AskStatus(i, IncidentStatus.UnderReview)">@L["Incidents_StartReview"]</button>
+                            }
+                            @if (IncidentService.CanManage && i.Status != IncidentStatus.Closed)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-success" @onclick="() => AskStatus(i, IncidentStatus.Closed)">@L["Incidents_Close"]</button>
+                            }
+                            @if (IncidentService.CanDelete && i.Status == IncidentStatus.Open)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => AskDelete(i)">@L["Common_Delete"]</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <Pager Page="_page" OnPageChanged="GoToPageAsync" />
+}
+
+<IncidentDialog @bind-IsOpen="_editing" IncidentId="_incidentId" OnChanged="LoadAsync" />
+
+<ConfirmDialog @bind-IsOpen="_confirmStatus" Title="@(_newStatus == IncidentStatus.Closed ? L["Incidents_Close"] : L["Incidents_StartReview"])"
+               Message="@string.Format(L[_newStatus == IncidentStatus.Closed ? "Incidents_Close_Confirm" : "Incidents_Review_Confirm"], _target?.Number)"
+               ConfirmText="@(_newStatus == IncidentStatus.Closed ? L["Incidents_Close"] : L["Incidents_StartReview"])"
+               ConfirmCss="btn-primary" Busy="_busy" Errors="_actionErrors" OnConfirm="SetStatusAsync" />
+
+<ConfirmDialog @bind-IsOpen="_confirmDelete" Title="@L["Common_Delete"]"
+               Message="@string.Format(L["Incidents_Delete_Confirm"], _target?.Number)"
+               ConfirmText="@L["Common_Delete"]" Busy="_busy" Errors="_actionErrors" OnConfirm="DeleteAsync" />
+
+@code {
+    private readonly IncidentFilterDto _filter = new();
+    private PagedResult<IncidentListDto>? _page;
+    private IReadOnlyList<Error>? _listErrors;
+    private IReadOnlyList<Error>? _actionErrors;
+    private IncidentListDto? _target;
+    private IncidentStatus _newStatus;
+    private int _incidentId;
+    private bool _editing;
+    private bool _confirmStatus;
+    private bool _confirmDelete;
+    private bool _busy;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private string Local(DateTimeOffset utc) => Clock.ToLocal(utc).ToString("g");
+
+    private Task SearchAsync()
+    {
+        _filter.Page = new PageRequest(1);
+        return LoadAsync();
+    }
+
+    private Task GoToPageAsync(int page)
+    {
+        _filter.Page = new PageRequest(page);
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var result = await IncidentService.ListAsync(_filter);
+        _page = result.IsSuccess ? result.Value : null;
+        _listErrors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private void Open(int id)
+    {
+        _incidentId = id;
+        _editing = true;
+    }
+
+    private void AskStatus(IncidentListDto incident, IncidentStatus status)
+    {
+        _target = incident;
+        _newStatus = status;
+        _actionErrors = null;
+        _confirmStatus = true;
+    }
+
+    private void AskDelete(IncidentListDto incident)
+    {
+        _target = incident;
+        _actionErrors = null;
+        _confirmDelete = true;
+    }
+
+    /// <summary>Sends the version the list showed: an incident changed meanwhile is refused and the list reloads.</summary>
+    private async Task SetStatusAsync()
+    {
+        _busy = true;
+        try
+        {
+            var result = await IncidentService.SetStatusAsync(_target!.Id, _newStatus, _target.RowVersion);
+            if (result.Errors.Any(e => e.Code == CommonErrors.ConcurrencyConflict))
+            {
+                await LoadAsync();
+            }
+
+            await FinishAsync(result, () => _confirmStatus = false);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        _busy = true;
+        try
+        {
+            await FinishAsync(await IncidentService.DeleteAsync(_target!.Id), () => _confirmDelete = false);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task FinishAsync(Result result, Action closeDialog)
+    {
+        if (result.IsSuccess)
+        {
+            closeDialog();
+            await LoadAsync();
+        }
+        else
+        {
+            _actionErrors = result.Errors;
+        }
+    }
+}

@@ -829,6 +829,9 @@
   <data name="Error.Fleet.CarHasBookings" xml:space="preserve">
     <value>لا يمكن حذف سيارة لها حجوزات. أوقف تفعيلها بدلاً من ذلك.</value>
   </data>
+  <data name="Error.Fleet.CarHasIncidents" xml:space="preserve">
+    <value>لا يمكن حذف سيارة لها حوادث. أوقف تفعيلها بدلاً من ذلك.</value>
+  </data>
   <data name="Error.Fleet.CarHasMaintenance" xml:space="preserve">
     <value>لا يمكن حذف سيارة لها سجلات صيانة. أوقف تفعيلها بدلاً من ذلك.</value>
   </data>
@@ -915,6 +918,33 @@
   </data>
   <data name="Error.Identity.PasswordTooShort" xml:space="preserve">
     <value>كلمة المرور قصيرة جداً.</value>
+  </data>
+  <data name="Error.Incidents.BookingNotForCar" xml:space="preserve">
+    <value>الحجز المختار ليس حجزًا مستلمًا أو مكتملًا لهذه السيارة.</value>
+  </data>
+  <data name="Error.Incidents.CarNotFound" xml:space="preserve">
+    <value>اختر سيارة مفعّلة.</value>
+  </data>
+  <data name="Error.Incidents.Closed" xml:space="preserve">
+    <value>الحادث مغلق ولا يمكن تعديله.</value>
+  </data>
+  <data name="Error.Incidents.DeleteOnlyOpen" xml:space="preserve">
+    <value>يمكن حذف الحادث المفتوح فقط.</value>
+  </data>
+  <data name="Error.Incidents.DescriptionRequired" xml:space="preserve">
+    <value>الوصف مطلوب.</value>
+  </data>
+  <data name="Error.Incidents.InvalidCost" xml:space="preserve">
+    <value>لا يمكن أن تكون التكلفة التقديرية سالبة.</value>
+  </data>
+  <data name="Error.Incidents.InvalidTransition" xml:space="preserve">
+    <value>لا يمكن نقل الحادث إلى هذه الحالة.</value>
+  </data>
+  <data name="Error.Incidents.OccurredInFuture" xml:space="preserve">
+    <value>لا يمكن أن يكون وقت الحادث في المستقبل.</value>
+  </data>
+  <data name="Error.Incidents.TooManyFiles" xml:space="preserve">
+    <value>وصل الحادث إلى الحد الأقصى لعدد الملفات.</value>
   </data>
   <data name="Error.Maintenance.AlreadyClosed" xml:space="preserve">
     <value>هذه الصيانة مغلقة بالفعل.</value>
@@ -1296,6 +1326,120 @@
   </data>
   <data name="Home_Welcome" xml:space="preserve">
     <value>مرحباً بك</value>
+  </data>
+  <data name="Incidents_AllSeverities" xml:space="preserve">
+    <value>كل درجات الخطورة</value>
+  </data>
+  <data name="Incidents_AllStatuses" xml:space="preserve">
+    <value>كل الحالات</value>
+  </data>
+  <data name="Incidents_Booking" xml:space="preserve">
+    <value>الحجز</value>
+  </data>
+  <data name="Incidents_BookingHint" xml:space="preserve">
+    <value>اختياري: حجز تم فيه استلام السيارة أو اكتمل. يُقترح الحجز الذي يغطي وقت الحادث.</value>
+  </data>
+  <data name="Incidents_Car" xml:space="preserve">
+    <value>السيارة</value>
+  </data>
+  <data name="Incidents_Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Incidents_Close_Confirm" xml:space="preserve">
+    <value>إغلاق الحادث {0}؟ لا يمكن تعديل الحادث المغلق.</value>
+  </data>
+  <data name="Incidents_Delete_Confirm" xml:space="preserve">
+    <value>حذف الحادث {0}؟ يُحذف الحادث المفتوح فقط، لتصحيح خطأ في الإدخال.</value>
+  </data>
+  <data name="Incidents_Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="Incidents_Edit" xml:space="preserve">
+    <value>الحادث</value>
+  </data>
+  <data name="Incidents_EstimatedCost" xml:space="preserve">
+    <value>التكلفة التقديرية</value>
+  </data>
+  <data name="Incidents_EstimatedCostHint" xml:space="preserve">
+    <value>للعلم فقط، ولا تُضاف إلى أي فاتورة.</value>
+  </data>
+  <data name="Incidents_Files" xml:space="preserve">
+    <value>الصور والملفات</value>
+  </data>
+  <data name="Incidents_FilesHint" xml:space="preserve">
+    <value>صور JPG أو PNG أو WebP حتى 8 ميجابايت، أو PDF حتى 10 ميجابايت، وحتى {0} ملفًا. الملفات خاصة ويفتحها الموظفون فقط.</value>
+  </data>
+  <data name="Incidents_Location" xml:space="preserve">
+    <value>المكان</value>
+  </data>
+  <data name="Incidents_New" xml:space="preserve">
+    <value>الإبلاغ عن حادث</value>
+  </data>
+  <data name="Incidents_NoBooking" xml:space="preserve">
+    <value>بدون حجز</value>
+  </data>
+  <data name="Incidents_None" xml:space="preserve">
+    <value>لا توجد حوادث لهذا الحجز.</value>
+  </data>
+  <data name="Incidents_Number" xml:space="preserve">
+    <value>رقم الحادث</value>
+  </data>
+  <data name="Incidents_OccurredAt" xml:space="preserve">
+    <value>وقت الحادث</value>
+  </data>
+  <data name="Incidents_OpenRepair" xml:space="preserve">
+    <value>فتح سجل إصلاح</value>
+  </data>
+  <data name="Incidents_OpenRepairHint" xml:space="preserve">
+    <value>يفتح سجل صيانة من نوع إصلاح بدءًا من الآن، فلا يمكن حجز السيارة حتى يُغلق، ويُرسَل بريد إلى العمليات بالحجوزات المتأثرة.</value>
+  </data>
+  <data name="Incidents_PickCar" xml:space="preserve">
+    <value>اختر سيارة</value>
+  </data>
+  <data name="Incidents_PoliceReport" xml:space="preserve">
+    <value>رقم محضر الشرطة</value>
+  </data>
+  <data name="Incidents_RepairOpened" xml:space="preserve">
+    <value>تم فتح سجل إصلاح</value>
+  </data>
+  <data name="Incidents_Report" xml:space="preserve">
+    <value>الإبلاغ عن حادث</value>
+  </data>
+  <data name="Incidents_Review_Confirm" xml:space="preserve">
+    <value>بدء مراجعة الحادث {0}؟</value>
+  </data>
+  <data name="Incidents_Search" xml:space="preserve">
+    <value>بحث برقم الحادث أو اللوحة أو الماركة أو الطراز أو المكان</value>
+  </data>
+  <data name="Incidents_Severity" xml:space="preserve">
+    <value>الخطورة</value>
+  </data>
+  <data name="Incidents_StartReview" xml:space="preserve">
+    <value>بدء المراجعة</value>
+  </data>
+  <data name="Incidents_Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Incidents_Title" xml:space="preserve">
+    <value>الحوادث</value>
+  </data>
+  <data name="IncidentSeverity_High" xml:space="preserve">
+    <value>عالية</value>
+  </data>
+  <data name="IncidentSeverity_Low" xml:space="preserve">
+    <value>منخفضة</value>
+  </data>
+  <data name="IncidentSeverity_Medium" xml:space="preserve">
+    <value>متوسطة</value>
+  </data>
+  <data name="IncidentStatus_Closed" xml:space="preserve">
+    <value>مغلق</value>
+  </data>
+  <data name="IncidentStatus_Open" xml:space="preserve">
+    <value>مفتوح</value>
+  </data>
+  <data name="IncidentStatus_UnderReview" xml:space="preserve">
+    <value>قيد المراجعة</value>
   </data>
   <data name="Invoice_AddLine" xml:space="preserve">
     <value>إضافة بند</value>
