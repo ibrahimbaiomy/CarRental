@@ -193,10 +193,22 @@ Session 8 notes:
 
 ## Session 9 — Incidents
 
+Plan (approved, with changes: "Open a repair record" in the editor, `INC-` numbers, delete only by Admin while Open): steps 1 incident reports, files, status flow and the repair option, 2 the new-incident email, 3 docs.
+
 | Phase | Status | Notes |
 |---|---|---|
-| Incident reports with photos and status flow | pending | |
-| Notify operations on new incident | pending | |
+| Incident reports with photos and status flow | done | D59, D29, D31, D12, D17. Step 1. `Incident` (migration `Incidents`, sequence `IncidentNumbers`, `INC-{local year}-{000000}`), `IncidentService`: all staff view; Admin/Operations/Reception report; Admin/Operations edit and move Open → UnderReview → Closed or Open → Closed (Closed final, files still allowed), with the loaded version; Admin deletes only an Open incident (soft delete with files). Optional link to a PickedUp/Completed booking of the car, the rental covering the occurred time preselected. Occurred time not in the future. Files: photos 8 MB or PDF 10 MB (`UploadKind.IncidentFile`), 12 per incident (`Uploads:MaxFilesPerIncident`), Reception adds only while Open, only Admin removes. "Open a repair record" (pre-ticked for High, optional): open Repair record from now under the car lock, linked, once per incident, held bookings emailed to operations, car status refreshed. `/admin/incidents` (search, status and severity filters, Start review / Close / Delete on the row), incident popup, "Incidents" section with "Report incident" in the booking popup (PickedUp/Completed). Car delete blocked by incidents |
+| Notify operations on new incident | done | D33, D57. Step 2. `Incident.Created` to `Notifications.OpsEmails` in `DefaultLanguage`, same transaction; placeholders `{{IncidentNumber}}`, `{{Car}}`, `{{Occurred}}`, `{{Severity}}`, `{{Location}}`, `{{Number}}`, `{{Description}}`, `{{ReportedBy}}`, `{{Link}}` ("Open incidents" button to `/admin/incidents`, new `IAccountLinkBuilder.PageUrl`). ar/en defaults, catalog entry and samples, editor name, event coverage row. Nothing on edits or status changes |
+
+Status: **done** (browser check deferred to Session 11, with the list below). 504 Core and 48 web tests pass after `dotnet build --no-incremental`.
+
+Session 9 notes:
+- Steps: 1 incidents, files, status flow and the repair option; 2 the new-incident email; 3 docs.
+- Decisions in final form: new D59 (incidents); D17 (incident file limits), D29 (`INC-` numbers), D31 (repair records from a return or an incident skip the warning and email the list), D33 (event list), D57 (incident placeholders); Instructions §3 (`Incident`), §4 (incident rule), §5 (incident roles), §7 (`Incident.Created`), §10 (tests).
+- The repair record opened from an incident starts at the save time (not the occurred time), so it never reaches back over rentals that already happened; a rental still out with the car shows up among the bookings in the operations email.
+- Deleting an incident keeps the repair record opened from it (managed on the maintenance screen).
+- The incident popup is hosted outside the booking popup (like the invoice popup), so Escape closes only the top one.
+- For the Session 11 browser check: `/admin/incidents` per role (Accountant view only; Reception reports, adds files while Open, no edit; Admin delete only on Open rows), filters, Start review / Close confirmations, the editor (booking preselected from the time, High ticks "Open a repair record", files with the 12 limit, PDF police report), the repair record on `/admin/maintenance` and the car hidden from `/cars`, "Report incident" from the booking popup, the `Incident.Created` email in smtp4dev (ar/en, button), all in Arabic and English and at phone width.
 
 ## Session 10 — Reports and dashboard
 
