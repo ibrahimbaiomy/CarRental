@@ -40,7 +40,13 @@
         <NumberField Label="@L["Fleet_Year"]" @bind-Value="Model.Year" For="() => Model.Year" CssClass="col-sm-4" />
         <div class="col-sm-4">
             <label class="form-label" for="color">@L["Fleet_Color"]</label>
-            <InputText id="color" class="form-control" @bind-Value="Model.Color" />
+            <InputSelect id="color" class="form-select" @bind-Value="Model.Color">
+                <option value="">—</option>
+                @foreach (var color in Enum.GetValues<CarColor>())
+                {
+                    <option value="@color">@L[$"CarColor_{color}"]</option>
+                }
+            </InputSelect>
             <ValidationMessage For="() => Model.Color" class="text-danger" />
         </div>
         <NumberField Label="@L["Fleet_Mileage"]" @bind-Value="Model.Mileage" For="() => Model.Mileage" CssClass="col-sm-4" />

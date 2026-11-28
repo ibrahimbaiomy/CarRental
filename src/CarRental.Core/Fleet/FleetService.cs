@@ -353,7 +353,7 @@ public class FleetService
         car.Make = dto.Make.Trim();
         car.Model = dto.Model.Trim();
         car.Year = dto.Year;
-        car.Color = string.IsNullOrWhiteSpace(dto.Color) ? null : dto.Color.Trim();
+        car.Color = dto.Color is CarColor color && Enum.IsDefined(color) ? color : null;
         car.CategoryId = dto.CategoryId;
         car.DailyPrice = dto.DailyPrice;
         car.Mileage = dto.Mileage;

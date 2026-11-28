@@ -197,9 +197,8 @@ public partial class BookingService
             query = query.Where(c => models.Contains(c.Model));
         }
 
-        if (!string.IsNullOrWhiteSpace(filter.Color))
+        if (filter.Color is CarColor color)
         {
-            var color = filter.Color.Trim();
             query = query.Where(c => c.Color == color);
         }
 

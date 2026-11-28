@@ -11,6 +11,21 @@ public enum CarStatus
     OutOfService,
 }
 
+/// <summary>Fixed car colors, stored by name and shown through the resources (<c>CarColor_{name}</c>, ar/en).</summary>
+public enum CarColor
+{
+    White,
+    Black,
+    Silver,
+    Gray,
+    Red,
+    Blue,
+    Green,
+    Beige,
+    Brown,
+    Other,
+}
+
 /// <summary>Car category with names in both languages (D21) and its fixed security deposit (D40).</summary>
 public class CarCategory : BaseEntity<int>
 {
@@ -44,7 +59,7 @@ public class Car : BaseEntity<int>
 
     public int Year { get; set; }
 
-    public string? Color { get; set; }
+    public CarColor? Color { get; set; }
 
     public int CategoryId { get; set; }
 

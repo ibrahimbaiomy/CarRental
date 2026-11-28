@@ -113,9 +113,9 @@
                         <label class="form-label" for="s-color">@L["Fleet_Color"]</label>
                         <select id="s-color" name="color" class="form-select">
                             <option value="">@L["Public_Filter_Any"]</option>
-                            @foreach (var color in _options.Colors)
+                            @foreach (var color in Enum.GetValues<CarColor>())
                             {
-                                <option value="@color" selected="@Same(_filter.Color, color)">@color</option>
+                                <option value="@color" selected="@(_filter.Color == color)">@L[$"CarColor_{color}"]</option>
                             }
                         </select>
                     </div>
@@ -188,9 +188,9 @@
                                     <h2 class="h5 card-title mb-1">@car.Make @car.Model <span class="text-body-secondary fw-normal">@car.Year</span></h2>
                                     <p class="text-body-secondary small mb-2">
                                         @Name(car.CategoryNameAr, car.CategoryNameEn)
-                                        @if (!string.IsNullOrEmpty(car.Color))
+                                        @if (car.Color is CarColor carColor)
                                         {
-                                            <span> · @car.Color</span>
+                                            <span> · @L[$"CarColor_{carColor}"]</span>
                                         }
                                         <span> · @string.Format(L["Public_Cars_Mileage"], car.Mileage.ToString("N0", CultureInfo.CurrentCulture))</span>
                                     </p>
@@ -259,7 +259,7 @@
 </div>
 
 @code {
-    private PublicCarFilterOptionsDto _options = new([], [], [], []);
+    private PublicCarFilterOptionsDto _options = new([], [], []);
     private HashSet<string> _offeredModels = new(StringComparer.OrdinalIgnoreCase);
     private CarSearchDto _filter = new();
     private PagedResult<CarOfferDto>? _offers;
@@ -331,7 +331,7 @@
             Models = Values(ModelParams).Where(_offeredModels.Contains).ToList(),
             YearFrom = ParseInt(YearFromParam),
             YearTo = ParseInt(YearToParam),
-            Color = string.IsNullOrWhiteSpace(ColorParam) ? null : ColorParam.Trim(),
+            Color = ParseColor(ColorParam),
             MileageFrom = ParseInt(MileageFromParam),
             MileageTo = ParseInt(MileageToParam),
             PriceFrom = ParseDecimal(PriceFromParam),
@@ -354,6 +354,13 @@
     }
 
     private static string Name(string ar, string en) => AppCultures.CurrentLanguage == "en" ? en : ar;
+
+    /// <summary>A color name from the list (any case); numbers and unknown names are ignored.</summary>
+    private static CarColor? ParseColor(string? value) =>
+        !string.IsNullOrWhiteSpace(value) && !char.IsAsciiDigit(value.Trim()[0])
+            && Enum.TryParse<CarColor>(value.Trim(), ignoreCase: true, out var color) && Enum.IsDefined(color)
+            ? color
+            : null;
 
     private static bool Same(string? a, string? b) => string.Equals(a?.Trim(), b, StringComparison.OrdinalIgnoreCase);
 

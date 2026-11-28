@@ -62,9 +62,9 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
     public async Task Search_filters_by_model_year_range_color_mileage_and_daily_price()
     {
         var make = NewMake();
-        var a = await CarWithAsync(make, "Alpha", 2022, "White", 10_000, 700m);
-        var b = await CarWithAsync(make, "Alpha", 2023, "Black", 40_000, 900m);
-        var c = await CarWithAsync(make, "Beta", 2023, "White", 80_000, 1200m);
+        var a = await CarWithAsync(make, "Alpha", 2022, CarColor.White, 10_000, 700m);
+        var b = await CarWithAsync(make, "Alpha", 2023, CarColor.Black, 40_000, 900m);
+        var c = await CarWithAsync(make, "Beta", 2023, CarColor.White, 80_000, 1200m);
         var d = await CarWithAsync(make, "Beta", 2024, null, 5_000, 1500m);
 
         ActAsVisitor();
@@ -77,12 +77,12 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
         Assert.Equal([a, b, c, d], await Ids(new CarSearchDto()));
         Assert.Equal([a, b], await Ids(new CarSearchDto { Models = ["Alpha"] }));
         Assert.Equal([a, b], await Ids(new CarSearchDto { Models = [" alpha "] })); // trimmed, case-insensitive
-        Assert.Equal([a, c], await Ids(new CarSearchDto { Color = "White" }));
+        Assert.Equal([a, c], await Ids(new CarSearchDto { Color = CarColor.White }));
         Assert.Equal([b, c], await Ids(new CarSearchDto { MileageFrom = 40_000 }));
         Assert.Equal([a, b, d], await Ids(new CarSearchDto { MileageTo = 40_000 }));
         Assert.Equal([b], await Ids(new CarSearchDto { MileageFrom = 20_000, MileageTo = 50_000 }));
         Assert.Equal([b, c], await Ids(new CarSearchDto { PriceFrom = 900m, PriceTo = 1200m }));
-        Assert.Equal([c], await Ids(new CarSearchDto { Models = ["Beta"], YearFrom = 2023, YearTo = 2023, Color = "White", PriceTo = 1200m }));
+        Assert.Equal([c], await Ids(new CarSearchDto { Models = ["Beta"], YearFrom = 2023, YearTo = 2023, Color = CarColor.White, PriceTo = 1200m }));
         // "Gamma" is not a model of the selected make, so it is dropped (D1) and the make's cars show.
         Assert.Equal([a, b, c, d], await Ids(new CarSearchDto { Models = ["Gamma"] }));
         // With no make selected a model is kept as asked: an unknown one matches nothing.
@@ -146,9 +146,9 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
     public async Task Search_with_dates_combines_the_filters_with_availability()
     {
         var make = NewMake();
-        var free = await CarWithAsync(make, "Alpha", 2023, "White", 10_000, 700m);
-        var busy = await CarWithAsync(make, "Alpha", 2023, "White", 10_000, 800m);
-        await CarWithAsync(make, "Alpha", 2023, "Black", 10_000, 900m);
+        var free = await CarWithAsync(make, "Alpha", 2023, CarColor.White, 10_000, 700m);
+        var busy = await CarWithAsync(make, "Alpha", 2023, CarColor.White, 10_000, 800m);
+        await CarWithAsync(make, "Alpha", 2023, CarColor.Black, 10_000, 900m);
         // Ends 30 minutes before the searched pickup: inside the 60-minute turnaround (D41), so still busy.
         await _data.RawBookingAsync(busy, await _data.CustomerAsync(), _data.Utc(_data.LocalAt(9, 10)), _data.Utc(_data.LocalAt(10, 9, 30)), BookingStatus.Pending);
 
@@ -156,7 +156,7 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
         var result = await _data.Bookings().SearchAsync(new CarSearchDto
         {
             Makes = [make],
-            Color = "White",
+            Color = CarColor.White,
             PickupLocal = _data.LocalAt(10, 10),
             ReturnLocal = _data.LocalAt(11, 10),
         });
@@ -346,7 +346,7 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
         return result.Value.Items.Select(o => o.Car.Id).ToArray();
     }
 
-    private async Task<int> CarWithAsync(string make, string model, int year, string? color, int mileage, decimal price, string? categorySlug = null)
+    private async Task<int> CarWithAsync(string make, string model, int year, CarColor? color, int mileage, decimal price, string? categorySlug = null)
     {
         await using var db = await _data.DbAsync();
         var category = categorySlug is null

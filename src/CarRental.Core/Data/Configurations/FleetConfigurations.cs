@@ -25,7 +25,7 @@ public class CarConfiguration : IEntityTypeConfiguration<Car>
         builder.Property(x => x.NormalizedPlate).HasMaxLength(20).IsRequired();
         builder.Property(x => x.Make).HasMaxLength(50).IsRequired();
         builder.Property(x => x.Model).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.Color).HasMaxLength(30);
+        builder.Property(x => x.Color).HasConversion<string>().HasMaxLength(20);
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
 
         // D32: one non-deleted car per plate. Filter syntax is SQL Server specific (D7).

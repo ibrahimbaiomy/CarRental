@@ -50,7 +50,7 @@ public sealed record CarListDto(
     string Make,
     string Model,
     int Year,
-    string? Color,
+    CarColor? Color,
     string CategoryNameAr,
     string CategoryNameEn,
     decimal DailyPrice,
@@ -78,8 +78,7 @@ public class CarEditDto
     [RangeField(1990, 2100)]
     public int Year { get; set; }
 
-    [TextLength(30)]
-    public string? Color { get; set; }
+    public CarColor? Color { get; set; }
 
     [RangeField(1, int.MaxValue)]
     public int CategoryId { get; set; }
@@ -113,5 +112,5 @@ public sealed record PublicCarDto(
     decimal DailyPrice,
     decimal DepositAmount,
     string? ThumbnailPath,
-    string? Color,
+    CarColor? Color,
     int Mileage);

@@ -86,7 +86,7 @@ public class CarRentalWebFactory : WebApplicationFactory<Program>, IAsyncLifetim
         return category.Slug;
     }
 
-    public async Task<int> CarAsync(string make, string model, decimal dailyPrice, string? color = null, int year = 2024, string? categorySlug = null)
+    public async Task<int> CarAsync(string make, string model, decimal dailyPrice, CarColor? color = null, int year = 2024, string? categorySlug = null)
     {
         await using var db = await DbAsync();
         var category = categorySlug is null

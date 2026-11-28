@@ -34,7 +34,7 @@ public class CarCatalogServiceTests : IClassFixture<CoreServicesFixture>
         var eco1 = all.Items.Single(i => i.Car.Make == "Hyundai").Car;
         Assert.Equal("اقتصادية", eco1.CategoryNameAr);
         Assert.Equal(1500, eco1.DepositAmount);
-        Assert.Equal(("White", 12_000), (eco1.Color, eco1.Mileage));
+        Assert.Equal((CarColor.White, 12_000), (eco1.Color, eco1.Mileage));
         Assert.NotNull(eco1.ThumbnailPath);
         Assert.Equal(all.Items.OrderBy(i => i.Car.DailyPrice).Select(i => i.Car.Id), all.Items.Select(i => i.Car.Id));
 
@@ -68,7 +68,6 @@ public class CarCatalogServiceTests : IClassFixture<CoreServicesFixture>
         Assert.Equal(["Hyundai", "Kia", "Toyota"], options.Makes); // not the retired Nissan or the out-of-service Fiat
         Assert.Equal(["Accent", "Land Cruiser", "Rio"], options.Models.Select(m => m.Name));
         Assert.Equal(["Kia"], options.Models.Single(m => m.Name == "Rio").Makes);
-        Assert.Equal(["Black", "White"], options.Colors); // a car without a color adds nothing
         Assert.Equal(["Economy", "SUV"], options.Categories.Select(c => c.NameEn));
 
         // Make -> model narrowing (D1): models of the selected makes, all models when none is selected.
@@ -83,7 +82,7 @@ public class CarCatalogServiceTests : IClassFixture<CoreServicesFixture>
     public void A_model_shared_by_several_makes_is_offered_for_any_of_them()
     {
         var options = new PublicCarFilterOptionsDto([], ["Kia", "Hyundai", "Toyota"],
-            [new PublicModelOptionDto("Accent", ["Hyundai", "Kia"]), new PublicModelOptionDto("Yaris", ["Toyota"])], []);
+            [new PublicModelOptionDto("Accent", ["Hyundai", "Kia"]), new PublicModelOptionDto("Yaris", ["Toyota"])]);
 
         Assert.Equal(["Accent"], options.ModelsOf(["Kia"]).Select(m => m.Name));
         Assert.Equal(["Accent"], options.ModelsOf(["Hyundai"]).Select(m => m.Name));
@@ -123,17 +122,17 @@ public class CarCatalogServiceTests : IClassFixture<CoreServicesFixture>
         var economy = (await Fleet().SaveCategoryAsync(new CategoryEditDto { NameAr = "اقتصادية", NameEn = "Economy", DepositAmount = 1500 })).Value;
         var suv = (await Fleet().SaveCategoryAsync(new CategoryEditDto { NameAr = "دفع رباعي", NameEn = "SUV", DepositAmount = 5000 })).Value;
 
-        var eco1 = await AddCarAsync(economy, "ECO 1", "Hyundai", "Accent", "White", 900);
+        var eco1 = await AddCarAsync(economy, "ECO 1", "Hyundai", "Accent", CarColor.White, 900);
         await Fleet().AddImageAsync(eco1, new MemoryStream(UploadRulesTests.Png));
-        await AddCarAsync(economy, "ECO 2", "Kia", "Rio", "Black", 950);
+        await AddCarAsync(economy, "ECO 2", "Kia", "Rio", CarColor.Black, 950);
         await AddCarAsync(suv, "SUV 1", "Toyota", "Land Cruiser", null, 2500);
-        await AddCarAsync(suv, "SUV RETIRED", "Nissan", "Patrol", "Red", 2000, isActive: false);
-        await AddCarAsync(economy, "ECO OOS", "Fiat", "Tipo", "Blue", 800, status: CarStatus.OutOfService);
+        await AddCarAsync(suv, "SUV RETIRED", "Nissan", "Patrol", CarColor.Red, 2000, isActive: false);
+        await AddCarAsync(economy, "ECO OOS", "Fiat", "Tipo", CarColor.Blue, 800, status: CarStatus.OutOfService);
 
         return ("economy", "suv");
     }
 
-    private async Task<int> AddCarAsync(int category, string plate, string make, string model, string? color, decimal price,
+    private async Task<int> AddCarAsync(int category, string plate, string make, string model, CarColor? color, decimal price,
         bool isActive = true, CarStatus status = CarStatus.Available) =>
         (await Fleet().SaveCarAsync(new CarEditDto
         {

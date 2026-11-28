@@ -409,6 +409,36 @@
   <data name="BookingStatus_PickedUp" xml:space="preserve">
     <value>Picked up</value>
   </data>
+  <data name="CarColor_Beige" xml:space="preserve">
+    <value>Beige</value>
+  </data>
+  <data name="CarColor_Black" xml:space="preserve">
+    <value>Black</value>
+  </data>
+  <data name="CarColor_Blue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="CarColor_Brown" xml:space="preserve">
+    <value>Brown</value>
+  </data>
+  <data name="CarColor_Gray" xml:space="preserve">
+    <value>Gray</value>
+  </data>
+  <data name="CarColor_Green" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="CarColor_Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="CarColor_Red" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="CarColor_Silver" xml:space="preserve">
+    <value>Silver</value>
+  </data>
+  <data name="CarColor_White" xml:space="preserve">
+    <value>White</value>
+  </data>
   <data name="CarStatus_Available" xml:space="preserve">
     <value>Available</value>
   </data>

@@ -3,6 +3,7 @@ using System.Net;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using CarRental.Core.Bookings;
+using CarRental.Core.Fleet;
 using CarRental.Web.Infrastructure.Bookings;
 using CarRental.Web.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -30,8 +31,8 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
     public async Task Cars_lists_every_visible_car_and_applies_the_query_string_filters()
     {
         var make = NewMake();
-        await _app.CarAsync(make, "Alpha", 700m, "White", 2022);
-        var black = await _app.CarAsync(make, "Beta", 900m, "Black", 2024);
+        await _app.CarAsync(make, "Alpha", 700m, CarColor.White, 2022);
+        var black = await _app.CarAsync(make, "Beta", 900m, CarColor.Black, 2024);
         await _app.BusyAsync(black, _app.LocalAt(5, 10), _app.LocalAt(6, 10)); // booked, still listed without dates
 
         var browser = _app.CreateBrowser();
@@ -42,7 +43,15 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
         Assert.Contains("Account/Login?ReturnUrl=", all); // visitors sign in to book
         Assert.DoesNotContain("name=\"b.CarId\"", all);
 
+        // Colors: the fixed list in the page language, matched by name in any case; unknown names and numbers are ignored.
+        Assert.Equal(Enum.GetNames<CarColor>(), ColorOptions(all));
+        Assert.Contains($"<span> · {Text("CarColor_White")}</span>", all);
         Assert.Equal(["Alpha"], Models(await browser.GetStringAsync($"cars?make={make}&color=White")));
+        Assert.Equal(["Alpha"], Models(await browser.GetStringAsync($"cars?make={make}&color=white")));
+        Assert.Empty(Models(await browser.GetStringAsync($"cars?make={make}&color=Silver")));
+        Assert.Equal(["Alpha", "Beta"], Models(await browser.GetStringAsync($"cars?make={make}&color=Purple")));
+        Assert.Equal(["Alpha", "Beta"], Models(await browser.GetStringAsync($"cars?make={make}&color=1")));
+        Assert.Contains($"<option value=\"White\" selected>{Text("CarColor_White")}</option>", await browser.GetStringAsync($"cars?make={make}&color=White"));
         Assert.Equal(["Beta"], Models(await browser.GetStringAsync($"cars?make={make}&priceFrom=800&priceTo=1000")));
         Assert.Equal(["Alpha", "Beta"], Models(await browser.GetStringAsync($"cars?make={make}&mileageFrom=10000&mileageTo=30000")));
         Assert.Empty(Models(await browser.GetStringAsync($"cars?make={make}&mileageFrom=30000")));
@@ -344,6 +353,14 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
         fields["b.Return"] = Param(ret);
         fields["b.Step"] = step;
         return fields;
+    }
+
+    /// <summary>The option values of the color select, in page order (the "any" option has no value).</summary>
+    private static string[] ColorOptions(string html)
+    {
+        var select = System.Text.RegularExpressions.Regex.Match(html, @"<select id=""s-color""[\s\S]*?</select>").Value;
+        return System.Text.RegularExpressions.Regex.Matches(select, "<option value=\"([^\"]+)\"")
+            .Select(m => m.Groups[1].Value).ToArray();
     }
 
     private string Text(string key)

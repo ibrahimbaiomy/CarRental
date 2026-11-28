@@ -8,12 +8,11 @@ public sealed record PublicCategoryDto(string Slug, string NameAr, string NameEn
 /// <summary>A model name in the public filter and the makes that have it.</summary>
 public sealed record PublicModelOptionDto(string Name, IReadOnlyList<string> Makes);
 
-/// <summary>Values for the public filters, built from the visible cars (D1).</summary>
+/// <summary>Values for the public filters, built from the visible cars (D1). Colors are the fixed <see cref="CarColor"/> list.</summary>
 public sealed record PublicCarFilterOptionsDto(
     IReadOnlyList<PublicCategoryDto> Categories,
     IReadOnlyList<string> Makes,
-    IReadOnlyList<PublicModelOptionDto> Models,
-    IReadOnlyList<string> Colors)
+    IReadOnlyList<PublicModelOptionDto> Models)
 {
     /// <summary>The models to offer for the selected makes: all of them when no make is selected (D1).</summary>
     public IReadOnlyList<PublicModelOptionDto> ModelsOf(IEnumerable<string?>? makes)
@@ -48,7 +47,7 @@ public class CarCatalogService
 
     /// <summary>
     /// Filter values from the visible cars: categories, makes, every model with its makes (the page narrows
-    /// them to the selected makes with <see cref="PublicCarFilterOptionsDto.ModelsOf"/>) and colors.
+    /// them to the selected makes with <see cref="PublicCarFilterOptionsDto.ModelsOf"/>).
     /// </summary>
     public async Task<PublicCarFilterOptionsDto> FilterOptionsAsync()
     {
@@ -63,10 +62,7 @@ public class CarCatalogService
             .Select(g => new PublicModelOptionDto(g.Key,
                 g.Select(p => p.Make).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToList()))
             .ToList();
-        var colors = await cars.Where(c => c.Color != null && c.Color != "")
-            .Select(c => c.Color!).Distinct().OrderBy(c => c).ToListAsync();
-
-        return new PublicCarFilterOptionsDto(await CategoriesAsync(db), makes, models, colors);
+        return new PublicCarFilterOptionsDto(await CategoriesAsync(db), makes, models);
     }
 
     /// <summary>

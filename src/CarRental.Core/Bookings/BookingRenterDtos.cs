@@ -24,7 +24,7 @@ public sealed class CarSearchDto
 
     public int? YearTo { get; set; }
 
-    public string? Color { get; set; }
+    public CarColor? Color { get; set; }
 
     public int? MileageFrom { get; set; }
 

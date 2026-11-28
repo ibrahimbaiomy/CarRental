@@ -261,7 +261,7 @@ public class FleetServiceTests : IClassFixture<FleetFixture>
         Make = "Toyota",
         Model = "Corolla",
         Year = 2024,
-        Color = "White",
+        Color = CarColor.White,
         CategoryId = categoryId,
         DailyPrice = 1200,
         Mileage = 1000,

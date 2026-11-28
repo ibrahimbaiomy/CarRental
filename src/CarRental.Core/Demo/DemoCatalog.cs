@@ -1,4 +1,5 @@
 using CarRental.Core.Customers;
+using CarRental.Core.Fleet;
 using CarRental.Core.Users;
 
 namespace CarRental.Core.Demo;
@@ -18,7 +19,7 @@ internal static class DemoCatalog
 
     public sealed record CategorySpec(string Key, string NameAr, string NameEn, decimal Deposit);
 
-    public sealed record CarSpec(string Key, string Folder, int Year, string Color, string Category, decimal DailyPrice, string Plate, int Mileage);
+    public sealed record CarSpec(string Key, string Folder, int Year, CarColor Color, string Category, decimal DailyPrice, string Plate, int Mileage);
 
     public sealed record CustomerSpec(string FullName, string Phone, string Email, string? NationalId, string? LicenseNumber, int? LicenseYearsLeft, string Language);
 
@@ -37,14 +38,14 @@ internal static class DemoCatalog
     /// </summary>
     public static readonly IReadOnlyList<CarSpec> Cars =
     [
-        new("mg 5", "MG5", 2024, "أحمر", Economy, 1100m, "م ل ك 6290", 12700),
-        new("hyundai elantra ad", "Hyundai_Elantra_AD", 2022, "فضي", Economy, 1300m, "س ع د 3175", 42300),
-        new("toyota corolla", "Toyota_Corolla", 2024, "أبيض", Economy, 1500m, "ر ص ن 4821", 18500),
-        new("mg hs", "MG_HS_2025", 2025, "رمادي", Suv, 2200m, "ب ه و 7034", 8600),
-        new("opel grand land", "Opel_Grand_Land_2024", 2024, "أزرق", Suv, 2500m, "ط ف ق 1586", 21400),
-        new("jetour x90 plus", "Jetour_X90_Plus_2026", 2026, "أسود", Suv, 3200m, "ج ن ي 9402", 3200),
-        new("bmw 320i", "BMW_320i_2024", 2024, "أبيض", Luxury, 4000m, "ل ر س 2648", 15800),
-        new("mercedes c200 amg", "Mercedes_C200_AMG_2023", 2023, "أسود", Luxury, 4500m, "ع م ر 5317", 27900),
+        new("mg 5", "MG5", 2024, CarColor.Red, Economy, 1100m, "م ل ك 6290", 12700),
+        new("hyundai elantra ad", "Hyundai_Elantra_AD", 2022, CarColor.Silver, Economy, 1300m, "س ع د 3175", 42300),
+        new("toyota corolla", "Toyota_Corolla", 2024, CarColor.White, Economy, 1500m, "ر ص ن 4821", 18500),
+        new("mg hs", "MG_HS_2025", 2025, CarColor.Gray, Suv, 2200m, "ب ه و 7034", 8600),
+        new("opel grand land", "Opel_Grand_Land_2024", 2024, CarColor.Blue, Suv, 2500m, "ط ف ق 1586", 21400),
+        new("jetour x90 plus", "Jetour_X90_Plus_2026", 2026, CarColor.Black, Suv, 3200m, "ج ن ي 9402", 3200),
+        new("bmw 320i", "BMW_320i_2024", 2024, CarColor.White, Luxury, 4000m, "ل ر س 2648", 15800),
+        new("mercedes c200 amg", "Mercedes_C200_AMG_2023", 2023, CarColor.Black, Luxury, 4500m, "ع م ر 5317", 27900),
     ];
 
     /// <summary>Customer 0 is the demo renter account; 9 is blacklisted; 10 has no license data yet.</summary>

@@ -409,6 +409,36 @@
   <data name="BookingStatus_PickedUp" xml:space="preserve">
     <value>تم الاستلام</value>
   </data>
+  <data name="CarColor_Beige" xml:space="preserve">
+    <value>بيج</value>
+  </data>
+  <data name="CarColor_Black" xml:space="preserve">
+    <value>أسود</value>
+  </data>
+  <data name="CarColor_Blue" xml:space="preserve">
+    <value>أزرق</value>
+  </data>
+  <data name="CarColor_Brown" xml:space="preserve">
+    <value>بني</value>
+  </data>
+  <data name="CarColor_Gray" xml:space="preserve">
+    <value>رمادي</value>
+  </data>
+  <data name="CarColor_Green" xml:space="preserve">
+    <value>أخضر</value>
+  </data>
+  <data name="CarColor_Other" xml:space="preserve">
+    <value>لون آخر</value>
+  </data>
+  <data name="CarColor_Red" xml:space="preserve">
+    <value>أحمر</value>
+  </data>
+  <data name="CarColor_Silver" xml:space="preserve">
+    <value>فضي</value>
+  </data>
+  <data name="CarColor_White" xml:space="preserve">
+    <value>أبيض</value>
+  </data>
   <data name="CarStatus_Available" xml:space="preserve">
     <value>متاحة</value>
   </data>
