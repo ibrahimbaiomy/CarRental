@@ -156,6 +156,16 @@ Plan (approved): fake gateway only, behind `IPaymentGateway`; steps 1 gateway + 
 | Webhook Controller (signature check, idempotent) and auto-confirm | done | D5, D34, D23, D50. Step 2. `POST api/payments/webhook` (anonymous; 401 on a bad signature, 200 for every verified notice, 500 lets the gateway retry). `OnlinePaymentService.ProcessAsync` reads the transaction from the gateway and finds the payment by reference, under the car lock: failed → payment Failed, booking unchanged (the renter may try again); paid on time → counts on the current invoice and, once the required amount is in, clears the deadline; with `AutoOnPayment` a paid Pending request is confirmed when the confirm rules pass, otherwise it waits for staff as paid Pending (operations told). A transaction already applied is a no-op; racing deliveries are serialized by the row versions (test with four at once) |
 | Late payment (status `Expired` or `Pending` past `ExpiresAt`): verify status/amount/currency with the gateway, re-run confirm rules incl. pickup in future and lead time; outcome by `ExpiredFromStatus` (back to Confirmed, or paid Pending in Manual mode), else `NeedsRefund` + alert; gateway session timeout <= `PendingExpiryMinutes` | done | D45, D50, D51. Step 3. A paid transaction must match the session (amount, currency) and the booking must still take it. Late (Expired, or Pending/Confirmed past `ExpiresAt`): the full confirm rules again incl. lead time, under the car lock; expired from Confirmed (or Confirmed past its deadline) → Confirmed again (a voided invoice stays void, a new one takes the payment); expired from Pending → paid Pending (operations told), or Confirmed with `AutoOnPayment`. Otherwise the money is kept as received but counts toward nothing: `NeedsRefund` with the reason in the notes (Late, AmountOrCurrency, NotAwaitingPayment, AlreadyPaid; also a second transaction for an ended session) and the new `Payment.NeedsRefund` email to operations (ar/en). The billing panel shows "Online payments to refund"; an Online refund gives that money back first (whole payments, status `Refunded`), cash/card cannot. Sessions end by the deadline and within `PendingExpiryMinutes` (step 1) |
 
+Status: **done** (browser check deferred to Session 11, with the list below). 424 Core and 29 web tests pass after `dotnet build --no-incremental`.
+
+Session 7 notes:
+- Steps: 1 gateway interface, fake gateway, enable guard and payment session; 2 webhook controller and on-time processing; 3 late payment (D45) and `NeedsRefund`; 4 renter Pay button, fake checkout page, demo booking awaiting online payment; 5 docs.
+- Decisions in final form: D34 (gateway, fake gateway and its guard, sessions, webhook, idempotency), D45 (late cases, `NeedsRefund` money and how it is cleared), D53 (demo payments through the fake gateway, nineteen bookings); Instructions §3 (`Payment`), §4 (online payment rule), §5 (online refunds, renter pays online), §6 (`OnlinePaymentTiming` needs a gateway), §12.
+- Accepted change: the fake gateway is allowed only in Development or on a database with the demo marker, checked at startup after seeding; tests for each case (unit for all four, real host for refused and demo).
+- The demo seed now needs `Payments:Gateway = Fake`; `./scripts/e2e.ps1` sets it. A database that already has an `OnlinePaymentTiming` keeps it; without a gateway the renter sees no Pay button and saving the settings asks for "No online payment".
+- Pending online payment rows (sessions never completed) stay Pending; they count toward nothing. Several open sessions on one booking are possible; if two are paid, the second is flagged `NeedsRefund` (AlreadyPaid).
+- For the Session 11 browser check: "Pay … online" on `/my/bookings` (deadline shown), the fake checkout page in Arabic and English (Pay succeeds / Pay fails, expired or used session), the one-time result message, auto-confirmation with `AutoOnPayment`, the billing panel's "Online payments to refund" and an Online refund clearing it, the settings refusal without a gateway.
+
 ## Session 8 — Notifications
 
 | Phase | Status | Notes |
@@ -196,10 +206,11 @@ Plan (approved): fake gateway only, behind `IPaymentGateway`; steps 1 gateway + 
 Product build (no client yet): Paymob in test mode, email to a test SMTP inbox, no SMS/WhatsApp provider, role matrix as written (D53).
 
 Deferred (not scheduled yet):
+- Real online payment gateway (Paymob unless the client chooses otherwise) behind `IPaymentGateway`, when a client signs up (D34): checkout session, webhook signature (HMAC as Paymob defines it), transaction lookup by id, refund in the gateway dashboard; same webhook endpoint and processing, same tests run against it with the provider's sandbox. The fake gateway stays for Development and the demo only.
 - Make and Model as managed lists: a `Make` table, a `Model` table linked to `Make`, and `Car` linked to `Model`, chosen from dropdowns in the car screen instead of typed text, so the same make is never stored with different spellings. The public filters (D1) then read makes and models from these tables. Needs a migration of the existing text values; decide when to schedule it.
 
 Per client deployment:
-- Confirm online payment provider (D34).
+- Confirm the online payment provider (D34) and build it behind `IPaymentGateway` (see Deferred); `Payments:Gateway` stays None until then, never Fake.
 - Confirm SMS/WhatsApp provider, if any (D33).
 - Confirm the role matrix.
 - Confirm deposit amounts per category and the advance percent (D23, D40).
