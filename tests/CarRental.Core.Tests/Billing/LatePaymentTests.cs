@@ -89,6 +89,7 @@ public class LatePaymentTests : IClassFixture<BookingFixture>, IAsyncLifetime
         Assert.Equal((BookingStatus.Pending, (DateTimeOffset?)null, (BookingStatus?)null), (paidPending.Status, paidPending.ExpiresAt, paidPending.ExpiredFromStatus));
         Assert.Equal(1140m, (await _kit.MoneyAsync(manual)).NetPaid);
         Assert.True(await NotifiedAsync(manual, NotificationTemplateKeys.BookingPaidAwaitingConfirmation));
+        Assert.True(await LinksToBookingsAsync(manual, NotificationTemplateKeys.BookingPaidAwaitingConfirmation));
 
         await _kit.SettingsAsync(OnlinePaymentTiming.BeforeConfirmation, mode: ConfirmationMode.AutoOnPayment);
         Assert.Equal(WebhookOutcome.Confirmed, await _kit.WebhookAsync(_kit.Transaction(autoSession)));
@@ -116,6 +117,7 @@ public class LatePaymentTests : IClassFixture<BookingFixture>, IAsyncLifetime
         var money = await _kit.MoneyAsync(id);
         Assert.Equal((0m, 0m, 1140m), (money.NetPaid, money.RefundDue, money.OnlineToRefund));
         Assert.True(await NotifiedAsync(id, NotificationTemplateKeys.PaymentNeedsRefund));
+        Assert.True(await LinksToBookingsAsync(id, NotificationTemplateKeys.PaymentNeedsRefund));
         Assert.False(await NotifiedAsync(id, NotificationTemplateKeys.PaymentReceived)); // money not accepted: no receipt
 
         // Cash cannot clear online money; an Online refund of it does, and nothing else changes.
@@ -201,6 +203,14 @@ public class LatePaymentTests : IClassFixture<BookingFixture>, IAsyncLifetime
         await using var db = await _data.DbAsync();
         var extra = await db.Payments.SingleAsync(p => p.GatewayTransactionId == again);
         Assert.Equal((true, (Guid?)null, PaymentMethod.Online), (extra.NeedsRefund, extra.GatewayReference, extra.Method));
+    }
+
+    /// <summary>Every operations row of the key carries the "Open bookings" button (D57).</summary>
+    private async Task<bool> LinksToBookingsAsync(int bookingId, string templateKey)
+    {
+        await using var db = await _data.DbAsync();
+        var bodies = await db.Notifications.Where(n => n.RelatedEntityId == bookingId && n.TemplateKey == templateKey).Select(n => n.Body).ToListAsync();
+        return bodies.Count > 0 && bodies.All(b => b.Contains($"href=\"{TestAccountLinkBuilder.BaseUrl}admin/bookings\""));
     }
 
     private async Task<bool> NotifiedAsync(int bookingId, string templateKey)

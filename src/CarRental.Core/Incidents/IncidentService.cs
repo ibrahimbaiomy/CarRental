@@ -27,6 +27,9 @@ public class IncidentService
     private static readonly string[] CreateRoles = [AppRoles.Admin, AppRoles.Operations, AppRoles.Reception];
     private static readonly string[] ManageRoles = [AppRoles.Admin, AppRoles.Operations];
 
+    /// <summary>The staff incidents page, linked from the new-incident email (D57).</summary>
+    public const string OperationsPage = "admin/incidents";
+
     private readonly IDbContextFactory<AppDbContext> _contextFactory;
     private readonly ICurrentUser _currentUser;
     private readonly IClock _clock;
@@ -551,7 +554,7 @@ public class IncidentService
             ["Number"] = bookingNumber ?? "-",
             ["Description"] = incident.Description,
             ["ReportedBy"] = string.IsNullOrWhiteSpace(reportedBy) ? "-" : reportedBy,
-            [EmailRenderer.LinkPlaceholder] = _links.PageUrl("admin/incidents") ?? string.Empty,
+            [EmailRenderer.LinkPlaceholder] = _links.PageUrl(OperationsPage) ?? string.Empty,
         };
         foreach (var recipient in recipients)
         {

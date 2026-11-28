@@ -444,6 +444,7 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
             var rows = await db.Notifications.Where(n => n.RelatedEntityId == created.Value.Id && n.TemplateKey == NotificationTemplateKeys.BookingCreated).ToListAsync();
             Assert.Equal(["ops1@test.local", "ops2@test.local"], rows.Select(r => r.Recipient).Order());
             Assert.All(rows, r => Assert.Contains(created.Value.Number, r.Subject));
+            Assert.All(rows, r => Assert.Contains($"href=\"{TestAccountLinkBuilder.BaseUrl}admin/bookings\"", r.Body)); // "Open bookings" button
         }
         finally
         {

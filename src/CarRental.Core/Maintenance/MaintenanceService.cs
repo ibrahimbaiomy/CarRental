@@ -23,12 +23,16 @@ public class MaintenanceService
     private static readonly string[] ViewRoles = [AppRoles.Admin, AppRoles.Operations, AppRoles.Reception];
     private static readonly string[] ManageRoles = [AppRoles.Admin, AppRoles.Operations];
 
+    /// <summary>The staff maintenance page, linked from the overlap email (D57).</summary>
+    public const string OperationsPage = "admin/maintenance";
+
     private readonly IDbContextFactory<AppDbContext> _contextFactory;
     private readonly ICurrentUser _currentUser;
     private readonly IClock _clock;
     private readonly AttachmentService _attachments;
     private readonly NotificationOutbox _outbox;
     private readonly CarStatusService _carStatus;
+    private readonly IAccountLinkBuilder _links;
 
     public MaintenanceService(
         IDbContextFactory<AppDbContext> contextFactory,
@@ -36,7 +40,8 @@ public class MaintenanceService
         IClock clock,
         AttachmentService attachments,
         NotificationOutbox outbox,
-        CarStatusService carStatus)
+        CarStatusService carStatus,
+        IAccountLinkBuilder links)
     {
         _contextFactory = contextFactory;
         _currentUser = currentUser;
@@ -44,6 +49,7 @@ public class MaintenanceService
         _attachments = attachments;
         _outbox = outbox;
         _carStatus = carStatus;
+        _links = links;
     }
 
     public bool CanManage => ManageRoles.Any(_currentUser.IsInRole);
@@ -390,6 +396,7 @@ public class MaintenanceService
             ["Start"] = When(record.StartDate),
             ["End"] = record.EndDate is DateTimeOffset end ? When(end) : english ? "open (no end date yet)" : "مفتوحة (بدون تاريخ انتهاء بعد)",
             ["Bookings"] = string.Join(", ", bookingNumbers),
+            [EmailRenderer.LinkPlaceholder] = _links.PageUrl(OperationsPage) ?? string.Empty,
         };
         foreach (var recipient in recipients)
         {

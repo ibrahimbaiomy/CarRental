@@ -4,6 +4,7 @@ using CarRental.Core.Customers;
 using CarRental.Core.Data;
 using CarRental.Core.Notifications;
 using CarRental.Core.Settings;
+using CarRental.Core.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Core.Bookings;
@@ -11,17 +12,23 @@ namespace CarRental.Core.Bookings;
 /// <summary>
 /// Booking emails written into the caller's context, so they commit with the change (D33, D46a).
 /// The renter gets their PreferredLanguage; operations get the company's DefaultLanguage. Dates are
-/// shown in company-local time (D52). A customer without an email gets nothing.
+/// shown in company-local time (D52). A customer without an email gets nothing. Operations emails carry an
+/// "Open bookings" button to the staff bookings page (D57).
 /// </summary>
 public sealed class BookingNotifications
 {
+    /// <summary>The staff bookings page, linked from every booking email to operations.</summary>
+    public const string OperationsPage = "admin/bookings";
+
     private readonly NotificationOutbox _outbox;
     private readonly IClock _clock;
+    private readonly IAccountLinkBuilder _links;
 
-    public BookingNotifications(NotificationOutbox outbox, IClock clock)
+    public BookingNotifications(NotificationOutbox outbox, IClock clock, IAccountLinkBuilder links)
     {
         _outbox = outbox;
         _clock = clock;
+        _links = links;
     }
 
     /// <param name="amount">Shown as {{Amount}} (for example the payment received).</param>
@@ -49,6 +56,7 @@ public sealed class BookingNotifications
 
         var customer = await db.Customers.AsNoTracking().SingleAsync(c => c.Id == booking.CustomerId);
         var values = await ValuesAsync(db, booking, customer, language, amount);
+        values[EmailRenderer.LinkPlaceholder] = _links.PageUrl(OperationsPage) ?? string.Empty;
         foreach (var recipient in recipients)
         {
             await _outbox.EnqueueEmailAsync(db, templateKey, language, recipient, values, nameof(Booking), booking.Id);

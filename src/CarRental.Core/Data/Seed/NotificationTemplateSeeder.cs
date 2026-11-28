@@ -8,14 +8,25 @@ namespace CarRental.Core.Data.Seed;
 /// <summary>
 /// Default ar/en templates for every template key (D33, D57): plain text with placeholders, one paragraph per
 /// line, <c>{{Link}}</c> on its own line for the button. Runs at every startup: inserts missing (key, language)
-/// pairs and keeps edited templates. When <see cref="FormatVersion"/> is newer than the database's
-/// (<c>Notifications.TemplateFormat</c>), every stored template is replaced by its default once (the move from
-/// HTML templates to plain text; edits are not kept).
+/// pairs and keeps edited templates. The database's format (<c>Notifications.TemplateFormat</c>) is upgraded
+/// once: below 2 every stored template is replaced by its default (the move from HTML templates to plain text;
+/// edits are not kept); below 3 the operations emails that gained the "Open" button (<see cref="LinkAddedKeys"/>)
+/// get the new default only where the stored text is still the previous default, so edits are kept.
 /// </summary>
 public class NotificationTemplateSeeder
 {
-    /// <summary>2 = plain-text templates in the fixed layout (D57).</summary>
-    public const int FormatVersion = 2;
+    /// <summary>2 = plain-text templates in the fixed layout (D57); 3 = the operations emails end with {{Link}}.</summary>
+    public const int FormatVersion = 3;
+
+    /// <summary>Keys whose default gained a last line with {{Link}} in format 3.</summary>
+    public static IReadOnlyList<string> LinkAddedKeys { get; } =
+    [
+        NotificationTemplateKeys.BookingCreated,
+        NotificationTemplateKeys.BookingPaidAwaitingConfirmation,
+        NotificationTemplateKeys.BookingOverdue,
+        NotificationTemplateKeys.PaymentNeedsRefund,
+        NotificationTemplateKeys.MaintenanceOverlapsBookings,
+    ];
 
     private readonly IDbContextFactory<AppDbContext> _contextFactory;
 
@@ -77,12 +88,17 @@ public class NotificationTemplateSeeder
     internal static NotificationTemplate En(string key, string subject, string body) =>
         new() { Key = key, Language = Languages.English, Subject = subject, Body = body };
 
+    /// <summary>A format-3 default without its last line ({{Link}}): the format-2 default of that key.</summary>
+    internal static string PreviousBody(string body) => body[..body.LastIndexOf('\n')].TrimEnd('\r');
+
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
         await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
 
         var marker = await db.AppSettings.SingleOrDefaultAsync(a => a.Key == AppSettingKeys.TemplateFormat, cancellationToken);
-        var replaceAll = !int.TryParse(marker?.Value, out var stored) || stored < FormatVersion;
+        var storedFormat = int.TryParse(marker?.Value, out var stored) ? stored : 0;
+        var replaceAll = storedFormat < 2;
+        var addLinks = storedFormat < 3;
 
         var existing = await db.NotificationTemplates.ToListAsync(cancellationToken);
         foreach (var template in Defaults)
@@ -103,9 +119,14 @@ public class NotificationTemplateSeeder
                 row.Subject = template.Subject;
                 row.Body = template.Body;
             }
+            else if (addLinks && LinkAddedKeys.Contains(template.Key) && row.Subject == template.Subject
+                && row.Body == PreviousBody(template.Body))
+            {
+                row.Body = template.Body;
+            }
         }
 
-        if (replaceAll)
+        if (storedFormat < FormatVersion)
         {
             if (marker is null)
             {

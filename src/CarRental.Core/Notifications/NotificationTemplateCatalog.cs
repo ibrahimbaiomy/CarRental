@@ -35,7 +35,10 @@ public static class NotificationTemplateCatalog
     public static readonly IReadOnlyList<string> BookingPlaceholders =
         ["FullName", "Customer", "Phone", "Number", "Car", "Pickup", "Return", "Total", "Fee", "Amount", "Deadline"];
 
-    private static readonly string[] MaintenancePlaceholders = ["Car", "Start", "End", "Bookings"];
+    /// <summary>Booking emails to operations also carry {{Link}}: the staff bookings page.</summary>
+    private static readonly string[] OperationsBookingPlaceholders = [.. BookingPlaceholders, EmailRenderer.LinkPlaceholder];
+
+    private static readonly string[] MaintenancePlaceholders = ["Car", "Start", "End", "Bookings", EmailRenderer.LinkPlaceholder];
 
     /// <summary>Values supplied by <c>IncidentService</c>; {{Number}} is the linked booking (or "-"), {{Link}} the incidents page.</summary>
     private static readonly string[] IncidentPlaceholders =
@@ -58,7 +61,7 @@ public static class NotificationTemplateCatalog
         Booking(NotificationTemplateKeys.BookingOverdue, TemplateAudience.Operations),
         Booking(NotificationTemplateKeys.PaymentReceived, TemplateAudience.Renter),
         Booking(NotificationTemplateKeys.PaymentNeedsRefund, TemplateAudience.Operations),
-        new(NotificationTemplateKeys.MaintenanceOverlapsBookings, TemplateAudience.Operations, MaintenancePlaceholders, [], "فتح", "Open"),
+        new(NotificationTemplateKeys.MaintenanceOverlapsBookings, TemplateAudience.Operations, MaintenancePlaceholders, [], "فتح الصيانة", "Open maintenance"),
         new(NotificationTemplateKeys.IncidentCreated, TemplateAudience.Operations, IncidentPlaceholders, [], "فتح الحوادث", "Open incidents"),
     }.ToDictionary(e => e.Key, StringComparer.Ordinal);
 
@@ -100,5 +103,7 @@ public static class NotificationTemplateCatalog
         new(key, TemplateAudience.AccountUser, AccountPlaceholders, [EmailRenderer.LinkPlaceholder], labelAr, labelEn);
 
     private static NotificationTemplateInfo Booking(string key, TemplateAudience audience) =>
-        new(key, audience, BookingPlaceholders, [], "فتح", "Open");
+        audience == TemplateAudience.Operations
+            ? new(key, audience, OperationsBookingPlaceholders, [], "فتح الحجوزات", "Open bookings")
+            : new(key, audience, BookingPlaceholders, [], "فتح", "Open");
 }

@@ -42,6 +42,24 @@ public class EventCoverageTests
     }
 
     [Fact]
+    public void Every_operations_email_has_an_open_button_to_its_staff_list()
+    {
+        var operations = NotificationTemplateCatalog.All.Where(e => e.Audience == TemplateAudience.Operations).ToList();
+        Assert.Equal(6, operations.Count);
+        Assert.All(operations, entry =>
+        {
+            Assert.Contains(EmailRenderer.LinkPlaceholder, entry.Placeholders);
+            Assert.Contains("{{Link}}", NotificationTemplateSeeder.DefaultFor(entry.Key, "ar")!.Body);
+            Assert.Contains("{{Link}}", NotificationTemplateSeeder.DefaultFor(entry.Key, "en")!.Body);
+        });
+
+        // Format 3 upgrades exactly the operations emails that gained the button (the incident email had it from the start).
+        Assert.Equal(
+            operations.Select(e => e.Key).Where(k => k != NotificationTemplateKeys.IncidentCreated).Order(),
+            NotificationTemplateSeeder.LinkAddedKeys.Order());
+    }
+
+    [Fact]
     public void Every_key_belongs_to_an_event()
     {
         var mapped = Events.Select(row => (string)row[1]).ToHashSet();

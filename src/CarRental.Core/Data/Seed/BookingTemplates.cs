@@ -17,6 +17,7 @@ internal static class BookingTemplates
             السيارة: {{Car}}
             من {{Pickup}} إلى {{Return}}
             الإجمالي: {{Total}}
+            {{Link}}
             """),
         En(NotificationTemplateKeys.BookingCreated, "New booking request {{Number}}", """
             New booking request {{Number}}.
@@ -24,6 +25,7 @@ internal static class BookingTemplates
             Car: {{Car}}
             From {{Pickup}} to {{Return}}
             Total: {{Total}}
+            {{Link}}
             """),
 
         Ar(NotificationTemplateKeys.BookingConfirmed, "تم تأكيد حجزك {{Number}}", """
@@ -71,11 +73,13 @@ internal static class BookingTemplates
             تم استلام الدفع للحجز {{Number}} وهو ينتظر التأكيد.
             العميل: {{Customer}} — {{Phone}}
             السيارة: {{Car}}، من {{Pickup}} إلى {{Return}}
+            {{Link}}
             """),
         En(NotificationTemplateKeys.BookingPaidAwaitingConfirmation, "Paid booking awaiting confirmation {{Number}}", """
             The payment for booking {{Number}} was received and the booking is waiting for confirmation.
             Customer: {{Customer}} — {{Phone}}
             Car: {{Car}}, from {{Pickup}} to {{Return}}
+            {{Link}}
             """),
 
         Ar(NotificationTemplateKeys.BookingExtended, "تم تمديد حجزك {{Number}}", """
@@ -138,11 +142,13 @@ internal static class BookingTemplates
             لم تُرجع السيارة {{Car}} للحجز {{Number}} في موعدها {{Return}}.
             العميل: {{Customer}} — {{Phone}}
             يُرجى التواصل مع العميل والتحقق من الحجوزات التالية لهذه السيارة.
+            {{Link}}
             """),
         En(NotificationTemplateKeys.BookingOverdue, "Overdue return — {{Number}}", """
             The car {{Car}} of booking {{Number}} was not returned at {{Return}}.
             Customer: {{Customer}} — {{Phone}}
             Please contact the customer and check the next bookings of this car.
+            {{Link}}
             """),
 
         Ar(NotificationTemplateKeys.PaymentReceived, "تم استلام دفعتك للحجز {{Number}}", """
@@ -165,12 +171,14 @@ internal static class BookingTemplates
             العميل: {{Customer}} — {{Phone}}
             السيارة: {{Car}}، من {{Pickup}} إلى {{Return}}
             يُرجى رد المبلغ من لوحة بوابة الدفع ثم تسجيل الاسترداد (إلكتروني) في الحجز، أو تأكيد الحجز يدوياً إن أمكن.
+            {{Link}}
             """),
         En(NotificationTemplateKeys.PaymentNeedsRefund, "Online payment to refund — {{Number}}", """
             An online payment of {{Amount}} for booking {{Number}} arrived and could not be accepted automatically (late and the car or time is no longer available, a different amount, or the booking is already paid or cancelled).
             Customer: {{Customer}} — {{Phone}}
             Car: {{Car}}, from {{Pickup}} to {{Return}}
             Please refund it in the payment gateway dashboard, then record the refund (Online) on the booking, or confirm the booking by hand if that is still possible.
+            {{Link}}
             """),
     ];
 }

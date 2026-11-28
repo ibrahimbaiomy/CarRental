@@ -127,7 +127,9 @@ public class BookingReminderTests : IClassFixture<BookingFixture>, IAsyncLifetim
         Assert.Equal(1, await RemindersAsync(id, NotificationTemplateKeys.BookingOverdue));
         await using (var db = await _data.DbAsync())
         {
-            Assert.Equal("ops@test.local", (await db.Notifications.SingleAsync(n => n.RelatedEntityId == id && n.TemplateKey == NotificationTemplateKeys.BookingOverdue)).Recipient);
+            var overdue = await db.Notifications.SingleAsync(n => n.RelatedEntityId == id && n.TemplateKey == NotificationTemplateKeys.BookingOverdue);
+            Assert.Equal("ops@test.local", overdue.Recipient);
+            Assert.Contains($"href=\"{TestAccountLinkBuilder.BaseUrl}admin/bookings\"", overdue.Body);
         }
 
         // Still out days later: no repeat. Extended, then overdue again: one more.

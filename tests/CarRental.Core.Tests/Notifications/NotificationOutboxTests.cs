@@ -93,6 +93,46 @@ public class NotificationOutboxTests : IClassFixture<NotificationFixture>
         }
     }
 
+    [Fact]
+    public async Task Seed_adds_the_open_button_only_to_unedited_operations_templates()
+    {
+        var created = NotificationTemplateSeeder.DefaultFor(NotificationTemplateKeys.BookingCreated, "ar")!;
+        var overdue = NotificationTemplateSeeder.DefaultFor(NotificationTemplateKeys.BookingOverdue, "en")!;
+        var confirmed = NotificationTemplateSeeder.DefaultFor(NotificationTemplateKeys.BookingConfirmed, "ar")!;
+        await using (var db = await _core.CreateDbContextAsync())
+        {
+            // As a format-2 database left them: one unedited, one edited by an admin, one renter template edited.
+            (await TemplateAsync(db, created)).Body = NotificationTemplateSeeder.PreviousBody(created.Body);
+            (await TemplateAsync(db, overdue)).Body = "Edited by the admin: {{Number}}";
+            (await TemplateAsync(db, confirmed)).Body = "Edited renter text {{Number}}";
+            (await db.AppSettings.SingleAsync(a => a.Key == CarRental.Core.Settings.AppSettingKeys.TemplateFormat)).Value = "2";
+            await db.SaveChangesAsync();
+        }
+
+        Assert.DoesNotContain("{{Link}}", NotificationTemplateSeeder.PreviousBody(created.Body));
+
+        await using (var scope = _core.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<NotificationTemplateSeeder>().SeedAsync();
+        }
+
+        await using (var db = await _core.CreateDbContextAsync())
+        {
+            Assert.Equal(created.Body, (await TemplateAsync(db, created)).Body);
+            Assert.Equal("Edited by the admin: {{Number}}", (await TemplateAsync(db, overdue)).Body);
+            Assert.Equal("Edited renter text {{Number}}", (await TemplateAsync(db, confirmed)).Body);
+            Assert.Equal("3", (await db.AppSettings.SingleAsync(a => a.Key == CarRental.Core.Settings.AppSettingKeys.TemplateFormat)).Value);
+
+            // Leave the shared database as the seed would.
+            (await TemplateAsync(db, overdue)).Body = overdue.Body;
+            (await TemplateAsync(db, confirmed)).Body = confirmed.Body;
+            await db.SaveChangesAsync();
+        }
+
+        static Task<NotificationTemplate> TemplateAsync(CarRental.Core.Data.AppDbContext db, NotificationTemplate t) =>
+            db.NotificationTemplates.SingleAsync(x => x.Key == t.Key && x.Language == t.Language);
+    }
+
     [Theory]
     [InlineData("ar", "تأكيد بريدك الإلكتروني")]
     [InlineData("en", "Confirm your email")]

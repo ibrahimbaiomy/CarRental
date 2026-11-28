@@ -139,7 +139,8 @@ public class MaintenanceTests : IClassFixture<BookingFixture>
 
         var saved = await Service().SaveAsync(form, acceptOverlap: true);
         Assert.True(saved.IsSuccess);
-        Assert.Single(await EmailsAsync(saved.Value), n => n.Body.Contains(held.Value.Number) && n.Recipient == "ops@test.local");
+        Assert.Single(await EmailsAsync(saved.Value), n => n.Body.Contains(held.Value.Number) && n.Recipient == "ops@test.local"
+            && n.Body.Contains($"href=\"{TestAccountLinkBuilder.BaseUrl}admin/maintenance\""));
 
         // Editing the notes keeps the same overlap: no new warning, no new email.
         var edit = (await Service().GetAsync(saved.Value)).Value.Form;
