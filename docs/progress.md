@@ -168,9 +168,11 @@ Session 7 notes:
 
 ## Session 8 — Notifications
 
+Plan (approved): steps 1 retry hardening and the Admin notifications screen, 2 template editor (plain-text subject and body in one fixed branded layout, `{{Link}}` as a button, every value HTML-encoded), 3 event coverage (adds payment received to the renter), 4 scheduled reminders (`BookingReminder` table, booking row untouched), 5 docs.
+
 | Phase | Status | Notes |
 |---|---|---|
-| Harden outbox retry and failed-notification handling, admin view of failures | pending | Outbox and dispatcher are built in Session 1 (D33) |
+| Harden outbox retry and failed-notification handling, admin view of failures | done | D33. Step 1. A sender throws `PermanentNotificationException` when retrying cannot help (SMTP: invalid recipient address, or a 5xx refusal of the recipient or message); the dispatcher fails that row at once, other errors keep the 5 attempts with backoff. `/admin/notifications` (Admin only, checked in `NotificationAdminService`): newest first, filters for recipient or subject, status, template and company-local created day, paging, pending and failed counts; the body is never shown (account links). Retry puts a Failed row back to Pending with its attempts reset, taking the loaded version (refused if it changed). Template names are localized (`Template_*`) |
 | Templates per language + editor screen | pending | |
 | Check event coverage: every event in Instructions §7 writes an outbox row (rows are added by the session that builds each event) | pending | D33 |
 | Scheduled reminders (return reminder, overdue, payment-deadline reminder at half the window) | pending | D51 |

@@ -1,0 +1,185 @@
+@page "/admin/notifications"
+@attribute [Authorize(Roles = AppRoles.Admin)]
+@using CarRental.Core.Common
+@using CarRental.Core.Notifications
+@inject NotificationAdminService NotificationAdmin
+@inject IClock Clock
+
+@* Outbox messages (D33), Admin only: filters, pending and failed counts, Retry on failed rows. The body is
+   never shown (it may carry confirmation or reset links). Rows are acted on from component state (D48). *@
+<PageTitle>@L["Notifications_Title"]</PageTitle>
+
+<h1 class="h3 mb-3">@L["Notifications_Title"]</h1>
+
+@if (_counts is not null)
+{
+    <p class="mb-3">
+        <span class="badge text-bg-secondary me-1">@L["Notifications_PendingCount", _counts.Pending]</span>
+        <span class="badge @(_counts.Failed > 0 ? "text-bg-danger" : "text-bg-secondary")">@L["Notifications_FailedCount", _counts.Failed]</span>
+    </p>
+}
+
+<div class="row g-2 mb-3">
+    <div class="col-12 col-lg-3">
+        <input type="search" class="form-control" placeholder="@L["Notifications_Search"]" aria-label="@L["Notifications_Search"]"
+               @bind="_filter.Search" @bind:event="oninput" @bind:after="SearchAsync" />
+    </div>
+    <div class="col-6 col-sm-3 col-lg-2">
+        <select class="form-select" aria-label="@L["Notifications_Status"]" @bind="StatusFilter" @bind:after="SearchAsync">
+            <option value="">@L["Notifications_AllStatuses"]</option>
+            @foreach (var status in Enum.GetValues<NotificationStatus>())
+            {
+                <option value="@status">@L[$"NotificationStatus_{status}"]</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-sm-3 col-lg-3">
+        <select class="form-select" aria-label="@L["Notifications_Template"]" @bind="_filter.TemplateKey" @bind:after="SearchAsync">
+            <option value="">@L["Notifications_AllTemplates"]</option>
+            @foreach (var key in NotificationTemplateKeys.All)
+            {
+                <option value="@key">@TemplateName(key)</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-sm-3 col-lg-2">
+        <label class="visually-hidden" for="ntf-from">@L["Notifications_CreatedFrom"]</label>
+        <input id="ntf-from" type="date" class="form-control" title="@L["Notifications_CreatedFrom"]" @bind="_filter.CreatedFrom" @bind:after="SearchAsync" />
+    </div>
+    <div class="col-6 col-sm-3 col-lg-2">
+        <label class="visually-hidden" for="ntf-to">@L["Notifications_CreatedTo"]</label>
+        <input id="ntf-to" type="date" class="form-control" title="@L["Notifications_CreatedTo"]" @bind="_filter.CreatedTo" @bind:after="SearchAsync" />
+    </div>
+</div>
+
+<ResultErrors Errors="_errors" />
+
+@if (_page is null)
+{
+    @if (_errors is null)
+    {
+        <p>@L["Common_Loading"]</p>
+    }
+}
+else if (_page.TotalCount == 0)
+{
+    <p class="text-body-secondary">@L["Common_Empty"]</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>@L["Notifications_Created"]</th>
+                    <th>@L["Notifications_Template"]</th>
+                    <th>@L["Notifications_Recipient"]</th>
+                    <th class="d-none d-lg-table-cell">@L["Notifications_Subject"]</th>
+                    <th>@L["Notifications_Status"]</th>
+                    <th class="text-end d-none d-sm-table-cell">@L["Notifications_Attempts"]</th>
+                    <th class="d-none d-md-table-cell">@L["Notifications_LastError"]</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var n in _page.Items)
+                {
+                    <tr>
+                        <td class="text-nowrap">@Clock.ToLocal(n.CreatedAt).ToString("g")</td>
+                        <td>
+                            @TemplateName(n.TemplateKey)
+                            <span class="badge text-bg-light ms-1">@n.Language</span>
+                        </td>
+                        <td dir="ltr" class="text-start text-break">@n.Recipient</td>
+                        <td class="d-none d-lg-table-cell">@n.Subject</td>
+                        <td>
+                            <span class="badge @StatusClass(n.Status)">@L[$"NotificationStatus_{n.Status}"]</span>
+                            @if (n.Status == NotificationStatus.Sent && n.SentAt is { } sent)
+                            {
+                                <div class="small text-body-secondary text-nowrap">@Clock.ToLocal(sent).ToString("g")</div>
+                            }
+                            else if (n.Status == NotificationStatus.Pending && n.NextAttemptAt is { } next)
+                            {
+                                <div class="small text-body-secondary text-nowrap">@L["Notifications_NextAttempt", Clock.ToLocal(next).ToString("g")]</div>
+                            }
+                        </td>
+                        <td class="text-end d-none d-sm-table-cell">@n.Attempts</td>
+                        <td class="d-none d-md-table-cell small text-break" dir="ltr">@n.Error</td>
+                        <td class="text-end">
+                            @if (n.Status == NotificationStatus.Failed)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-primary" disabled="@_busy" @onclick="() => RetryAsync(n)">@L["Notifications_Retry"]</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <Pager Page="_page" OnPageChanged="GoToPageAsync" />
+}
+
+@code {
+    private readonly NotificationFilterDto _filter = new();
+    private PagedResult<NotificationListDto>? _page;
+    private NotificationCountsDto? _counts;
+    private IReadOnlyList<Error>? _errors;
+    private bool _busy;
+
+    private string StatusFilter
+    {
+        get => _filter.Status?.ToString() ?? string.Empty;
+        set => _filter.Status = Enum.TryParse<NotificationStatus>(value, out var s) ? s : null;
+    }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private string TemplateName(string key) => L[$"Template_{key.Replace('.', '_')}"];
+
+    private static string StatusClass(NotificationStatus status) => status switch
+    {
+        NotificationStatus.Sent => "text-bg-success",
+        NotificationStatus.Failed => "text-bg-danger",
+        _ => "text-bg-warning",
+    };
+
+    private Task SearchAsync()
+    {
+        _filter.Page = new PageRequest(1);
+        return LoadAsync();
+    }
+
+    private Task GoToPageAsync(int page)
+    {
+        _filter.Page = new PageRequest(page);
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var result = await NotificationAdmin.ListAsync(_filter);
+        _page = result.IsSuccess ? result.Value : null;
+        _errors = result.IsSuccess ? null : result.Errors;
+
+        var counts = await NotificationAdmin.CountsAsync();
+        _counts = counts.IsSuccess ? counts.Value : null;
+    }
+
+    private async Task RetryAsync(NotificationListDto row)
+    {
+        _busy = true;
+        try
+        {
+            var result = await NotificationAdmin.RetryAsync(row.Id, row.RowVersion);
+            await LoadAsync();
+            if (result.IsFailure)
+            {
+                _errors = result.Errors;
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

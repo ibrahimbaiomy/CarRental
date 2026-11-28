@@ -10,10 +10,18 @@ public sealed class FakeEmailSender : INotificationSender
 
     public bool Fail { get; set; }
 
+    /// <summary>Fail with a <see cref="PermanentNotificationException"/> (for example an address the server refuses).</summary>
+    public bool FailPermanently { get; set; }
+
     public NotificationChannel Channel => NotificationChannel.Email;
 
     public Task SendAsync(OutgoingMessage message, CancellationToken cancellationToken)
     {
+        if (FailPermanently)
+        {
+            throw new PermanentNotificationException("Recipient refused");
+        }
+
         if (Fail)
         {
             throw new InvalidOperationException("SMTP unavailable");

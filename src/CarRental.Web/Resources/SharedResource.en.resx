@@ -931,6 +931,9 @@
   <data name="Error.Maintenance.OverlapsBookings" xml:space="preserve">
     <value>This period overlaps existing bookings.</value>
   </data>
+  <data name="Error.Notifications.NotFailed" xml:space="preserve">
+    <value>Only a failed message can be retried.</value>
+  </data>
   <data name="Error.Settings.AdvancePercentRequired" xml:space="preserve">
     <value>Enter an advance percent between 1 and 100.</value>
   </data>
@@ -1573,6 +1576,66 @@
   <data name="NotFound_Title" xml:space="preserve">
     <value>Page not found</value>
   </data>
+  <data name="Notifications_AllStatuses" xml:space="preserve">
+    <value>All statuses</value>
+  </data>
+  <data name="Notifications_AllTemplates" xml:space="preserve">
+    <value>All templates</value>
+  </data>
+  <data name="Notifications_Attempts" xml:space="preserve">
+    <value>Attempts</value>
+  </data>
+  <data name="Notifications_Created" xml:space="preserve">
+    <value>Created</value>
+  </data>
+  <data name="Notifications_CreatedFrom" xml:space="preserve">
+    <value>Created from</value>
+  </data>
+  <data name="Notifications_CreatedTo" xml:space="preserve">
+    <value>Created to</value>
+  </data>
+  <data name="Notifications_FailedCount" xml:space="preserve">
+    <value>Failed: {0}</value>
+  </data>
+  <data name="Notifications_LastError" xml:space="preserve">
+    <value>Last error</value>
+  </data>
+  <data name="Notifications_NextAttempt" xml:space="preserve">
+    <value>Next attempt {0}</value>
+  </data>
+  <data name="Notifications_PendingCount" xml:space="preserve">
+    <value>Pending: {0}</value>
+  </data>
+  <data name="Notifications_Recipient" xml:space="preserve">
+    <value>Recipient</value>
+  </data>
+  <data name="Notifications_Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="Notifications_Search" xml:space="preserve">
+    <value>Search by recipient or subject</value>
+  </data>
+  <data name="Notifications_Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Notifications_Subject" xml:space="preserve">
+    <value>Subject</value>
+  </data>
+  <data name="Notifications_Template" xml:space="preserve">
+    <value>Template</value>
+  </data>
+  <data name="Notifications_Title" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="NotificationStatus_Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="NotificationStatus_Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="NotificationStatus_Sent" xml:space="preserve">
+    <value>Sent</value>
+  </data>
   <data name="Pager_Label" xml:space="preserve">
     <value>Pages</value>
   </data>
@@ -1938,6 +2001,42 @@
   </data>
   <data name="Settings_TurnaroundMinutes" xml:space="preserve">
     <value>Turnaround between bookings (minutes)</value>
+  </data>
+  <data name="Template_Account_ConfirmEmail" xml:space="preserve">
+    <value>Email confirmation</value>
+  </data>
+  <data name="Template_Account_ResetPassword" xml:space="preserve">
+    <value>Password reset</value>
+  </data>
+  <data name="Template_Account_StaffInvite" xml:space="preserve">
+    <value>Staff invitation</value>
+  </data>
+  <data name="Template_Booking_Cancelled" xml:space="preserve">
+    <value>Booking cancelled</value>
+  </data>
+  <data name="Template_Booking_Confirmed" xml:space="preserve">
+    <value>Booking confirmed</value>
+  </data>
+  <data name="Template_Booking_Created" xml:space="preserve">
+    <value>New booking (operations)</value>
+  </data>
+  <data name="Template_Booking_Expired" xml:space="preserve">
+    <value>Booking expired</value>
+  </data>
+  <data name="Template_Booking_Extended" xml:space="preserve">
+    <value>Booking extended</value>
+  </data>
+  <data name="Template_Booking_PaidAwaitingConfirmation" xml:space="preserve">
+    <value>Paid booking awaiting confirmation (operations)</value>
+  </data>
+  <data name="Template_Booking_Reassigned" xml:space="preserve">
+    <value>Booking moved to another car</value>
+  </data>
+  <data name="Template_Maintenance_OverlapsBookings" xml:space="preserve">
+    <value>Maintenance overlaps bookings (operations)</value>
+  </data>
+  <data name="Template_Payment_NeedsRefund" xml:space="preserve">
+    <value>Payment needs a refund (operations)</value>
   </data>
   <data name="Users_Active" xml:space="preserve">
     <value>Active</value>

@@ -60,6 +60,7 @@ public static class DependencyInjection
 
         services.AddSingleton<NotificationOutbox>();
         services.AddScoped<NotificationDispatcher>();
+        services.AddScoped<NotificationAdminService>();
         services.AddScoped<NotificationTemplateSeeder>();
 
         // D53: runs only with Demo:Seed; the host then provides DemoTimeProvider, IActingUser and IDemoPhotoSource.

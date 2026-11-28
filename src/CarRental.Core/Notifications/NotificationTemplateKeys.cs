@@ -18,4 +18,11 @@ public static class NotificationTemplateKeys
     public const string PaymentNeedsRefund = "Payment.NeedsRefund";
 
     public const string MaintenanceOverlapsBookings = "Maintenance.OverlapsBookings";
+
+    /// <summary>Every key above, in declaration order.</summary>
+    public static IReadOnlyList<string> All { get; } = typeof(NotificationTemplateKeys)
+        .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+        .Where(f => f.IsLiteral && f.FieldType == typeof(string))
+        .Select(f => (string)f.GetRawConstantValue()!)
+        .ToList();
 }

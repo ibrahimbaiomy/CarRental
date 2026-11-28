@@ -1,6 +1,8 @@
 using CarRental.Core.Data.Seed;
 using CarRental.Core.Notifications;
+using CarRental.Core.Common;
 using CarRental.Core.Tests.Infrastructure;
+using CarRental.Core.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -35,6 +37,8 @@ public class NotificationOutboxTests : IClassFixture<NotificationFixture>
         _fixture = fixture;
         _core = fixture.Core;
         _fixture.Sender.Fail = false;
+        _fixture.Sender.FailPermanently = false;
+        _core.CurrentUser.SetRoles(AppRoles.Admin);
     }
 
     [Fact]
@@ -153,6 +157,125 @@ public class NotificationOutboxTests : IClassFixture<NotificationFixture>
             Assert.Contains(NotificationTemplateSeeder.Defaults, t => t.Key == key && t.Language == "ar");
             Assert.Contains(NotificationTemplateSeeder.Defaults, t => t.Key == key && t.Language == "en");
         }
+    }
+
+    [Fact]
+    public async Task Permanent_failure_fails_the_row_at_once_without_backoff()
+    {
+        var id = await EnqueueAndSaveAsync("send.refused@test.local");
+        _fixture.Sender.FailPermanently = true;
+
+        await DispatchAsync();
+
+        var row = await LoadAsync(id);
+        Assert.Equal(NotificationStatus.Failed, row.Status);
+        Assert.Equal(1, row.Attempts);
+        Assert.Null(row.NextAttemptAt);
+        Assert.Contains("Recipient refused", row.Error);
+    }
+
+    [Fact]
+    public async Task Admin_retry_requeues_a_failed_row_with_attempts_reset_and_it_is_sent()
+    {
+        var id = await EnqueueAndSaveAsync("retry.ok@test.local");
+        _fixture.Sender.FailPermanently = true;
+        await DispatchAsync();
+        _fixture.Sender.FailPermanently = false;
+
+        await using var scope = _core.CreateScope();
+        var admin = scope.ServiceProvider.GetRequiredService<NotificationAdminService>();
+        var failed = await LoadAsync(id);
+        Assert.True((await admin.RetryAsync(id, failed.RowVersion)).IsSuccess);
+
+        var row = await LoadAsync(id);
+        Assert.Equal(NotificationStatus.Pending, row.Status);
+        Assert.Equal(0, row.Attempts);
+        Assert.Null(row.NextAttemptAt);
+
+        await DispatchAsync();
+        row = await LoadAsync(id);
+        Assert.Equal(NotificationStatus.Sent, row.Status);
+        Assert.Equal(1, row.Attempts);
+        Assert.Null(row.Error);
+    }
+
+    [Fact]
+    public async Task Retry_refuses_a_row_that_is_not_failed_or_changed_since_it_was_loaded()
+    {
+        await using var scope = _core.CreateScope();
+        var admin = scope.ServiceProvider.GetRequiredService<NotificationAdminService>();
+        var pendingId = await EnqueueAndSaveAsync("retry.pending@test.local");
+        var pending = await LoadAsync(pendingId);
+        Assert.Equal(NotificationErrors.NotFailed, (await admin.RetryAsync(pendingId, pending.RowVersion)).Errors.Single().Code);
+
+        var id = await EnqueueAndSaveAsync("retry.stale@test.local");
+        var stale = await LoadAsync(id); // version before the failed attempt
+        _fixture.Sender.FailPermanently = true;
+        await DispatchAsync();
+
+        Assert.Equal(CommonErrors.ConcurrencyConflict, (await admin.RetryAsync(id, stale.RowVersion)).Errors.Single().Code);
+        Assert.Equal(CommonErrors.NotFound, (await admin.RetryAsync(long.MaxValue, stale.RowVersion)).Errors.Single().Code);
+        Assert.Equal(NotificationStatus.Failed, (await LoadAsync(id)).Status);
+    }
+
+    [Theory]
+    [InlineData(AppRoles.Operations)]
+    [InlineData(AppRoles.Accountant)]
+    [InlineData(AppRoles.Reception)]
+    [InlineData(AppRoles.Customer)]
+    public async Task Only_admin_may_list_count_or_retry(string role)
+    {
+        var id = await EnqueueAndSaveAsync("retry.role@test.local");
+        _fixture.Sender.FailPermanently = true;
+        await DispatchAsync();
+        var row = await LoadAsync(id);
+
+        _core.CurrentUser.SetRoles(role);
+        await using var scope = _core.CreateScope();
+        var admin = scope.ServiceProvider.GetRequiredService<NotificationAdminService>();
+
+        Assert.Equal(CommonErrors.Forbidden, (await admin.ListAsync(new NotificationFilterDto())).Errors.Single().Code);
+        Assert.Equal(CommonErrors.Forbidden, (await admin.CountsAsync()).Errors.Single().Code);
+        Assert.Equal(CommonErrors.Forbidden, (await admin.RetryAsync(id, row.RowVersion)).Errors.Single().Code);
+        Assert.Equal(NotificationStatus.Failed, (await LoadAsync(id)).Status);
+    }
+
+    [Fact]
+    public async Task List_filters_by_status_key_search_and_local_day_newest_first()
+    {
+        var first = await EnqueueAndSaveAsync("list.one@filter.local");
+        var second = await EnqueueAndSaveAsync("list.two@filter.local");
+        _fixture.Sender.FailPermanently = true;
+        await DispatchAsync();
+
+        await using var scope = _core.CreateScope();
+        var admin = scope.ServiceProvider.GetRequiredService<NotificationAdminService>();
+        var today = scope.ServiceProvider.GetRequiredService<IClock>().Today;
+
+        var page = (await admin.ListAsync(new NotificationFilterDto
+        {
+            Search = "@filter.local",
+            Status = NotificationStatus.Failed,
+            TemplateKey = NotificationTemplateKeys.ConfirmEmail,
+            CreatedFrom = today,
+            CreatedTo = today,
+        })).Value;
+        Assert.Equal([second, first], page.Items.Select(i => i.Id));
+        Assert.All(page.Items, i => Assert.Equal(1, i.Attempts));
+
+        Assert.Empty((await admin.ListAsync(new NotificationFilterDto { Search = "@filter.local", Status = NotificationStatus.Sent })).Value.Items);
+        Assert.Empty((await admin.ListAsync(new NotificationFilterDto { Search = "@filter.local", TemplateKey = NotificationTemplateKeys.ResetPassword })).Value.Items);
+        Assert.Empty((await admin.ListAsync(new NotificationFilterDto { Search = "@filter.local", CreatedFrom = today.AddDays(1) })).Value.Items);
+        Assert.Empty((await admin.ListAsync(new NotificationFilterDto { Search = "@filter.local", CreatedTo = today.AddDays(-1) })).Value.Items);
+
+        Assert.True((await admin.CountsAsync()).Value.Failed >= 2);
+    }
+
+    [Fact]
+    public void All_template_keys_lists_every_constant()
+    {
+        var constants = typeof(NotificationTemplateKeys).GetFields().Select(f => (string)f.GetValue(null)!).ToList();
+        Assert.Equal(constants, NotificationTemplateKeys.All);
     }
 
     private async Task<long> EnqueueAndSaveAsync(string recipient)

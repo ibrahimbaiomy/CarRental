@@ -50,7 +50,12 @@ public sealed class SmtpEmailSender : INotificationSender
 
         var mime = new MimeMessage();
         mime.From.Add(new MailboxAddress(options.FromName ?? string.Empty, options.FromAddress));
-        mime.To.Add(MailboxAddress.Parse(message.Recipient));
+        if (!MailboxAddress.TryParse(message.Recipient, out var recipient))
+        {
+            throw new PermanentNotificationException("Invalid recipient address");
+        }
+
+        mime.To.Add(recipient);
         mime.Subject = message.Subject;
         mime.Body = new BodyBuilder { HtmlBody = message.Body }.ToMessageBody();
 
@@ -62,7 +67,26 @@ public sealed class SmtpEmailSender : INotificationSender
             await client.AuthenticateAsync(options.UserName, options.Password ?? string.Empty, cancellationToken);
         }
 
-        await client.SendAsync(mime, cancellationToken);
+        try
+        {
+            await client.SendAsync(mime, cancellationToken);
+        }
+        catch (SmtpCommandException ex) when (IsPermanent(ex))
+        {
+            throw new PermanentNotificationException($"SMTP {(int)ex.StatusCode} {ex.ErrorCode}", ex);
+        }
+
         await client.DisconnectAsync(quit: true, cancellationToken);
+    }
+
+    /// <summary>
+    /// A 5xx reply that refuses this recipient or this message: sending it again cannot succeed.
+    /// Connection, authentication and 4xx (temporary) errors stay retryable.
+    /// </summary>
+    public static bool IsPermanent(SmtpCommandException ex)
+    {
+        ArgumentNullException.ThrowIfNull(ex);
+        return (int)ex.StatusCode >= 500
+            && ex.ErrorCode is SmtpErrorCode.RecipientNotAccepted or SmtpErrorCode.MessageNotAccepted;
     }
 }

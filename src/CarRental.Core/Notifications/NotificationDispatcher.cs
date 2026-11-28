@@ -8,6 +8,8 @@ namespace CarRental.Core.Notifications;
 /// <summary>
 /// Sends pending outbox rows with retry (D33). Called by the web BackgroundService once per cycle in a
 /// fresh scope. Logs ids, keys and errors only, never <see cref="Notification.Body"/> or recipients.
+/// A transient failure is retried after a backoff up to <see cref="MaxAttempts"/>; a missing sender or a
+/// <see cref="PermanentNotificationException"/> fails the row at once. Failed rows wait for an Admin retry.
 /// </summary>
 public class NotificationDispatcher
 {
@@ -94,6 +96,10 @@ public class NotificationDispatcher
             _logger.LogInformation(
                 "Notification {NotificationId} ({TemplateKey}) sent on attempt {Attempt}",
                 notification.Id, notification.TemplateKey, notification.Attempts);
+        }
+        catch (PermanentNotificationException ex)
+        {
+            Fail(notification, $"{ex.GetType().Name}: {ex.Message}", final: true);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
