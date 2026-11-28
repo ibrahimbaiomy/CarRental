@@ -6,7 +6,7 @@ namespace CarRental.Web.Infrastructure.Background;
 
 /// <summary>
 /// Runs the outbox dispatcher in a loop (D33). Each cycle first marks bookings past their ExpiresAt as
-/// Expired (D44, D51), so their emails leave in the same cycle. One DI scope per cycle (D46c); a full batch is followed
+/// Expired (D44, D51), refreshes car statuses (D32) and writes the due reminders (D58), so their emails leave in the same cycle. One DI scope per cycle (D46c); a full batch is followed
 /// immediately by the next one, otherwise it waits <c>Notifications:DispatchIntervalSeconds</c>.
 /// </summary>
 public sealed class NotificationDispatchWorker : BackgroundService
@@ -38,6 +38,9 @@ public sealed class NotificationDispatchWorker : BackgroundService
 
                     // D32: Booked and Maintenance also change with the time of day (and after expiry).
                     await expiryScope.ServiceProvider.GetRequiredService<CarStatusService>().RefreshAllAsync(stoppingToken);
+
+                    // D58: payment-deadline, return and overdue reminders; their emails leave in this cycle.
+                    await expiryScope.ServiceProvider.GetRequiredService<BookingReminderService>().SendDueAsync(stoppingToken);
                 }
 
                 await using var scope = _scopeFactory.CreateAsyncScope();

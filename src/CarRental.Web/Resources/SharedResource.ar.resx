@@ -2050,11 +2050,20 @@
   <data name="Template_Booking_Extended" xml:space="preserve">
     <value>تمديد الحجز</value>
   </data>
+  <data name="Template_Booking_Overdue" xml:space="preserve">
+    <value>تأخر الإرجاع (للعمليات)</value>
+  </data>
   <data name="Template_Booking_PaidAwaitingConfirmation" xml:space="preserve">
     <value>حجز مدفوع بانتظار التأكيد (للعمليات)</value>
   </data>
+  <data name="Template_Booking_PaymentReminder" xml:space="preserve">
+    <value>تذكير بموعد الدفع</value>
+  </data>
   <data name="Template_Booking_Reassigned" xml:space="preserve">
     <value>تغيير سيارة الحجز</value>
+  </data>
+  <data name="Template_Booking_ReturnReminder" xml:space="preserve">
+    <value>تذكير بموعد الإرجاع</value>
   </data>
   <data name="Template_Maintenance_OverlapsBookings" xml:space="preserve">
     <value>صيانة تتعارض مع حجوزات (للعمليات)</value>

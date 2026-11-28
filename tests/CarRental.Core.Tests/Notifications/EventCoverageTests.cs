@@ -21,6 +21,9 @@ public class EventCoverageTests
         { "paid booking awaiting confirmation (to operations)", NotificationTemplateKeys.BookingPaidAwaitingConfirmation }, // BookingLifecycleTests, PaymentWebhookTests
         { "payment after expiry that needs a refund (to operations)", NotificationTemplateKeys.PaymentNeedsRefund }, // LatePaymentTests
         { "payment received (to renter)", NotificationTemplateKeys.PaymentReceived },                       // BillingServiceTests, PaymentWebhookTests
+        { "payment-deadline reminder (to renter)", NotificationTemplateKeys.BookingPaymentReminder },       // BookingReminderTests
+        { "return reminder, 1 day before (to renter)", NotificationTemplateKeys.BookingReturnReminder },     // BookingReminderTests
+        { "overdue return (to operations)", NotificationTemplateKeys.BookingOverdue },                      // BookingReminderTests
         { "maintenance overlapping held bookings (to operations)", NotificationTemplateKeys.MaintenanceOverlapsBookings }, // MaintenanceTests
         { "email confirmation", NotificationTemplateKeys.ConfirmEmail },                                    // CustomerRegistrationTests
         { "password reset", NotificationTemplateKeys.ResetPassword },                                       // account tests

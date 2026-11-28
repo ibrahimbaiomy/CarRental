@@ -61,6 +61,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
     public DbSet<Handover> Handovers => Set<Handover>();
 
+    public DbSet<BookingReminder> BookingReminders => Set<BookingReminder>();
+
     public DbSet<Invoice> Invoices => Set<Invoice>();
 
     public DbSet<InvoiceLine> InvoiceLines => Set<InvoiceLine>();

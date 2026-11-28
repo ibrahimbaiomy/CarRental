@@ -78,6 +78,7 @@ public sealed class BookingNotifications
             ["Total"] = Money(booking.TotalAmount),
             ["Fee"] = Money((booking.CancellationFeeAmount ?? 0m) + (booking.CancellationFeeTax ?? 0m)),
             ["Amount"] = Money(amount ?? 0m),
+            ["Deadline"] = booking.ExpiresAt is DateTimeOffset deadline ? When(deadline) : string.Empty,
         };
     }
 }

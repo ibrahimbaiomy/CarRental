@@ -14,6 +14,9 @@ public static class NotificationTemplateKeys
     public const string BookingPaidAwaitingConfirmation = "Booking.PaidAwaitingConfirmation";
     public const string BookingExtended = "Booking.Extended";
     public const string BookingReassigned = "Booking.Reassigned";
+    public const string BookingPaymentReminder = "Booking.PaymentReminder";
+    public const string BookingReturnReminder = "Booking.ReturnReminder";
+    public const string BookingOverdue = "Booking.Overdue";
 
     public const string PaymentReceived = "Payment.Received";
     public const string PaymentNeedsRefund = "Payment.NeedsRefund";

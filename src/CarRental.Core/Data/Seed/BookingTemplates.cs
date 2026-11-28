@@ -108,6 +108,43 @@ internal static class BookingTemplates
             Total: {{Total}}
             """),
 
+        Ar(NotificationTemplateKeys.BookingPaymentReminder, "تذكير بالدفع للحجز {{Number}}", """
+            مرحباً {{FullName}}،
+            نذكّرك بإتمام دفع المبلغ المطلوب لحجزك {{Number}} ({{Car}}) قبل {{Deadline}}.
+            يمكنك الدفع من صفحة «حجوزاتي» أو لدى الشركة. إذا لم يتم الدفع في الموعد ينتهي الحجز تلقائياً.
+            الاستلام: {{Pickup}}
+            الإجمالي: {{Total}}
+            """),
+        En(NotificationTemplateKeys.BookingPaymentReminder, "Payment reminder for booking {{Number}}", """
+            Hello {{FullName}},
+            This is a reminder to pay the required amount for your booking {{Number}} ({{Car}}) before {{Deadline}}.
+            You can pay from "My bookings" or at the company. If it is not paid in time, the booking expires.
+            Pickup: {{Pickup}}
+            Total: {{Total}}
+            """),
+
+        Ar(NotificationTemplateKeys.BookingReturnReminder, "تذكير بموعد إرجاع السيارة — {{Number}}", """
+            مرحباً {{FullName}}،
+            نذكّرك بأن موعد إرجاع السيارة {{Car}} للحجز {{Number}} هو {{Return}}.
+            إذا احتجت إلى تمديد الحجز يُرجى التواصل مع الشركة قبل الموعد.
+            """),
+        En(NotificationTemplateKeys.BookingReturnReminder, "Return reminder for booking {{Number}}", """
+            Hello {{FullName}},
+            A reminder that the car {{Car}} of booking {{Number}} is due back on {{Return}}.
+            If you need more time, please contact the company before then to extend the booking.
+            """),
+
+        Ar(NotificationTemplateKeys.BookingOverdue, "تأخر إرجاع سيارة — {{Number}}", """
+            لم تُرجع السيارة {{Car}} للحجز {{Number}} في موعدها {{Return}}.
+            العميل: {{Customer}} — {{Phone}}
+            يُرجى التواصل مع العميل والتحقق من الحجوزات التالية لهذه السيارة.
+            """),
+        En(NotificationTemplateKeys.BookingOverdue, "Overdue return — {{Number}}", """
+            The car {{Car}} of booking {{Number}} was not returned at {{Return}}.
+            Customer: {{Customer}} — {{Phone}}
+            Please contact the customer and check the next bookings of this car.
+            """),
+
         Ar(NotificationTemplateKeys.PaymentReceived, "تم استلام دفعتك للحجز {{Number}}", """
             مرحباً {{FullName}}،
             استلمنا دفعتك بقيمة {{Amount}} للحجز {{Number}} ({{Car}}).

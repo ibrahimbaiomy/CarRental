@@ -56,6 +56,7 @@ public static class DependencyInjection
         services.AddScoped<OnlinePaymentService>();
         services.AddScoped<BookingService>();
         services.AddScoped<BookingNotifications>();
+        services.AddScoped<BookingReminderService>();
         services.AddScoped<MaintenanceService>();
 
         services.AddSingleton<NotificationOutbox>();

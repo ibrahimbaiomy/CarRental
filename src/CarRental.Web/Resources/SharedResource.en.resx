@@ -2050,11 +2050,20 @@
   <data name="Template_Booking_Extended" xml:space="preserve">
     <value>Booking extended</value>
   </data>
+  <data name="Template_Booking_Overdue" xml:space="preserve">
+    <value>Overdue return (operations)</value>
+  </data>
   <data name="Template_Booking_PaidAwaitingConfirmation" xml:space="preserve">
     <value>Paid booking awaiting confirmation (operations)</value>
   </data>
+  <data name="Template_Booking_PaymentReminder" xml:space="preserve">
+    <value>Payment-deadline reminder</value>
+  </data>
   <data name="Template_Booking_Reassigned" xml:space="preserve">
     <value>Booking moved to another car</value>
+  </data>
+  <data name="Template_Booking_ReturnReminder" xml:space="preserve">
+    <value>Return reminder</value>
   </data>
   <data name="Template_Maintenance_OverlapsBookings" xml:space="preserve">
     <value>Maintenance overlaps bookings (operations)</value>
