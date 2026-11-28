@@ -1,4 +1,5 @@
 using CarRental.Core.Attachments;
+using CarRental.Core.Billing;
 using CarRental.Core.Common.Validation;
 
 namespace CarRental.Core.Handovers;
@@ -46,6 +47,9 @@ public class HandoverReturnDto
 
     /// <summary>Empty = now; an earlier time when the return is recorded late. Never in the future.</summary>
     public DateTime? ActualReturnLocal { get; set; }
+
+    /// <summary>Extra charges billed on the rental invoice with the late fee (D39); checked by the service.</summary>
+    public List<ExtraChargeDto> ExtraCharges { get; set; } = [];
 }
 
 /// <summary>Late hours and fee for a return at the given time, from the values saved on the booking (D11, D25).</summary>

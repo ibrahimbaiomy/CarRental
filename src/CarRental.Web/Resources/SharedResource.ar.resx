@@ -112,6 +112,24 @@
   <data name="App_Name" xml:space="preserve">
     <value>تأجير السيارات</value>
   </data>
+  <data name="Billing_AddExtraCharge" xml:space="preserve">
+    <value>إضافة رسم</value>
+  </data>
+  <data name="Billing_Amount" xml:space="preserve">
+    <value>المبلغ</value>
+  </data>
+  <data name="Billing_ExtraCharges" xml:space="preserve">
+    <value>رسوم إضافية</value>
+  </data>
+  <data name="Billing_ExtraChargesHint" xml:space="preserve">
+    <value>مثل إصلاح تلف أو تنظيف. تضاف إلى فاتورة الإيجار مع رسوم التأخير، والفاتورة نهائية بعد الإرجاع.</value>
+  </data>
+  <data name="Billing_ExtraDescription" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="Billing_Taxable" xml:space="preserve">
+    <value>خاضع للضريبة</value>
+  </data>
   <data name="Bookings_Action_Cancel" xml:space="preserve">
     <value>إلغاء الحجز</value>
   </data>
@@ -516,6 +534,15 @@
   </data>
   <data name="Error.Account.InvalidLink" xml:space="preserve">
     <value>الرابط غير صالح أو منتهي الصلاحية أو مستخدم من قبل.</value>
+  </data>
+  <data name="Error.Billing.ExtraAmountInvalid" xml:space="preserve">
+    <value>مبلغ الرسم الإضافي يجب أن يكون أكبر من صفر وبحد أقصى رقمين عشريين.</value>
+  </data>
+  <data name="Error.Billing.ExtraDescriptionRequired" xml:space="preserve">
+    <value>اكتب وصف الرسم الإضافي.</value>
+  </data>
+  <data name="Error.Billing.TooManyExtras" xml:space="preserve">
+    <value>عدد الرسوم الإضافية أكبر من المسموح.</value>
   </data>
   <data name="Error.Bookings.CancelAfterPickup" xml:space="preserve">
     <value>لا يمكن الإلغاء بعد موعد الاستلام. يرجى التواصل معنا.</value>

@@ -1,3 +1,4 @@
+using CarRental.Core.Billing;
 using CarRental.Core.Common;
 using CarRental.Core.Notifications;
 using Microsoft.EntityFrameworkCore;
@@ -73,11 +74,13 @@ public partial class BookingService
 
         var days = BookingPricing.RentalDays(_clock.ToLocal(booking.PickupDate).DateTime, newReturnLocal, booking.GraceMinutes); // saved grace (D25)
         var quote = BookingPricing.Quote(days, booking.DailyPrice, booking.WithDriver, booking.DriverDailyFee, booking.TaxPercent);
+        var previousDays = booking.RentalDays;
         booking.ReturnDate = newReturn.Value;
         booking.RentalDays = days;
         booking.Subtotal = quote.Subtotal;
         booking.TaxAmount = quote.TaxAmount;
         booking.TotalAmount = quote.TotalAmount;
+        await _invoicing.OnExtendedAsync(db, booking, previousDays); // D28, D39: the extra days as lines
 
         await _notifications.ToRenterAsync(db, booking, NotificationTemplateKeys.BookingExtended);
         return await SaveAsync(db, transaction);
@@ -149,6 +152,19 @@ public partial class BookingService
             booking.Subtotal = quote.Subtotal;
             booking.TaxAmount = quote.TaxAmount;
             booking.TotalAmount = quote.TotalAmount;
+
+            // D43: a Confirmed booking with a new price gets a new rental invoice; its payments move over.
+            if (booking.Status == BookingStatus.Confirmed && await Invoicing.CurrentAsync(db, booking.Id) is not null)
+            {
+                await _invoicing.VoidCurrentAsync(db, booking.Id, InvoiceVoidCause.Reassign, reason: null);
+                var voided = await SaveAsync(db, transaction: null); // saved first: one current invoice at a time
+                if (voided.IsFailure)
+                {
+                    return voided;
+                }
+
+                await _invoicing.IssueRentalAsync(db, booking);
+            }
         }
 
         await _notifications.ToRenterAsync(db, booking, NotificationTemplateKeys.BookingReassigned);

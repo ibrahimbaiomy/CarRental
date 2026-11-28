@@ -1,4 +1,5 @@
 using CarRental.Core.Attachments;
+using CarRental.Core.Billing;
 using CarRental.Core.Common;
 using CarRental.Core.Data;
 using CarRental.Core.Handovers;
@@ -145,7 +146,7 @@ public partial class BookingService
     /// <summary>
     /// PickedUp → Completed (D56). The actual return time is now or an earlier time entered by staff (never
     /// in the future, never before the pickup); late hours and fee are calculated once with the values
-    /// saved on the booking (D11, D25) and stored for the invoice (Session 6). The odometer cannot be below
+    /// saved on the booking (D11, D25), stored and billed on the rental invoice with any extra charges (D39). The odometer cannot be below
     /// the pickup reading. Damage that needs repair opens an open Repair maintenance record from the return
     /// time in the same transaction (D31); held bookings it overlaps are emailed to operations.
     /// </summary>
@@ -203,6 +204,7 @@ public partial class BookingService
             errors.Add(new Error(HandoverErrors.DamageNotesRequired, nameof(dto.DamageNotes)));
         }
 
+        errors.AddRange(ExtraChargeErrors(dto.ExtraCharges));
         if (errors.Count > 0)
         {
             return Result.Failure(errors);
@@ -212,6 +214,7 @@ public partial class BookingService
         booking.LateHours = hours;
         booking.LateFeeAmount = fee;
         booking.Status = BookingStatus.Completed;
+        await _invoicing.OnReturnedAsync(db, booking, dto.ExtraCharges); // D39: late fee and extras; final from now on
         if (dto.Odometer > car.Mileage)
         {
             car.Mileage = dto.Odometer;
@@ -329,6 +332,35 @@ public partial class BookingService
         }
 
         return list;
+    }
+
+    /// <summary>Each extra charge needs a description and an amount above 0 (2 decimals); at most 20 per return.</summary>
+    private static List<Error> ExtraChargeErrors(IReadOnlyList<ExtraChargeDto> extras)
+    {
+        var errors = new List<Error>();
+        if (extras.Count > ExtraChargeDto.MaxPerReturn)
+        {
+            errors.Add(new Error(BillingErrors.TooManyExtras, nameof(HandoverReturnDto.ExtraCharges)));
+            return errors;
+        }
+
+        for (var i = 0; i < extras.Count; i++)
+        {
+            var field = $"{nameof(HandoverReturnDto.ExtraCharges)}[{i}]";
+            var description = extras[i].Description?.Trim();
+            if (string.IsNullOrEmpty(description) || description.Length > 200)
+            {
+                errors.Add(new Error(BillingErrors.ExtraDescriptionRequired, field));
+            }
+
+            var amount = extras[i].Amount;
+            if (amount <= 0m || amount > 1_000_000m || BookingPricing.Round(amount) != amount)
+            {
+                errors.Add(new Error(BillingErrors.ExtraAmountInvalid, field));
+            }
+        }
+
+        return errors;
     }
 
     private static (int Hours, decimal Fee) LateFee(Booking booking, DateTimeOffset actualReturn) =>

@@ -25,8 +25,8 @@ public enum BookingSource
 
 /// <summary>
 /// A rental. Prices, deposit, tax and the cancellation policy are copied at creation (D11) so later
-/// setting or price changes never alter it. Amounts are calculated and stored here; invoices and
-/// payments arrive in Session 6. Dates are UTC (D52); rental days are counted on company-local time.
+/// setting or price changes never alter it. Amounts are calculated and stored here and billed through
+/// invoices (D39). Dates are UTC (D52); rental days are counted on company-local time.
 /// </summary>
 public class Booking : BaseEntity<int>
 {
@@ -99,10 +99,10 @@ public class Booking : BaseEntity<int>
 
     public decimal? CancellationFeeTax { get; set; }
 
-    /// <summary>Part of the fee taken from amounts already paid; 0 until payments exist (Session 6).</summary>
+    /// <summary>Part of the fee (with tax) taken from the amounts already paid, stored at cancellation (D24).</summary>
     public decimal CancellationTakenFromPaid { get; set; }
 
-    /// <summary>Amount to refund manually; 0 until payments exist (Session 6).</summary>
+    /// <summary>Paid amount left after the fee, to refund manually; stored at cancellation (D24).</summary>
     public decimal CancellationRefund { get; set; }
 
     public string? Notes { get; set; }
@@ -116,6 +116,6 @@ public class Booking : BaseEntity<int>
     /// <summary>Hours late at return (real elapsed time, rounded up), calculated once at return (D25); null before.</summary>
     public int? LateHours { get; set; }
 
-    /// <summary>Late fee before tax, calculated once at return and invoiced in Session 6 (D25); null before.</summary>
+    /// <summary>Late fee before tax, calculated once at return and billed on the rental invoice (D25, D39); null before.</summary>
     public decimal? LateFeeAmount { get; set; }
 }

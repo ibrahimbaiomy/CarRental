@@ -125,7 +125,7 @@ Session 5 notes:
 
 | Phase | Status | Notes |
 |---|---|---|
-| Invoices (types Rental / CancellationFee) wired into confirm, extension, return (late fee), cancel, no-show and expiry (void); customer snapshot | pending | D25, D39, D24 |
+| Invoices (types Rental / CancellationFee) wired into confirm, extension, return (late fee), cancel, no-show and expiry (void); customer snapshot | done | D25, D39, D24, D43. Step 1. `Invoice`, `InvoiceLine`, `Payment` (migration `Billing`), `InvoiceNumbers` sequence; `Invoicing` runs inside the booking operation's context. Confirm (also "Confirm now" and Expired → Confirmed) issues the rental invoice and takes payments already on the booking; extension adds `Extension`/`DriverExtension` lines; return adds the late fee and any number of staff extra charges (return popup), then final; cancel and no-show void it and bill a fee above 0 as a `CancellationFee` invoice that takes the paid amounts first (taken / refund due stored); expiry from Confirmed and reassign with a new price void it (reassign issues a new one). Customer and company snapshots. Tax once over the taxable lines. No backfill for older bookings (dev data only): an extension or return issues the missing invoice |
 | Record cash/card payments; deposit collected at pickup and held separately (not in totals or tax); refund / apply deposit at return; cancellation and no-show fees taken from paid amounts first; void | pending | D24, D40, D23 |
 | Cash/card payment clears `ExpiresAt`; staff extend or waive the payment deadline; payment and handover screens show the balance due | pending | D51 |
 | Invoice view / print page (ar/en) | pending | |

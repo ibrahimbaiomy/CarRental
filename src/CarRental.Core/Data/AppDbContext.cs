@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using CarRental.Core.Attachments;
+using CarRental.Core.Billing;
 using CarRental.Core.Bookings;
 using CarRental.Core.Common;
 using CarRental.Core.Customers;
@@ -60,6 +61,12 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
     public DbSet<Handover> Handovers => Set<Handover>();
 
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+
+    public DbSet<InvoiceLine> InvoiceLines => Set<InvoiceLine>();
+
+    public DbSet<Payment> Payments => Set<Payment>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         base.ConfigureConventions(configurationBuilder);
@@ -78,6 +85,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
         // D29: booking numbers come from a sequence, never MAX+1.
         modelBuilder.HasSequence<long>(BookingNumbers.SequenceName).StartsAt(1).IncrementsBy(1);
+        modelBuilder.HasSequence<long>(InvoiceNumbers.SequenceName).StartsAt(1).IncrementsBy(1);
 
         ApplyBaseEntityConventions(modelBuilder);
     }

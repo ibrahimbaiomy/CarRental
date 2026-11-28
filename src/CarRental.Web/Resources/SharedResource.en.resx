@@ -112,6 +112,24 @@
   <data name="App_Name" xml:space="preserve">
     <value>Car Rental</value>
   </data>
+  <data name="Billing_AddExtraCharge" xml:space="preserve">
+    <value>Add charge</value>
+  </data>
+  <data name="Billing_Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="Billing_ExtraCharges" xml:space="preserve">
+    <value>Extra charges</value>
+  </data>
+  <data name="Billing_ExtraChargesHint" xml:space="preserve">
+    <value>For example damage repair or cleaning. Added to the rental invoice with the late fee; the invoice is final after the return.</value>
+  </data>
+  <data name="Billing_ExtraDescription" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Billing_Taxable" xml:space="preserve">
+    <value>Taxable</value>
+  </data>
   <data name="Bookings_Action_Cancel" xml:space="preserve">
     <value>Cancel booking</value>
   </data>
@@ -516,6 +534,15 @@
   </data>
   <data name="Error.Account.InvalidLink" xml:space="preserve">
     <value>The link is invalid, expired or already used.</value>
+  </data>
+  <data name="Error.Billing.ExtraAmountInvalid" xml:space="preserve">
+    <value>The extra charge amount must be above 0 with at most 2 decimals.</value>
+  </data>
+  <data name="Error.Billing.ExtraDescriptionRequired" xml:space="preserve">
+    <value>Enter a description for the extra charge.</value>
+  </data>
+  <data name="Error.Billing.TooManyExtras" xml:space="preserve">
+    <value>Too many extra charges.</value>
   </data>
   <data name="Error.Bookings.CancelAfterPickup" xml:space="preserve">
     <value>The booking cannot be cancelled after the pickup time. Please contact us.</value>

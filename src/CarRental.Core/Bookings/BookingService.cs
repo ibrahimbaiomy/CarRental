@@ -1,4 +1,5 @@
 using CarRental.Core.Attachments;
+using CarRental.Core.Billing;
 using CarRental.Core.Common;
 using CarRental.Core.Data;
 using CarRental.Core.Fleet;
@@ -28,6 +29,7 @@ public partial class BookingService
     private readonly MaintenanceService _maintenance;
     private readonly UploadOptions _uploadOptions;
     private readonly CarStatusService _carStatus;
+    private readonly Invoicing _invoicing;
 
     public BookingService(
         IDbContextFactory<AppDbContext> contextFactory,
@@ -37,7 +39,8 @@ public partial class BookingService
         AttachmentService attachments,
         MaintenanceService maintenance,
         IOptions<UploadOptions> uploadOptions,
-        CarStatusService carStatus)
+        CarStatusService carStatus,
+        Invoicing invoicing)
     {
         _contextFactory = contextFactory;
         _currentUser = currentUser;
@@ -47,6 +50,7 @@ public partial class BookingService
         _maintenance = maintenance;
         _uploadOptions = uploadOptions.Value;
         _carStatus = carStatus;
+        _invoicing = invoicing;
     }
 
     public bool IsStaff => StaffRoles.Any(_currentUser.IsInRole);
@@ -235,6 +239,7 @@ public partial class BookingService
 
         if (confirmNow)
         {
+            await _invoicing.IssueRentalAsync(db, booking); // D39: issued at confirmation
             await _notifications.ToRenterAsync(db, booking, NotificationTemplateKeys.BookingConfirmed);
         }
 

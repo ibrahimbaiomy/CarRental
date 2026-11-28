@@ -1,3 +1,4 @@
+using CarRental.Core.Billing;
 using CarRental.Core.Common;
 using CarRental.Core.Customers;
 using CarRental.Core.Data;
@@ -85,6 +86,12 @@ public partial class BookingService
         booking.ExpiredFromStatus = null;
         booking.ExpiresAt = PaymentDeadline(settings, now, booking.PickupDate);
 
+        // D39, D45: a new rental invoice (one voided on expiry stays void); payments on the booking move onto it.
+        if (await Invoicing.CurrentAsync(db, booking.Id) is null)
+        {
+            await _invoicing.IssueRentalAsync(db, booking);
+        }
+
         await _notifications.ToRenterAsync(db, booking, NotificationTemplateKeys.BookingConfirmed);
         return await RefreshedAsync(await SaveAsync(db, transaction), booking.CarId);
     }
@@ -126,8 +133,9 @@ public partial class BookingService
     /// <summary>
     /// Pending or Confirmed → Cancelled (D24, D30). Pending is free. Confirmed pays the saved-policy fee
     /// after the free window, calculated once and stored with its tax. The renter can cancel their own
-    /// booking until pickup time; staff any time and must give a reason. Amounts taken from payments and
-    /// refunds are calculated in Session 6 (stored as 0 now).
+    /// booking until pickup time; staff any time and must give a reason. The current invoice is voided; a
+    /// fee above 0 is billed as a CancellationFee invoice that takes the paid amounts first, and the rest is
+    /// stored as the refund due (D24, D39).
     /// </summary>
     public async Task<Result> CancelAsync(int bookingId, string? reason, byte[] rowVersion)
     {
@@ -151,9 +159,9 @@ public partial class BookingService
         booking.CancellationReason = Clean(reason, 500);
         booking.CancellationFeeAmount = charge.Fee;
         booking.CancellationFeeTax = charge.Tax;
-        booking.CancellationTakenFromPaid = 0m;
-        booking.CancellationRefund = 0m;
         booking.ExpiresAt = null;
+        (booking.CancellationTakenFromPaid, booking.CancellationRefund) =
+            await _invoicing.SettleCancellationAsync(db, booking, InvoiceVoidCause.Cancellation);
 
         await _notifications.ToRenterAsync(db, booking, NotificationTemplateKeys.BookingCancelled);
         return await RefreshedAsync(await SaveAsync(db, transaction: null), booking.CarId);
@@ -199,16 +207,16 @@ public partial class BookingService
         booking.CancellationReason = Clean(reason, 500);
         booking.CancellationFeeAmount = charge.Fee;
         booking.CancellationFeeTax = charge.Tax;
-        booking.CancellationTakenFromPaid = 0m;
-        booking.CancellationRefund = 0m;
         booking.ExpiresAt = null;
+        (booking.CancellationTakenFromPaid, booking.CancellationRefund) =
+            await _invoicing.SettleCancellationAsync(db, booking, InvoiceVoidCause.NoShow);
         return await RefreshedAsync(await SaveAsync(db, transaction: null), booking.CarId);
     }
 
     /// <summary>
     /// System job (D44, D51): Pending or Confirmed bookings whose ExpiresAt passed become Expired, with
     /// the status they expired from (D45), and the renter is told. No fee. Availability already ignores
-    /// them, so the car is free even before this runs. Invoice voiding is added in Session 6.
+    /// them, so the car is free even before this runs. An expired Confirmed booking's invoice is voided (D51).
     /// </summary>
     /// <returns>Number of bookings expired.</returns>
     public async Task<int> ExpireDueAsync(int batchSize = 100, CancellationToken cancellationToken = default)
@@ -224,6 +232,11 @@ public partial class BookingService
         var expired = 0;
         foreach (var booking in due)
         {
+            if (booking.Status == BookingStatus.Confirmed)
+            {
+                await _invoicing.VoidCurrentAsync(db, booking.Id, InvoiceVoidCause.Expiry, reason: null); // D51, no fee
+            }
+
             booking.ExpiredFromStatus = booking.Status;
             booking.Status = BookingStatus.Expired;
             await _notifications.ToRenterAsync(db, booking, NotificationTemplateKeys.BookingExpired);

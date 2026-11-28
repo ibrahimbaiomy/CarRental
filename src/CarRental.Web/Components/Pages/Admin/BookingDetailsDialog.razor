@@ -1,4 +1,5 @@
 @using System.Globalization
+@using CarRental.Core.Billing
 @using CarRental.Core.Bookings
 @using CarRental.Core.Common
 @using CarRental.Core.Handovers
@@ -212,6 +213,40 @@
                             </div>
                         </div>
                     </div>
+                    <h4 class="h6 mt-3">@L["Billing_ExtraCharges"]</h4>
+                    @for (var i = 0; i < _return.ExtraCharges.Count; i++)
+                    {
+                        var extra = _return.ExtraCharges[i];
+                        var n = i;
+                        <div class="row g-2 align-items-center mb-2" @key="extra">
+                            <div class="col-12 col-sm-6">
+                                <label class="visually-hidden" for="ex-desc-@n">@L["Billing_ExtraDescription"]</label>
+                                <input id="ex-desc-@n" class="form-control" maxlength="200" placeholder="@L["Billing_ExtraDescription"]" @bind="extra.Description" />
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <label class="visually-hidden" for="ex-amount-@n">@L["Billing_Amount"]</label>
+                                <input id="ex-amount-@n" type="number" class="form-control" dir="ltr" min="0.01" step="0.01"
+                                       placeholder="@L["Billing_Amount"]" @bind="extra.Amount" />
+                            </div>
+                            <div class="col-4 col-sm-2">
+                                <div class="form-check">
+                                    <input id="ex-tax-@n" type="checkbox" class="form-check-input" @bind="extra.IsTaxable" />
+                                    <label class="form-check-label" for="ex-tax-@n">@L["Billing_Taxable"]</label>
+                                </div>
+                            </div>
+                            <div class="col-2 col-sm-1 text-end">
+                                <button type="button" class="btn btn-sm btn-outline-danger" aria-label="@L["Common_Delete"]"
+                                        @onclick="() => _return.ExtraCharges.Remove(extra)">×</button>
+                            </div>
+                        </div>
+                    }
+                    @if (_return.ExtraCharges.Count < ExtraChargeDto.MaxPerReturn)
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => _return.ExtraCharges.Add(new ExtraChargeDto())">
+                            @L["Billing_AddExtraCharge"]
+                        </button>
+                    }
+                    <div class="form-text">@L["Billing_ExtraChargesHint"]</div>
                     @if (_returnPreview is not null)
                     {
                         <div class="alert @(_returnPreview.LateHours > 0 ? "alert-warning" : "alert-success") small mt-2 mb-0" role="status">
