@@ -80,7 +80,8 @@ All entities, including child tables, inherit the base entity (D9) and are soft 
 
 **Notifications**
 - `Notification` (long id): `Channel` (Email, Sms, WhatsApp), `Recipient`, `Subject`, `Body` (rendered when written; never logged), `TemplateKey`, `Language` (ar/en, chosen when written, D33), `Status` (Pending, Sent, Failed), `Attempts`, `NextAttemptAt` (retry backoff), `CreatedAt`, `SentAt`, `Error`, `RelatedEntityType`, `RelatedEntityId` (long)
-- `NotificationTemplate`: `Key`, `Language`, `Subject`, `Body` (placeholders `{{Name}}`; unique per key and language)
+- `NotificationTemplate`: `Key`, `Language`, `Subject`, `Body` (plain text with placeholders `{{Name}}`, one paragraph per line, `{{Link}}` as a button, shown in the fixed branded layout; unique per key and language; D57)
+- `BookingReminder`: `BookingId`, `Kind` (PaymentDeadline, Return, Overdue), `TargetAt` (the deadline or return it is about), `SentAt`; unique per booking, kind and target time (D58)
 
 **Shared / Settings**
 - `Attachment` (long id): `EntityType`, `EntityId` (long), `Kind` (Other, License, NationalId), `Path`, `OriginalFileName`, `ContentType`, `Size`, `IsPrivate`, `UploadedAt`
@@ -148,7 +149,7 @@ Rules:
 | Pay online (D34) | | | | | own booking, while a payment is awaited |
 | Incidents | ✔ | ✔ | view | create | |
 | Reports & dashboard | ✔ | ✔ (ops) | ✔ (financial) | basic | |
-| Notification templates | ✔ | | | | |
+| Notification templates (D57), outbox messages and retry of failed ones (D33) | ✔ | | | | |
 
 Adjust the matrix if the client asks; keep it as the single source of truth and mirror it in code constants.
 
@@ -184,9 +185,15 @@ Single row, created by the migration with the defaults below. The deposit amount
 
 Ops notification recipients: `AppSetting` key `Notifications.OpsEmails` (comma-separated, each a valid email). Validation runs in the settings service (`Result` errors) and the screen shows them.
 
-## 7. Notifications (D33)
+## 7. Notifications (D33, D57, D58)
 
-Events: new booking (to operations), booking confirmed / cancelled / expired (to renter), booking extended (to renter: new return date and new total), booking moved to another car (to renter, D43), paid booking awaiting confirmation (to operations), payment-deadline reminder (to renter), payment received after expiry that needs a refund (to operations), payment received, return reminder (1 day before), overdue return (to operations), incident created (to operations), maintenance overlapping held bookings (to operations, with the booking numbers, D31), email confirmation, password reset and staff invitation (Identity; the invitation carries a set-password link, D14). Rendering uses the template for the recipient's language. Email works from the first session; SMS/WhatsApp are `INotificationSender` implementations added when the client picks a provider. Each session writes the outbox rows for the events it builds, with a template key and default ar/en templates in the seed (D33); Session 8 adds the editor and scheduled reminders.
+Events (template key): new booking to operations (`Booking.Created`); booking confirmed, cancelled or expired to the renter (`Booking.Confirmed`, `Booking.Cancelled`, `Booking.Expired`); booking extended to the renter with the new return date and total (`Booking.Extended`); booking moved to another car to the renter (`Booking.Reassigned`, D43); paid booking awaiting confirmation to operations (`Booking.PaidAwaitingConfirmation`); payment received to the renter, for every accepted payment of kind Payment (staff cash or card, online on time or accepted late; never a deposit, refund, failed or `NeedsRefund` payment) (`Payment.Received`); online payment that needs a refund to operations (`Payment.NeedsRefund`, D45); payment-deadline reminder to the renter at half the window (`Booking.PaymentReminder`); return reminder to the renter 24 hours before (`Booking.ReturnReminder`); overdue return to operations (`Booking.Overdue`); maintenance overlapping held bookings to operations, with the booking numbers (`Maintenance.OverlapsBookings`, D31); email confirmation, password reset and staff invitation (`Account.*`; the invitation carries a set-password link, D14); incident created to operations (Session 9).
+
+- Rendering (D57): the template of the recipient's language, plain text in one fixed branded layout (logo, company name, footer, rtl/ltr); every value is HTML-encoded; `{{Link}}` is a button. Emails are rendered once, when the outbox row is written.
+- Sending (D33): the worker retries with backoff (5 attempts), fails a row at once when retrying cannot help, and leaves failed rows for an Admin retry on `/admin/notifications`. Bodies are never logged or shown.
+- Templates (D57): Admin edits subject and body per language on `/admin/templates`, with placeholder checks, a preview and "Restore default".
+- Reminders (D58): sent by the worker each cycle, once per booking, kind and target time; the job never changes the booking.
+- Email works from the first session; SMS/WhatsApp are `INotificationSender` implementations added when the client picks a provider.
 
 ## 8. Localization (D21)
 
@@ -212,7 +219,7 @@ Events: new booking (to operations), booking confirmed / cancelled / expired (to
 
 ## 10. Testing (D37)
 
-Unit/integration tests on Core with a real SQL Server (LocalDB or container) for the booking concurrency test. Required: overlap rules, concurrent booking of the same car (exactly one succeeds), pricing and late fee, tax rounding, invoice totals, lifecycle transitions, settings combination validation, expiry and late-payment rules, DST edge cases (bookings across the spring-forward and fall-back nights, nonexistent local time rejected), late payment by status before expiry (D45), NoShow charges (D24), overdue PickedUp bookings occupying the car and inactive / OutOfService cars blocked (D31), maintenance records in every availability path including open records, the overlap warning and a maintenance save racing a booking (D31), car status order and refresh (D32), handovers (pickup day and refusals, odometer, return time limits, damage opening maintenance, two pickups racing, photo limits; D56), late hours across both DST nights and the saved grace in extension, no-show and late billing (D25), status refresh writing only real changes (D32), public search filters and busy periods (D1).
+Unit/integration tests on Core with a real SQL Server (LocalDB or container) for the booking concurrency test. Required: overlap rules, concurrent booking of the same car (exactly one succeeds), pricing and late fee, tax rounding, invoice totals, lifecycle transitions, settings combination validation, expiry and late-payment rules, DST edge cases (bookings across the spring-forward and fall-back nights, nonexistent local time rejected), late payment by status before expiry (D45), NoShow charges (D24), overdue PickedUp bookings occupying the car and inactive / OutOfService cars blocked (D31), maintenance records in every availability path including open records, the overlap warning and a maintenance save racing a booking (D31), car status order and refresh (D32), handovers (pickup day and refusals, odometer, return time limits, damage opening maintenance, two pickups racing, photo limits; D56), late hours across both DST nights and the saved grace in extension, no-show and late billing (D25), status refresh writing only real changes (D32), public search filters and busy periods (D1), notifications (retry and permanent failure, Admin retry, HTML encoding of every value and of the template text, links and layout, template validation and editor, every §7 event mapped to a key, reminder timing incl. moved deadlines, extensions and both DST nights, each reminder once; D33, D57, D58).
 
 Page-flow tests in `CarRental.Web.Tests` run the real app with `WebApplicationFactory` over a throwaway SQL Server database (same server settings as the Core tests) and sign in through the real login form. Required: the `/cars` filters in the query string (year range, repeated keys for category, make and model, make to model narrowing, paging that keeps them) and the "Book" POST from `/cars` to `/book` (dates carried or picked there, price, busy periods including maintenance, conflict message, send).
 

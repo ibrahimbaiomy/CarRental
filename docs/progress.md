@@ -177,6 +177,20 @@ Plan (approved): steps 1 retry hardening and the Admin notifications screen, 2 t
 | Check event coverage: every event in Instructions §7 writes an outbox row (rows are added by the session that builds each event) | done | D33. Step 3. `EventCoverageTests` maps every §7 event to its key (defaults ar/en, catalog entry) and every key to an event; each key has a feature test asserting its outbox row. The one gap, payment received, is added (accepted): `Payment.Received` to the renter for every accepted payment of kind Payment (staff cash or card in `BillingService`, online on time or late-accepted in the webhook), never for a deposit, refund, failed or `NeedsRefund` payment; tests in BillingServiceTests, PaymentWebhookTests, LatePaymentTests. Incident created stays with Session 9; the three reminders come with step 4 |
 | Scheduled reminders (return reminder, overdue, payment-deadline reminder at half the window) | done | D58, D51, D25. Step 4. `BookingReminderService.SendDueAsync`, run by the worker each cycle after expiry and the car status refresh. Payment deadline (renter, `Booking.PaymentReminder` with `{{Deadline}}`): Confirmed with a running deadline, at the midpoint of confirmation → deadline, once per deadline value; a moved deadline gets a new one at its new midpoint (at once if passed); only while the deadline is ahead; never for a Pending D44 window. Return (renter, `Booking.ReturnReminder`): PickedUp, from 24 real hours before the return until the return, skipped when the pickup was less than 12 h before that moment; an extension makes a new one due. Overdue (operations, `Booking.Overdue`): PickedUp past the return plus the saved grace, once per return time, sent late whenever the job sees it. `BookingReminder` table (migration `BookingReminders`): one row per booking, kind and target time (unique, filtered), saved with its outbox row; bookings read untracked, so their version never changes (test). Tests: timing, once only, moved deadline, extension, short rental, parallel runs, both DST nights |
 
+Status: **done** (browser check deferred to Session 11, with the list below). 485 Core and 36 web tests pass after `dotnet build --no-incremental`.
+
+Session 8 notes:
+- Steps: 1 retry hardening and `/admin/notifications`; 2 plain-text templates, fixed layout and `/admin/templates`; 3 event coverage and `Payment.Received`; 4 scheduled reminders; 5 docs.
+- Decisions in final form: D33 (rewritten: languages, retry and permanent failures, Admin screen, events), D51 (reminder points to D58), new D57 (templates and layout, encoding, editor), new D58 (reminders); Instructions §3 (`NotificationTemplate`, `BookingReminder`), §5 (Admin: templates, outbox and retry), §7 (events with keys, rendering, sending, reminders), §10 (tests).
+- Accepted: the stored HTML templates were all replaced by the plain-text defaults (no edits kept); `Payment.Received` added to the business services (D33 now says Session 8 fills the gaps it finds); a reminder missed while the app was down is still sent late, renter reminders only before their deadline or return.
+- `IAccountLinkBuilder.PublicFileUrl` gives the logo URL for the email layout; without `App:PublicBaseUrl` the worker's emails (expiry, reminders) have no logo. Set `App:PublicBaseUrl` in every deployment (Session 11 README).
+- Email money and dates keep the existing format: `ar-EG` (Arabic-Indic digits) in Arabic emails, `en-US` in English ones.
+- Message bodies are never shown; an Admin who needs to know what a renter received opens the template preview.
+- First run on a database with PickedUp bookings already overdue sends their overdue alerts at once (once each).
+- Carried to Session 9: `Incident.Created` to operations (key, defaults, catalog entry and the coverage map row).
+- Carried to Session 10: the failed-notifications count on the dashboard next to the other needs-action items.
+- For the Session 11 browser check: `/admin/notifications` (filters, counts, Retry on a failed row, ar/en, phone width), `/admin/templates` (Edited badge, popup with preview in the sandboxed frame in Arabic RTL and English, Restore default, the placeholder errors), a real email in the smtp4dev inbox in both languages (logo, button, footer, RTL), and the reminders with the demo data (payment-deadline and overdue rows on `/admin/notifications`).
+
 ## Session 9 — Incidents
 
 | Phase | Status | Notes |
@@ -188,7 +202,7 @@ Plan (approved): steps 1 retry hardening and the Admin notifications screen, 2 t
 
 | Phase | Status | Notes |
 |---|---|---|
-| Dashboard (today pickups/returns, fleet status, overdue, revenue snapshot, needs-action list: paid bookings awaiting confirmation, payments flagged `NeedsRefund`, overdue returns that put the next booking at risk, held bookings overlapped by a maintenance record (incl. damage at return) that still need a new car); "today" is the company-local day | pending | D50, D52, D31. The maintenance-overlap item: Pending/Confirmed bookings whose car has an overlapping maintenance record |
+| Dashboard (today pickups/returns, fleet status, overdue, revenue snapshot, needs-action list: paid bookings awaiting confirmation, payments flagged `NeedsRefund`, overdue returns that put the next booking at risk, held bookings overlapped by a maintenance record (incl. damage at return) that still need a new car, failed notifications); "today" is the company-local day | pending | D50, D52, D31, D33. The maintenance-overlap item: Pending/Confirmed bookings whose car has an overlapping maintenance record |
 | Basic reports (bookings, revenue, payments, car utilization, incidents) with date filters | pending | |
 
 ## Session 11 — Hardening and delivery
