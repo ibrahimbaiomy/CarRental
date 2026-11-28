@@ -1,10 +1,12 @@
 using CarRental.Core.Attachments;
 using CarRental.Core.Bookings;
 using CarRental.Core.Common;
+using CarRental.Core.Customers;
 using CarRental.Core.Data;
 using CarRental.Core.Fleet;
 using CarRental.Core.Handovers;
 using CarRental.Core.Maintenance;
+using CarRental.Core.Notifications;
 using CarRental.Core.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -17,7 +19,8 @@ namespace CarRental.Core.Incidents;
 /// Open → Closed; Closed is final). Only Admin deletes, and only an Open incident. Files: Admin and
 /// Operations add them at any status, Reception while the incident is Open; only Admin removes one.
 /// "Open a repair record" opens an open Repair maintenance record from now under the car lock and emails
-/// operations the held bookings it overlaps, as damage at return does (D31, D56).
+/// operations the held bookings it overlaps, as damage at return does (D31, D56). A new incident is
+/// emailed to operations in the same transaction (`Incident.Created`, D33).
 /// </summary>
 public class IncidentService
 {
@@ -30,6 +33,8 @@ public class IncidentService
     private readonly AttachmentService _attachments;
     private readonly MaintenanceService _maintenance;
     private readonly CarStatusService _carStatus;
+    private readonly NotificationOutbox _outbox;
+    private readonly IAccountLinkBuilder _links;
     private readonly UploadOptions _uploadOptions;
 
     public IncidentService(
@@ -39,6 +44,8 @@ public class IncidentService
         AttachmentService attachments,
         MaintenanceService maintenance,
         CarStatusService carStatus,
+        NotificationOutbox outbox,
+        IAccountLinkBuilder links,
         IOptions<UploadOptions> uploadOptions)
     {
         _contextFactory = contextFactory;
@@ -47,6 +54,8 @@ public class IncidentService
         _attachments = attachments;
         _maintenance = maintenance;
         _carStatus = carStatus;
+        _outbox = outbox;
+        _links = links;
         _uploadOptions = uploadOptions.Value;
     }
 
@@ -353,6 +362,11 @@ public class IncidentService
             await OpenRepairAsync(db, incident, car, now, cancellationToken);
         }
 
+        if (existing is null)
+        {
+            await NotifyCreatedAsync(db, incident, car);
+        }
+
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         if (openRepair)
@@ -509,6 +523,49 @@ public class IncidentService
             await _maintenance.NotifyOverlapAsync(db, record, car, overlapped.Select(b => b.Number).ToList());
         }
     }
+
+    /// <summary>The new-incident email to operations (D33), in the company's default language, in the caller's context.</summary>
+    private async Task NotifyCreatedAsync(AppDbContext db, Incident incident, Car car)
+    {
+        var (recipients, language) = await OperationsRecipients.LoadAsync(db);
+        if (recipients.Count == 0)
+        {
+            return;
+        }
+
+        var english = language == Languages.English;
+        var culture = english ? DisplayCultures.English : DisplayCultures.Arabic;
+        var bookingNumber = incident.BookingId is int bookingId
+            ? await db.Bookings.Where(b => b.Id == bookingId).Select(b => b.Number).SingleAsync()
+            : null;
+        var reportedBy = _currentUser.UserId is int userId
+            ? await db.Users.Where(u => u.Id == userId).Select(u => u.FullName).SingleOrDefaultAsync()
+            : null;
+        var values = new Dictionary<string, string>
+        {
+            ["IncidentNumber"] = incident.Number,
+            ["Car"] = $"{car.Make} {car.Model} ({car.PlateNumber})",
+            ["Occurred"] = _clock.ToLocal(incident.OccurredAt).ToString("dddd d MMMM yyyy HH:mm", culture),
+            ["Severity"] = SeverityName(incident.Severity, english),
+            ["Location"] = incident.Location ?? "-",
+            ["Number"] = bookingNumber ?? "-",
+            ["Description"] = incident.Description,
+            ["ReportedBy"] = string.IsNullOrWhiteSpace(reportedBy) ? "-" : reportedBy,
+            [EmailRenderer.LinkPlaceholder] = _links.PageUrl("admin/incidents") ?? string.Empty,
+        };
+        foreach (var recipient in recipients)
+        {
+            await _outbox.EnqueueEmailAsync(db, NotificationTemplateKeys.IncidentCreated, language, recipient, values,
+                nameof(Incident), incident.Id);
+        }
+    }
+
+    private static string SeverityName(IncidentSeverity severity, bool english) => severity switch
+    {
+        IncidentSeverity.Low => english ? "Low" : "منخفضة",
+        IncidentSeverity.Medium => english ? "Medium" : "متوسطة",
+        _ => english ? "High" : "عالية",
+    };
 
     private static IQueryable<IncidentListDto> Project(IQueryable<Incident> query) =>
         query.Select(i => new IncidentListDto(

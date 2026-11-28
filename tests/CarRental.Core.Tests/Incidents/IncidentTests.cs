@@ -338,6 +338,80 @@ public class IncidentTests : IClassFixture<BookingFixture>
         }
     }
 
+    [Fact]
+    public async Task New_incident_emails_operations_once_with_encoded_values()
+    {
+        await _data.SetOpsEmailsAsync("ops1@test.local, ops2@test.local");
+        var car = await _data.CarAsync();
+        var customer = await _data.CustomerAsync();
+        var now = _core.Time.GetUtcNow();
+        var rented = await _data.RawBookingAsync(car, customer, now.AddDays(-2), now.AddDays(1), BookingStatus.PickedUp);
+        string bookingNumber, plate;
+        int reporter;
+        await using (var db = await _data.DbAsync())
+        {
+            bookingNumber = await db.Bookings.Where(b => b.Id == rented).Select(b => b.Number).SingleAsync();
+            plate = await db.Cars.Where(c => c.Id == car).Select(c => c.PlateNumber).SingleAsync();
+            var user = new ApplicationUser { UserName = $"rec-{Guid.NewGuid():N}@test.local", FullName = "Mona <Reception>" };
+            db.Users.Add(user);
+            await db.SaveChangesAsync();
+            reporter = user.Id;
+        }
+
+        _core.CurrentUser.UserId = reporter;
+        _core.CurrentUser.SetRoles(AppRoles.Reception);
+        int id;
+        try
+        {
+            var form = Form(car);
+            form.BookingId = rented;
+            form.Severity = IncidentSeverity.High;
+            form.Location = "Gate <3>";
+            form.Description = "<b>Glass</b> & mirror\nsecond line";
+            id = (await Service().SaveAsync(form)).Value;
+        }
+        finally
+        {
+            _data.ActAsStaff(AppRoles.Operations);
+        }
+
+        var number = (await LoadAsync(id)).Number;
+        var emails = await IncidentEmailsAsync(id);
+        Assert.Equal(new[] { "ops1@test.local", "ops2@test.local" }, emails.Select(n => n.Recipient).Order());
+        var email = emails[0];
+        Assert.Equal("ar", email.Language); // the company's default language (D33)
+        Assert.Contains(number, email.Subject);
+        Assert.Contains(plate, email.Subject);
+        Assert.Contains(bookingNumber, email.Body);
+        Assert.Contains("عالية", email.Body);
+        Assert.Contains("&lt;b&gt;Glass&lt;/b&gt; &amp; mirror", email.Body);
+        Assert.DoesNotContain("<b>Glass", email.Body);
+        Assert.Contains("Gate &lt;3&gt;", email.Body);
+        Assert.Contains("Mona &lt;Reception&gt;", email.Body);
+        Assert.Contains($"href=\"{TestAccountLinkBuilder.BaseUrl}admin/incidents\"", email.Body);
+
+        // Edits and status changes send nothing more.
+        var edit = (await Service().GetAsync(id)).Value.Form;
+        edit.Location = "Gate 4";
+        Assert.True((await Service().SaveAsync(edit)).IsSuccess);
+        Assert.True((await Service().SetStatusAsync(id, IncidentStatus.UnderReview, await VersionAsync(id))).IsSuccess);
+        Assert.Equal(2, (await IncidentEmailsAsync(id)).Count);
+
+        // No recipients configured: the incident is saved without an email.
+        await _data.SetOpsEmailsAsync(null);
+        var quiet = (await Service().SaveAsync(Form(car))).Value;
+        Assert.Empty(await IncidentEmailsAsync(quiet));
+    }
+
+    private async Task<List<Notification>> IncidentEmailsAsync(int incidentId)
+    {
+        await using var db = await _data.DbAsync();
+        return await db.Notifications.AsNoTracking()
+            .Where(n => n.TemplateKey == NotificationTemplateKeys.IncidentCreated
+                && n.RelatedEntityType == nameof(Incident) && n.RelatedEntityId == incidentId)
+            .ToListAsync();
+    }
+
     private IncidentService Service() => _core.CreateScope().ServiceProvider.GetRequiredService<IncidentService>();
 
     private IncidentEditDto Form(int carId) => new()

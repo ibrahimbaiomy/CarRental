@@ -2209,6 +2209,9 @@
   <data name="Template_Booking_ReturnReminder" xml:space="preserve">
     <value>Return reminder</value>
   </data>
+  <data name="Template_Incident_Created" xml:space="preserve">
+    <value>New incident (operations)</value>
+  </data>
   <data name="Template_Maintenance_OverlapsBookings" xml:space="preserve">
     <value>Maintenance overlaps bookings (operations)</value>
   </data>

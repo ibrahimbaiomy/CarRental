@@ -25,6 +25,7 @@ public class EventCoverageTests
         { "return reminder, 1 day before (to renter)", NotificationTemplateKeys.BookingReturnReminder },     // BookingReminderTests
         { "overdue return (to operations)", NotificationTemplateKeys.BookingOverdue },                      // BookingReminderTests
         { "maintenance overlapping held bookings (to operations)", NotificationTemplateKeys.MaintenanceOverlapsBookings }, // MaintenanceTests
+        { "incident created (to operations)", NotificationTemplateKeys.IncidentCreated },                   // IncidentTests
         { "email confirmation", NotificationTemplateKeys.ConfirmEmail },                                    // CustomerRegistrationTests
         { "password reset", NotificationTemplateKeys.ResetPassword },                                       // account tests
         { "staff invitation", NotificationTemplateKeys.StaffInvite },                                       // UserManagementTests

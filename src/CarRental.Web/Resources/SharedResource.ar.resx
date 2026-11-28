@@ -2209,6 +2209,9 @@
   <data name="Template_Booking_ReturnReminder" xml:space="preserve">
     <value>تذكير بموعد الإرجاع</value>
   </data>
+  <data name="Template_Incident_Created" xml:space="preserve">
+    <value>حادث جديد (للعمليات)</value>
+  </data>
   <data name="Template_Maintenance_OverlapsBookings" xml:space="preserve">
     <value>صيانة تتعارض مع حجوزات (للعمليات)</value>
   </data>

@@ -14,6 +14,8 @@ public sealed class TestAccountLinkBuilder : IAccountLinkBuilder
 
     public string? PublicFileUrl(string publicPath) => $"{BaseUrl}media/{publicPath}";
 
+    public string? PageUrl(string relativePath) => $"{BaseUrl}{relativePath.TrimStart('/')}";
+
     /// <summary>Extracts the "code" query value from a link found in an email body.</summary>
     public static string ExtractCode(string body)
     {

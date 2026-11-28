@@ -23,6 +23,8 @@ public static class NotificationTemplateKeys
 
     public const string MaintenanceOverlapsBookings = "Maintenance.OverlapsBookings";
 
+    public const string IncidentCreated = "Incident.Created";
+
     /// <summary>Every key above, in declaration order.</summary>
     public static IReadOnlyList<string> All { get; } = typeof(NotificationTemplateKeys)
         .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)

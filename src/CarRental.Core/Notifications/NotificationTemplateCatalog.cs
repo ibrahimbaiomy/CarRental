@@ -37,6 +37,10 @@ public static class NotificationTemplateCatalog
 
     private static readonly string[] MaintenancePlaceholders = ["Car", "Start", "End", "Bookings"];
 
+    /// <summary>Values supplied by <c>IncidentService</c>; {{Number}} is the linked booking (or "-"), {{Link}} the incidents page.</summary>
+    private static readonly string[] IncidentPlaceholders =
+        ["IncidentNumber", "Car", "Occurred", "Severity", "Location", "Number", "Description", "ReportedBy", EmailRenderer.LinkPlaceholder];
+
     private static readonly Dictionary<string, NotificationTemplateInfo> Entries = new NotificationTemplateInfo[]
     {
         Account(NotificationTemplateKeys.ConfirmEmail, "تأكيد البريد الإلكتروني", "Confirm email"),
@@ -55,6 +59,7 @@ public static class NotificationTemplateCatalog
         Booking(NotificationTemplateKeys.PaymentReceived, TemplateAudience.Renter),
         Booking(NotificationTemplateKeys.PaymentNeedsRefund, TemplateAudience.Operations),
         new(NotificationTemplateKeys.MaintenanceOverlapsBookings, TemplateAudience.Operations, MaintenancePlaceholders, [], "فتح", "Open"),
+        new(NotificationTemplateKeys.IncidentCreated, TemplateAudience.Operations, IncidentPlaceholders, [], "فتح الحوادث", "Open incidents"),
     }.ToDictionary(e => e.Key, StringComparer.Ordinal);
 
     public static IReadOnlyCollection<NotificationTemplateInfo> All => Entries.Values;
@@ -81,6 +86,12 @@ public static class NotificationTemplateCatalog
             ["Start"] = en ? "Thursday 3 December 2026 09:00" : "الخميس 3 ديسمبر 2026 09:00",
             ["End"] = en ? "Friday 4 December 2026 17:00" : "الجمعة 4 ديسمبر 2026 17:00",
             ["Bookings"] = "BK-2026-000123, BK-2026-000124",
+            ["IncidentNumber"] = "INC-2026-000045",
+            ["Occurred"] = en ? "Friday 4 December 2026 15:30" : "الجمعة 4 ديسمبر 2026 15:30",
+            ["Severity"] = en ? "High" : "عالية",
+            ["Location"] = en ? "Ring Road, Nasr City" : "الطريق الدائري، مدينة نصر",
+            ["Description"] = en ? "Rear bumper hit while parking." : "اصطدام بالصدام الخلفي أثناء الركن.",
+            ["ReportedBy"] = en ? "Mona Ali" : "منى علي",
             [EmailRenderer.LinkPlaceholder] = "https://example.com/Account/Link",
         };
     }

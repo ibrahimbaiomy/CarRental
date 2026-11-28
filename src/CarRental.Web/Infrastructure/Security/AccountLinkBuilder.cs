@@ -33,6 +33,12 @@ public sealed class AccountLinkBuilder : IAccountLinkBuilder
             : $"{baseUrl}{StorageSetup.PublicRequestPath.Trim('/')}/{publicPath.TrimStart('/')}";
     }
 
+    public string? PageUrl(string relativePath)
+    {
+        var baseUrl = TryBaseUrl();
+        return baseUrl is null ? null : $"{baseUrl}{relativePath.TrimStart('/')}";
+    }
+
     private string BaseUrl() => TryBaseUrl()
         ?? throw new InvalidOperationException("App:PublicBaseUrl is not set and there is no current request to build account links from.");
 

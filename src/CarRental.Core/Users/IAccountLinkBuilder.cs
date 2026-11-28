@@ -15,4 +15,10 @@ public interface IAccountLinkBuilder
     /// URL is known (no <c>App:PublicBaseUrl</c> and no current request, e.g. the background worker).
     /// </summary>
     string? PublicFileUrl(string publicPath);
+
+    /// <summary>
+    /// Absolute URL of a page of the site (a relative path without ids, D48), such as the staff incidents list
+    /// in an operations email; null when no base URL is known.
+    /// </summary>
+    string? PageUrl(string relativePath);
 }

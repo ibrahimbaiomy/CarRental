@@ -25,7 +25,7 @@ public class NotificationTemplateSeeder
     }
 
     public static IReadOnlyList<NotificationTemplate> Defaults { get; } =
-        [.. AccountDefaults(), .. BookingTemplates.Defaults(), .. MaintenanceTemplates.Defaults()];
+        [.. AccountDefaults(), .. BookingTemplates.Defaults(), .. MaintenanceTemplates.Defaults(), .. IncidentTemplates.Defaults()];
 
     /// <summary>The default of one key and language, or null for an unknown pair.</summary>
     public static NotificationTemplate? DefaultFor(string key, string language) =>
