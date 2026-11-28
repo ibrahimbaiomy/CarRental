@@ -8,6 +8,8 @@
 @inject BookingService BookingService
 @inject IClock Clock
 @inject BillingService Billing
+@inject OnlinePaymentService OnlinePayments
+@inject NavigationManager Navigation
 @inject IJSRuntime JS
 
 @* The renter's own bookings (D14): the service filters by the signed-in customer. Cancel shows the fee first
@@ -27,7 +29,17 @@
     </div>
 }
 
+@if (PaymentResult is { Length: > 2 } result && _showPaymentResult)
+{
+    var paid = result[0] == '1';
+    <div class="alert @(paid ? "alert-success" : "alert-warning") d-flex justify-content-between align-items-start gap-2" role="status">
+        <span>@string.Format(L[paid ? "My_Bookings_PaymentReceived" : "My_Bookings_PaymentFailed"], result[2..])</span>
+        <button type="button" class="btn-close" aria-label="@L["Common_Close"]" @onclick="() => _showPaymentResult = false"></button>
+    </div>
+}
+
 <ResultErrors Errors="_listErrors" />
+<ResultErrors Errors="_payErrors" />
 
 @if (_bookings is null)
 {
@@ -83,6 +95,18 @@ else
                         @if (b.Status == BookingStatus.Pending && !b.IsLapsed)
                         {
                             <p class="small text-body-secondary">@L["My_Bookings_PendingHint"]</p>
+                        }
+                        @if (b.OnlinePaymentDue > 0 && OnlinePayments.IsAvailable)
+                        {
+                            <div class="mb-2">
+                                @if (b.ExpiresAt is { } deadline)
+                                {
+                                    <p class="small mb-1">@string.Format(L["My_Bookings_PayBy"], Local(deadline))</p>
+                                }
+                                <button type="button" class="btn btn-sm btn-success" disabled="@_busy" @onclick="() => PayAsync(b)">
+                                    @string.Format(L["My_Bookings_PayOnline"], b.OnlinePaymentDue.ToString("N2", CultureInfo.CurrentCulture))
+                                </button>
+                            </div>
                         }
                         @if (b.CanCancel)
                         {
@@ -157,6 +181,8 @@ else
     private InvoiceSheet? _sheet;
     private IReadOnlyList<Error>? _listErrors;
     private bool _showSent = true;
+    private bool _showPaymentResult = true;
+    private IReadOnlyList<Error>? _payErrors;
     private bool _cancelOpen;
     private MyBookingDto? _target;
     private CancellationPreviewDto? _preview;
@@ -173,11 +199,20 @@ else
     [PersistentState]
     public string? Sent { get; set; }
 
+    /// <summary>"1|number" or "0|number" after the checkout (one-time cookie, <see cref="PaymentResultNotice"/>).</summary>
+    [PersistentState]
+    public string? PaymentResult { get; set; }
+
     protected override Task OnInitializedAsync()
     {
         if (HttpContext is not null && Sent is null)
         {
             Sent = SentBookingNotice.Take(HttpContext);
+        }
+
+        if (HttpContext is not null && PaymentResult is null)
+        {
+            PaymentResult = PaymentResultNotice.Take(HttpContext);
         }
 
         return LoadAsync();
@@ -192,6 +227,29 @@ else
         _listErrors = result.IsSuccess ? null : result.Errors;
         var invoices = await Billing.MyInvoicesAsync();
         _invoices = invoices.IsSuccess ? invoices.Value : [];
+    }
+
+    /// <summary>Opens the gateway checkout for what is due online now (D23, D51); the gateway sends the renter back here.</summary>
+    private async Task PayAsync(MyBookingDto booking)
+    {
+        _busy = true;
+        _payErrors = null;
+        try
+        {
+            var started = await OnlinePayments.StartAsync(booking.Id);
+            if (started.IsSuccess)
+            {
+                Navigation.NavigateTo(started.Value, forceLoad: true);
+                return;
+            }
+
+            _payErrors = started.Errors;
+            await LoadAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
     }
 
     private IEnumerable<MyInvoiceDto> InvoicesOf(int bookingId) => _invoices.Where(i => i.BookingId == bookingId);

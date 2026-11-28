@@ -97,4 +97,5 @@ public sealed record MyBookingDto(
     DateTimeOffset? CancelledAt,
     decimal? CancellationFeeTotal,
     bool CanCancel,
-    byte[] RowVersion);
+    byte[] RowVersion,
+    decimal OnlinePaymentDue = 0m);

@@ -1,3 +1,4 @@
+using CarRental.Core.Billing;
 using CarRental.Core.Common;
 using CarRental.Core.Customers;
 using CarRental.Core.Data;
@@ -276,6 +277,7 @@ public partial class BookingService
             })
             .ToListAsync();
 
+        var onlineDue = await OnlinePaymentDueAsync(db, rows.Where(b => b.Status is BookingStatus.Pending or BookingStatus.Confirmed).Select(b => b.Id).ToList(), now);
         return rows.Select(b => new MyBookingDto(
                 b.Id,
                 b.Number,
@@ -297,8 +299,36 @@ public partial class BookingService
                 b.CancellationFeeAmount is null ? null : b.CancellationFeeAmount + (b.CancellationFeeTax ?? 0m),
                 // D24: Pending any time; Confirmed until pickup time.
                 b.Status == BookingStatus.Pending || (b.Status == BookingStatus.Confirmed && now < b.PickupDate),
-                b.RowVersion))
+                b.RowVersion,
+                onlineDue.GetValueOrDefault(b.Id)))
             .ToList();
+    }
+
+    /// <summary>What each booking can pay online now (D23, D51; <c>OnlinePaymentService.OnlineAmountDue</c>); absent = 0.</summary>
+    private static async Task<Dictionary<int, decimal>> OnlinePaymentDueAsync(AppDbContext db, IReadOnlyList<int> bookingIds, DateTimeOffset now)
+    {
+        var settings = await SettingsAsync(db);
+        if (bookingIds.Count == 0 || settings.OnlinePaymentTiming == OnlinePaymentTiming.None)
+        {
+            return [];
+        }
+
+        var bookings = await db.Bookings.AsNoTracking().Where(b => bookingIds.Contains(b.Id)).ToListAsync();
+        var invoices = await db.Invoices.AsNoTracking().Where(i => bookingIds.Contains(i.BookingId) && i.Status != InvoiceStatus.Void).ToListAsync();
+        var payments = await db.Payments.AsNoTracking().Where(p => bookingIds.Contains(p.BookingId)).ToListAsync();
+        var due = new Dictionary<int, decimal>();
+        foreach (var booking in bookings)
+        {
+            var current = invoices.Where(i => i.BookingId == booking.Id).MaxBy(i => i.Id);
+            var money = Invoicing.Money(booking, current, payments.Where(p => p.BookingId == booking.Id).ToList());
+            var amount = OnlinePaymentService.OnlineAmountDue(settings, booking, money, now);
+            if (amount > 0m)
+            {
+                due[booking.Id] = amount;
+            }
+        }
+
+        return due;
     }
 
     private static readonly System.Linq.Expressions.Expression<Func<Car, PublicCarDto>> PublicCar = c => new PublicCarDto(

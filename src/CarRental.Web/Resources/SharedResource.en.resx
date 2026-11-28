@@ -994,6 +994,36 @@
   <data name="Error.Users.NotStaff" xml:space="preserve">
     <value>This account is not a staff account.</value>
   </data>
+  <data name="FakeGateway_Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="FakeGateway_Back" xml:space="preserve">
+    <value>Back to my bookings</value>
+  </data>
+  <data name="FakeGateway_For" xml:space="preserve">
+    <value>Booking</value>
+  </data>
+  <data name="FakeGateway_Note" xml:space="preserve">
+    <value>A fake gateway for testing and the demo only. No real money is charged.</value>
+  </data>
+  <data name="FakeGateway_PayFails" xml:space="preserve">
+    <value>Pay fails</value>
+  </data>
+  <data name="FakeGateway_PaySucceeds" xml:space="preserve">
+    <value>Pay succeeds</value>
+  </data>
+  <data name="FakeGateway_Title" xml:space="preserve">
+    <value>Test payment page</value>
+  </data>
+  <data name="FakeGateway_Unavailable" xml:space="preserve">
+    <value>This payment session has ended or is unknown.</value>
+  </data>
+  <data name="FakeGateway_Until" xml:space="preserve">
+    <value>Open until</value>
+  </data>
+  <data name="FakeGateway_WebhookFailed" xml:space="preserve">
+    <value>The payment was recorded at the test gateway but the app could not be notified. Check the log.</value>
+  </data>
   <data name="Field_ConfirmPassword" xml:space="preserve">
     <value>Confirm password</value>
   </data>
@@ -1488,6 +1518,18 @@
   </data>
   <data name="My_Bookings_Open" xml:space="preserve">
     <value>Open my bookings</value>
+  </data>
+  <data name="My_Bookings_PayBy" xml:space="preserve">
+    <value>Please pay before {0}</value>
+  </data>
+  <data name="My_Bookings_PaymentFailed" xml:space="preserve">
+    <value>The payment for booking {0} did not go through. You can try again before the deadline.</value>
+  </data>
+  <data name="My_Bookings_PaymentReceived" xml:space="preserve">
+    <value>Payment for booking {0} received.</value>
+  </data>
+  <data name="My_Bookings_PayOnline" xml:space="preserve">
+    <value>Pay {0} online</value>
   </data>
   <data name="My_Bookings_PendingHint" xml:space="preserve">
     <value>Waiting for the company to confirm.</value>

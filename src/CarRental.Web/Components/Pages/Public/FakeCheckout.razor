@@ -1,0 +1,106 @@
+@page "/fake-gateway/checkout"
+@using System.Globalization
+@using CarRental.Core.Billing
+@using CarRental.Core.Common
+@using CarRental.Web.Infrastructure.Bookings
+@using CarRental.Web.Infrastructure.Payments
+@inject IServiceProvider Services
+@inject NavigationManager Navigation
+@inject IClock Clock
+
+@* The fake gateway's checkout (D34): only when Payments:Gateway = Fake (Development or the demo database).
+   "Pay succeeds" / "Pay fails" complete the session and send the signed webhook to our webhook endpoint,
+   server to server, then the renter goes back to /my/bookings with a one-time message. No real money. *@
+<PageTitle>@L["FakeGateway_Title"]</PageTitle>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card border-warning">
+            <div class="card-body">
+                <h1 class="h4">@L["FakeGateway_Title"]</h1>
+                <div class="alert alert-warning small">@L["FakeGateway_Note"]</div>
+
+                @if (_session is null)
+                {
+                    <p class="text-danger">@L[_failed ? "FakeGateway_WebhookFailed" : "FakeGateway_Unavailable"]</p>
+                    <a class="btn btn-outline-secondary" href="my/bookings">@L["FakeGateway_Back"]</a>
+                }
+                else
+                {
+                    <dl class="row mb-3">
+                        <dt class="col-5">@L["FakeGateway_For"]</dt>
+                        <dd class="col-7" dir="ltr">@_session.Description</dd>
+                        <dt class="col-5">@L["FakeGateway_Amount"]</dt>
+                        <dd class="col-7"><Money Value="_session.Amount" /></dd>
+                        <dt class="col-5">@L["FakeGateway_Until"]</dt>
+                        <dd class="col-7">@Clock.ToLocal(_session.ExpiresAt).ToString("g", CultureInfo.CurrentCulture)</dd>
+                    </dl>
+                    <form method="post" @formname="fake-pay" @onsubmit="PayAsync" class="d-flex flex-wrap gap-2">
+                        <AntiforgeryToken />
+                        <button type="submit" name="Outcome" value="pay" class="btn btn-success">@L["FakeGateway_PaySucceeds"]</button>
+                        <button type="submit" name="Outcome" value="fail" class="btn btn-outline-danger">@L["FakeGateway_PayFails"]</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private FakePaymentGateway? _gateway;
+    private PaymentSessionRequestDto? _session;
+    private Guid _sessionId;
+    private bool _failed;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromQuery(Name = "session")]
+    private string? SessionParam { get; set; }
+
+    [SupplyParameterFromForm(FormName = "fake-pay")]
+    private string? Outcome { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _gateway = Services.GetService<FakePaymentGateway>();
+        if (_gateway is null)
+        {
+            HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        if (Guid.TryParseExact(SessionParam, "N", out _sessionId))
+        {
+            _session = _gateway.OpenSession(_sessionId);
+        }
+    }
+
+    private async Task PayAsync()
+    {
+        if (_gateway is null || _session is null)
+        {
+            return;
+        }
+
+        var session = _session;
+        var succeeded = Outcome == "pay";
+        var webhook = _gateway.Complete(_sessionId, succeeded);
+        if (webhook is null)
+        {
+            _session = null; // ended meanwhile
+            return;
+        }
+
+        var sender = Services.GetRequiredService<FakeWebhookSender>();
+        if (!await sender.SendAsync(new Uri(Navigation.BaseUri), webhook))
+        {
+            _session = null;
+            _failed = true;
+            return;
+        }
+
+        PaymentResultNotice.Set(HttpContext, session.Description, succeeded);
+        Navigation.NavigateTo(session.ReturnPath);
+    }
+}

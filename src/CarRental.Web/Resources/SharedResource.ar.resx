@@ -994,6 +994,36 @@
   <data name="Error.Users.NotStaff" xml:space="preserve">
     <value>هذا الحساب ليس حساب موظف.</value>
   </data>
+  <data name="FakeGateway_Amount" xml:space="preserve">
+    <value>المبلغ</value>
+  </data>
+  <data name="FakeGateway_Back" xml:space="preserve">
+    <value>العودة إلى حجوزاتي</value>
+  </data>
+  <data name="FakeGateway_For" xml:space="preserve">
+    <value>الحجز</value>
+  </data>
+  <data name="FakeGateway_Note" xml:space="preserve">
+    <value>بوابة دفع وهمية للتجربة والعرض فقط. لا يتم خصم أي مبلغ حقيقي.</value>
+  </data>
+  <data name="FakeGateway_PayFails" xml:space="preserve">
+    <value>دفع فاشل</value>
+  </data>
+  <data name="FakeGateway_PaySucceeds" xml:space="preserve">
+    <value>دفع ناجح</value>
+  </data>
+  <data name="FakeGateway_Title" xml:space="preserve">
+    <value>صفحة دفع تجريبية</value>
+  </data>
+  <data name="FakeGateway_Unavailable" xml:space="preserve">
+    <value>جلسة الدفع هذه انتهت أو غير معروفة.</value>
+  </data>
+  <data name="FakeGateway_Until" xml:space="preserve">
+    <value>متاحة حتى</value>
+  </data>
+  <data name="FakeGateway_WebhookFailed" xml:space="preserve">
+    <value>تم تسجيل الدفع في البوابة التجريبية لكن تعذّر إبلاغ النظام به. راجع السجل.</value>
+  </data>
   <data name="Field_ConfirmPassword" xml:space="preserve">
     <value>تأكيد كلمة المرور</value>
   </data>
@@ -1488,6 +1518,18 @@
   </data>
   <data name="My_Bookings_Open" xml:space="preserve">
     <value>عرض حجوزاتي</value>
+  </data>
+  <data name="My_Bookings_PayBy" xml:space="preserve">
+    <value>يُرجى الدفع قبل {0}</value>
+  </data>
+  <data name="My_Bookings_PaymentFailed" xml:space="preserve">
+    <value>لم يتم الدفع للحجز {0}. يمكنك المحاولة مرة أخرى قبل الموعد النهائي.</value>
+  </data>
+  <data name="My_Bookings_PaymentReceived" xml:space="preserve">
+    <value>تم استلام الدفع للحجز {0}.</value>
+  </data>
+  <data name="My_Bookings_PayOnline" xml:space="preserve">
+    <value>ادفع {0} إلكترونياً</value>
   </data>
   <data name="My_Bookings_PendingHint" xml:space="preserve">
     <value>في انتظار تأكيد الشركة.</value>

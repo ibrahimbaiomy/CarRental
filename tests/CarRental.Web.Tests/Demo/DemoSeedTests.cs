@@ -2,7 +2,11 @@ using CarRental.Core.Bookings;
 using CarRental.Core.Demo;
 using CarRental.Web.Infrastructure.Demo;
 using CarRental.Web.Tests.Infrastructure;
+using CarRental.Web.Infrastructure.Payments;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Web.Tests.Demo;
@@ -17,6 +21,10 @@ public sealed class DemoWebFactory : CarRentalWebFactory
         builder.UseSetting(DemoSeeder.PasswordKey, "Demo-Passw0rd");
         builder.UseSetting(FolderDemoPhotoSource.PathKey, photos);
         builder.UseSetting("Payments:Gateway", "Fake"); // allowed: the seed marks this database as the demo one
+
+        // The fake checkout sends its webhook over HTTP to the app itself: here the in-memory server.
+        builder.ConfigureTestServices(services => services.AddHttpClient(FakeWebhookSender.ClientName)
+            .ConfigurePrimaryHttpMessageHandler(sp => ((TestServer)sp.GetRequiredService<IServer>()).CreateHandler()));
     }
 }
 

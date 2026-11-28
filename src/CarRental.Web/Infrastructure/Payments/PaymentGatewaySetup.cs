@@ -22,6 +22,8 @@ public static class PaymentGatewaySetup
         {
             builder.Services.AddSingleton<FakePaymentGateway>();
             builder.Services.AddSingleton<IPaymentGateway>(sp => sp.GetRequiredService<FakePaymentGateway>());
+            builder.Services.AddHttpClient(FakeWebhookSender.ClientName);
+            builder.Services.AddSingleton<FakeWebhookSender>();
         }
         else if (!string.Equals(gateway, None, StringComparison.OrdinalIgnoreCase))
         {

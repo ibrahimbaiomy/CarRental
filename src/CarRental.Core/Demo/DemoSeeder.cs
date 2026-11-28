@@ -407,6 +407,9 @@ public sealed class DemoSeeder
         // Confirmed today, payment deadline still open.
         Scenario(slot: 5, customer: 2, created: now.AddHours(-2), pickup: Local(4, 10), ret: Local(7, 10), confirm: true, setup: _ => { });
 
+        // Confirmed for the demo renter an hour ago: the advance is due online before the deadline (fake gateway, D34).
+        Scenario(slot: 4, customer: 0, created: now.AddHours(-1), pickup: Local(6, 10), ret: Local(8, 10), confirm: true, setup: _ => { });
+
         // Confirmed and paid, pickup tomorrow.
         Scenario(slot: 7, customer: 3, created: Instant(-3, 15), pickup: Local(1, 10), ret: Local(3, 10), confirm: true, b =>
             Step(Instant(-3, 16), "pay in full by card", () => PayAsync(b, Accountant, full: true, PaymentMethod.Card)));
