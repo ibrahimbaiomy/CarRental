@@ -191,6 +191,25 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
     }
 
     [Fact]
+    public async Task Maintenance_hides_the_car_for_its_dates_and_shows_as_a_busy_period()
+    {
+        var make = NewMake();
+        var car = await _app.CarAsync(make, "Workshop", 1000m);
+        await _app.CarAsync(make, "Ready", 1000m);
+        await _app.MaintenanceAsync(car, _app.LocalAt(30, 10), _app.LocalAt(31, 10));
+        var browser = await SignedInRenterAsync();
+
+        // Listed without dates (D1), hidden for dates inside the maintenance plus the turnaround.
+        Assert.Equal(["Ready", "Workshop"], Models(await browser.GetStringAsync($"cars?make={make}")).Order());
+        var during = await browser.GetStringAsync($"cars?make={make}&pickup={Param(_app.LocalAt(29, 9))}&return={Param(_app.LocalAt(30, 9, 30))}");
+        Assert.Equal(["Ready"], Models(during));
+
+        var cars = await browser.GetStringAsync($"cars?make={make}");
+        var page = await (await PostAsync(browser, "book", HiddenFields(Form(cars, $"name=\"b.CarId\" value=\"{car}\"")))).Content.ReadAsStringAsync();
+        Assert.Contains(string.Format(Text("Public_Book_Busy_Range"), Local(_app.LocalAt(30, 9)), Local(_app.LocalAt(31, 11))), page);
+    }
+
+    [Fact]
     public async Task Book_from_cars_without_dates_lets_the_renter_pick_them_and_then_send()
     {
         var make = NewMake();

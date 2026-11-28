@@ -121,11 +121,9 @@ public partial class BookingService
 
         await using var db = await _contextFactory.CreateDbContextAsync();
         var settings = await SettingsAsync(db);
-        var busy = CarAvailability.Conflicting(db, pickup.Value, ret.Value, settings.TurnaroundMinutes, _clock.UtcNow, excludeBookingId);
-
         var cars = await db.Cars.AsNoTracking()
             .Where(c => c.IsActive && c.Status != CarStatus.OutOfService)
-            .Where(c => !busy.Any(b => b.CarId == c.Id))
+            .WhereFree(db, pickup.Value, ret.Value, settings.TurnaroundMinutes, _clock.UtcNow, excludeBookingId)
             .OrderBy(c => c.Make).ThenBy(c => c.Model).ThenBy(c => c.PlateNumber)
             .Select(c => new AvailableCarDto(c.Id, c.Make, c.Model, c.Year, c.PlateNumber,
                 c.Category!.NameAr, c.Category.NameEn, c.DailyPrice, c.Category.DepositAmount))

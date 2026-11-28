@@ -108,7 +108,7 @@ Status: done. Acceptance met: the concurrency tests pass (parallel creates, expi
 | Phase | Status | Notes |
 |---|---|---|
 | Pickup / return handover with photos, odometer, fuel, damage notes; actual return time and late hours stored (invoiced in Session 6) | pending | D25 |
-| Maintenance records and booking block; return with damage opens a maintenance record | pending | D31 |
+| Maintenance records and booking block; return with damage opens a maintenance record | in progress | D31. Step 1 done: `MaintenanceRecord` (migration), `/admin/maintenance` (list, popup editor with files, Close and Delete on the row; Admin/Operations manage, Reception views); joins every overlap path (create, confirm, extend, reassign, free-car lists, `/book` busy periods) with the turnaround; open records block until closed; saving takes the car lock (race test); newly overlapped held bookings need "Save anyway" and email operations (`Maintenance.OverlapsBookings`); a car with maintenance cannot be deleted. Damage at return comes with the handovers (step 2) |
 | Car status updates from handovers and maintenance | pending | D32 |
 
 ## Session 6 — Billing and cash payments
@@ -150,7 +150,7 @@ Status: done. Acceptance met: the concurrency tests pass (parallel creates, expi
 
 | Phase | Status | Notes |
 |---|---|---|
-| Dashboard (today pickups/returns, fleet status, overdue, revenue snapshot, needs-action list: paid bookings awaiting confirmation, payments flagged `NeedsRefund`, overdue returns that put the next booking at risk); "today" is the company-local day | pending | D50, D52, D31 |
+| Dashboard (today pickups/returns, fleet status, overdue, revenue snapshot, needs-action list: paid bookings awaiting confirmation, payments flagged `NeedsRefund`, overdue returns that put the next booking at risk, held bookings overlapped by a maintenance record (incl. damage at return) that still need a new car); "today" is the company-local day | pending | D50, D52, D31. The maintenance-overlap item: Pending/Confirmed bookings whose car has an overlapping maintenance record |
 | Basic reports (bookings, revenue, payments, car utilization, incidents) with date filters | pending | |
 
 ## Session 11 — Hardening and delivery

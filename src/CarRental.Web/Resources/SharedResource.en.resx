@@ -637,6 +637,9 @@
   <data name="Error.Fleet.CarHasBookings" xml:space="preserve">
     <value>A car with bookings cannot be deleted. Make it inactive instead.</value>
   </data>
+  <data name="Error.Fleet.CarHasMaintenance" xml:space="preserve">
+    <value>A car with maintenance records cannot be deleted. Make it inactive instead.</value>
+  </data>
   <data name="Error.Fleet.CategoryInUse" xml:space="preserve">
     <value>A category that has cars cannot be deleted.</value>
   </data>
@@ -690,6 +693,21 @@
   </data>
   <data name="Error.Identity.PasswordTooShort" xml:space="preserve">
     <value>The password is too short.</value>
+  </data>
+  <data name="Error.Maintenance.AlreadyClosed" xml:space="preserve">
+    <value>This maintenance is already closed.</value>
+  </data>
+  <data name="Error.Maintenance.CarNotFound" xml:space="preserve">
+    <value>Choose an active car.</value>
+  </data>
+  <data name="Error.Maintenance.CloseBeforeStart" xml:space="preserve">
+    <value>This maintenance has not started yet. Change its dates or delete it instead of closing it.</value>
+  </data>
+  <data name="Error.Maintenance.EndNotAfterStart" xml:space="preserve">
+    <value>The end must be after the start.</value>
+  </data>
+  <data name="Error.Maintenance.OverlapsBookings" xml:space="preserve">
+    <value>This period overlaps existing bookings.</value>
   </data>
   <data name="Error.Settings.AdvancePercentRequired" xml:space="preserve">
     <value>Enter an advance percent between 1 and 100.</value>
@@ -939,6 +957,78 @@
   </data>
   <data name="List_Separator" xml:space="preserve">
     <value>, </value>
+  </data>
+  <data name="Maintenance_Car" xml:space="preserve">
+    <value>Car</value>
+  </data>
+  <data name="Maintenance_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Maintenance_Close_Confirm" xml:space="preserve">
+    <value>Close the maintenance of {0} now? The car can be booked again after the turnaround time.</value>
+  </data>
+  <data name="Maintenance_Cost" xml:space="preserve">
+    <value>Cost</value>
+  </data>
+  <data name="Maintenance_Delete_Confirm" xml:space="preserve">
+    <value>Delete the maintenance record of {0}?</value>
+  </data>
+  <data name="Maintenance_Edit" xml:space="preserve">
+    <value>Edit maintenance</value>
+  </data>
+  <data name="Maintenance_End" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="Maintenance_EndHint" xml:space="preserve">
+    <value>Leave empty when the end is not known: the car stays blocked until the record is closed.</value>
+  </data>
+  <data name="Maintenance_Files" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="Maintenance_FilesHint" xml:space="preserve">
+    <value>JPG, PNG, WebP or PDF up to 10 MB each. Files are private: only staff can open them.</value>
+  </data>
+  <data name="Maintenance_New" xml:space="preserve">
+    <value>New maintenance</value>
+  </data>
+  <data name="Maintenance_Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Maintenance_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Maintenance_OpenOnly" xml:space="preserve">
+    <value>Open only</value>
+  </data>
+  <data name="Maintenance_OverlapWarning" xml:space="preserve">
+    <value>This period overlaps the bookings below. If you save, operations are emailed so the bookings can be moved to another car.</value>
+  </data>
+  <data name="Maintenance_PickCar" xml:space="preserve">
+    <value>Choose a car</value>
+  </data>
+  <data name="Maintenance_SaveAnyway" xml:space="preserve">
+    <value>Save anyway</value>
+  </data>
+  <data name="Maintenance_Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Maintenance_Title" xml:space="preserve">
+    <value>Maintenance</value>
+  </data>
+  <data name="Maintenance_Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="MaintenanceType_Inspection" xml:space="preserve">
+    <value>Inspection</value>
+  </data>
+  <data name="MaintenanceType_Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="MaintenanceType_Repair" xml:space="preserve">
+    <value>Repair</value>
+  </data>
+  <data name="MaintenanceType_Service" xml:space="preserve">
+    <value>Service</value>
   </data>
   <data name="My_Bookings_Intro" xml:space="preserve">
     <value>Follow your requests and bookings, and cancel before pickup if needed.</value>

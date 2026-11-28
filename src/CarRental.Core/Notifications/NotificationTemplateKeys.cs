@@ -14,4 +14,6 @@ public static class NotificationTemplateKeys
     public const string BookingPaidAwaitingConfirmation = "Booking.PaidAwaitingConfirmation";
     public const string BookingExtended = "Booking.Extended";
     public const string BookingReassigned = "Booking.Reassigned";
+
+    public const string MaintenanceOverlapsBookings = "Maintenance.OverlapsBookings";
 }

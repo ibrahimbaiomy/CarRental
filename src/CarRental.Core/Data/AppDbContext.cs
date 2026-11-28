@@ -4,6 +4,7 @@ using CarRental.Core.Bookings;
 using CarRental.Core.Common;
 using CarRental.Core.Customers;
 using CarRental.Core.Fleet;
+using CarRental.Core.Maintenance;
 using CarRental.Core.Notifications;
 using CarRental.Core.Settings;
 using CarRental.Core.Users;
@@ -53,6 +54,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<CarImage> CarImages => Set<CarImage>();
 
     public DbSet<Booking> Bookings => Set<Booking>();
+
+    public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

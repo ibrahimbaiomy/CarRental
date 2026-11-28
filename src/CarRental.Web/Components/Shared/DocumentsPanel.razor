@@ -28,21 +28,24 @@
 @if (CanEdit)
 {
     <div class="row g-2 align-items-end mb-3">
-        <div class="col-sm-4">
-            <label class="form-label" for="@($"{_id}-kind")">@L["Documents_Kind"]</label>
-            <select id="@($"{_id}-kind")" class="form-select" @bind="_kind">
-                @foreach (var kind in Enum.GetValues<AttachmentKind>())
-                {
-                    <option value="@kind">@L[$"Documents_Kind_{kind}"]</option>
-                }
-            </select>
-        </div>
-        <div class="col-sm-8">
+        @if (ShowKind)
+        {
+            <div class="col-sm-4">
+                <label class="form-label" for="@($"{_id}-kind")">@L["Documents_Kind"]</label>
+                <select id="@($"{_id}-kind")" class="form-select" @bind="_kind">
+                    @foreach (var kind in Enum.GetValues<AttachmentKind>())
+                    {
+                        <option value="@kind">@L[$"Documents_Kind_{kind}"]</option>
+                    }
+                </select>
+            </div>
+        }
+        <div class="@(ShowKind ? "col-sm-8" : "col-12")">
             <label class="form-label" for="@($"{_id}-file")">@L["Documents_Add"]</label>
             <InputFile id="@($"{_id}-file")" class="form-control" multiple accept="image/jpeg,image/png,image/webp,application/pdf"
                        OnChange="OnChangeAsync" disabled="@Busy" />
         </div>
-        <div class="col-12 form-text mt-1">@L["Documents_Hint"]</div>
+        <div class="col-12 form-text mt-1">@(Hint ?? L["Documents_Hint"])</div>
     </div>
 }
 
@@ -52,7 +55,13 @@
     <ul class="small text-body-secondary">
         @foreach (var (kind, file) in Pending)
         {
-            <li><span>@L[$"Documents_Kind_{kind}"]</span>: <span dir="ltr">@file.Name</span></li>
+            <li>
+                @if (ShowKind)
+                {
+                    <span>@L[$"Documents_Kind_{kind}"]</span><text>: </text>
+                }
+                <span dir="ltr">@file.Name</span>
+            </li>
         }
     </ul>
 }
@@ -67,7 +76,10 @@ else if (Documents.Count > 0)
         @foreach (var doc in Documents)
         {
             <li class="list-group-item d-flex flex-wrap align-items-center gap-2">
-                <span class="badge text-bg-secondary">@L[$"Documents_Kind_{doc.Kind}"]</span>
+                @if (ShowKind)
+                {
+                    <span class="badge text-bg-secondary">@L[$"Documents_Kind_{doc.Kind}"]</span>
+                }
                 <a href="@Tokens.CreateUrl(doc.Id)" target="_blank" rel="noopener" dir="ltr" class="text-break">@doc.FileName</a>
                 <span class="small text-body-secondary">@BrowserFiles.FormatSize(doc.Size) · @Clock.ToLocal(doc.UploadedAt).ToString("g")</span>
                 @if (CanEdit)
@@ -107,6 +119,14 @@ else if (Documents.Count > 0)
 
     [Parameter]
     public bool CanEdit { get; set; }
+
+    /// <summary>False for files without a document kind (maintenance files).</summary>
+    [Parameter]
+    public bool ShowKind { get; set; } = true;
+
+    /// <summary>Upload hint; the customer documents hint when not set.</summary>
+    [Parameter]
+    public string? Hint { get; set; }
 
     [Parameter]
     public bool Busy { get; set; }

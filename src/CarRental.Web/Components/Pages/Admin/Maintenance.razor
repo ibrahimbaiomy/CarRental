@@ -1,0 +1,234 @@
+@page "/admin/maintenance"
+@attribute [Authorize(Roles = AppRoles.Admin + "," + AppRoles.Operations + "," + AppRoles.Reception)]
+@using CarRental.Core.Common
+@using CarRental.Core.Maintenance
+@inject MaintenanceService MaintenanceService
+@inject IClock Clock
+
+<PageTitle>@L["Maintenance_Title"]</PageTitle>
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">@L["Maintenance_Title"]</h1>
+    @if (MaintenanceService.CanManage)
+    {
+        <button type="button" class="btn btn-primary" @onclick="() => Open(0)">@L["Maintenance_New"]</button>
+    }
+</div>
+
+<div class="row g-2 mb-3">
+    <div class="col-12 col-md-6">
+        <input type="search" class="form-control" placeholder="@L["Fleet_Search"]" aria-label="@L["Fleet_Search"]"
+               @bind="_filter.Search" @bind:event="oninput" @bind:after="SearchAsync" />
+    </div>
+    <div class="col-12 col-md-6 d-flex align-items-center">
+        <div class="form-check">
+            <input id="open-only" type="checkbox" class="form-check-input" @bind="_filter.OpenOnly" @bind:after="SearchAsync" />
+            <label class="form-check-label" for="open-only">@L["Maintenance_OpenOnly"]</label>
+        </div>
+    </div>
+</div>
+
+<ResultErrors Errors="_listErrors" />
+
+@if (_page is null)
+{
+    <p>@L["Common_Loading"]</p>
+}
+else if (_page.TotalCount == 0)
+{
+    <p class="text-body-secondary">@L["Common_Empty"]</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>@L["Maintenance_Car"]</th>
+                    <th>@L["Maintenance_Type"]</th>
+                    <th>@L["Maintenance_Start"]</th>
+                    <th>@L["Maintenance_End"]</th>
+                    <th class="d-none d-md-table-cell">@L["Maintenance_Cost"]</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in _page.Items)
+                {
+                    <tr class="@(m.EndDate is null ? "table-warning" : null)">
+                        <td>
+                            <div>@m.CarName</div>
+                            <div class="small text-body-secondary" dir="ltr">@m.PlateNumber</div>
+                        </td>
+                        <td>@L[$"MaintenanceType_{m.Type}"]</td>
+                        <td class="text-nowrap">@Local(m.StartDate)</td>
+                        <td class="text-nowrap">
+                            @if (m.EndDate is DateTimeOffset end)
+                            {
+                                @Local(end)
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-warning">@L["Maintenance_Open"]</span>
+                            }
+                        </td>
+                        <td class="d-none d-md-table-cell">
+                            @if (m.Cost is decimal cost)
+                            {
+                                <Money Value="cost" />
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => Open(m.Id)">
+                                @(MaintenanceService.CanManage ? L["Common_Edit"] : L["Common_View"])
+                            </button>
+                            @if (MaintenanceService.CanManage && m.EndDate is null)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-success" @onclick="() => AskClose(m)">@L["Maintenance_Close"]</button>
+                            }
+                            @if (MaintenanceService.CanManage)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => AskDelete(m)">@L["Common_Delete"]</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <Pager Page="_page" OnPageChanged="GoToPageAsync" />
+}
+
+<Popup @bind-IsOpen="_editing" Title="@(_recordId > 0 ? L["Maintenance_Edit"] : L["Maintenance_New"])"
+       Size="PopupSize.Large" CloseOnBackdropClick="false" OnClosed="LoadAsync">
+    <ChildContent>
+        <MaintenanceEditor @key="_editorKey" RecordId="_recordId" OnSaved="OnSavedAsync" OnClose="() => _editing = false" />
+    </ChildContent>
+</Popup>
+
+<ConfirmDialog @bind-IsOpen="_confirmClose" Title="@L["Maintenance_Close"]"
+               Message="@string.Format(L["Maintenance_Close_Confirm"], _target?.CarName)"
+               ConfirmText="@L["Maintenance_Close"]" ConfirmCss="btn-success" Busy="_busy" Errors="_actionErrors" OnConfirm="CloseAsync" />
+
+<ConfirmDialog @bind-IsOpen="_confirmDelete" Title="@L["Common_Delete"]"
+               Message="@string.Format(L["Maintenance_Delete_Confirm"], _target?.CarName)"
+               ConfirmText="@L["Common_Delete"]" Busy="_busy" Errors="_actionErrors" OnConfirm="DeleteAsync" />
+
+@code {
+    private readonly MaintenanceFilterDto _filter = new();
+    private PagedResult<MaintenanceListDto>? _page;
+    private IReadOnlyList<Error>? _listErrors;
+    private IReadOnlyList<Error>? _actionErrors;
+    private MaintenanceListDto? _target;
+    private int _recordId;
+    private int _editorKey;
+    private bool _editing;
+    private bool _confirmClose;
+    private bool _confirmDelete;
+    private bool _busy;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private string Local(DateTimeOffset utc) => Clock.ToLocal(utc).ToString("g");
+
+    private Task SearchAsync()
+    {
+        _filter.Page = new PageRequest(1);
+        return LoadAsync();
+    }
+
+    private Task GoToPageAsync(int page)
+    {
+        _filter.Page = new PageRequest(page);
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var result = await MaintenanceService.ListAsync(_filter);
+        _page = result.IsSuccess ? result.Value : null;
+        _listErrors = result.IsSuccess ? null : result.Errors;
+    }
+
+    private void Open(int id)
+    {
+        _recordId = id;
+        _editorKey++;
+        _editing = true;
+    }
+
+    /// <summary>Complete save closes; a save with file errors stays open on the saved record.</summary>
+    private async Task OnSavedAsync((int RecordId, bool Complete) saved)
+    {
+        if (saved.Complete)
+        {
+            _editing = false;
+        }
+        else
+        {
+            _recordId = saved.RecordId;
+        }
+
+        await LoadAsync();
+    }
+
+    private void AskClose(MaintenanceListDto record)
+    {
+        _target = record;
+        _actionErrors = null;
+        _confirmClose = true;
+    }
+
+    private void AskDelete(MaintenanceListDto record)
+    {
+        _target = record;
+        _actionErrors = null;
+        _confirmDelete = true;
+    }
+
+    /// <summary>Sends the version the list showed: a record changed meanwhile is refused and the list reloads.</summary>
+    private async Task CloseAsync()
+    {
+        _busy = true;
+        try
+        {
+            var result = await MaintenanceService.CloseAsync(_target!.Id, _target.RowVersion);
+            if (result.Errors.Any(e => e.Code == CommonErrors.ConcurrencyConflict))
+            {
+                await LoadAsync();
+            }
+
+            await FinishAsync(result, () => _confirmClose = false);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        _busy = true;
+        try
+        {
+            await FinishAsync(await MaintenanceService.DeleteAsync(_target!.Id), () => _confirmDelete = false);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task FinishAsync(Result result, Action closeDialog)
+    {
+        if (result.IsSuccess)
+        {
+            closeDialog();
+            await LoadAsync();
+        }
+        else
+        {
+            _actionErrors = result.Errors;
+        }
+    }
+}

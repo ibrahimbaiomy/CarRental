@@ -138,6 +138,20 @@ public sealed class CarRentalWebFactory : WebApplicationFactory<Program>, IAsync
         await db.SaveChangesAsync();
     }
 
+    /// <summary>A maintenance record straight in the database (open when <paramref name="endLocal"/> is null).</summary>
+    public async Task MaintenanceAsync(int carId, DateTime startLocal, DateTime? endLocal)
+    {
+        await using var db = await DbAsync();
+        db.MaintenanceRecords.Add(new CarRental.Core.Maintenance.MaintenanceRecord
+        {
+            CarId = carId,
+            Type = CarRental.Core.Maintenance.MaintenanceType.Repair,
+            StartDate = Utc(startLocal),
+            EndDate = endLocal is DateTime end ? Utc(end) : null,
+        });
+        await db.SaveChangesAsync();
+    }
+
     public Task InitializeAsync()
     {
         // Starting the server runs the migrations and the startup seeders.

@@ -36,6 +36,7 @@ public class Attachment : BaseEntity<long>
 public static class AttachmentEntityTypes
 {
     public const string Customer = "Customer";
+    public const string Maintenance = "Maintenance";
 }
 
 /// <summary>Customer document kinds; several files per kind are allowed (e.g. front and back).</summary>

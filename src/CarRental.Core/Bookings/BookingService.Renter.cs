@@ -55,8 +55,7 @@ public partial class BookingService
                 return Result<PagedResult<CarOfferDto>>.Failure(errors);
             }
 
-            var busy = CarAvailability.Conflicting(db, pickup.Value, ret.Value, settings.TurnaroundMinutes, now);
-            query = query.Where(c => !busy.Any(b => b.CarId == c.Id));
+            query = query.WhereFree(db, pickup.Value, ret.Value, settings.TurnaroundMinutes, now);
             days = BookingPricing.RentalDays(pickupLocal, returnLocal, settings.GraceMinutes);
         }
 

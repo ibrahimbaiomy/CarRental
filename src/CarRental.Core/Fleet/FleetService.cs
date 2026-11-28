@@ -17,6 +17,7 @@ public static class FleetErrors
     public const string YearOutOfRange = "Fleet.YearOutOfRange";
     public const string StatusNotEditable = "Fleet.StatusNotEditable";
     public const string CarHasBookings = "Fleet.CarHasBookings";
+    public const string CarHasMaintenance = "Fleet.CarHasMaintenance";
 }
 
 /// <summary>
@@ -359,7 +360,7 @@ public class FleetService
         return await SaveAsync(db, () => car.Id, onUniqueViolation: FleetErrors.DuplicatePlate);
     }
 
-    /// <summary>Soft delete with the images (D8); blocked when the car has any booking.</summary>
+    /// <summary>Soft delete with the images (D8); blocked when the car has any booking or maintenance record.</summary>
     public async Task<Result> DeleteCarAsync(int id)
     {
         if (!CanManage)
@@ -378,6 +379,11 @@ public class FleetService
         if (await db.Bookings.AnyAsync(b => b.CarId == id))
         {
             return Result.Failure(FleetErrors.CarHasBookings);
+        }
+
+        if (await db.MaintenanceRecords.AnyAsync(m => m.CarId == id))
+        {
+            return Result.Failure(FleetErrors.CarHasMaintenance);
         }
 
         // D8: child rows are soft deleted too.

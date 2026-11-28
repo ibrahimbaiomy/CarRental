@@ -39,16 +39,12 @@ public sealed class BookingNotifications
 
     internal async Task ToOperationsAsync(AppDbContext db, Booking booking, string templateKey)
     {
-        var recipients = RentalSettingsRules.SplitEmails(await db.AppSettings.AsNoTracking()
-            .Where(a => a.Key == AppSettingKeys.OpsEmails)
-            .Select(a => a.Value)
-            .FirstOrDefaultAsync());
+        var (recipients, language) = await OperationsRecipients.LoadAsync(db);
         if (recipients.Count == 0)
         {
             return;
         }
 
-        var language = Languages.OrDefault(await db.RentalSettings.AsNoTracking().Select(s => s.DefaultLanguage).SingleAsync());
         var customer = await db.Customers.AsNoTracking().SingleAsync(c => c.Id == booking.CustomerId);
         var values = await ValuesAsync(db, booking, customer, language);
         foreach (var recipient in recipients)

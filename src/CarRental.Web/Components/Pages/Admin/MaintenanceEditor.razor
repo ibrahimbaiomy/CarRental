@@ -1,0 +1,279 @@
+@using CarRental.Core.Attachments
+@using CarRental.Core.Common
+@using CarRental.Core.Maintenance
+@using Microsoft.Extensions.Options
+@inject MaintenanceService MaintenanceService
+@inject IClock Clock
+@inject IOptions<UploadOptions> UploadOptions
+
+@* Maintenance modal (D31, D32): period, type, cost, notes, files. A period that newly overlaps held
+   bookings shows them and saves only with "Save anyway"; operations are then emailed. *@
+@if (_loadErrors is not null)
+{
+    <ResultErrors Errors="_loadErrors" />
+}
+else if (_form is null)
+{
+    <p>@L["Common_Loading"]</p>
+}
+else
+{
+    <EditForm Model="_form" OnValidSubmit="() => SaveAsync(acceptOverlap: false)" FormName="maintenance" id="maintenance-form">
+        <DataAnnotationsValidator />
+        <ResultErrors Errors="_errors" />
+
+        @if (_overlapped.Count > 0)
+        {
+            <div class="alert alert-warning" role="alert">
+                <p class="mb-2">@L["Maintenance_OverlapWarning"]</p>
+                <ul class="mb-2" dir="ltr">
+                    @foreach (var number in _overlapped)
+                    {
+                        <li class="text-start">@number</li>
+                    }
+                </ul>
+                <button type="button" class="btn btn-sm btn-warning" @onclick="() => SaveAsync(acceptOverlap: true)" disabled="@_busy">@L["Maintenance_SaveAnyway"]</button>
+            </div>
+        }
+
+        <fieldset disabled="@(!MaintenanceService.CanManage)" class="row g-3">
+            <div class="col-12">
+                <label class="form-label" for="m-car">@L["Maintenance_Car"]</label>
+                @if (RecordId == 0)
+                {
+                    <select id="m-car" class="form-select" @bind="_form.CarId">
+                        <option value="0">@L["Maintenance_PickCar"]</option>
+                        @foreach (var car in _cars)
+                        {
+                            <option value="@car.Id">@car.Make @car.Model @car.Year — @car.PlateNumber</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <p id="m-car" class="form-control-plaintext mb-0">@_details?.CarName <span class="text-body-secondary" dir="ltr">@_details?.PlateNumber</span></p>
+                }
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="m-type">@L["Maintenance_Type"]</label>
+                <select id="m-type" class="form-select" @bind="_form.Type">
+                    @foreach (var type in Enum.GetValues<MaintenanceType>())
+                    {
+                        <option value="@type">@L[$"MaintenanceType_{type}"]</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="m-cost">@L["Maintenance_Cost"]</label>
+                <InputNumber id="m-cost" class="form-control" dir="ltr" @bind-Value="_form.Cost" min="0" step="0.01" />
+                <ValidationMessage For="() => _form.Cost" class="text-danger" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="m-start">@L["Maintenance_Start"]</label>
+                <input id="m-start" type="datetime-local" class="form-control" @bind="_form.StartLocal" @bind:format="yyyy-MM-ddTHH:mm" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="m-end">@L["Maintenance_End"]</label>
+                <input id="m-end" type="datetime-local" class="form-control" @bind="_form.EndLocal" @bind:format="yyyy-MM-ddTHH:mm" />
+                <div class="form-text">@L["Maintenance_EndHint"]</div>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="m-notes">@L["Maintenance_Notes"]</label>
+                <InputTextArea id="m-notes" class="form-control" rows="3" @bind-Value="_form.Notes" />
+                <ValidationMessage For="() => _form.Notes" class="text-danger" />
+            </div>
+        </fieldset>
+    </EditForm>
+
+    <hr class="my-4" />
+    <h2 class="h5">@L["Maintenance_Files"]</h2>
+    <DocumentsPanel Documents="_details?.Files ?? []" Pending="_pending" UploadErrors="_uploadErrors" DeleteErrors="_deleteErrors"
+                    SavedWithErrors="_savedWithErrors" CanEdit="MaintenanceService.CanManage" Busy="_busy" ShowKind="false" Hint="@L["Maintenance_FilesHint"]"
+                    OnFilesPicked="OnFilesPickedAsync" OnDelete="DeleteFileAsync" />
+
+    <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
+        <button type="button" class="btn btn-outline-secondary" @onclick="OnClose" disabled="@_busy">@L["Common_Close"]</button>
+        @if (MaintenanceService.CanManage)
+        {
+            <button type="submit" form="maintenance-form" class="btn btn-primary" disabled="@_busy">@L["Common_Save"]</button>
+        }
+    </div>
+}
+
+@code {
+    private readonly List<(AttachmentKind Kind, IBrowserFile File)> _pending = [];
+    private readonly List<(string File, Error Error)> _uploadErrors = [];
+    private IReadOnlyList<MaintenanceCarOptionDto> _cars = [];
+    private MaintenanceEditDto? _form;
+    private MaintenanceDetailsDto? _details;
+    private IReadOnlyList<Error>? _loadErrors;
+    private IReadOnlyList<Error>? _errors;
+    private IReadOnlyList<Error>? _deleteErrors;
+    private IReadOnlyList<string> _overlapped = [];
+    private bool _savedWithErrors;
+    private bool _busy;
+    private int? _loadedId;
+
+    /// <summary>0 = new record.</summary>
+    [Parameter]
+    public int RecordId { get; set; }
+
+    /// <summary>Raised after a save. Complete = true when the record and every picked file were saved.</summary>
+    [Parameter]
+    public EventCallback<(int RecordId, bool Complete)> OnSaved { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedId == RecordId)
+        {
+            return;
+        }
+
+        _loadedId = RecordId;
+        if (RecordId == 0)
+        {
+            var cars = await MaintenanceService.CarOptionsAsync();
+            if (cars.IsFailure)
+            {
+                _loadErrors = cars.Errors;
+                return;
+            }
+
+            _cars = cars.Value;
+            var now = Clock.ToLocal(Clock.UtcNow).DateTime;
+            _form = new MaintenanceEditDto { StartLocal = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 0) };
+            _details = null;
+            return;
+        }
+
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        var result = await MaintenanceService.GetAsync(RecordId);
+        if (result.IsFailure)
+        {
+            _loadErrors = result.Errors;
+            return;
+        }
+
+        _details = result.Value;
+        _form = result.Value.Form;
+    }
+
+    private async Task SaveAsync(bool acceptOverlap)
+    {
+        _busy = true;
+        _uploadErrors.Clear();
+        _savedWithErrors = false;
+        try
+        {
+            var result = await MaintenanceService.SaveAsync(_form!, acceptOverlap);
+            if (result.IsFailure)
+            {
+                if (result.Errors.Any(e => e.Code == MaintenanceErrors.OverlapsBookings))
+                {
+                    var overlapped = await MaintenanceService.NewlyOverlappedBookingsAsync(_form!);
+                    _overlapped = overlapped.IsSuccess ? overlapped.Value : [];
+                    _errors = _overlapped.Count > 0 ? null : result.Errors;
+                }
+                else
+                {
+                    _overlapped = [];
+                    _errors = result.Errors;
+                }
+
+                if (result.Errors.Any(e => e.Code == CommonErrors.ConcurrencyConflict) && RecordId > 0)
+                {
+                    await ReloadAsync();
+                }
+
+                return;
+            }
+
+            _errors = null;
+            _overlapped = [];
+            var recordId = result.Value;
+
+            // One step for the user: files picked before the first save are uploaded now.
+            if (_pending.Count > 0)
+            {
+                await UploadAsync(recordId, _pending.Select(p => p.File).ToList());
+                _pending.Clear();
+                _savedWithErrors = _uploadErrors.Count > 0;
+            }
+
+            await OnSaved.InvokeAsync((recordId, _uploadErrors.Count == 0));
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task OnFilesPickedAsync((AttachmentKind Kind, IReadOnlyList<IBrowserFile> Files) picked)
+    {
+        _uploadErrors.Clear();
+        _savedWithErrors = false;
+        if (RecordId == 0)
+        {
+            _pending.AddRange(picked.Files.Select(f => (AttachmentKind.Other, f)));
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            await UploadAsync(RecordId, picked.Files);
+            await ReloadAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    /// <summary>Uploads one by one; a failed file is listed and the others continue.</summary>
+    private async Task UploadAsync(int recordId, IReadOnlyList<IBrowserFile> files)
+    {
+        foreach (var file in files)
+        {
+            using var buffer = await BrowserFiles.ReadAsync(file, UploadOptions.Value.DocumentMaxBytes);
+            if (buffer is null)
+            {
+                _uploadErrors.Add((file.Name, new Error(UploadErrors.TooLarge)));
+                continue;
+            }
+
+            var result = await MaintenanceService.UploadFileAsync(recordId, file.Name, buffer);
+            if (result.IsFailure)
+            {
+                _uploadErrors.AddRange(result.Errors.Select(e => (file.Name, e)));
+            }
+        }
+    }
+
+    private async Task<bool> DeleteFileAsync(long attachmentId)
+    {
+        _busy = true;
+        try
+        {
+            var result = await MaintenanceService.DeleteFileAsync(RecordId, attachmentId);
+            _deleteErrors = result.IsSuccess ? null : result.Errors;
+            if (result.IsSuccess)
+            {
+                await ReloadAsync();
+            }
+
+            return result.IsSuccess;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}
