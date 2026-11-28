@@ -256,7 +256,7 @@ public partial class BookingService
     }
 
     /// <summary>
-    /// Called by billing (Session 6, cash/card) and the payment webhook (Session 7) inside their own
+    /// Called by billing (cash/card recorded by staff) and the payment webhook (Session 7) inside their own
     /// transaction once the required payment succeeded (D44, D50, D51): clears ExpiresAt, and a paid
     /// Pending booking waits for staff without expiring while operations are told. Automatic
     /// confirmation on payment (AutoOnPayment) is wired with the webhook in Session 7.
@@ -268,6 +268,82 @@ public partial class BookingService
         {
             await _notifications.ToOperationsAsync(db, booking, NotificationTemplateKeys.BookingPaidAwaitingConfirmation);
         }
+    }
+
+    /// <summary>
+    /// D51: staff move a running payment deadline later (on a 30-minute step, at most the pickup time; to
+    /// drop it, waive it). A deadline that already passed is not moved: the booking no longer holds the car,
+    /// so it goes through Expired → Confirmed with the full confirm rules (D45).
+    /// </summary>
+    public async Task<Result> ExtendPaymentDeadlineAsync(int bookingId, DateTime newDeadlineLocal, byte[] rowVersion)
+    {
+        var newDeadline = _clock.ToUtc(newDeadlineLocal);
+        if (newDeadline.IsFailure)
+        {
+            return Result.Failure(ClockErrors.InvalidLocalTime);
+        }
+
+        if (!BookingRules.IsOnStep(newDeadlineLocal))
+        {
+            return Result.Failure(BookingErrors.InvalidTimeStep, "DeadlineLocal");
+        }
+
+        return await ChangeDeadlineAsync(bookingId, rowVersion, booking =>
+        {
+            if (newDeadline.Value <= booking.ExpiresAt)
+            {
+                return new Error(BookingErrors.DeadlineNotLater, "DeadlineLocal");
+            }
+
+            if (newDeadline.Value > booking.PickupDate)
+            {
+                return new Error(BookingErrors.DeadlineAfterPickup, "DeadlineLocal");
+            }
+
+            booking.ExpiresAt = newDeadline.Value;
+            return null;
+        });
+    }
+
+    /// <summary>D51: staff drop a running payment deadline; the balance is then collected at pickup.</summary>
+    public Task<Result> WaivePaymentDeadlineAsync(int bookingId, byte[] rowVersion) =>
+        ChangeDeadlineAsync(bookingId, rowVersion, booking =>
+        {
+            booking.ExpiresAt = null;
+            return null;
+        });
+
+    private async Task<Result> ChangeDeadlineAsync(int bookingId, byte[] rowVersion, Func<Booking, Error?> change)
+    {
+        if (!IsStaff)
+        {
+            return Result.Failure(CommonErrors.Forbidden);
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var booking = await db.Bookings.SingleOrDefaultAsync(b => b.Id == bookingId);
+        if (booking is null)
+        {
+            return Result.Failure(CommonErrors.NotFound);
+        }
+
+        if (IsStale(booking, rowVersion))
+        {
+            return Result.Failure(CommonErrors.ConcurrencyConflict);
+        }
+
+        if (booking.Status is not (BookingStatus.Pending or BookingStatus.Confirmed) || booking.ExpiresAt is null)
+        {
+            return Result.Failure(BookingErrors.NoDeadline);
+        }
+
+        if (booking.ExpiresAt <= _clock.UtcNow)
+        {
+            return Result.Failure(BookingErrors.DeadlinePassed);
+        }
+
+        var error = change(booking);
+        return error is null ? await SaveAsync(db, transaction: null) : Result.Failure([error]);
     }
 
     // ---------- helpers ----------

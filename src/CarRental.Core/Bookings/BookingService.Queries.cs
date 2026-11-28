@@ -158,7 +158,8 @@ public partial class BookingService
             Extend: b.Status is BookingStatus.Confirmed or BookingStatus.PickedUp,
             Reassign: open,
             Pickup: b.Status == BookingStatus.Confirmed && !b.IsLapsed && _clock.Today >= LocalDay(b.PickupDate),
-            Return: b.Status == BookingStatus.PickedUp);
+            Return: b.Status == BookingStatus.PickedUp,
+            Deadline: open && b.ExpiresAt is not null && !b.IsLapsed); // D51: extend or waive while it still runs
     }
 
     private static BookingDetailsDto WithActions(BookingDetailsDto d, BookingActionsDto actions, IReadOnlyList<Handovers.HandoverDto> handovers) => new()

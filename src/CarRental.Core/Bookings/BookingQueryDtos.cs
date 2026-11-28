@@ -39,11 +39,11 @@ public sealed record BookingListDto(
 
 /// <summary>What the current user may do with the booking now (the services check again).</summary>
 public sealed record BookingActionsDto(
-    bool Confirm, bool Cancel, bool NoShow, bool Extend, bool Reassign, bool Pickup = false, bool Return = false)
+    bool Confirm, bool Cancel, bool NoShow, bool Extend, bool Reassign, bool Pickup = false, bool Return = false, bool Deadline = false)
 {
     public static BookingActionsDto None { get; } = new(false, false, false, false, false);
 
-    public bool Any => Confirm || Cancel || NoShow || Extend || Reassign || Pickup || Return;
+    public bool Any => Confirm || Cancel || NoShow || Extend || Reassign || Pickup || Return || Deadline;
 }
 
 /// <summary>Booking popup content. Times are UTC; screens show them through IClock (D52).</summary>

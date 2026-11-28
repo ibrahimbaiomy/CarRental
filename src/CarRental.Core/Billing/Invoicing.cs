@@ -60,6 +60,13 @@ public class Invoicing
             ? booking.TotalAmount
             : 0m);
 
+    /// <summary>
+    /// The payment that clears a payment deadline (D23, D51): AdvancePercent of what is due (rounded, D27)
+    /// with the Advance option, otherwise all of it.
+    /// </summary>
+    internal static decimal RequiredPayment(RentalSettings settings, decimal due) =>
+        settings.OnlinePaymentAmount == OnlinePaymentAmount.Advance ? BookingPricing.Round(due * settings.AdvancePercent / 100m) : due;
+
     /// <summary>The booking's money picture from its current invoice and payment rows.</summary>
     internal static BookingMoney Money(Booking booking, Invoice? current, IReadOnlyCollection<Payment> payments)
     {

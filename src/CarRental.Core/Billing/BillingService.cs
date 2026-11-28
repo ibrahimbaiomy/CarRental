@@ -18,12 +18,21 @@ public class BillingService
     private readonly IDbContextFactory<AppDbContext> _contextFactory;
     private readonly ICurrentUser _currentUser;
     private readonly Invoicing _invoicing;
+    private readonly BookingService _bookings;
+    private readonly IClock _clock;
 
-    public BillingService(IDbContextFactory<AppDbContext> contextFactory, ICurrentUser currentUser, Invoicing invoicing)
+    public BillingService(
+        IDbContextFactory<AppDbContext> contextFactory,
+        ICurrentUser currentUser,
+        Invoicing invoicing,
+        BookingService bookings,
+        IClock clock)
     {
         _contextFactory = contextFactory;
         _currentUser = currentUser;
         _invoicing = invoicing;
+        _bookings = bookings;
+        _clock = clock;
     }
 
     public bool CanView => AppRoles.Staff.Any(_currentUser.IsInRole);
@@ -73,7 +82,9 @@ public class BillingService
 
     /// <summary>
     /// A cash or card payment toward what the booking owes now (D39): its current invoice, or its total while
-    /// Pending (allocated when the invoice is issued). At most the balance due.
+    /// Pending (allocated when the invoice is issued). At most the balance due. Once the payments reach the
+    /// required amount (D23: the advance percent or the total), a running payment deadline is cleared (D50,
+    /// D51). Refused while a deadline has passed: the booking no longer holds the car (D44, D45).
     /// </summary>
     public async Task<Result> RecordPaymentAsync(int bookingId, PaymentRecordDto dto, byte[] bookingRowVersion)
     {
@@ -100,7 +111,12 @@ public class BillingService
             return Result.Failure([error]);
         }
 
-        var money = Invoicing.Money(booking!, invoice, payments!);
+        if (booking!.Status is BookingStatus.Pending or BookingStatus.Confirmed && booking.ExpiresAt <= _clock.UtcNow)
+        {
+            return Result.Failure(BookingErrors.DeadlinePassed);
+        }
+
+        var money = Invoicing.Money(booking, invoice, payments!);
         if (money.BalanceDue <= 0m)
         {
             return Result.Failure(BillingErrors.NothingDue);
@@ -111,8 +127,17 @@ public class BillingService
             return Result.Failure(BillingErrors.AmountAboveBalance, nameof(dto.Amount));
         }
 
-        _invoicing.AddPayment(db, payments!, booking!, invoice, PaymentKind.Payment, dto.Amount, dto.Method, Clean(dto.Notes));
-        return await SaveAsync(db, booking!);
+        _invoicing.AddPayment(db, payments!, booking, invoice, PaymentKind.Payment, dto.Amount, dto.Method, Clean(dto.Notes));
+        if (booking.ExpiresAt is not null)
+        {
+            var settings = await BookingService.SettingsAsync(db);
+            if (Invoicing.NetPaid(payments!) >= Invoicing.RequiredPayment(settings, money.Due))
+            {
+                await _bookings.OnRequiredPaymentReceivedAsync(db, booking);
+            }
+        }
+
+        return await SaveAsync(db, booking);
     }
 
     /// <summary>

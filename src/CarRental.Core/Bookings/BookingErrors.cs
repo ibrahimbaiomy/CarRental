@@ -28,4 +28,8 @@ public static class BookingErrors
     public const string ReturnInPast = "Bookings.ReturnInPast";
     public const string SameCar = "Bookings.SameCar";
     public const string DatesIncomplete = "Bookings.DatesIncomplete";
+    public const string NoDeadline = "Bookings.NoDeadline";
+    public const string DeadlinePassed = "Bookings.DeadlinePassed";
+    public const string DeadlineNotLater = "Bookings.DeadlineNotLater";
+    public const string DeadlineAfterPickup = "Bookings.DeadlineAfterPickup";
 }

@@ -193,6 +193,9 @@
   <data name="Bookings_Action_Cancel" xml:space="preserve">
     <value>Cancel booking</value>
   </data>
+  <data name="Bookings_Action_Deadline" xml:space="preserve">
+    <value>Payment deadline</value>
+  </data>
   <data name="Bookings_Action_Extend" xml:space="preserve">
     <value>Extend</value>
   </data>
@@ -253,11 +256,17 @@
   <data name="Bookings_Dates" xml:space="preserve">
     <value>Dates</value>
   </data>
+  <data name="Bookings_DeadlineHint" xml:space="preserve">
+    <value>Later than the current deadline and not after the pickup, in 30-minute steps. Waiving it means the balance is collected at pickup.</value>
+  </data>
   <data name="Bookings_Deposit" xml:space="preserve">
     <value>Security deposit (paid at pickup, refundable)</value>
   </data>
   <data name="Bookings_Do_Cancel" xml:space="preserve">
     <value>Cancel booking</value>
+  </data>
+  <data name="Bookings_Do_Deadline" xml:space="preserve">
+    <value>Extend deadline</value>
   </data>
   <data name="Bookings_Do_Extend" xml:space="preserve">
     <value>Extend booking</value>
@@ -291,6 +300,9 @@
   </data>
   <data name="Bookings_New" xml:space="preserve">
     <value>New booking</value>
+  </data>
+  <data name="Bookings_NewDeadline" xml:space="preserve">
+    <value>New payment deadline</value>
   </data>
   <data name="Bookings_NewReturn" xml:space="preserve">
     <value>New return</value>
@@ -363,6 +375,9 @@
   </data>
   <data name="Bookings_Total" xml:space="preserve">
     <value>Total</value>
+  </data>
+  <data name="Bookings_WaiveDeadline" xml:space="preserve">
+    <value>Waive the deadline</value>
   </data>
   <data name="Bookings_WithDriver" xml:space="preserve">
     <value>With driver</value>
@@ -655,6 +670,15 @@
   <data name="Error.Bookings.DatesIncomplete" xml:space="preserve">
     <value>Choose both the pickup and the return time.</value>
   </data>
+  <data name="Error.Bookings.DeadlineAfterPickup" xml:space="preserve">
+    <value>The new deadline cannot be after the pickup; waive the deadline instead.</value>
+  </data>
+  <data name="Error.Bookings.DeadlineNotLater" xml:space="preserve">
+    <value>The new deadline must be later than the current one.</value>
+  </data>
+  <data name="Error.Bookings.DeadlinePassed" xml:space="preserve">
+    <value>The payment deadline has passed and the booking no longer holds the car. Confirm it again first.</value>
+  </data>
   <data name="Error.Bookings.DriverNotOffered" xml:space="preserve">
     <value>A driver is not offered.</value>
   </data>
@@ -675,6 +699,9 @@
   </data>
   <data name="Error.Bookings.NoCustomerProfile" xml:space="preserve">
     <value>No customer profile is linked to your account. Please contact us.</value>
+  </data>
+  <data name="Error.Bookings.NoDeadline" xml:space="preserve">
+    <value>This booking has no running payment deadline.</value>
   </data>
   <data name="Error.Bookings.NoShowTooEarly" xml:space="preserve">
     <value>No-show can be recorded only after the grace period following the pickup time.</value>
@@ -1104,6 +1131,12 @@
   </data>
   <data name="Handovers_ApplyDeposit" xml:space="preserve">
     <value>Pay the unpaid amount from the deposit</value>
+  </data>
+  <data name="Handovers_BalanceBeforeReturn" xml:space="preserve">
+    <value>Balance due before the late fee and extra charges</value>
+  </data>
+  <data name="Handovers_BalanceToCollect" xml:space="preserve">
+    <value>Balance to collect (does not block the pickup)</value>
   </data>
   <data name="Handovers_Damage" xml:space="preserve">
     <value>Damage</value>

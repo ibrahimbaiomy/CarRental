@@ -193,6 +193,9 @@
   <data name="Bookings_Action_Cancel" xml:space="preserve">
     <value>إلغاء الحجز</value>
   </data>
+  <data name="Bookings_Action_Deadline" xml:space="preserve">
+    <value>مهلة الدفع</value>
+  </data>
   <data name="Bookings_Action_Extend" xml:space="preserve">
     <value>تمديد</value>
   </data>
@@ -253,11 +256,17 @@
   <data name="Bookings_Dates" xml:space="preserve">
     <value>المواعيد</value>
   </data>
+  <data name="Bookings_DeadlineHint" xml:space="preserve">
+    <value>بعد الموعد الحالي وقبل موعد الاستلام، بخطوات 30 دقيقة. الإلغاء يعني تحصيل المتبقي عند الاستلام.</value>
+  </data>
   <data name="Bookings_Deposit" xml:space="preserve">
     <value>مبلغ التأمين (يُدفع عند الاستلام ويُسترد)</value>
   </data>
   <data name="Bookings_Do_Cancel" xml:space="preserve">
     <value>تأكيد الإلغاء</value>
+  </data>
+  <data name="Bookings_Do_Deadline" xml:space="preserve">
+    <value>تمديد المهلة</value>
   </data>
   <data name="Bookings_Do_Extend" xml:space="preserve">
     <value>تمديد الحجز</value>
@@ -291,6 +300,9 @@
   </data>
   <data name="Bookings_New" xml:space="preserve">
     <value>حجز جديد</value>
+  </data>
+  <data name="Bookings_NewDeadline" xml:space="preserve">
+    <value>آخر موعد جديد للدفع</value>
   </data>
   <data name="Bookings_NewReturn" xml:space="preserve">
     <value>موعد الإرجاع الجديد</value>
@@ -363,6 +375,9 @@
   </data>
   <data name="Bookings_Total" xml:space="preserve">
     <value>الإجمالي</value>
+  </data>
+  <data name="Bookings_WaiveDeadline" xml:space="preserve">
+    <value>إلغاء مهلة الدفع</value>
   </data>
   <data name="Bookings_WithDriver" xml:space="preserve">
     <value>مع سائق</value>
@@ -655,6 +670,15 @@
   <data name="Error.Bookings.DatesIncomplete" xml:space="preserve">
     <value>اختر موعد الاستلام وموعد التسليم معاً.</value>
   </data>
+  <data name="Error.Bookings.DeadlineAfterPickup" xml:space="preserve">
+    <value>الموعد الجديد لا يمكن أن يكون بعد موعد الاستلام؛ ألغِ المهلة بدلاً من ذلك.</value>
+  </data>
+  <data name="Error.Bookings.DeadlineNotLater" xml:space="preserve">
+    <value>الموعد الجديد يجب أن يكون بعد الموعد الحالي.</value>
+  </data>
+  <data name="Error.Bookings.DeadlinePassed" xml:space="preserve">
+    <value>انتهت مهلة الدفع ولم يعد الحجز يحجز السيارة. أعد تأكيده أولاً.</value>
+  </data>
   <data name="Error.Bookings.DriverNotOffered" xml:space="preserve">
     <value>خدمة السائق غير متاحة.</value>
   </data>
@@ -675,6 +699,9 @@
   </data>
   <data name="Error.Bookings.NoCustomerProfile" xml:space="preserve">
     <value>لا يوجد ملف عميل مرتبط بحسابك. يرجى التواصل معنا.</value>
+  </data>
+  <data name="Error.Bookings.NoDeadline" xml:space="preserve">
+    <value>لا توجد مهلة دفع سارية لهذا الحجز.</value>
   </data>
   <data name="Error.Bookings.NoShowTooEarly" xml:space="preserve">
     <value>لا يمكن تسجيل عدم الحضور قبل انتهاء مهلة السماح بعد موعد الاستلام.</value>
@@ -1104,6 +1131,12 @@
   </data>
   <data name="Handovers_ApplyDeposit" xml:space="preserve">
     <value>خصم المبلغ غير المدفوع من التأمين</value>
+  </data>
+  <data name="Handovers_BalanceBeforeReturn" xml:space="preserve">
+    <value>المتبقي قبل رسوم التأخير والرسوم الإضافية</value>
+  </data>
+  <data name="Handovers_BalanceToCollect" xml:space="preserve">
+    <value>المتبقي للتحصيل (لا يمنع الاستلام)</value>
   </data>
   <data name="Handovers_Damage" xml:space="preserve">
     <value>الأضرار</value>
