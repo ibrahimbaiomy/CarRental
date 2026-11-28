@@ -37,7 +37,8 @@ public sealed class BookingNotifications
             await ValuesAsync(db, booking, customer, language), nameof(Booking), booking.Id);
     }
 
-    internal async Task ToOperationsAsync(AppDbContext db, Booking booking, string templateKey)
+    /// <param name="amount">Shown as {{Amount}} (for example a payment to refund).</param>
+    internal async Task ToOperationsAsync(AppDbContext db, Booking booking, string templateKey, decimal? amount = null)
     {
         var (recipients, language) = await OperationsRecipients.LoadAsync(db);
         if (recipients.Count == 0)
@@ -46,14 +47,14 @@ public sealed class BookingNotifications
         }
 
         var customer = await db.Customers.AsNoTracking().SingleAsync(c => c.Id == booking.CustomerId);
-        var values = await ValuesAsync(db, booking, customer, language);
+        var values = await ValuesAsync(db, booking, customer, language, amount);
         foreach (var recipient in recipients)
         {
             await _outbox.EnqueueEmailAsync(db, templateKey, language, recipient, values, nameof(Booking), booking.Id);
         }
     }
 
-    private async Task<Dictionary<string, string>> ValuesAsync(AppDbContext db, Booking booking, Customer customer, string language)
+    private async Task<Dictionary<string, string>> ValuesAsync(AppDbContext db, Booking booking, Customer customer, string language, decimal? amount = null)
     {
         var culture = CultureInfo.GetCultureInfo(language == Languages.English ? "en-US" : "ar-EG");
         var car = await db.Cars.AsNoTracking().IgnoreQueryFilters()
@@ -75,6 +76,7 @@ public sealed class BookingNotifications
             ["Return"] = When(booking.ReturnDate),
             ["Total"] = Money(booking.TotalAmount),
             ["Fee"] = Money((booking.CancellationFeeAmount ?? 0m) + (booking.CancellationFeeTax ?? 0m)),
+            ["Amount"] = Money(amount ?? 0m),
         };
     }
 }

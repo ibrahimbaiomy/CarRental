@@ -41,6 +41,10 @@ public class Invoicing
     /// <summary>Paid toward invoices: Payment + DepositApplied − Refund (succeeded rows only).</summary>
     internal static decimal NetPaid(IEnumerable<Payment> payments) => payments.Sum(p => p.PaidEffect);
 
+    /// <summary>Online money flagged for a refund (D45), not yet given back.</summary>
+    internal static decimal OnlineToRefund(IEnumerable<Payment> payments) =>
+        payments.Where(p => p.NeedsRefund && p.Status == PaymentStatus.Succeeded).Sum(p => p.Amount);
+
     /// <summary>Held deposit: Deposit − DepositApplied − DepositRefund (succeeded rows only, D40).</summary>
     internal static decimal DepositHeld(IEnumerable<Payment> payments) => payments
         .Where(p => p.Status == PaymentStatus.Succeeded)
@@ -72,7 +76,7 @@ public class Invoicing
     {
         var due = Due(booking, current);
         var paid = NetPaid(payments);
-        return new BookingMoney(due, paid, Math.Max(0m, due - paid), Math.Max(0m, paid - due), DepositHeld(payments));
+        return new BookingMoney(due, paid, Math.Max(0m, due - paid), Math.Max(0m, paid - due), DepositHeld(payments), OnlineToRefund(payments));
     }
 
     /// <summary>
@@ -320,6 +324,7 @@ public class Invoicing
 
 /// <summary>
 /// Due = current invoice total (or the booking total while Pending); NetPaid = Payment + DepositApplied −
-/// Refund; BalanceDue and RefundDue are the shortfall and the excess; DepositHeld is the deposit still held.
+/// Refund; BalanceDue and RefundDue are the shortfall and the excess; DepositHeld is the deposit still held;
+/// OnlineToRefund is online money flagged NeedsRefund (D45), apart from all of these.
 /// </summary>
-public sealed record BookingMoney(decimal Due, decimal NetPaid, decimal BalanceDue, decimal RefundDue, decimal DepositHeld);
+public sealed record BookingMoney(decimal Due, decimal NetPaid, decimal BalanceDue, decimal RefundDue, decimal DepositHeld, decimal OnlineToRefund);

@@ -28,6 +28,9 @@ public enum PaymentStatus
     Pending,
     Succeeded,
     Failed,
+
+    /// <summary>Online money flagged <c>NeedsRefund</c> and given back in the gateway dashboard (D45).</summary>
+    Refunded,
 }
 
 /// <summary>
@@ -60,7 +63,10 @@ public class Payment : BaseEntity<int>
 
     public DateTimeOffset PaidAt { get; set; }
 
-    /// <summary>A late online payment that could not be accepted (D45).</summary>
+    /// <summary>
+    /// Online money received that could not be accepted (D45: late and not confirmable, another amount or
+    /// currency, or the booking paid or closed meanwhile). It counts toward nothing until it is refunded.
+    /// </summary>
     public bool NeedsRefund { get; set; }
 
     public string? Notes { get; set; }
@@ -68,8 +74,8 @@ public class Payment : BaseEntity<int>
     /// <summary>True for rows that pay or reverse invoice amounts (they follow the current invoice).</summary>
     public bool IsInvoiceMoney => Kind is PaymentKind.Payment or PaymentKind.DepositApplied or PaymentKind.Refund;
 
-    /// <summary>Signed effect on the amount paid toward invoices (0 for deposit rows and unsucceeded rows).</summary>
-    public decimal PaidEffect => Status != PaymentStatus.Succeeded
+    /// <summary>Signed effect on the amount paid toward invoices (0 for deposit rows, unsucceeded rows and money to refund).</summary>
+    public decimal PaidEffect => Status != PaymentStatus.Succeeded || NeedsRefund
         ? 0m
         : Kind switch
         {

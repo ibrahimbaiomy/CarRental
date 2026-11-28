@@ -23,6 +23,11 @@
                 <dt class="col-7 col-sm-4">@L["Billing_RefundDue"]</dt>
                 <dd class="col-5 col-sm-2 text-end fw-semibold text-warning-emphasis"><Money Value="m.RefundDue" /></dd>
             }
+            @if (m.OnlineToRefund > 0)
+            {
+                <dt class="col-7 col-sm-4">@L["Billing_OnlineToRefund"]</dt>
+                <dd class="col-5 col-sm-2 text-end fw-semibold text-danger"><Money Value="m.OnlineToRefund" /></dd>
+            }
             @if (_billing.DepositAmount > 0 || m.DepositHeld > 0)
             {
                 <dt class="col-7 col-sm-4">@L["Billing_DepositHeld"]</dt>
@@ -157,7 +162,7 @@
                 {
                     <button type="button" class="btn btn-sm btn-outline-success" @onclick="() => Start(Form.Payment)">@L["Billing_RecordPayment"]</button>
                 }
-                @if (_billing.CanRefund && m.RefundDue > 0)
+                @if (_billing.CanRefund && (m.RefundDue > 0 || m.OnlineToRefund > 0))
                 {
                     <button type="button" class="btn btn-sm btn-outline-warning" @onclick="() => Start(Form.Refund)">@L["Billing_RecordRefund"]</button>
                 }
@@ -224,9 +229,12 @@
     {
         _errors = null;
         _form = form;
-        _method = PaymentMethod.Cash;
         _notes = null;
-        _amount = form == Form.Payment ? _billing!.Money.BalanceDue : _billing!.Money.RefundDue;
+        var money = _billing!.Money;
+
+        // D45: online money flagged for a refund is given back through the gateway, so that refund is Online.
+        _method = form == Form.Refund && money.OnlineToRefund > 0 ? PaymentMethod.Online : PaymentMethod.Cash;
+        _amount = form == Form.Payment ? money.BalanceDue : money.RefundDue + (_method == PaymentMethod.Online ? money.OnlineToRefund : 0m);
     }
 
     private async Task SaveAsync()

@@ -6,7 +6,7 @@ namespace CarRental.Core.Data.Seed;
 /// <summary>
 /// Default ar/en templates for booking events (D33; Instructions §7). Placeholders: {{FullName}},
 /// {{Number}}, {{Car}}, {{Pickup}}, {{Return}} (company-local time), {{Total}}, {{Fee}}, {{Customer}},
-/// {{Phone}}.
+/// {{Phone}}, {{Amount}}.
 /// </summary>
 internal static class BookingTemplates
 {
@@ -46,6 +46,11 @@ internal static class BookingTemplates
             "<p>مرحباً {{FullName}}،</p><p>تم تغيير السيارة في حجزك <b>{{Number}}</b>.</p><p>السيارة الجديدة: {{Car}}</p><p>الاستلام: {{Pickup}}<br/>الإرجاع: {{Return}}</p><p>الإجمالي: {{Total}}</p>"),
         En(NotificationTemplateKeys.BookingReassigned, "A different car for your booking {{Number}}",
             "<p>Hello {{FullName}},</p><p>The car for your booking <b>{{Number}}</b> has changed.</p><p>New car: {{Car}}</p><p>Pickup: {{Pickup}}<br/>Return: {{Return}}</p><p>Total: {{Total}}</p>"),
+
+        Ar(NotificationTemplateKeys.PaymentNeedsRefund, "دفعة إلكترونية تحتاج إلى استرداد — {{Number}}",
+            "<p>وصلت دفعة إلكترونية بقيمة <b>{{Amount}}</b> للحجز <b>{{Number}}</b> ولم يمكن قبولها تلقائياً (متأخرة والسيارة أو الموعد لم يعودا متاحين، أو مبلغ مختلف، أو الحجز مدفوع أو ملغي).</p><p>العميل: {{Customer}} — {{Phone}}</p><p>السيارة: {{Car}}، من {{Pickup}} إلى {{Return}}</p><p>يُرجى رد المبلغ من لوحة بوابة الدفع ثم تسجيل الاسترداد (إلكتروني) في الحجز، أو تأكيد الحجز يدوياً إن أمكن.</p>"),
+        En(NotificationTemplateKeys.PaymentNeedsRefund, "Online payment to refund — {{Number}}",
+            "<p>An online payment of <b>{{Amount}}</b> for booking <b>{{Number}}</b> arrived and could not be accepted automatically (late and the car or time is no longer available, a different amount, or the booking is already paid or cancelled).</p><p>Customer: {{Customer}} — {{Phone}}</p><p>Car: {{Car}}, from {{Pickup}} to {{Return}}</p><p>Please refund it in the payment gateway dashboard, then record the refund (Online) on the booking, or confirm the booking by hand if that is still possible.</p>"),
     ];
 
     private static NotificationTemplate Ar(string key, string subject, string body) => new()

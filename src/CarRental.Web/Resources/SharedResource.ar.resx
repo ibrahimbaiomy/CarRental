@@ -154,6 +154,9 @@
   <data name="Billing_OnlineRefundHint" xml:space="preserve">
     <value>سجّل الاسترداد الإلكتروني هنا بعد تنفيذه من لوحة بوابة الدفع.</value>
   </data>
+  <data name="Billing_OnlineToRefund" xml:space="preserve">
+    <value>دفعات إلكترونية للاسترداد</value>
+  </data>
   <data name="Billing_Paid" xml:space="preserve">
     <value>المدفوع</value>
   </data>
@@ -1569,6 +1572,9 @@
   </data>
   <data name="PaymentStatus_Pending" xml:space="preserve">
     <value>قيد التنفيذ</value>
+  </data>
+  <data name="PaymentStatus_Refunded" xml:space="preserve">
+    <value>مُسترد</value>
   </data>
   <data name="PaymentStatus_Succeeded" xml:space="preserve">
     <value>ناجحة</value>

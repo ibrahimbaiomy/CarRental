@@ -154,6 +154,9 @@
   <data name="Billing_OnlineRefundHint" xml:space="preserve">
     <value>Record an online refund here after making it in the payment gateway dashboard.</value>
   </data>
+  <data name="Billing_OnlineToRefund" xml:space="preserve">
+    <value>Online payments to refund</value>
+  </data>
   <data name="Billing_Paid" xml:space="preserve">
     <value>Paid</value>
   </data>
@@ -1569,6 +1572,9 @@
   </data>
   <data name="PaymentStatus_Pending" xml:space="preserve">
     <value>Pending</value>
+  </data>
+  <data name="PaymentStatus_Refunded" xml:space="preserve">
+    <value>Refunded</value>
   </data>
   <data name="PaymentStatus_Succeeded" xml:space="preserve">
     <value>Succeeded</value>

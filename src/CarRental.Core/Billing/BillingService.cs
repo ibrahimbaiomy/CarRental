@@ -169,18 +169,43 @@ public class BillingService
             return Result.Failure([error]);
         }
 
+        // D45: an Online refund first gives back online money flagged NeedsRefund, whole payments oldest first;
+        // the rest (or a cash/card refund) comes out of what was paid beyond what the booking owes.
         var money = Invoicing.Money(booking!, invoice, payments!);
-        if (money.RefundDue <= 0m)
+        var flagged = dto.Method == PaymentMethod.Online
+            ? payments!.Where(p => p.NeedsRefund && p.Status == PaymentStatus.Succeeded).OrderBy(p => p.PaidAt).ThenBy(p => p.Id).ToList()
+            : [];
+        if (money.RefundDue <= 0m && flagged.Count == 0)
         {
             return Result.Failure(BillingErrors.NothingToRefund);
         }
 
-        if (dto.Amount > money.RefundDue)
+        var rest = dto.Amount;
+        var cleared = new List<Payment>();
+        foreach (var payment in flagged.TakeWhile(p => p.Amount <= rest))
+        {
+            cleared.Add(payment);
+            rest -= payment.Amount;
+        }
+
+        if (rest > money.RefundDue)
         {
             return Result.Failure(BillingErrors.AmountAboveRefundable, nameof(dto.Amount));
         }
 
-        _invoicing.AddPayment(db, payments!, booking!, invoice, PaymentKind.Refund, dto.Amount, dto.Method, Clean(dto.Notes));
+        var notes = Clean(dto.Notes);
+        foreach (var payment in cleared)
+        {
+            payment.Status = PaymentStatus.Refunded;
+            payment.NeedsRefund = false;
+            payment.Notes = notes is null ? payment.Notes : Clean($"{payment.Notes} — {notes}");
+        }
+
+        if (rest > 0m)
+        {
+            _invoicing.AddPayment(db, payments!, booking!, invoice, PaymentKind.Refund, rest, dto.Method, notes);
+        }
+
         return await SaveAsync(db, booking!);
     }
 

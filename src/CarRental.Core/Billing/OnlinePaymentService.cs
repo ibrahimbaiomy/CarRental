@@ -4,6 +4,7 @@ using CarRental.Core.Data;
 using CarRental.Core.Settings;
 using CarRental.Core.Users;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 
 namespace CarRental.Core.Billing;
@@ -120,6 +121,7 @@ public class OnlinePaymentService
         return session.CheckoutUrl;
     }
 
+
     // ---------- webhook ----------
 
     /// <summary>
@@ -162,6 +164,11 @@ public class OnlinePaymentService
     private async Task<WebhookOutcome> ProcessOnceAsync(GatewayTransactionDto transaction, CancellationToken cancellationToken)
     {
         await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
+        if (await db.Payments.AnyAsync(p => p.GatewayTransactionId == transaction.TransactionId, cancellationToken))
+        {
+            return WebhookOutcome.Duplicate;
+        }
+
         var payment = await db.Payments.SingleOrDefaultAsync(p => p.GatewayReference == transaction.Reference, cancellationToken);
         if (payment is null)
         {
@@ -169,14 +176,10 @@ public class OnlinePaymentService
             return WebhookOutcome.Ignored;
         }
 
-        if (payment.GatewayTransactionId == transaction.TransactionId)
+        if (transaction.Status == GatewayTransactionStatus.Pending
+            || (payment.Status != PaymentStatus.Pending && transaction.Status == GatewayTransactionStatus.Failed))
         {
-            return WebhookOutcome.Duplicate;
-        }
-
-        if (transaction.Status == GatewayTransactionStatus.Pending || payment.Status != PaymentStatus.Pending)
-        {
-            return WebhookOutcome.Ignored; // not final yet, or the session already ended with another transaction
+            return WebhookOutcome.Ignored; // not final yet, or a failed retry of a session that already ended
         }
 
         var carId = await db.Bookings.Where(b => b.Id == payment.BookingId).Select(b => b.CarId).SingleAsync(cancellationToken);
@@ -189,74 +192,147 @@ public class OnlinePaymentService
         }
 
         var now = _clock.UtcNow;
+        if (payment.Status != PaymentStatus.Pending)
+        {
+            // A second successful transaction for a session that already ended: money to give back (D45).
+            payment = new Payment
+            {
+                BookingId = booking.Id,
+                Kind = PaymentKind.Payment,
+                Method = PaymentMethod.Online,
+                Status = PaymentStatus.Pending,
+                Amount = transaction.Amount,
+            };
+            db.Payments.Add(payment);
+        }
+
         payment.GatewayTransactionId = transaction.TransactionId;
         payment.PaidAt = now;
         if (transaction.Status == GatewayTransactionStatus.Failed)
         {
             payment.Status = PaymentStatus.Failed;
-            await db.SaveChangesAsync(cancellationToken);
-            await dbTransaction.CommitAsync(cancellationToken);
-            return WebhookOutcome.Failed;
+            return await CommitAsync(db, dbTransaction, booking, WebhookOutcome.Failed, cancellationToken);
         }
 
         var settings = await BookingService.SettingsAsync(db, cancellationToken);
         var current = await Invoicing.CurrentAsync(db, booking.Id);
         var payments = await Invoicing.PaymentsAsync(db, booking.Id);
         var before = Invoicing.Money(booking, current, payments);
-        var onTime = booking.Status is BookingStatus.Pending or BookingStatus.Confirmed && (booking.ExpiresAt is null || booking.ExpiresAt > now);
-        if (!onTime || transaction.Currency != PaymentCurrency.Code || transaction.Amount != payment.Amount || payment.Amount > before.BalanceDue)
+        db.Entry(booking).State = EntityState.Modified; // the booking's version serializes this with staff payments and the expiry job
+
+        // D45 (1): what the gateway says must match what this session asked for; the booking must still take it.
+        var lapsed = booking.Status == BookingStatus.Expired
+            || (booking.Status is BookingStatus.Pending or BookingStatus.Confirmed && booking.ExpiresAt <= now);
+        var reason = transaction.Currency != PaymentCurrency.Code || transaction.Amount != payment.Amount || payment.GatewayReference is null
+            ? NeedsRefundReason.AmountOrCurrency
+            : booking.Status is not (BookingStatus.Pending or BookingStatus.Confirmed or BookingStatus.Expired)
+                ? NeedsRefundReason.NotAwaitingPayment
+                : !lapsed && payment.Amount > before.BalanceDue
+                    ? NeedsRefundReason.AlreadyPaid
+                    : (NeedsRefundReason?)null;
+        if (reason is not null)
         {
-            // Late, for another amount or currency, or more than is owed: handled with D45 (Session 7, step 3).
-            _logger.LogWarning("Online payment for booking {Number} not accepted automatically", booking.Number);
-            return WebhookOutcome.NotAccepted;
+            return await NeedsRefundAsync(db, dbTransaction, booking, payment, transaction, reason.Value, cancellationToken);
         }
 
-        // The payment now counts toward the current invoice; the booking's version serializes it with staff payments.
+        if (!lapsed)
+        {
+            Apply(payment, current, payments);
+            var outcome = Invoicing.NetPaid(payments) >= Invoicing.RequiredPayment(settings, before.Due)
+                ? await RequiredPaymentReceivedAsync(db, booking, car, settings)
+                : WebhookOutcome.Accepted;
+            return await CommitAsync(db, dbTransaction, booking, outcome, cancellationToken);
+        }
+
+        // D45 (2): a late payment is accepted only if the booking could be confirmed now, lead time included.
+        var errors = await _bookings.LatePaymentRuleErrorsAsync(db, booking, car, settings);
+        if (errors.Count > 0)
+        {
+            _logger.LogInformation("Late online payment for booking {Number} not accepted: {Errors}", booking.Number, string.Join(", ", errors.Select(e => e.Code)));
+            return await NeedsRefundAsync(db, dbTransaction, booking, payment, transaction, NeedsRefundReason.Late, cancellationToken);
+        }
+
+        // An invoice voided on expiry stays void: the payment waits for the one confirmation issues (D51).
+        var voided = booking.Status == BookingStatus.Expired && booking.ExpiredFromStatus == BookingStatus.Confirmed;
+        Apply(payment, voided ? null : current, payments);
+        var fromConfirmed = booking.Status == BookingStatus.Confirmed || booking.ExpiredFromStatus == BookingStatus.Confirmed;
+        if (fromConfirmed || settings.ConfirmationMode == ConfirmationMode.AutoOnPayment)
+        {
+            await _bookings.ConfirmAfterPaymentAsync(db, booking);
+            return await CommitAsync(db, dbTransaction, booking, WebhookOutcome.Confirmed, cancellationToken);
+        }
+
+        // Expired from Pending with manual confirmation: back to paid Pending for staff (D50), never better than on time.
+        booking.Status = BookingStatus.Pending;
+        booking.ExpiredFromStatus = null;
+        await _bookings.OnRequiredPaymentReceivedAsync(db, booking);
+        return await CommitAsync(db, dbTransaction, booking, WebhookOutcome.Accepted, cancellationToken);
+    }
+
+    /// <summary>The payment now counts toward the invoice (or waits for the next one when there is none).</summary>
+    private static void Apply(Payment payment, Invoice? current, List<Payment> payments)
+    {
         payment.Status = PaymentStatus.Succeeded;
         payment.InvoiceId = current?.Id;
+        payment.Invoice = current;
         if (current is not null)
         {
             Invoicing.Recalculate(current, payments);
         }
-
-        db.Entry(booking).State = EntityState.Modified;
-        var outcome = WebhookOutcome.Accepted;
-        if (Invoicing.NetPaid(payments) >= Invoicing.RequiredPayment(settings, before.Due))
-        {
-            outcome = await RequiredPaymentReceivedAsync(db, booking, car, settings, late: false);
-        }
-
-        await db.SaveChangesAsync(cancellationToken);
-        await dbTransaction.CommitAsync(cancellationToken);
-        await _bookings.RefreshCarAsync(booking.CarId);
-        return outcome;
     }
 
     /// <summary>
-    /// The required payment is in (D50): with <c>AutoOnPayment</c> a Pending booking is confirmed when the
-    /// confirm rules pass; otherwise (or when a rule fails) the deadline is cleared and a Pending booking
+    /// The required payment is in on time (D50): with <c>AutoOnPayment</c> a Pending booking is confirmed when
+    /// the confirm rules pass; otherwise (or when a rule fails) the deadline is cleared and a Pending booking
     /// waits for staff, who are told.
     /// </summary>
-    private async Task<WebhookOutcome> RequiredPaymentReceivedAsync(AppDbContext db, Booking booking, Fleet.Car? car, RentalSettings settings, bool late)
+    private async Task<WebhookOutcome> RequiredPaymentReceivedAsync(AppDbContext db, Booking booking, Fleet.Car? car, RentalSettings settings)
     {
         if (booking.Status == BookingStatus.Pending && settings.ConfirmationMode == ConfirmationMode.AutoOnPayment
-            && (await _bookings.ConfirmAfterPaymentAsync(db, booking, car, settings, late)).Count == 0)
+            && (await _bookings.ConfirmRuleErrorsForPaymentAsync(db, booking, car, settings, late: false)).Count == 0)
         {
+            await _bookings.ConfirmAfterPaymentAsync(db, booking);
             return WebhookOutcome.Confirmed;
         }
 
         await _bookings.OnRequiredPaymentReceivedAsync(db, booking);
         return WebhookOutcome.Accepted;
     }
+
+    /// <summary>
+    /// D45: the money stays recorded as received but counts toward nothing; it is flagged for a refund in the
+    /// gateway dashboard and operations are told. No automatic confirmation.
+    /// </summary>
+    private async Task<WebhookOutcome> NeedsRefundAsync(AppDbContext db, IDbContextTransaction dbTransaction, Booking booking, Payment payment,
+        GatewayTransactionDto transaction, NeedsRefundReason reason, CancellationToken cancellationToken)
+    {
+        payment.Status = PaymentStatus.Succeeded;
+        payment.Amount = transaction.Amount;
+        payment.InvoiceId = null;
+        payment.NeedsRefund = true;
+        payment.Notes = transaction.Currency == PaymentCurrency.Code ? reason.ToString() : $"{reason} ({transaction.Currency})";
+        _logger.LogWarning("Online payment for booking {Number} needs a refund: {Reason}", booking.Number, reason);
+        await _bookings.NotifyPaymentNeedsRefundAsync(db, booking, transaction.Amount);
+        return await CommitAsync(db, dbTransaction, booking, WebhookOutcome.NeedsRefund, cancellationToken);
+    }
+
+    private async Task<WebhookOutcome> CommitAsync(AppDbContext db, IDbContextTransaction dbTransaction, Booking booking,
+        WebhookOutcome outcome, CancellationToken cancellationToken)
+    {
+        await db.SaveChangesAsync(cancellationToken);
+        await dbTransaction.CommitAsync(cancellationToken);
+        await _bookings.RefreshCarAsync(booking.CarId);
+        return outcome;
+    }
 }
 
 /// <summary>What a webhook did, for the log (the gateway gets 200 for all of them).</summary>
 public enum WebhookOutcome
 {
-    /// <summary>Recorded as paid.</summary>
+    /// <summary>Recorded as paid (the booking may now wait for staff as paid Pending).</summary>
     Accepted,
 
-    /// <summary>Recorded as paid and the booking confirmed (AutoOnPayment).</summary>
+    /// <summary>Recorded as paid and the booking confirmed (AutoOnPayment, or a late payment of a confirmed booking).</summary>
     Confirmed,
 
     /// <summary>The gateway reports the payment failed; the booking is unchanged.</summary>
@@ -268,6 +344,22 @@ public enum WebhookOutcome
     /// <summary>Unknown transaction or reference, or not final yet.</summary>
     Ignored,
 
-    /// <summary>Paid but not accepted automatically.</summary>
-    NotAccepted,
+    /// <summary>Money received that cannot be accepted: flagged <see cref="Payment.NeedsRefund"/>, operations told (D45).</summary>
+    NeedsRefund,
+}
+
+/// <summary>Why an online payment was flagged for a refund; kept in the payment notes.</summary>
+public enum NeedsRefundReason
+{
+    /// <summary>Late, and the booking could not be confirmed any more (car taken, pickup too close, rules).</summary>
+    Late,
+
+    /// <summary>Amount or currency differ from the session, or a second transaction for an ended session.</summary>
+    AmountOrCurrency,
+
+    /// <summary>The booking was cancelled, completed or picked up meanwhile.</summary>
+    NotAwaitingPayment,
+
+    /// <summary>The booking was paid meanwhile (for example in cash).</summary>
+    AlreadyPaid,
 }
