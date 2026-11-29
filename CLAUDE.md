@@ -16,7 +16,7 @@ Car rental management web app (MVP). Arabic (default, RTL) + English. One deploy
 - Business logic lives in `CarRental.Core` only, in feature folders (`Fleet/`, `Bookings/`, `Billing/`, ...). `CarRental.Web` has UI, Controllers for external callers, and implementations of the Core interfaces.
 - Services get a short-lived context per operation from `IDbContextFactory<AppDbContext>` (D46): constructor injection with a `private readonly IDbContextFactory<AppDbContext> _contextFactory` field (no primary constructors) and `await using var db = await _contextFactory.CreateDbContextAsync;`. A composite operation opens one context and passes it to internal methods. Never inject `AppDbContext` directly into components or services used from Blazor. **No repositories, no MediatR, no CQRS, no microservices.**
 - DTOs live next to their feature code (no `Dtos` folders) and their names end with `Dto` (`CarListDto`, `BookingCreateDto`).
-- **Controllers only for external things** (payment webhook, private file serving, future integrations). Blazor components call services directly.
+- **Controllers only for external callers and file downloads** (payment webhook, future integrations; private files, report CSV exports; D5). Blazor components call services directly.
 - **Soft delete only.** Never call a physical delete on business data. Unique indexes must be filtered on `IsDeleted = 0`.
 - Role-based authorization (`Admin`, `Operations`, `Accountant`, `Reception`, `Customer`). Sensitive operations are also checked inside the service, not only in the UI.
 - Expected failures return `Result` / `Result<T>`; exceptions are for real errors.
