@@ -12,6 +12,31 @@ x-logging: &logging
     max-size: "10m"
     max-file: "5"
 
+# Settings of the app, shared by the app and the one-shot migrate step.
+x-app-environment: &app-environment
+  ASPNETCORE_ENVIRONMENT: Production
+  # D18: behind Caddy the app must see the real client IP (rate limiting) and https (secure cookies, HSTS).
+  # Trusts X-Forwarded-For/-Proto from any sender: safe only because port 8080 is never published, so
+  # Caddy is the only thing that can reach the app.
+  ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+  ConnectionStrings__DefaultConnection: "Server=db,1433;Database=CarRental;User Id=carrental_app;Password=${APP_DB_PASSWORD};Encrypt=True;TrustServerCertificate=True"
+  App__PublicBaseUrl: https://${DOMAIN:?set DOMAIN in .env}/
+  Smtp__Host: ${SMTP_HOST:?set SMTP_HOST in .env}
+  Smtp__Port: ${SMTP_PORT:-587}
+  Smtp__Security: ${SMTP_SECURITY:-StartTls}
+  Smtp__UserName: ${SMTP_USERNAME:-}
+  Smtp__Password: ${SMTP_PASSWORD:-}
+  Smtp__FromAddress: ${SMTP_FROM_ADDRESS:?set SMTP_FROM_ADDRESS in .env}
+  Smtp__FromName: ${SMTP_FROM_NAME:-}
+  Seed__Admin__Email: ${SEED_ADMIN_EMAIL:-}
+  Seed__Admin__Password: ${SEED_ADMIN_PASSWORD:-}
+  Seed__Admin__FullName: ${SEED_ADMIN_FULLNAME:-Administrator}
+  Payments__Gateway: ${PAYMENTS_GATEWAY:-None}
+  Demo__Seed: ${DEMO_SEED:-false}
+  Demo__ResetDaily: ${DEMO_RESET_DAILY:-false}
+  Demo__ResetTime: ${DEMO_RESET_TIME:-03:00}
+  Demo__Password: ${DEMO_PASSWORD:-}
+
 services:
   db:
     image: mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04
@@ -61,30 +86,7 @@ services:
     depends_on:
       db-init:
         condition: service_completed_successfully
-    environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      # D18: behind Caddy the app must see the real client IP (rate limiting) and https (secure cookies, HSTS).
-      # Trusts X-Forwarded-For/-Proto from any sender: safe only because port 8080 is never published, so
-      # Caddy is the only thing that can reach the app.
-      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
-      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=CarRental;User Id=carrental_app;Password=${APP_DB_PASSWORD};Encrypt=True;TrustServerCertificate=True"
-      Database__MigrateOnStartup: ${DB_MIGRATE_ON_STARTUP:-false}
-      App__PublicBaseUrl: https://${DOMAIN:?set DOMAIN in .env}/
-      Smtp__Host: ${SMTP_HOST:?set SMTP_HOST in .env}
-      Smtp__Port: ${SMTP_PORT:-587}
-      Smtp__Security: ${SMTP_SECURITY:-StartTls}
-      Smtp__UserName: ${SMTP_USERNAME:-}
-      Smtp__Password: ${SMTP_PASSWORD:-}
-      Smtp__FromAddress: ${SMTP_FROM_ADDRESS:?set SMTP_FROM_ADDRESS in .env}
-      Smtp__FromName: ${SMTP_FROM_NAME:-}
-      Seed__Admin__Email: ${SEED_ADMIN_EMAIL:-}
-      Seed__Admin__Password: ${SEED_ADMIN_PASSWORD:-}
-      Seed__Admin__FullName: ${SEED_ADMIN_FULLNAME:-Administrator}
-      Payments__Gateway: ${PAYMENTS_GATEWAY:-None}
-      Demo__Seed: ${DEMO_SEED:-false}
-      Demo__ResetDaily: ${DEMO_RESET_DAILY:-false}
-      Demo__ResetTime: ${DEMO_RESET_TIME:-03:00}
-      Demo__Password: ${DEMO_PASSWORD:-}
+    environment: *app-environment
     volumes:
       # public/, private/, keys/ (D17, D18): back up with the database (D38).
       - ./volumes/data:/data
@@ -92,6 +94,24 @@ services:
     expose:
       - "8080"
     mem_limit: 1g
+    logging: *logging
+
+  # One-shot migration step (D38): applies pending migrations and exits. Not started by `up`:
+  #   docker compose run --rm migrate
+  # A client deployment runs it on the first start and on every update (after a backup); the app refuses to
+  # start while migrations are pending. The demo also migrates at startup by itself.
+  migrate:
+    image: carrental-web:latest
+    profiles: ["tools"]
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment: *app-environment
+    command: ["--migrate"]
+    volumes:
+      - ./volumes/data:/data
+      - ./volumes/logs:/app/logs
+    restart: "no"
     logging: *logging
 
   caddy:

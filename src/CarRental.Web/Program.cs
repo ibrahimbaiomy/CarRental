@@ -23,7 +23,9 @@ Log.Logger = new LoggerConfiguration()
 
 try
 {
-    var builder = WebApplication.CreateBuilder(args);
+    // D38: "--migrate" runs the one-shot migration step instead of the web app.
+    var migrateOnly = StartupTasks.IsMigrateCommand(args);
+    var builder = WebApplication.CreateBuilder(StartupTasks.HostArguments(args));
 
     // D54: browser checks run against a throwaway E2E database (scripts/e2e.ps1), never the dev one.
     E2EDatabase.Apply(builder);
@@ -90,6 +92,12 @@ try
     builder.Services.AddSingleton<IAccountLinkBuilder, AccountLinkBuilder>();
 
     var app = builder.Build();
+
+    if (migrateOnly)
+    {
+        await app.MigrateOnlyAsync();
+        return;
+    }
 
     await app.InitializeDatabaseAsync();
 

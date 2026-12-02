@@ -34,7 +34,6 @@ public class CarRentalWebFactory : WebApplicationFactory<Program>, IAsyncLifetim
         // Not Development: no user-secrets, no dev role users, no E2E database switch (D54).
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:DefaultConnection", _connectionString);
-        builder.UseSetting("Database:MigrateOnStartup", "true");
         builder.UseSetting("Storage:DataRoot", _dataRoot);
         builder.UseSetting("Serilog:MinimumLevel:Default", "Warning");
         builder.UseSetting("Serilog:WriteTo:1:Args:path", Path.Combine(_dataRoot, "logs", "web-.log"));
@@ -176,11 +175,22 @@ public class CarRentalWebFactory : WebApplicationFactory<Program>, IAsyncLifetim
         await db.SaveChangesAsync();
     }
 
-    public Task InitializeAsync()
+    /// <summary>
+    /// Outside Development and the demo the app does not migrate at startup (D38): run the migration step first, as a
+    /// client deployment does. A factory that tests startup itself turns this off.
+    /// </summary>
+    protected virtual bool MigrateBeforeStart => true;
+
+    public async Task InitializeAsync()
     {
-        // Starting the server runs the migrations and the startup seeders.
+        if (MigrateBeforeStart)
+        {
+            await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(_connectionString).Options);
+            await db.Database.MigrateAsync();
+        }
+
+        // Starting the server runs the startup seeders.
         _ = Server;
-        return Task.CompletedTask;
     }
 
     async Task IAsyncLifetime.DisposeAsync()

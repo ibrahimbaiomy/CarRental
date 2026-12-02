@@ -63,12 +63,15 @@ confirmed by them.
 ## 3. Start
 
 ```bash
-docker compose up -d --build
-docker compose logs -f app       # wait for "Demo data seeded" and "Now listening on: http://[::]:8080"
+docker compose build app                 # the image (a few minutes)
+docker compose run --rm migrate          # creates the database from the migrations (D38)
+docker compose up -d
+docker compose logs -f app               # wait for "Demo data seeded" and "Now listening on: http://[::]:8080"
 ```
 
-The first start builds the image (a few minutes), creates the database from the migrations, seeds the demo
-(about 10 seconds) and gets the certificate. Open `https://<DOMAIN>/` and sign in as
+The demo would also migrate at startup by itself; a client deployment must run the `migrate` step, or the app
+refuses to start and logs the pending migrations. The first start seeds the demo (about 10 seconds) and gets the
+certificate. Open `https://<DOMAIN>/` and sign in as
 `demo-admin@example.com` with `DEMO_PASSWORD`.
 
 ## 4. Nightly backup
@@ -102,16 +105,23 @@ without the demo marker, so it can never wipe a client database. Nothing to sche
 `Demo reset: recreating the database` and `Demo reset done`. The backup timer runs 30 minutes earlier; keep that
 gap if the reset time changes.
 
-## Updating
+## Updating: backup, then migrate, then start (D38)
 
 ```bash
 cd /opt/carrental && git pull
-cd deploy && docker compose up -d --build
+cd deploy
+docker compose build app                 # new image; the running app is not touched yet
+sudo bash backup.sh                      # 1. backup of the database and the files
+docker compose stop app                  #    nothing writes while the schema changes
+docker compose run --rm migrate          # 2. migrate (exits; "Database is up to date")
+docker compose up -d                     # 3. start the new version
 docker image prune -f
 ```
 
-Rebuild every month or so even without code changes: the runtime image brings .NET security patches and tzdata
-(D52). The demo applies new migrations at startup (`DB_MIGRATE_ON_STARTUP=true`).
+If the migrate step fails, the app stays stopped: fix the cause, or restore the backup (`restore.sh`) and start the
+previous version. The app never migrates at startup outside Development and the demo, and refuses to start while
+migrations are pending, with the step to run in its log. Rebuild every month or so even without code changes: the
+runtime image brings .NET security patches and tzdata (D52).
 
 ## Useful commands
 
@@ -137,7 +147,5 @@ du -sh volumes/* backups                  # disk use (the private folder grows w
   accept the failed rows.
 - **SQL Server Express** limits a database to 10 GB; uploads are files, not database rows, so the demo stays far
   below that.
-- **Client deployment.** Use the "Client deployment" values at the end of `.env.example`. There is no separate
-  migration step yet (open item in `docs/progress.md`; the database port is not reachable from outside): until
-  then, take a backup and set `DB_MIGRATE_ON_STARTUP=true` for the first start and for each update that brings
-  migrations.
+- **Client deployment.** Use the "Client deployment" values at the end of `.env.example`, and the same start and
+  update steps (the `migrate` step is required there).

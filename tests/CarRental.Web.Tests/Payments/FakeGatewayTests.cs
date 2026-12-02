@@ -38,6 +38,12 @@ public class FakeGatewayTests
         using var app = new FakeGatewayWithoutDemoFactory();
         try
         {
+            // A client deployment after its migration step (D38), so the gateway check is what stops it.
+            using (var migrated = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(app.ConnectionString).Options))
+            {
+                migrated.Database.Migrate();
+            }
+
             var error = Assert.ThrowsAny<Exception>(() => app.Server);
             Assert.Contains(Chain(error), e => e is InvalidOperationException && e.Message.Contains("Payments:Gateway = Fake is allowed only in Development or on the demo database", StringComparison.Ordinal));
         }
