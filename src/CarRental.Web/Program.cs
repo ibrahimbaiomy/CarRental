@@ -70,6 +70,7 @@ try
         .AddIdentityCookies();
     builder.Services.AddAuthorization();
     builder.Services.AddAppRateLimiting(builder.Configuration);
+    builder.Services.AddAppHsts();
 
     // Files (D17): storage roots, upload limits, private-file tokens, persisted Data Protection keys (D18).
     builder.Services.AddAppStorage(builder.Configuration, builder.Environment);
@@ -98,12 +99,20 @@ try
         app.UseHsts();
     }
 
+    // D18: nosniff, frame-ancestors 'self', referrer policy on every response.
+    app.UseSecurityHeaders();
+
     app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
     app.UseHttpsRedirection();
     app.UseSerilogRequestLogging();
 
     app.UseAppLocalization();
     app.UseRateLimiter();
+
+    // Explicit, so they run after the security headers and HSTS: otherwise WebApplication puts them at the very start
+    // and a sign-in challenge (401/302) would leave without those headers.
+    app.UseAuthentication();
+    app.UseAuthorization();
 
     app.UseAntiforgery();
 
