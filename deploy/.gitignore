@@ -1,0 +1,4 @@
+# Server-side state: never committed
+.env
+volumes/
+backups/

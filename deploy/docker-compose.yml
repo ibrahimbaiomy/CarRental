@@ -1,0 +1,124 @@
+# CarRental on one Linux host: the app, SQL Server 2022 Express and Caddy (HTTPS). D61.
+# Run from this folder:  docker compose up -d --build
+# Every secret and per-site value comes from deploy/.env (copy .env.example); nothing secret lives here (D18).
+# Defaults are the safe client-deployment values: demo flags off, no fake gateway (D53). The demo turns them
+# on in its .env.
+
+name: carrental
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?set MSSQL_SA_PASSWORD in .env}
+      # sqlcmd inside this container (health check, backup.sh, restore.sh) signs in as sa with this.
+      SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD}
+    volumes:
+      - ./volumes/mssql:/var/opt/mssql
+      - ./backups/db:/var/opt/mssql/backup
+    # Express uses at most ~1.4 GB of buffer pool; SQL Server on Linux needs 2 GB to start.
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q 'SELECT 1' > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    logging: *logging
+    # No published port: only the app reaches the database, over the internal network.
+
+  # One-shot: creates or updates the app's SQL login (dbcreator, so it can create the database and the
+  # nightly demo reset can drop and recreate it; never sa). Runs on every `up`, then exits.
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+    volumes:
+      - ./sql:/init:ro
+    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd", "-S", "db", "-U", "sa", "-C", "-b", "-i", "/init/init-db.sql"]
+    restart: "no"
+    logging: *logging
+
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: carrental-web:latest
+    restart: unless-stopped
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # D18: behind Caddy the app must see the real client IP (rate limiting) and https (secure cookies, HSTS).
+      # Trusts X-Forwarded-For/-Proto from any sender: safe only because port 8080 is never published, so
+      # Caddy is the only thing that can reach the app.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=CarRental;User Id=carrental_app;Password=${APP_DB_PASSWORD};Encrypt=True;TrustServerCertificate=True"
+      Database__MigrateOnStartup: ${DB_MIGRATE_ON_STARTUP:-false}
+      App__PublicBaseUrl: https://${DOMAIN:?set DOMAIN in .env}/
+      Smtp__Host: ${SMTP_HOST:?set SMTP_HOST in .env}
+      Smtp__Port: ${SMTP_PORT:-587}
+      Smtp__Security: ${SMTP_SECURITY:-StartTls}
+      Smtp__UserName: ${SMTP_USERNAME:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+      Smtp__FromAddress: ${SMTP_FROM_ADDRESS:?set SMTP_FROM_ADDRESS in .env}
+      Smtp__FromName: ${SMTP_FROM_NAME:-}
+      Seed__Admin__Email: ${SEED_ADMIN_EMAIL:-}
+      Seed__Admin__Password: ${SEED_ADMIN_PASSWORD:-}
+      Seed__Admin__FullName: ${SEED_ADMIN_FULLNAME:-Administrator}
+      Payments__Gateway: ${PAYMENTS_GATEWAY:-None}
+      Demo__Seed: ${DEMO_SEED:-false}
+      Demo__ResetDaily: ${DEMO_RESET_DAILY:-false}
+      Demo__ResetTime: ${DEMO_RESET_TIME:-03:00}
+      Demo__Password: ${DEMO_PASSWORD:-}
+    volumes:
+      # public/, private/, keys/ (D17, D18): back up with the database (D38).
+      - ./volumes/data:/data
+      - ./volumes/logs:/app/logs
+    expose:
+      - "8080"
+    mem_limit: 1g
+    logging: *logging
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      default:
+        # The fake checkout posts its webhook to the site's own https address (D34); this alias keeps that
+        # call inside Docker instead of going out to the public IP and back.
+        aliases:
+          - ${DOMAIN}
+    mem_limit: 256m
+    logging: *logging
+
+volumes:
+  caddy_data:   # certificates: keep it, or Let's Encrypt rate limits can hit on re-creation
+  caddy_config:

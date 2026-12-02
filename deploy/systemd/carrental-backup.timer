@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the CarRental backup every night at 02:30 Cairo time, before the 03:00 demo reset
+
+[Timer]
+# Company-local time, whatever the server's own time zone is; DST is followed by tzdata (D52).
+# If DEMO_RESET_TIME in .env changes, keep this 30 minutes before it.
+OnCalendar=*-*-* 02:30:00 Africa/Cairo
+# A run missed while the server was off happens at the next boot.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

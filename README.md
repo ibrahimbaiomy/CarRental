@@ -3,7 +3,8 @@
 Car rental management web app (Blazor, .NET 10, SQL Server). Arabic (default) and English.
 
 Project rules and decisions: `CLAUDE.md`, `docs/decisions.md`, `docs/Instructions.md`, `docs/progress.md`.
-The full setup guide (environment variables, deployment, backups) comes with the delivery (D38).
+Deployment with Docker Compose (app, SQL Server Express, Caddy), backups and the demo reset: `deploy/README.md` (D61).
+Browser check of every screen: `docs/browser-checklist.md`.
 
 ## Quick start (development)
 
@@ -37,6 +38,7 @@ Secrets never go in `appsettings.json` (D18). The full list with defaults comes 
 | `Smtp__Host`, `Smtp__Port`, `Smtp__Security`, `Smtp__UserName`, `Smtp__Password`, `Smtp__FromAddress`, `Smtp__FromName` | Host and FromAddress | Outgoing email (D15, D33) |
 | `Seed__Admin__Email`, `Seed__Admin__Password` | first start | The first Admin account |
 | `Storage__DataRoot` (or `Storage__PublicRoot`, `Storage__PrivateRoot`), `DataProtection__KeysPath` | no | Upload folders and Data Protection keys; back them up with the database (D17, D38) |
+| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | behind a proxy | `true` so rate limiting sees the client IP and cookies see https (D18); only when the app port is reachable by the proxy alone (D61) |
 | `Payments__Gateway` | no | `None` (default); `Fake` only in Development or on the demo (D34) |
 
 ## Other commands

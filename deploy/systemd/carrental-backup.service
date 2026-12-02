@@ -1,0 +1,10 @@
+[Unit]
+Description=CarRental nightly backup (database, uploads, Data Protection keys; D38)
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+# Change the path if the repository is not cloned to /opt/carrental.
+WorkingDirectory=/opt/carrental/deploy
+ExecStart=/bin/bash /opt/carrental/deploy/backup.sh

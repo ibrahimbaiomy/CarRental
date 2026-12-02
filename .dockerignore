@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/.vs/
+**/*.user
+**/App_Data*/
+**/logs/
+.git/
+.config/
+docs/
+tests/
+scripts/
+deploy/
+**/.env

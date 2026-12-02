@@ -238,10 +238,16 @@ Session 10 notes:
 | Permission review against the role matrix | pending | |
 | Security pass (uploads, private files, rate limiting, secrets) | pending | D17, D18 |
 | i18n pass (no hardcoded strings, RTL/mobile check) | pending | |
-| Seed script, README, environment variables, backup note | pending | D38 |
-| Public demo deployment with daily reset (`Demo:ResetDaily`); demo flags off in client deployments | pending | D53. The seed and the reset worker are built (Session 6); left: the deployment itself, its `Demo:*` settings and copying `seed/demo-photos/` |
-| Full browser check of all screens (ar/en, phone width 390 px), run with `./scripts/e2e.ps1` (D54) | pending | Includes the deferred Session 5 checklist: (1) `/admin/maintenance`: create, edit, close and delete a record, add files; "Save anyway" when a record overlaps a booking; the car hidden from `/cars` for those dates and the period shown on `/book`. (2) Booking details: record a pickup, check the deposit shown, add photos; preview a late return, record it with "Needs repair", see the new record on the maintenance page. (3) The car status badge on `/admin/cars` after each step. (4) All of it in Arabic and English and at phone width |
+| Seed script, README, environment variables, backup note | in progress | D38, D61. Done: deployment guide `deploy/README.md`, `deploy/.env.example` (every setting), `backup.sh` / `restore.sh` and the systemd timer. Left: the root README environment list in final form; a migration step for client deployments (the database port is not published; until then `DB_MIGRATE_ON_STARTUP` after a backup) |
+| Public demo deployment with daily reset (`Demo:ResetDaily`); demo flags off in client deployments | in progress | D53, D61. Done: `Dockerfile`, `deploy/` (compose: app, SQL Server 2022 Express, Caddy; `db-init` login; Caddyfile; `.env.example`); compose defaults are the client values, the demo `.env` turns the flags on; `seed/demo-photos/` is in the image. Verified locally with Docker: build, start, demo seed (10 s), HTTPS through Caddy (http → https, HSTS, `Secure` auth cookie), sign-in through the login form, rate limiting per real client IP with spoofed `X-Forwarded-For` ignored, domain alias to Caddy for the fake webhook, the reset worker (drop, recreate, seed, uploads emptied, keys kept) as `carrental_app`, backup with `RESTORE VERIFYONLY`, restore. Left (user): the server, DNS, `.env` secrets, first start, then `docs/browser-checklist.md` §7 |
+| Full browser check of all screens (ar/en, phone width 390 px), run with `./scripts/e2e.ps1` (D54) | pending | One-pass list grouped by screen in `docs/browser-checklist.md` (Sessions 1–10, incl. the deferred Session 5–10 lists and the demo screenshots) |
 | Final test run and client handover | pending | |
+
+Session 11 notes:
+- Hosting of the public demo decided (D61): one 4 GB Linux VPS, Docker Compose with the app, SQL Server 2022 Express and Caddy; Mailtrap sandbox for email. Files in `deploy/`, guide in `deploy/README.md`.
+- Forwarded headers (carried from Sessions 1 and 2) are set by `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` in the compose file, safe because only Caddy can reach the app port (D61); no code change.
+- Mailtrap: each demo seed writes 55 emails (about 1,700 a month with nightly resets); beyond the plan's sandbox quota they end as Failed rows on `/admin/notifications`. Choose the plan or accept it.
+- `&1` at the repository root is an empty file committed by mistake (a shell redirect); not removed yet.
 
 ## Open items
 
