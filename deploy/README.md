@@ -131,7 +131,7 @@ du -sh volumes/* backups                  # disk use (the private folder grows w
   published: never add a `ports:` entry to the `app` service.
 - **Fake payments (D34).** The fake checkout posts its webhook to `https://<DOMAIN>/api/payments/webhook`;
   Caddy carries the domain as a network alias, so that call stays inside Docker.
-- **Mailtrap limits.** Each reset seeds about 55 emails, so about 1,700 a month from the resets alone. Check the
+- **Mailtrap limits.** Emails to the seeded `@example.com` addresses never go out (D53), so the resets and the seeded bookings use no quota; only emails to visitors' own addresses count. Check the
   Mailtrap plan's monthly sandbox quota against that: once it is used up, Mailtrap refuses the messages and they show as
   Failed on `/admin/notifications`. The rest of the demo is not affected. Pick a Mailtrap plan that fits, or
   accept the failed rows.
