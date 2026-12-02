@@ -26,20 +26,73 @@ scripts\run.bat
 The connection string and the first Admin account come from user-secrets (`Seed:Admin:Email`,
 `Seed:Admin:Password`), never from source files.
 
-## Environment variables (outside Development)
+## Environment variables
 
-Set these as environment variables (`__` separates sections) or in a settings file outside source control.
-Secrets never go in `appsettings.json` (D18). The full list with defaults comes with the delivery guide (D38).
+Set them as environment variables (`__` separates sections: `Smtp__Host` is `Smtp:Host`) or in a settings file
+outside source control. **Secrets** (marked 🔒) never go in `appsettings.json` or any committed file (D18); in
+Development they live in user-secrets, on a server in `deploy/.env` (D61). With Docker Compose the variables are
+set by `deploy/docker-compose.yml` from `deploy/.env` (see `deploy/.env.example`).
 
-| Variable | Required | Meaning |
+**Required outside Development**
+
+| Variable | Example | What it does |
 |---|---|---|
-| `ConnectionStrings__DefaultConnection` | yes | SQL Server connection string |
-| `App__PublicBaseUrl` | yes | Public address of the site, an absolute **https** URL (for example `https://cars.example.com/`). Used for every link and the logo in emails, also those sent by the background worker. Startup stops if it is missing or not https (D18). |
-| `Smtp__Host`, `Smtp__Port`, `Smtp__Security`, `Smtp__UserName`, `Smtp__Password`, `Smtp__FromAddress`, `Smtp__FromName` | Host and FromAddress | Outgoing email (D15, D33) |
-| `Seed__Admin__Email`, `Seed__Admin__Password` | first start | The first Admin account |
-| `Storage__DataRoot` (or `Storage__PublicRoot`, `Storage__PrivateRoot`), `DataProtection__KeysPath` | no | Upload folders and Data Protection keys; back them up with the database (D17, D38) |
-| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | behind a proxy | `true` so rate limiting sees the client IP and cookies see https (D18); only when the app port is reachable by the proxy alone (D61) |
-| `Payments__Gateway` | no | `None` (default); `Fake` only in Development or on the demo (D34) |
+| `ConnectionStrings__DefaultConnection` 🔒 | `Server=db,1433;Database=CarRental;User Id=carrental_app;Password=…;Encrypt=True;TrustServerCertificate=True` | SQL Server database. The login needs `dbcreator` for the first migration and, on the demo, the nightly reset (D61). |
+| `App__PublicBaseUrl` | `https://cars.example.com/` | Public https address of the site, for every link and the logo in emails, also from the background worker. Startup stops if missing or not https (D18). |
+| `Smtp__Host` | `smtp.example.com` (demo: `sandbox.smtp.mailtrap.io`) | Outgoing mail server (D15, D33). |
+| `Smtp__FromAddress` | `no-reply@cars.example.com` | Sender address of every email. |
+| `ASPNETCORE_ENVIRONMENT` | `Production` | Anything but `Development` turns off user-secrets, dev role users and the E2E database; only Development and the demo migrate at startup (D38). |
+
+**Usually set**
+
+| Variable | Default | Example | What it does |
+|---|---|---|---|
+| `Smtp__Port` | `587` | `587` | SMTP port. |
+| `Smtp__Security` | `StartTls` | `StartTls` | `None`, `Auto`, `StartTls`, `StartTlsWhenAvailable` or `SslOnConnect`. |
+| `Smtp__UserName` | empty | `apikey` | SMTP login; empty = no authentication. |
+| `Smtp__Password` 🔒 | empty | | SMTP password. |
+| `Smtp__FromName` | empty | `Nile Cars` | Sender name. |
+| `Seed__Admin__Email` | empty | `owner@cars.example.com` | First Admin, created at a start when no Admin exists (D38); not needed afterwards. |
+| `Seed__Admin__Password` 🔒 | empty | | Password of that first Admin (8+ characters, upper and lower case, digit). Change it after the first sign-in. |
+| `Seed__Admin__FullName` | `Administrator` | `Ahmed Ali` | Its display name. |
+| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `false` | `true` | Behind a reverse proxy: the client IP for rate limiting and https for cookies and HSTS (D18). Only when the proxy alone can reach the app port (D61). |
+| `Storage__DataRoot` | `App_Data` (image: `/data`) | `/data` | Folder of `public/` (car images, logo), `private/` (documents, handover and incident photos) and `keys/` (Data Protection). Back it up with the database (D17, D38). |
+
+**Optional**
+
+| Variable | Default | What it does |
+|---|---|---|
+| `Storage__PublicRoot`, `Storage__PrivateRoot`, `DataProtection__KeysPath` | under `Storage__DataRoot` | Put one of the three folders elsewhere. |
+| `Payments__Gateway` | `None` | `Fake` only in Development or on the demo database (D34); a real gateway comes with a client (Paymob). |
+| `Uploads__ImageMaxBytes`, `Uploads__DocumentMaxBytes`, `Uploads__HandoverPhotoMaxBytes` | 5 MB, 10 MB, 8 MB | Upload size limits (D17). |
+| `Uploads__MaxImagesPerCar`, `Uploads__MaxPhotosPerHandover`, `Uploads__MaxFilesPerIncident` | 12 each | Upload count limits. |
+| `RateLimiting__AccountForms__PermitLimit`, `RateLimiting__AccountForms__WindowSeconds` | `10`, `60` | Posts per client IP and account page in the window (D18). |
+| `Notifications__DispatchIntervalSeconds` | `10` | How often the worker sends emails, expires bookings and writes reminders. |
+| `Serilog__MinimumLevel__Default` | `Information` | Log level; logs go to the console and `logs/` (30 days). |
+
+**Demo only (D53), never in a client deployment**
+
+| Variable | Default | What it does |
+|---|---|---|
+| `Demo__Seed` | `false` | Fills an empty database with the demo data and migrates at startup. Needs `Payments__Gateway=Fake`. |
+| `Demo__Password` 🔒 | empty | Password of every `demo-*@example.com` account; nothing is seeded without it. |
+| `Demo__ResetDaily` | `false` | Rebuilds the demo every night (needs `Demo__Seed`). |
+| `Demo__ResetTime` | `03:00` | Company-local time of the reset (`HH:mm`). |
+| `Demo__PhotosPath` | `../../seed/demo-photos` (image: `/app/seed/demo-photos`) | Demo car photos, one folder per car. |
+
+**Development only:** `Dev__SeedRoleUsers` and `Dev__RoleUsersPassword` 🔒 (one user per staff role), `E2E__Database`
+(set by `scripts/e2e.ps1`, D54).
+
+## Database migrations (D38)
+
+Development and the demo migrate at startup. Every other deployment runs the one-shot step after a backup, and the
+app refuses to start while migrations are pending (the log names them and the step to run):
+
+```
+dotnet CarRental.Web.dll --migrate          # or, with Docker Compose: docker compose run --rm migrate
+```
+
+Update procedure: backup, then migrate, then start (`deploy/README.md`).
 
 ## Other commands
 
