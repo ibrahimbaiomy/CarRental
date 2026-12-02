@@ -51,6 +51,12 @@ public class Notification : BaseEntity<long>
     public string? RelatedEntityType { get; set; }
 
     public long? RelatedEntityId { get; set; }
+
+    /// <summary>
+    /// Written by the demo seed (D53): stored as <see cref="NotificationStatus.Sent"/> without going out, so the
+    /// nightly reset uses no mail quota. Shown as "Demo seed, not sent" on the Admin screen.
+    /// </summary>
+    public bool IsDemoSeed { get; set; }
 }
 
 /// <summary>Editable message template per key and language (D21, D33). Placeholders: <c>{{Name}}</c>.</summary>

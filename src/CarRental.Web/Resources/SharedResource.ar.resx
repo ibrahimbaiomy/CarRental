@@ -451,6 +451,9 @@
   <data name="CarStatus_Rented" xml:space="preserve">
     <value>مؤجرة</value>
   </data>
+  <data name="Categories_SlugPlaceholder" xml:space="preserve">
+    <value>economy</value>
+  </data>
   <data name="Common_Cancel" xml:space="preserve">
     <value>إلغاء</value>
   </data>
@@ -1842,6 +1845,12 @@
   </data>
   <data name="Notifications_CreatedTo" xml:space="preserve">
     <value>إلى يوم</value>
+  </data>
+  <data name="Notifications_DemoSeed" xml:space="preserve">
+    <value>بيانات العرض، لم تُرسل</value>
+  </data>
+  <data name="Notifications_DemoSeedHint" xml:space="preserve">
+    <value>كتبتها بيانات العرض التجريبي وحُفظت كمرسلة دون إرسالها، حتى لا تستهلك إعادة الضبط الليلية حصة البريد</value>
   </data>
   <data name="Notifications_FailedCount" xml:space="preserve">
     <value>فشل الإرسال: {0}</value>

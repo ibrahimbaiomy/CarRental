@@ -42,6 +42,18 @@ public class NotificationOutboxTests : IClassFixture<NotificationFixture>
     }
 
     [Fact]
+    public async Task On_a_database_without_the_demo_marker_example_com_emails_are_sent_like_any_other()
+    {
+        // Only a demo database (D53) holds them back; a client deployment never does.
+        var outbox = _core.Services.GetRequiredService<NotificationOutbox>();
+        await using var db = await _core.CreateDbContextAsync();
+        var row = await outbox.EnqueueEmailAsync(db, NotificationTemplateKeys.ConfirmEmail, "en", "someone@example.com",
+            new Dictionary<string, string> { ["FullName"] = "Sara", ["Link"] = "https://app/confirm" });
+        Assert.Equal(NotificationStatus.Pending, row.Status);
+        Assert.False(row.IsDemoSeed);
+    }
+
+    [Fact]
     public async Task Enqueue_encodes_user_entered_values_in_the_branded_layout_with_the_link_as_a_button()
     {
         await using (var db = await _core.CreateDbContextAsync())

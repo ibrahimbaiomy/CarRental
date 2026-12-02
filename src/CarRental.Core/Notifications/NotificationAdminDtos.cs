@@ -34,6 +34,7 @@ public sealed record NotificationListDto(
     DateTimeOffset? NextAttemptAt,
     DateTimeOffset? SentAt,
     string? Error,
+    bool IsDemoSeed,
     byte[] RowVersion);
 
 /// <summary>Counts shown above the list.</summary>

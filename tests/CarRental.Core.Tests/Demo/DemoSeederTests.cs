@@ -5,6 +5,7 @@ using CarRental.Core.Common;
 using CarRental.Core.Data.Seed;
 using CarRental.Core.Demo;
 using CarRental.Core.Maintenance;
+using CarRental.Core.Notifications;
 using CarRental.Core.Tests.Infrastructure;
 using CarRental.Core.Users;
 using Microsoft.AspNetCore.Identity;
@@ -26,6 +27,17 @@ public sealed class DemoFixture : IAsyncLifetime
 
     public bool Seeded { get; private set; }
 
+    public FakeEmailSender Sender { get; } = new();
+
+    /// <summary>The outbox right after seeding, before any test adds rows.</summary>
+    public IReadOnlyList<(NotificationStatus Status, bool IsDemoSeed, DateTimeOffset? SentAt, string TemplateKey)> SeedOutbox { get; private set; } = [];
+
+    /// <summary>Emails the dispatcher sent on its first run after the seed.</summary>
+    public int DispatchedAfterSeed { get; private set; }
+
+    /// <summary>Reminders the worker's job wrote on its first run after the seed.</summary>
+    public int RemindersAfterSeed { get; private set; }
+
     public async Task InitializeAsync()
     {
         Core.Settings[DemoSeeder.SeedFlag] = "true";
@@ -35,6 +47,7 @@ public sealed class DemoFixture : IAsyncLifetime
             services.AddSingleton<TimeProvider>(new DemoTimeProvider(Core.Time));
             services.AddSingleton<IActingUser>(Core.CurrentUser);
             services.AddSingleton<IDemoPhotoSource>(Photos);
+            services.AddSingleton<INotificationSender>(Sender);
         };
         await Core.InitializeAsync();
 
@@ -42,6 +55,16 @@ public sealed class DemoFixture : IAsyncLifetime
         await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAsync(isDevelopment: false);
         await scope.ServiceProvider.GetRequiredService<NotificationTemplateSeeder>().SeedAsync();
         Seeded = await scope.ServiceProvider.GetRequiredService<DemoSeeder>().SeedAsync();
+
+        await using (var db = await Core.CreateDbContextAsync())
+        {
+            SeedOutbox = (await db.Notifications.Select(n => new { n.Status, n.IsDemoSeed, n.SentAt, n.TemplateKey }).ToListAsync())
+                .Select(n => (n.Status, n.IsDemoSeed, n.SentAt, n.TemplateKey)).ToList();
+        }
+
+        // What the background worker does next (D33, D58): nothing left to send or to remind.
+        RemindersAfterSeed = await scope.ServiceProvider.GetRequiredService<BookingReminderService>().SendDueAsync();
+        DispatchedAfterSeed = await scope.ServiceProvider.GetRequiredService<NotificationDispatcher>().DispatchPendingAsync(CancellationToken.None);
     }
 
     public Task DisposeAsync() => Core.DisposeAsync();
@@ -75,6 +98,62 @@ public class DemoSeederTests : IClassFixture<DemoFixture>
     {
         _fixture = fixture;
         _core = fixture.Core;
+    }
+
+    [Fact]
+    public void Seed_emails_are_stored_as_sent_demo_rows_and_none_goes_out()
+    {
+        // D53: the nightly reset uses no mail quota.
+        Assert.True(_fixture.Seeded);
+        Assert.NotEmpty(_fixture.SeedOutbox);
+        Assert.All(_fixture.SeedOutbox, n =>
+        {
+            Assert.Equal(NotificationStatus.Sent, n.Status);
+            Assert.True(n.IsDemoSeed);
+            Assert.NotNull(n.SentAt);
+        });
+
+        // Booking events and the reminders already due (the overdue rental, the open payment deadline) are among them.
+        var keys = _fixture.SeedOutbox.Select(n => n.TemplateKey).ToHashSet();
+        Assert.Contains(NotificationTemplateKeys.BookingCreated, keys);
+        Assert.Contains(NotificationTemplateKeys.BookingOverdue, keys);
+
+        Assert.Equal(0, _fixture.RemindersAfterSeed);
+        Assert.Equal(0, _fixture.DispatchedAfterSeed);
+        Assert.DoesNotContain(_fixture.Sender.Sent, m => m.Recipient != "visitor@mail.test"); // only the other test's row
+    }
+
+    [Fact]
+    public async Task After_the_seed_emails_to_seeded_addresses_never_go_out_and_visitors_emails_do()
+    {
+        // Outside the seed's flow (a later reminder, a staff action on a seeded booking, a visitor's booking), D53.
+        Assert.False(DemoSeedScope.IsActive);
+        var outbox = _core.Services.GetRequiredService<NotificationOutbox>();
+        Notification seeded, mixedCase, visitor;
+        await using (var db = await _core.CreateDbContextAsync())
+        {
+            var values = new Dictionary<string, string> { ["Number"] = "BK-2026-999999" };
+            seeded = await outbox.EnqueueEmailAsync(db, NotificationTemplateKeys.BookingOverdue, "en", "demo-operations@example.com", values);
+            mixedCase = await outbox.EnqueueEmailAsync(db, NotificationTemplateKeys.BookingConfirmed, "ar", "Demo-Customer@EXAMPLE.COM", values);
+            visitor = await outbox.EnqueueEmailAsync(db, NotificationTemplateKeys.BookingConfirmed, "en", "visitor@mail.test", values);
+            await db.SaveChangesAsync();
+        }
+
+        Assert.All([seeded, mixedCase], n =>
+        {
+            Assert.Equal(NotificationStatus.Sent, n.Status);
+            Assert.True(n.IsDemoSeed);
+            Assert.NotNull(n.SentAt);
+        });
+        Assert.Equal(NotificationStatus.Pending, visitor.Status);
+        Assert.False(visitor.IsDemoSeed);
+
+        await using var scope = _core.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<NotificationDispatcher>().DispatchPendingAsync(CancellationToken.None);
+        Assert.Contains(_fixture.Sender.Sent, m => m.Recipient == "visitor@mail.test");
+        Assert.DoesNotContain(_fixture.Sender.Sent, m => m.Recipient.EndsWith("example.com", StringComparison.OrdinalIgnoreCase));
+        await using var check = await _core.CreateDbContextAsync();
+        Assert.Equal(NotificationStatus.Sent, (await check.Notifications.SingleAsync(n => n.Id == visitor.Id)).Status);
     }
 
     [Fact]

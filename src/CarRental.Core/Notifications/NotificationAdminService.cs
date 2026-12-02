@@ -76,7 +76,7 @@ public class NotificationAdminService
             .OrderByDescending(n => n.Id)
             .Skip(page.Skip).Take(page.SafePageSize)
             .Select(n => new NotificationListDto(n.Id, n.CreatedAt, n.Channel, n.TemplateKey, n.Language, n.Recipient, n.Subject,
-                n.Status, n.Attempts, n.NextAttemptAt, n.SentAt, n.Error, n.RowVersion))
+                n.Status, n.Attempts, n.NextAttemptAt, n.SentAt, n.Error, n.IsDemoSeed, n.RowVersion))
             .ToListAsync();
 
         return new PagedResult<NotificationListDto>(items, total, page.SafePage, page.SafePageSize);

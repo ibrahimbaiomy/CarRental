@@ -94,6 +94,10 @@ else
                         <td class="d-none d-lg-table-cell">@n.Subject</td>
                         <td>
                             <span class="badge @StatusClass(n.Status)">@L[$"NotificationStatus_{n.Status}"]</span>
+                            @if (n.IsDemoSeed)
+                            {
+                                <span class="badge text-bg-warning ms-1" title="@L["Notifications_DemoSeedHint"]">@L["Notifications_DemoSeed"]</span>
+                            }
                             @if (n.Status == NotificationStatus.Sent && n.SentAt is { } sent)
                             {
                                 <div class="small text-body-secondary text-nowrap">@Clock.ToLocal(sent).ToString("g")</div>

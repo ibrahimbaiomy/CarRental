@@ -451,6 +451,9 @@
   <data name="CarStatus_Rented" xml:space="preserve">
     <value>Rented</value>
   </data>
+  <data name="Categories_SlugPlaceholder" xml:space="preserve">
+    <value>economy</value>
+  </data>
   <data name="Common_Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -1842,6 +1845,12 @@
   </data>
   <data name="Notifications_CreatedTo" xml:space="preserve">
     <value>Created to</value>
+  </data>
+  <data name="Notifications_DemoSeed" xml:space="preserve">
+    <value>Demo seed, not sent</value>
+  </data>
+  <data name="Notifications_DemoSeedHint" xml:space="preserve">
+    <value>Written by the demo seed and stored as sent without going out, so the nightly reset uses no mail quota</value>
   </data>
   <data name="Notifications_FailedCount" xml:space="preserve">
     <value>Failed: {0}</value>

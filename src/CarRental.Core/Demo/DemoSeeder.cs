@@ -63,7 +63,25 @@ public sealed class DemoSeeder
         db.AppSettings.IgnoreQueryFilters().AnyAsync(s => s.Key == MarkerKey, cancellationToken);
 
     /// <returns>True when demo data was created; false when the flag is off, data exists or the password is missing.</returns>
+    /// <remarks>
+    /// Runs inside <see cref="DemoSeedScope"/>: every email the services write meanwhile is stored as sent and marked
+    /// as demo seed, without going out, so a nightly reset uses no mail quota (D53). Reminders already due for the
+    /// seeded bookings are written here too, so the worker does not send them afterwards.
+    /// </remarks>
     public async Task<bool> SeedAsync(CancellationToken cancellationToken = default)
+    {
+        DemoSeedScope.Set(true);
+        try
+        {
+            return await SeedInScopeAsync(cancellationToken);
+        }
+        finally
+        {
+            DemoSeedScope.Set(false);
+        }
+    }
+
+    private async Task<bool> SeedInScopeAsync(CancellationToken cancellationToken)
     {
         if (!IsEnabled(_configuration))
         {
@@ -127,6 +145,7 @@ public sealed class DemoSeeder
         {
             await scope.ServiceProvider.GetRequiredService<BookingService>().ExpireDueAsync(cancellationToken: cancellationToken);
             await scope.ServiceProvider.GetRequiredService<CarStatusService>().RefreshAllAsync(cancellationToken);
+            await scope.ServiceProvider.GetRequiredService<BookingReminderService>().SendDueAsync(cancellationToken);
 
             await using var db = await scope.ServiceProvider.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContextAsync(cancellationToken);
             db.AppSettings.Add(new AppSetting { Key = MarkerKey, Value = _clock.UtcNow.ToString("O", CultureInfo.InvariantCulture) });
