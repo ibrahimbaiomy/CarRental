@@ -84,7 +84,7 @@ else
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="slug">@L["Fleet_Slug"]</label>
-                        <InputText id="slug" class="form-control" dir="ltr" @bind-Value="_model.Slug" placeholder="economy" />
+                        <InputText id="slug" class="form-control" dir="ltr" @bind-Value="_model.Slug" placeholder="@L["Categories_SlugPlaceholder"]" />
                         <div class="form-text">@L["Fleet_Slug_Hint"]</div>
                         <ValidationMessage For="() => _model.Slug" class="text-danger" />
                     </div>
