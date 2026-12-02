@@ -419,6 +419,12 @@ public partial class BookingService
     /// </summary>
     private async Task<Result> CancelAccessAsync(AppDbContext db, Booking? booking, byte[]? rowVersion = null)
     {
+        // Staff (D14) or a renter for their own booking; any other role (Accountant) has no cancel right at all.
+        if (!IsStaff && !_currentUser.IsInRole(AppRoles.Customer))
+        {
+            return Result.Failure(CommonErrors.Forbidden);
+        }
+
         if (booking is null)
         {
             return Result.Failure(CommonErrors.NotFound);

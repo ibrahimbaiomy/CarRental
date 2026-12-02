@@ -126,8 +126,13 @@ public class FleetService
         }
         else
         {
-            category = await db.CarCategories.SingleOrDefaultAsync(c => c.Id == dto.Id)
-                ?? throw new InvalidOperationException("Category not found.");
+            var found = await db.CarCategories.SingleOrDefaultAsync(c => c.Id == dto.Id);
+            if (found is null)
+            {
+                return Result<int>.Failure(CommonErrors.NotFound); // deleted meanwhile, e.g. in another tab
+            }
+
+            category = found;
             db.Entry(category).Property(c => c.RowVersion).OriginalValue = dto.RowVersion;
         }
 
@@ -314,8 +319,13 @@ public class FleetService
         }
         else
         {
-            car = await db.Cars.SingleOrDefaultAsync(c => c.Id == dto.Id)
-                ?? throw new InvalidOperationException("Car not found.");
+            var found = await db.Cars.SingleOrDefaultAsync(c => c.Id == dto.Id);
+            if (found is null)
+            {
+                return Result<int>.Failure(CommonErrors.NotFound); // deleted meanwhile, e.g. in another tab
+            }
+
+            car = found;
             db.Entry(car).Property(c => c.RowVersion).OriginalValue = dto.RowVersion;
         }
 
