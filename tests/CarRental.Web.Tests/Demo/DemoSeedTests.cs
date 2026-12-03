@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CarRental.Web.Tests.Demo;
 
 /// <summary>The real app with <c>Demo:Seed</c> on and an empty photo folder (drawn placeholders).</summary>
-public sealed class DemoWebFactory : CarRentalWebFactory
+public class DemoWebFactory : CarRentalWebFactory
 {
     /// <summary>The demo migrates at startup by itself (D38, D53).</summary>
     protected override bool MigrateBeforeStart => false;

@@ -38,7 +38,16 @@ $repo = Split-Path -Parent $PSScriptRoot
 $webProject = Join-Path $repo "src/CarRental.Web"
 $dataPath = Join-Path $webProject $DataRoot
 
+# Links in emails (also those the demo seed writes at startup, without a request) use the https address of the
+# launch profile below (D18).
+$launch = Get-Content (Join-Path $webProject "Properties/launchSettings.json") -Raw | ConvertFrom-Json
+$httpsUrl = ($launch.profiles.https.applicationUrl -split ';' | Where-Object { $_ -like 'https://*' } | Select-Object -First 1)
+if (-not $httpsUrl) {
+    throw "No https address in the 'https' launch profile (Properties/launchSettings.json)."
+}
+
 $env:ASPNETCORE_ENVIRONMENT = "Development"
+$env:App__PublicBaseUrl = $httpsUrl.TrimEnd('/') + '/'
 $env:E2E__Database = $Database
 $env:Storage__DataRoot = $DataRoot
 if ($Demo) {
@@ -48,12 +57,12 @@ if ($Demo) {
 # D34: online payments through the fake gateway (allowed: Development).
 $env:Payments__Gateway = "Fake"
 
-Write-Host "E2E run: database '$Database', data folder '$dataPath'. Press Ctrl+C to stop; the database is dropped on shutdown."
+Write-Host "E2E run on $($env:App__PublicBaseUrl): database '$Database', data folder '$dataPath'. Press Ctrl+C to stop; the database is dropped on shutdown."
 try {
     dotnet run --project $webProject --launch-profile https
 }
 finally {
-    Remove-Item Env:E2E__Database, Env:Storage__DataRoot, Env:Demo__Seed, Env:Demo__Password, Env:Payments__Gateway -ErrorAction SilentlyContinue
+    Remove-Item Env:E2E__Database, Env:App__PublicBaseUrl, Env:Storage__DataRoot, Env:Demo__Seed, Env:Demo__Password, Env:Payments__Gateway -ErrorAction SilentlyContinue
     if (Test-Path $dataPath) {
         # Test uploads and keys only: the folder exists only for this run.
         Remove-Item -Recurse -Force $dataPath
