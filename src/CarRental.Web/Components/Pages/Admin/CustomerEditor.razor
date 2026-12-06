@@ -102,7 +102,7 @@ else
         <div class="mt-4"><LicenseStatusPanel Status="_details.License" /></div>
     }
 
-    <hr class="my-6" />
+    <hr class="my-6 border-base-300" />
     <h2 class="text-lg font-semibold">@L["Documents_Title"]</h2>
     <DocumentsPanel Documents="_details?.Documents ?? []" Pending="_pending" UploadErrors="_uploadErrors" DeleteErrors="_deleteErrors"
                     SavedWithErrors="_savedWithErrors" CanEdit="Customers.CanEdit" Busy="_busy"
@@ -113,7 +113,7 @@ else
         @* The blacklist has its own row action and popup on the customers table. *@
         @if (_details.HasAccount)
         {
-            <hr class="my-6" />
+            <hr class="my-6 border-base-300" />
             <h2 class="text-lg font-semibold">@L["Customers_Account"]</h2>
             <p class="mb-2">
                 <span class="badge @(_details.AccountActive == true ? "badge-soft badge-success" : "badge-soft badge-neutral")">

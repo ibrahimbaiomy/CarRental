@@ -8,30 +8,30 @@
    edit and move the status; Admin deletes an Open incident only. *@
 <PageTitle>@L["Incidents_Title"]</PageTitle>
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <h1 class="h3 mb-0">@L["Incidents_Title"]</h1>
-    @if (IncidentService.CanCreate)
-    {
-        <button type="button" class="btn btn-primary" @onclick="() => Open(0)">@L["Incidents_New"]</button>
-    }
-</div>
+<PageHeader Title="@L["Incidents_Title"]">
+    <Actions>
+        @if (IncidentService.CanCreate)
+        {
+            <button type="button" class="btn btn-primary gap-2" @onclick="() => Open(0)"><Icon Name="plus" />@L["Incidents_New"]</button>
+        }
+    </Actions>
+</PageHeader>
 
-<div class="row g-2 mb-3">
-    <div class="col-12 col-md-6">
-        <input type="search" class="form-control" placeholder="@L["Incidents_Search"]" aria-label="@L["Incidents_Search"]"
+<div class="mb-6 flex flex-wrap items-center gap-3">
+    <label class="input min-w-56 flex-1">
+        <Icon Name="search" Class="opacity-60" />
+        <input type="search" class="grow" placeholder="@L["Incidents_Search"]" aria-label="@L["Incidents_Search"]"
                @bind="_filter.Search" @bind:event="oninput" @bind:after="SearchAsync" />
-    </div>
-    <div class="col-6 col-md-3">
-        <select class="form-select" aria-label="@L["Incidents_Status"]" @bind="_filter.Status" @bind:after="SearchAsync">
+    </label>
+    <div class="flex w-full gap-2 sm:w-auto">
+        <select class="select flex-1 sm:w-auto sm:min-w-40" aria-label="@L["Incidents_Status"]" @bind="_filter.Status" @bind:after="SearchAsync">
             <option value="">@L["Incidents_AllStatuses"]</option>
             @foreach (var status in Enum.GetValues<IncidentStatus>())
             {
                 <option value="@status">@L[$"IncidentStatus_{status}"]</option>
             }
         </select>
-    </div>
-    <div class="col-6 col-md-3">
-        <select class="form-select" aria-label="@L["Incidents_Severity"]" @bind="_filter.Severity" @bind:after="SearchAsync">
+        <select class="select flex-1 sm:w-auto sm:min-w-40" aria-label="@L["Incidents_Severity"]" @bind="_filter.Severity" @bind:after="SearchAsync">
             <option value="">@L["Incidents_AllSeverities"]</option>
             @foreach (var severity in Enum.GetValues<IncidentSeverity>())
             {
@@ -41,72 +41,68 @@
     </div>
 </div>
 
-<ResultErrors Errors="_listErrors" />
+<div class="mb-4 empty:hidden"><ResultErrors Errors="_listErrors" /></div>
 
-@if (_page is null)
-{
-    <p>@L["Common_Loading"]</p>
-}
-else if (_page.TotalCount == 0)
-{
-    <p class="text-body-secondary">@L["Common_Empty"]</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead>
+<TableCard Loading="_page is null" IsEmpty="_page?.TotalCount == 0">
+    <Empty>
+        <EmptyState Icon="triangle-alert" Title="@L["Common_Empty"]" />
+    </Empty>
+    <ChildContent>
+        <thead>
+            <tr>
+                <th>@L["Incidents_Number"]</th>
+                <th>@L["Incidents_Car"]</th>
+                <th>@L["Incidents_OccurredAt"]</th>
+                <th>@L["Incidents_Status"]</th>
+                <th class="hidden lg:table-cell">@L["Incidents_Booking"]</th>
+                <th class="w-px"><span class="sr-only">@L["Common_MoreActions"]</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var i in _page!.Items)
+            {
                 <tr>
-                    <th>@L["Incidents_Number"]</th>
-                    <th>@L["Incidents_Car"]</th>
-                    <th>@L["Incidents_OccurredAt"]</th>
-                    <th>@L["Incidents_Status"]</th>
-                    <th class="d-none d-lg-table-cell">@L["Incidents_Booking"]</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var i in _page.Items)
-                {
-                    <tr class="@(i.Severity == IncidentSeverity.High && i.Status != IncidentStatus.Closed ? "table-danger" : null)">
-                        <td class="text-nowrap" dir="ltr">@i.Number</td>
-                        <td>
-                            <div>@i.CarName</div>
-                            <div class="small text-body-secondary" dir="ltr">@i.PlateNumber</div>
-                        </td>
-                        <td class="text-nowrap">@Local(i.OccurredAt)</td>
-                        <td>
+                    <td class="whitespace-nowrap text-start font-medium" dir="ltr">@i.Number</td>
+                    <td>
+                        <div>@i.CarName</div>
+                        <div class="text-start text-xs text-base-content/70" dir="ltr">@i.PlateNumber</div>
+                    </td>
+                    <td class="whitespace-nowrap">@Local(i.OccurredAt)</td>
+                    <td>
+                        <span class="inline-flex flex-wrap gap-1">
                             <IncidentBadges Severity="i.Severity" Status="i.Status" />
                             @if (i.HasRepairRecord)
                             {
-                                <span class="badge text-bg-warning">@L["Incidents_RepairOpened"]</span>
+                                <StatusBadge Text="@L["Incidents_RepairOpened"]" Tone="StatusTone.Warning" Status="RepairOpened" />
                             }
-                        </td>
-                        <td class="d-none d-lg-table-cell text-nowrap" dir="ltr">@i.BookingNumber</td>
-                        <td class="text-end text-nowrap">
-                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => Open(i.Id)">
-                                @(IncidentService.CanEdit(i.Status) ? L["Common_Edit"] : L["Common_View"])
-                            </button>
+                        </span>
+                    </td>
+                    <td class="hidden whitespace-nowrap text-start lg:table-cell" dir="ltr">@i.BookingNumber</td>
+                    <td class="w-px whitespace-nowrap">
+                        <RowActions>
+                            <RowAction Icon="@(IncidentService.CanEdit(i.Status) ? "pencil" : "eye")" Label="@(IncidentService.CanEdit(i.Status) ? L["Common_Edit"] : L["Common_View"])" OnClick="() => Open(i.Id)" />
                             @if (IncidentService.CanManage && i.Status == IncidentStatus.Open)
                             {
-                                <button type="button" class="btn btn-sm btn-outline-info" @onclick="() => AskStatus(i, IncidentStatus.UnderReview)">@L["Incidents_StartReview"]</button>
+                                <RowAction Icon="search" Label="@L["Incidents_StartReview"]" OnClick="() => AskStatus(i, IncidentStatus.UnderReview)" />
                             }
                             @if (IncidentService.CanManage && i.Status != IncidentStatus.Closed)
                             {
-                                <button type="button" class="btn btn-sm btn-outline-success" @onclick="() => AskStatus(i, IncidentStatus.Closed)">@L["Incidents_Close"]</button>
+                                <RowAction Icon="circle-check" Label="@L["Incidents_Close"]" OnClick="() => AskStatus(i, IncidentStatus.Closed)" />
                             }
                             @if (IncidentService.CanDelete && i.Status == IncidentStatus.Open)
                             {
-                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => AskDelete(i)">@L["Common_Delete"]</button>
+                                <RowAction Icon="trash-2" Label="@L["Common_Delete"]" Danger="true" OnClick="() => AskDelete(i)" />
                             }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-    <Pager Page="_page" OnPageChanged="GoToPageAsync" />
-}
+                        </RowActions>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </ChildContent>
+    <Footer>
+        <Pager Page="_page!" OnPageChanged="GoToPageAsync" />
+    </Footer>
+</TableCard>
 
 <IncidentDialog @bind-IsOpen="_editing" IncidentId="_incidentId" OnChanged="LoadAsync" />
 

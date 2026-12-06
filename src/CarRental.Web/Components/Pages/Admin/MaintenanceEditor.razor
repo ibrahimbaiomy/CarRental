@@ -24,7 +24,7 @@ else
 
         @if (_overlapped.Count > 0)
         {
-            <div class="alert alert-warning" role="alert">
+            <div class="alert alert-soft alert-warning" role="alert">
                 <p class="mb-2">@L["Maintenance_OverlapWarning"]</p>
                 <ul class="mb-2" dir="ltr">
                     @foreach (var number in _overlapped)
@@ -36,12 +36,12 @@ else
             </div>
         }
 
-        <fieldset disabled="@(!MaintenanceService.CanManage)" class="row g-3">
-            <div class="col-12">
-                <label class="form-label" for="m-car">@L["Maintenance_Car"]</label>
+        <fieldset disabled="@(!MaintenanceService.CanManage)" class="grid grid-cols-12 gap-4">
+            <div class="col-span-12">
+                <label class="mb-1.5 block text-sm font-medium" for="m-car">@L["Maintenance_Car"]</label>
                 @if (RecordId == 0)
                 {
-                    <select id="m-car" class="form-select" @bind="_form.CarId">
+                    <select id="m-car" class="select w-full" @bind="_form.CarId">
                         <option value="0">@L["Maintenance_PickCar"]</option>
                         @foreach (var car in _cars)
                         {
@@ -51,42 +51,42 @@ else
                 }
                 else
                 {
-                    <p id="m-car" class="form-control-plaintext mb-0">@_details?.CarName <span class="text-body-secondary" dir="ltr">@_details?.PlateNumber</span></p>
+                    <p id="m-car" class="py-2 mb-0">@_details?.CarName <span class="text-base-content/70" dir="ltr">@_details?.PlateNumber</span></p>
                 }
             </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="m-type">@L["Maintenance_Type"]</label>
-                <select id="m-type" class="form-select" @bind="_form.Type">
+            <div class="col-span-12 sm:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="m-type">@L["Maintenance_Type"]</label>
+                <select id="m-type" class="select w-full" @bind="_form.Type">
                     @foreach (var type in Enum.GetValues<MaintenanceType>())
                     {
                         <option value="@type">@L[$"MaintenanceType_{type}"]</option>
                     }
                 </select>
             </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="m-cost">@L["Maintenance_Cost"]</label>
-                <InputNumber id="m-cost" class="form-control" dir="ltr" @bind-Value="_form.Cost" min="0" step="0.01" />
-                <ValidationMessage For="() => _form.Cost" class="text-danger" />
+            <div class="col-span-12 sm:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="m-cost">@L["Maintenance_Cost"]</label>
+                <InputNumber id="m-cost" class="input w-full" dir="ltr" @bind-Value="_form.Cost" min="0" step="0.01" />
+                <ValidationMessage For="() => _form.Cost" class="text-error" />
             </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="m-start">@L["Maintenance_Start"]</label>
-                <input id="m-start" type="datetime-local" class="form-control" @bind="_form.StartLocal" @bind:format="yyyy-MM-ddTHH:mm" />
+            <div class="col-span-12 sm:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="m-start">@L["Maintenance_Start"]</label>
+                <input id="m-start" type="datetime-local" class="input w-full" @bind="_form.StartLocal" @bind:format="yyyy-MM-ddTHH:mm" />
             </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="m-end">@L["Maintenance_End"]</label>
-                <input id="m-end" type="datetime-local" class="form-control" @bind="_form.EndLocal" @bind:format="yyyy-MM-ddTHH:mm" />
-                <div class="form-text">@L["Maintenance_EndHint"]</div>
+            <div class="col-span-12 sm:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="m-end">@L["Maintenance_End"]</label>
+                <input id="m-end" type="datetime-local" class="input w-full" @bind="_form.EndLocal" @bind:format="yyyy-MM-ddTHH:mm" />
+                <div class="mt-1 text-xs text-base-content/70">@L["Maintenance_EndHint"]</div>
             </div>
-            <div class="col-12">
-                <label class="form-label" for="m-notes">@L["Maintenance_Notes"]</label>
-                <InputTextArea id="m-notes" class="form-control" rows="3" @bind-Value="_form.Notes" />
-                <ValidationMessage For="() => _form.Notes" class="text-danger" />
+            <div class="col-span-12">
+                <label class="mb-1.5 block text-sm font-medium" for="m-notes">@L["Maintenance_Notes"]</label>
+                <InputTextArea id="m-notes" class="textarea w-full" rows="3" @bind-Value="_form.Notes" />
+                <ValidationMessage For="() => _form.Notes" class="text-error" />
             </div>
         </fieldset>
     </EditForm>
 
-    <hr class="my-4" />
-    <h2 class="h5">@L["Maintenance_Files"]</h2>
+    <hr class="my-6 border-base-300" />
+    <h2 class="text-lg font-semibold">@L["Maintenance_Files"]</h2>
     <DocumentsPanel Documents="_details?.Files ?? []" Pending="_pending" UploadErrors="_uploadErrors" DeleteErrors="_deleteErrors"
                     SavedWithErrors="_savedWithErrors" CanEdit="MaintenanceService.CanManage" Busy="_busy" ShowKind="false" Hint="@L["Maintenance_FilesHint"]"
                     OnFilesPicked="OnFilesPickedAsync" OnDelete="DeleteFileAsync" />

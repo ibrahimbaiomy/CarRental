@@ -7,30 +7,30 @@
 
 <PageTitle>@L["Fleet_Cars"]</PageTitle>
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <h1 class="h3 mb-0">@L["Fleet_Cars"]</h1>
-    @if (Fleet.CanManage)
-    {
-        <button type="button" class="btn btn-primary" @onclick="New">@L["Fleet_NewCar"]</button>
-    }
-</div>
+<PageHeader Title="@L["Fleet_Cars"]">
+    <Actions>
+        @if (Fleet.CanManage)
+        {
+            <button type="button" class="btn btn-primary gap-2" @onclick="New"><Icon Name="plus" />@L["Fleet_NewCar"]</button>
+        }
+    </Actions>
+</PageHeader>
 
-<div class="row g-2 mb-3">
-    <div class="col-12 col-md-4">
-        <input type="search" class="form-control" placeholder="@L["Fleet_Search"]" aria-label="@L["Fleet_Search"]"
+<div class="mb-6 flex flex-wrap items-center gap-3">
+    <label class="input min-w-56 flex-1">
+        <Icon Name="search" Class="opacity-60" />
+        <input type="search" class="grow" placeholder="@L["Fleet_Search"]" aria-label="@L["Fleet_Search"]"
                @bind="_filter.Search" @bind:event="oninput" @bind:after="SearchAsync" />
-    </div>
-    <div class="col-6 col-md-3">
-        <select class="form-select" aria-label="@L["Fleet_Category"]" @bind="_categoryFilter" @bind:after="SearchAsync">
+    </label>
+    <div class="flex w-full gap-2 sm:w-auto">
+        <select class="select flex-1 sm:w-auto sm:min-w-40" aria-label="@L["Fleet_Category"]" @bind="_categoryFilter" @bind:after="SearchAsync">
             <option value="0">@L["Fleet_AllCategories"]</option>
             @foreach (var c in _categories)
             {
                 <option value="@c.Id">@CategoryName(c.NameAr, c.NameEn)</option>
             }
         </select>
-    </div>
-    <div class="col-6 col-md-3">
-        <select class="form-select" aria-label="@L["Fleet_Status"]" @bind="_statusFilter" @bind:after="SearchAsync">
+        <select class="select flex-1 sm:w-auto sm:min-w-40" aria-label="@L["Fleet_Status"]" @bind="_statusFilter" @bind:after="SearchAsync">
             <option value="">@L["Fleet_AllStatuses"]</option>
             @foreach (var s in Enum.GetValues<CarStatus>())
             {
@@ -38,76 +38,74 @@
             }
         </select>
     </div>
-    <div class="col-12 col-md-2 d-flex align-items-center">
-        <div class="form-check">
-            <input id="retired" type="checkbox" class="form-check-input" @bind="_filter.IncludeRetired" @bind:after="SearchAsync" />
-            <label class="form-check-label" for="retired">@L["Fleet_ShowRetired"]</label>
-        </div>
-    </div>
+    <label class="flex cursor-pointer items-center gap-2 text-sm" for="retired">
+        <input id="retired" type="checkbox" class="checkbox checkbox-sm" @bind="_filter.IncludeRetired" @bind:after="SearchAsync" />
+        @L["Fleet_ShowRetired"]
+    </label>
 </div>
 
-<ResultErrors Errors="_listErrors" />
+<div class="mb-4 empty:hidden"><ResultErrors Errors="_listErrors" /></div>
 
-@if (_page is null)
-{
-    <p>@L["Common_Loading"]</p>
-}
-else if (_page.TotalCount == 0)
-{
-    <p class="text-body-secondary">@L["Common_Empty"]</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead>
-                <tr>
-                    <th class="d-none d-sm-table-cell" style="width:72px"></th>
-                    <th>@L["Fleet_Plate"]</th>
-                    <th>@L["Fleet_Car"]</th>
-                    <th class="d-none d-md-table-cell">@L["Fleet_Category"]</th>
-                    <th class="text-end">@L["Fleet_DailyPrice"]</th>
-                    <th>@L["Fleet_Status"]</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var car in _page.Items)
-                {
-                    <tr class="@(car.IsActive ? null : "text-body-secondary")">
-                        <td class="d-none d-sm-table-cell">
-                            @if (car.ThumbnailPath is not null)
-                            {
-                                <img src="@MediaUrl.For(car.ThumbnailPath)" alt="" class="rounded" width="64" height="48" style="object-fit:cover" loading="lazy" />
-                            }
-                        </td>
-                        <td dir="ltr" class="text-start text-nowrap">@car.PlateNumber</td>
-                        <td>@car.Make @car.Model <span class="text-body-secondary">@car.Year</span></td>
-                        <td class="d-none d-md-table-cell">@CategoryName(car.CategoryNameAr, car.CategoryNameEn)</td>
-                        <td class="text-end"><Money Value="car.DailyPrice" /></td>
-                        <td>
+<TableCard Loading="_page is null" IsEmpty="_page?.TotalCount == 0">
+    <Empty>
+        <EmptyState Icon="car" Title="@L["Common_Empty"]" />
+    </Empty>
+    <ChildContent>
+        <thead>
+            <tr>
+                <th class="hidden w-20 sm:table-cell"><span class="sr-only">@L["Fleet_Photo"]</span></th>
+                <th>@L["Fleet_Plate"]</th>
+                <th>@L["Fleet_Car"]</th>
+                <th class="hidden md:table-cell">@L["Fleet_Category"]</th>
+                <th class="text-end">@L["Fleet_DailyPrice"]</th>
+                <th>@L["Fleet_Status"]</th>
+                <th class="w-px"><span class="sr-only">@L["Common_MoreActions"]</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var car in _page!.Items)
+            {
+                <tr class="@(car.IsActive ? null : "text-base-content/60")">
+                    <td class="hidden sm:table-cell">
+                        @if (car.ThumbnailPath is not null)
+                        {
+                            <img src="@MediaUrl.For(car.ThumbnailPath)" alt="" class="aspect-[4/3] w-16 rounded-field object-cover" width="64" height="48" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span class="grid aspect-[4/3] w-16 place-items-center rounded-field bg-base-200 text-base-content/70"><Icon Name="car" /></span>
+                        }
+                    </td>
+                    <td dir="ltr" class="whitespace-nowrap text-start font-medium">@car.PlateNumber</td>
+                    <td>@car.Make @car.Model <span class="text-base-content/70">@car.Year</span></td>
+                    <td class="hidden md:table-cell">@CategoryName(car.CategoryNameAr, car.CategoryNameEn)</td>
+                    <td class="text-end"><Money Value="car.DailyPrice" /></td>
+                    <td>
+                        <span class="inline-flex flex-wrap gap-1">
                             <CarStatusBadge Status="car.Status" />
                             @if (!car.IsActive)
                             {
-                                <span class="badge text-bg-secondary">@L["Fleet_Retired"]</span>
+                                <StatusBadge Text="@L["Fleet_Retired"]" Tone="StatusTone.Neutral" Status="Retired" />
                             }
-                        </td>
-                        <td class="text-end text-nowrap">
-                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => OpenAsync(car.Id)">
-                                @(Fleet.CanManage ? L["Common_Edit"] : L["Common_View"])
-                            </button>
+                        </span>
+                    </td>
+                    <td class="w-px whitespace-nowrap">
+                        <RowActions>
+                            <RowAction Icon="@(Fleet.CanManage ? "pencil" : "eye")" Label="@(Fleet.CanManage ? L["Common_Edit"] : L["Common_View"])" OnClick="() => OpenAsync(car.Id)" />
                             @if (Fleet.CanManage)
                             {
-                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => AskDelete(car)">@L["Common_Delete"]</button>
+                                <RowAction Icon="trash-2" Label="@L["Common_Delete"]" Danger="true" OnClick="() => AskDelete(car)" />
                             }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-    <Pager Page="_page" OnPageChanged="GoToPageAsync" />
-}
+                        </RowActions>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </ChildContent>
+    <Footer>
+        <Pager Page="_page!" OnPageChanged="GoToPageAsync" />
+    </Footer>
+</TableCard>
 
 <Popup @bind-IsOpen="_editing" Title="@(_model?.Id > 0 ? L["Fleet_EditCar"] : L["Fleet_NewCar"])"
        Size="PopupSize.Large" CloseOnBackdropClick="false" OnClosed="LoadAsync">

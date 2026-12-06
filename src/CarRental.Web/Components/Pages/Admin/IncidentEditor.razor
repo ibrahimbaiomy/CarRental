@@ -20,12 +20,12 @@ else
 {
     @if (_details is not null)
     {
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-            <span class="fw-semibold" dir="ltr">@_details.Number</span>
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="font-semibold" dir="ltr">@_details.Number</span>
             <IncidentBadges Severity="_details.Form.Severity" Status="_details.Status" />
             @if (_details.HasRepairRecord)
             {
-                <span class="badge text-bg-warning">@L["Incidents_RepairOpened"]</span>
+                <StatusBadge Text="@L["Incidents_RepairOpened"]" Tone="StatusTone.Warning" Status="RepairOpened" />
             }
         </div>
     }
@@ -34,12 +34,12 @@ else
         <DataAnnotationsValidator />
         <ResultErrors Errors="_errors" />
 
-        <fieldset disabled="@(!_canEdit)" class="row g-3">
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="i-car">@L["Incidents_Car"]</label>
+        <fieldset disabled="@(!_canEdit)" class="grid grid-cols-12 gap-4">
+            <div class="col-span-12 md:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="i-car">@L["Incidents_Car"]</label>
                 @if (IncidentId == 0 && CarId == 0)
                 {
-                    <select id="i-car" class="form-select" @bind="_form.CarId" @bind:after="CarChangedAsync">
+                    <select id="i-car" class="select w-full" @bind="_form.CarId" @bind:after="CarChangedAsync">
                         <option value="0">@L["Incidents_PickCar"]</option>
                         @foreach (var car in _cars)
                         {
@@ -49,12 +49,12 @@ else
                 }
                 else
                 {
-                    <p id="i-car" class="form-control-plaintext mb-0">@CarName <span class="text-body-secondary" dir="ltr">@PlateNumber</span></p>
+                    <p id="i-car" class="py-2 mb-0">@CarName <span class="text-base-content/70" dir="ltr">@PlateNumber</span></p>
                 }
             </div>
-            <div class="col-12 col-md-6">
-                <label class="form-label" for="i-booking">@L["Incidents_Booking"]</label>
-                <select id="i-booking" class="form-select" @bind="_form.BookingId" @bind:after="() => _bookingTouched = true"
+            <div class="col-span-12 md:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="i-booking">@L["Incidents_Booking"]</label>
+                <select id="i-booking" class="select w-full" @bind="_form.BookingId" @bind:after="() => _bookingTouched = true"
                         disabled="@(_form.CarId == 0)">
                     <option value="">@L["Incidents_NoBooking"]</option>
                     @foreach (var b in _bookings)
@@ -62,58 +62,58 @@ else
                         <option value="@b.Id">@b.Number — @b.CustomerName (@Local(b.FromUtc) → @Local(b.ToUtc))</option>
                     }
                 </select>
-                <div class="form-text">@L["Incidents_BookingHint"]</div>
+                <div class="mt-1 text-xs text-base-content/70">@L["Incidents_BookingHint"]</div>
             </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="i-occurred">@L["Incidents_OccurredAt"]</label>
-                <input id="i-occurred" type="datetime-local" class="form-control" @bind="_form.OccurredLocal" @bind:format="yyyy-MM-ddTHH:mm"
+            <div class="col-span-12 sm:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="i-occurred">@L["Incidents_OccurredAt"]</label>
+                <input id="i-occurred" type="datetime-local" class="input w-full" @bind="_form.OccurredLocal" @bind:format="yyyy-MM-ddTHH:mm"
                        @bind:after="Suggest" />
             </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="i-severity">@L["Incidents_Severity"]</label>
-                <select id="i-severity" class="form-select" @bind="_form.Severity" @bind:after="SeverityChanged">
+            <div class="col-span-12 sm:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="i-severity">@L["Incidents_Severity"]</label>
+                <select id="i-severity" class="select w-full" @bind="_form.Severity" @bind:after="SeverityChanged">
                     @foreach (var severity in Enum.GetValues<IncidentSeverity>())
                     {
                         <option value="@severity">@L[$"IncidentSeverity_{severity}"]</option>
                     }
                 </select>
             </div>
-            <div class="col-12">
-                <label class="form-label" for="i-description">@L["Incidents_Description"]</label>
-                <InputTextArea id="i-description" class="form-control" rows="4" maxlength="2000" @bind-Value="_form.Description" />
-                <ValidationMessage For="() => _form.Description" class="text-danger" />
+            <div class="col-span-12">
+                <label class="mb-1.5 block text-sm font-medium" for="i-description">@L["Incidents_Description"]</label>
+                <InputTextArea id="i-description" class="textarea w-full" rows="4" maxlength="2000" @bind-Value="_form.Description" />
+                <ValidationMessage For="() => _form.Description" class="text-error" />
             </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="i-location">@L["Incidents_Location"]</label>
-                <InputText id="i-location" class="form-control" maxlength="200" @bind-Value="_form.Location" />
-                <ValidationMessage For="() => _form.Location" class="text-danger" />
+            <div class="col-span-12 sm:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="i-location">@L["Incidents_Location"]</label>
+                <InputText id="i-location" class="input w-full" maxlength="200" @bind-Value="_form.Location" />
+                <ValidationMessage For="() => _form.Location" class="text-error" />
             </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="i-police">@L["Incidents_PoliceReport"]</label>
-                <InputText id="i-police" class="form-control" dir="ltr" maxlength="50" @bind-Value="_form.PoliceReportNumber" />
-                <ValidationMessage For="() => _form.PoliceReportNumber" class="text-danger" />
+            <div class="col-span-12 sm:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="i-police">@L["Incidents_PoliceReport"]</label>
+                <InputText id="i-police" class="input w-full" dir="ltr" maxlength="50" @bind-Value="_form.PoliceReportNumber" />
+                <ValidationMessage For="() => _form.PoliceReportNumber" class="text-error" />
             </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="i-cost">@L["Incidents_EstimatedCost"]</label>
-                <InputNumber id="i-cost" class="form-control" dir="ltr" @bind-Value="_form.EstimatedCost" min="0" step="0.01" />
-                <ValidationMessage For="() => _form.EstimatedCost" class="text-danger" />
-                <div class="form-text">@L["Incidents_EstimatedCostHint"]</div>
+            <div class="col-span-12 sm:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="i-cost">@L["Incidents_EstimatedCost"]</label>
+                <InputNumber id="i-cost" class="input w-full" dir="ltr" @bind-Value="_form.EstimatedCost" min="0" step="0.01" />
+                <ValidationMessage For="() => _form.EstimatedCost" class="text-error" />
+                <div class="mt-1 text-xs text-base-content/70">@L["Incidents_EstimatedCostHint"]</div>
             </div>
             @if (_details?.HasRepairRecord != true)
             {
-                <div class="col-12">
-                    <div class="form-check">
-                        <input id="i-repair" type="checkbox" class="form-check-input" @bind="_form.OpenRepair" />
-                        <label class="form-check-label" for="i-repair">@L["Incidents_OpenRepair"]</label>
-                        <div class="form-text">@L["Incidents_OpenRepairHint"]</div>
+                <div class="col-span-12">
+                    <div class="flex items-center gap-2">
+                        <input id="i-repair" type="checkbox" class="checkbox checkbox-sm" @bind="_form.OpenRepair" />
+                        <label class="text-sm" for="i-repair">@L["Incidents_OpenRepair"]</label>
+                        <div class="mt-1 text-xs text-base-content/70">@L["Incidents_OpenRepairHint"]</div>
                     </div>
                 </div>
             }
         </fieldset>
     </EditForm>
 
-    <hr class="my-4" />
-    <h2 class="h5">@L["Incidents_Files"]</h2>
+    <hr class="my-6 border-base-300" />
+    <h2 class="text-lg font-semibold">@L["Incidents_Files"]</h2>
     <DocumentsPanel Documents="_details?.Files ?? []" Pending="_pending" UploadErrors="_uploadErrors" DeleteErrors="_deleteErrors"
                     SavedWithErrors="_savedWithErrors" CanEdit="_canAddFiles" CanDelete="Incidents.CanDelete" Busy="_busy" ShowKind="false"
                     Hint="@string.Format(L["Incidents_FilesHint"], UploadOptions.Value.MaxFilesPerIncident)"

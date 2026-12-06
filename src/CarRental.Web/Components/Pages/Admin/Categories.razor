@@ -6,62 +6,62 @@
 
 <PageTitle>@L["Fleet_Categories"]</PageTitle>
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <h1 class="h3 mb-0">@L["Fleet_Categories"]</h1>
-    @if (Fleet.CanManage)
-    {
-        <button type="button" class="btn btn-primary" @onclick="New">@L["Fleet_NewCategory"]</button>
-    }
-</div>
+<PageHeader Title="@L["Fleet_Categories"]">
+    <Actions>
+        @if (Fleet.CanManage)
+        {
+            <button type="button" class="btn btn-primary gap-2" @onclick="New"><Icon Name="plus" />@L["Fleet_NewCategory"]</button>
+        }
+    </Actions>
+</PageHeader>
 
-<ResultErrors Errors="_listErrors" />
+<div class="mb-4 empty:hidden"><ResultErrors Errors="_listErrors" /></div>
 
-@if (_items is null)
-{
-    <p>@L["Common_Loading"]</p>
-}
-else if (_items.Count == 0)
-{
-    <p class="text-body-secondary">@L["Common_Empty"]</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead>
-                <tr>
-                    <th>@L["Fleet_NameAr"]</th>
-                    <th>@L["Fleet_NameEn"]</th>
-                    <th class="d-none d-md-table-cell">@L["Fleet_Slug"]</th>
-                    <th class="text-end">@L["Fleet_Deposit"]</th>
-                    <th class="text-end d-none d-sm-table-cell">@L["Fleet_ActiveCars"]</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in _items)
+<TableCard Loading="_items is null" IsEmpty="_items?.Count == 0">
+    <Empty>
+        <EmptyState Icon="tags" Title="@L["Common_Empty"]">
+            <Action>
+                @if (Fleet.CanManage)
                 {
-                    <tr>
-                        <td>@item.NameAr</td>
-                        <td dir="ltr" class="text-start">@item.NameEn</td>
-                        <td dir="ltr" class="text-start d-none d-md-table-cell"><code>@item.Slug</code></td>
-                        <td class="text-end"><Money Value="item.DepositAmount" /></td>
-                        <td class="text-end d-none d-sm-table-cell">@item.CarCount</td>
-                        <td class="text-end text-nowrap">
-                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => OpenAsync(item.Id)">
-                                @(Fleet.CanManage ? L["Common_Edit"] : L["Common_View"])
-                            </button>
+                    <button type="button" class="btn btn-primary gap-2" @onclick="New"><Icon Name="plus" />@L["Fleet_NewCategory"]</button>
+                }
+            </Action>
+        </EmptyState>
+    </Empty>
+    <ChildContent>
+        <thead>
+            <tr>
+                <th>@L["Fleet_NameAr"]</th>
+                <th>@L["Fleet_NameEn"]</th>
+                <th class="hidden md:table-cell">@L["Fleet_Slug"]</th>
+                <th class="text-end">@L["Fleet_Deposit"]</th>
+                <th class="hidden text-end sm:table-cell">@L["Fleet_ActiveCars"]</th>
+                <th class="w-px"><span class="sr-only">@L["Common_MoreActions"]</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in _items!)
+            {
+                <tr>
+                    <td class="font-medium">@item.NameAr</td>
+                    <td dir="ltr" class="text-start">@item.NameEn</td>
+                    <td dir="ltr" class="hidden text-start md:table-cell"><code class="rounded bg-base-200 px-1.5 py-0.5 text-xs">@item.Slug</code></td>
+                    <td class="text-end"><Money Value="item.DepositAmount" /></td>
+                    <td class="hidden text-end tabular-nums sm:table-cell">@item.CarCount</td>
+                    <td class="w-px whitespace-nowrap">
+                        <RowActions>
+                            <RowAction Icon="@(Fleet.CanManage ? "pencil" : "eye")" Label="@(Fleet.CanManage ? L["Common_Edit"] : L["Common_View"])" OnClick="() => OpenAsync(item.Id)" />
                             @if (Fleet.CanManage)
                             {
-                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => AskDelete(item)">@L["Common_Delete"]</button>
+                                <RowAction Icon="trash-2" Label="@L["Common_Delete"]" Danger="true" OnClick="() => AskDelete(item)" />
                             }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-}
+                        </RowActions>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </ChildContent>
+</TableCard>
 
 <Popup @bind-IsOpen="_editing" Title="@(_model?.Id > 0 ? L["Fleet_EditCategory"] : L["Fleet_NewCategory"])"
        Size="PopupSize.Small" CloseOnBackdropClick="false">
@@ -72,30 +72,30 @@ else
                 <DataAnnotationsValidator />
                 <ResultErrors Errors="_errors" />
                 <fieldset disabled="@(!Fleet.CanManage)">
-                    <div class="mb-3">
-                        <label class="form-label" for="nameAr">@L["Fleet_NameAr"]</label>
-                        <InputText id="nameAr" class="form-control" dir="rtl" @bind-Value="_model.NameAr" />
-                        <ValidationMessage For="() => _model.NameAr" class="text-danger" />
+                    <div class="mb-4">
+                        <label class="mb-1.5 block text-sm font-medium" for="nameAr">@L["Fleet_NameAr"]</label>
+                        <InputText id="nameAr" class="input w-full" dir="rtl" @bind-Value="_model.NameAr" />
+                        <ValidationMessage For="() => _model.NameAr" class="text-error" />
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="nameEn">@L["Fleet_NameEn"]</label>
-                        <InputText id="nameEn" class="form-control" dir="ltr" @bind-Value="_model.NameEn" />
-                        <ValidationMessage For="() => _model.NameEn" class="text-danger" />
+                    <div class="mb-4">
+                        <label class="mb-1.5 block text-sm font-medium" for="nameEn">@L["Fleet_NameEn"]</label>
+                        <InputText id="nameEn" class="input w-full" dir="ltr" @bind-Value="_model.NameEn" />
+                        <ValidationMessage For="() => _model.NameEn" class="text-error" />
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="slug">@L["Fleet_Slug"]</label>
-                        <InputText id="slug" class="form-control" dir="ltr" @bind-Value="_model.Slug" placeholder="@L["Categories_SlugPlaceholder"]" />
-                        <div class="form-text">@L["Fleet_Slug_Hint"]</div>
-                        <ValidationMessage For="() => _model.Slug" class="text-danger" />
+                    <div class="mb-4">
+                        <label class="mb-1.5 block text-sm font-medium" for="slug">@L["Fleet_Slug"]</label>
+                        <InputText id="slug" class="input w-full" dir="ltr" @bind-Value="_model.Slug" placeholder="@L["Categories_SlugPlaceholder"]" />
+                        <div class="mt-1 text-xs text-base-content/70">@L["Fleet_Slug_Hint"]</div>
+                        <ValidationMessage For="() => _model.Slug" class="text-error" />
                     </div>
                     <NumberField Label="@L["Fleet_Deposit"]" @bind-Value="_model.DepositAmount" For="() => _model.DepositAmount"
-                                 CssClass="mb-3" Hint="@L["Fleet_Deposit_Hint"]" />
+                                 CssClass="mb-4" Hint="@L["Fleet_Deposit_Hint"]" />
                 </fieldset>
             </EditForm>
         }
     </ChildContent>
     <Footer>
-        <button type="button" class="btn btn-outline-secondary" @onclick="() => _editing = false">@L["Common_Close"]</button>
+        <button type="button" class="btn btn-ghost" @onclick="() => _editing = false">@L["Common_Close"]</button>
         @if (Fleet.CanManage)
         {
             <button type="submit" form="category-form" class="btn btn-primary" disabled="@_busy">@L["Common_Save"]</button>

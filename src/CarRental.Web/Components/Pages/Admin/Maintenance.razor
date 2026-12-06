@@ -7,97 +7,93 @@
 
 <PageTitle>@L["Maintenance_Title"]</PageTitle>
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <h1 class="h3 mb-0">@L["Maintenance_Title"]</h1>
-    @if (MaintenanceService.CanManage)
-    {
-        <button type="button" class="btn btn-primary" @onclick="() => Open(0)">@L["Maintenance_New"]</button>
-    }
-</div>
+<PageHeader Title="@L["Maintenance_Title"]">
+    <Actions>
+        @if (MaintenanceService.CanManage)
+        {
+            <button type="button" class="btn btn-primary gap-2" @onclick="() => Open(0)"><Icon Name="plus" />@L["Maintenance_New"]</button>
+        }
+    </Actions>
+</PageHeader>
 
-<div class="row g-2 mb-3">
-    <div class="col-12 col-md-6">
-        <input type="search" class="form-control" placeholder="@L["Fleet_Search"]" aria-label="@L["Fleet_Search"]"
+<div class="mb-6 flex flex-wrap items-center gap-3">
+    <label class="input min-w-56 flex-1">
+        <Icon Name="search" Class="opacity-60" />
+        <input type="search" class="grow" placeholder="@L["Fleet_Search"]" aria-label="@L["Fleet_Search"]"
                @bind="_filter.Search" @bind:event="oninput" @bind:after="SearchAsync" />
-    </div>
-    <div class="col-12 col-md-6 d-flex align-items-center">
-        <div class="form-check">
-            <input id="open-only" type="checkbox" class="form-check-input" @bind="_filter.OpenOnly" @bind:after="SearchAsync" />
-            <label class="form-check-label" for="open-only">@L["Maintenance_OpenOnly"]</label>
-        </div>
-    </div>
+    </label>
+    <label class="flex cursor-pointer items-center gap-2 text-sm" for="open-only">
+        <input id="open-only" type="checkbox" class="checkbox checkbox-sm" @bind="_filter.OpenOnly" @bind:after="SearchAsync" />
+        @L["Maintenance_OpenOnly"]
+    </label>
 </div>
 
-<ResultErrors Errors="_listErrors" />
+<div class="mb-4 empty:hidden"><ResultErrors Errors="_listErrors" /></div>
 
-@if (_page is null)
-{
-    <p>@L["Common_Loading"]</p>
-}
-else if (_page.TotalCount == 0)
-{
-    <p class="text-body-secondary">@L["Common_Empty"]</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead>
+<TableCard Loading="_page is null" IsEmpty="_page?.TotalCount == 0">
+    <Empty>
+        <EmptyState Icon="wrench" Title="@L["Common_Empty"]" />
+    </Empty>
+    <ChildContent>
+        <thead>
+            <tr>
+                <th>@L["Maintenance_Car"]</th>
+                <th>@L["Maintenance_Type"]</th>
+                <th>@L["Maintenance_Start"]</th>
+                <th>@L["Maintenance_End"]</th>
+                <th class="hidden text-end md:table-cell">@L["Maintenance_Cost"]</th>
+                <th class="w-px"><span class="sr-only">@L["Common_MoreActions"]</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var m in _page!.Items)
+            {
                 <tr>
-                    <th>@L["Maintenance_Car"]</th>
-                    <th>@L["Maintenance_Type"]</th>
-                    <th>@L["Maintenance_Start"]</th>
-                    <th>@L["Maintenance_End"]</th>
-                    <th class="d-none d-md-table-cell">@L["Maintenance_Cost"]</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var m in _page.Items)
-                {
-                    <tr class="@(m.EndDate is null ? "table-warning" : null)">
-                        <td>
-                            <div>@m.CarName</div>
-                            <div class="small text-body-secondary" dir="ltr">@m.PlateNumber</div>
-                        </td>
-                        <td>@L[$"MaintenanceType_{m.Type}"]</td>
-                        <td class="text-nowrap">@Local(m.StartDate)</td>
-                        <td class="text-nowrap">
-                            @if (m.EndDate is DateTimeOffset end)
-                            {
-                                @Local(end)
-                            }
-                            else
-                            {
-                                <span class="badge text-bg-warning">@L["Maintenance_Open"]</span>
-                            }
-                        </td>
-                        <td class="d-none d-md-table-cell">
-                            @if (m.Cost is decimal cost)
-                            {
-                                <Money Value="cost" />
-                            }
-                        </td>
-                        <td class="text-end text-nowrap">
-                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => Open(m.Id)">
-                                @(MaintenanceService.CanManage ? L["Common_Edit"] : L["Common_View"])
-                            </button>
+                    <td>
+                        <div class="font-medium">@m.CarName</div>
+                        <div class="text-start text-xs text-base-content/70" dir="ltr">@m.PlateNumber</div>
+                    </td>
+                    <td>@L[$"MaintenanceType_{m.Type}"]</td>
+                    <td class="whitespace-nowrap">@Local(m.StartDate)</td>
+                    <td class="whitespace-nowrap">
+                        @if (m.EndDate is DateTimeOffset end)
+                        {
+                            @Local(end)
+                        }
+                        else
+                        {
+                            <StatusBadge Text="@L["Maintenance_Open"]" Tone="StatusTone.Warning" Status="Open" />
+                        }
+                    </td>
+                    <td class="hidden text-end md:table-cell">
+                        @if (m.Cost is decimal cost)
+                        {
+                            <Money Value="cost" />
+                        }
+                    </td>
+                    <td class="w-px whitespace-nowrap">
+                        <RowActions>
+                            <RowAction Icon="@(MaintenanceService.CanManage ? "pencil" : "eye")" Label="@(MaintenanceService.CanManage ? L["Common_Edit"] : L["Common_View"])" OnClick="() => Open(m.Id)" />
                             @if (MaintenanceService.CanManage && m.EndDate is null)
                             {
-                                <button type="button" class="btn btn-sm btn-outline-success" @onclick="() => AskClose(m)">@L["Maintenance_Close"]</button>
+                                <RowAction Icon="circle-check" Label="@L["Maintenance_Close"]" OnClick="() => AskClose(m)" />
                             }
                             @if (MaintenanceService.CanManage)
                             {
-                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => AskDelete(m)">@L["Common_Delete"]</button>
+                                <RowAction Icon="trash-2" Label="@L["Common_Delete"]" Danger="true" OnClick="() => AskDelete(m)" />
                             }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-    <Pager Page="_page" OnPageChanged="GoToPageAsync" />
-}
+                        </RowActions>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </ChildContent>
+    <Footer>
+        <Pager Page="_page!" OnPageChanged="GoToPageAsync" />
+    </Footer>
+</TableCard>
+
+
 
 <Popup @bind-IsOpen="_editing" Title="@(_recordId > 0 ? L["Maintenance_Edit"] : L["Maintenance_New"])"
        Size="PopupSize.Large" CloseOnBackdropClick="false" OnClosed="LoadAsync">

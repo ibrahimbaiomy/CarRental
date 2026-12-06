@@ -10,50 +10,50 @@
     <DataAnnotationsValidator />
     <ResultErrors Errors="_errors" />
 
-    <fieldset disabled="@(!Fleet.CanManage)" class="row g-3">
-        <div class="col-sm-6">
-            <label class="form-label" for="plate">@L["Fleet_Plate"]</label>
-            <InputText id="plate" class="form-control" @bind-Value="Model.PlateNumber" />
-            <ValidationMessage For="() => Model.PlateNumber" class="text-danger" />
+    <fieldset disabled="@(!Fleet.CanManage)" class="grid grid-cols-12 gap-4">
+        <div class="col-span-12 sm:col-span-6">
+            <label class="mb-1.5 block text-sm font-medium" for="plate">@L["Fleet_Plate"]</label>
+            <InputText id="plate" class="input w-full" @bind-Value="Model.PlateNumber" />
+            <ValidationMessage For="() => Model.PlateNumber" class="text-error" />
         </div>
-        <div class="col-sm-6">
-            <label class="form-label" for="category">@L["Fleet_Category"]</label>
-            <InputSelect id="category" class="form-select" @bind-Value="Model.CategoryId">
+        <div class="col-span-12 sm:col-span-6">
+            <label class="mb-1.5 block text-sm font-medium" for="category">@L["Fleet_Category"]</label>
+            <InputSelect id="category" class="select w-full" @bind-Value="Model.CategoryId">
                 <option value="0">—</option>
                 @foreach (var c in Categories)
                 {
                     <option value="@c.Id">@(AppCultures.CurrentLanguage == "en" ? c.NameEn : c.NameAr)</option>
                 }
             </InputSelect>
-            <ValidationMessage For="() => Model.CategoryId" class="text-danger" />
+            <ValidationMessage For="() => Model.CategoryId" class="text-error" />
         </div>
-        <div class="col-sm-6">
-            <label class="form-label" for="make">@L["Fleet_Make"]</label>
-            <InputText id="make" class="form-control" @bind-Value="Model.Make" />
-            <ValidationMessage For="() => Model.Make" class="text-danger" />
+        <div class="col-span-12 sm:col-span-6">
+            <label class="mb-1.5 block text-sm font-medium" for="make">@L["Fleet_Make"]</label>
+            <InputText id="make" class="input w-full" @bind-Value="Model.Make" />
+            <ValidationMessage For="() => Model.Make" class="text-error" />
         </div>
-        <div class="col-sm-6">
-            <label class="form-label" for="model">@L["Fleet_Model"]</label>
-            <InputText id="model" class="form-control" @bind-Value="Model.Model" />
-            <ValidationMessage For="() => Model.Model" class="text-danger" />
+        <div class="col-span-12 sm:col-span-6">
+            <label class="mb-1.5 block text-sm font-medium" for="model">@L["Fleet_Model"]</label>
+            <InputText id="model" class="input w-full" @bind-Value="Model.Model" />
+            <ValidationMessage For="() => Model.Model" class="text-error" />
         </div>
-        <NumberField Label="@L["Fleet_Year"]" @bind-Value="Model.Year" For="() => Model.Year" CssClass="col-sm-4" />
-        <div class="col-sm-4">
-            <label class="form-label" for="color">@L["Fleet_Color"]</label>
-            <InputSelect id="color" class="form-select" @bind-Value="Model.Color">
+        <NumberField Label="@L["Fleet_Year"]" @bind-Value="Model.Year" For="() => Model.Year" CssClass="col-span-12 sm:col-span-4" />
+        <div class="col-span-12 sm:col-span-4">
+            <label class="mb-1.5 block text-sm font-medium" for="color">@L["Fleet_Color"]</label>
+            <InputSelect id="color" class="select w-full" @bind-Value="Model.Color">
                 <option value="">—</option>
                 @foreach (var color in Enum.GetValues<CarColor>())
                 {
                     <option value="@color">@L[$"CarColor_{color}"]</option>
                 }
             </InputSelect>
-            <ValidationMessage For="() => Model.Color" class="text-danger" />
+            <ValidationMessage For="() => Model.Color" class="text-error" />
         </div>
-        <NumberField Label="@L["Fleet_Mileage"]" @bind-Value="Model.Mileage" For="() => Model.Mileage" CssClass="col-sm-4" />
-        <NumberField Label="@L["Fleet_DailyPrice"]" @bind-Value="Model.DailyPrice" For="() => Model.DailyPrice" CssClass="col-sm-4" />
-        <div class="col-sm-4">
-            <label class="form-label" for="status">@L["Fleet_Status"]</label>
-            <InputSelect id="status" class="form-select" @bind-Value="Model.Status" disabled="@_systemStatus">
+        <NumberField Label="@L["Fleet_Mileage"]" @bind-Value="Model.Mileage" For="() => Model.Mileage" CssClass="col-span-12 sm:col-span-4" />
+        <NumberField Label="@L["Fleet_DailyPrice"]" @bind-Value="Model.DailyPrice" For="() => Model.DailyPrice" CssClass="col-span-12 sm:col-span-4" />
+        <div class="col-span-12 sm:col-span-4">
+            <label class="mb-1.5 block text-sm font-medium" for="status">@L["Fleet_Status"]</label>
+            <InputSelect id="status" class="select w-full" @bind-Value="Model.Status" disabled="@_systemStatus">
                 @if (_systemStatus)
                 {
                     <option value="@Model.Status">@L[$"CarStatus_{Model.Status}"]</option>
@@ -61,18 +61,18 @@
                 <option value="@CarStatus.Available">@L["CarStatus_Available"]</option>
                 <option value="@CarStatus.OutOfService">@L["CarStatus_OutOfService"]</option>
             </InputSelect>
-            <div class="form-text">@L[_systemStatus ? "Fleet_Status_System_Hint" : "Fleet_Status_Hint"]</div>
+            <div class="mt-1 text-xs text-base-content/70">@L[_systemStatus ? "Fleet_Status_System_Hint" : "Fleet_Status_Hint"]</div>
         </div>
-        <div class="col-sm-4 d-flex align-items-center">
-            <div class="form-check">
-                <InputCheckbox id="active" class="form-check-input" @bind-Value="Model.IsActive" />
-                <label class="form-check-label" for="active">@L["Fleet_Active"]</label>
-                <div class="form-text">@L["Fleet_Active_Hint"]</div>
+        <div class="col-span-12 sm:col-span-4 flex items-center">
+            <div class="flex items-center gap-2">
+                <InputCheckbox id="active" class="checkbox checkbox-sm" @bind-Value="Model.IsActive" />
+                <label class="text-sm" for="active">@L["Fleet_Active"]</label>
+                <div class="mt-1 text-xs text-base-content/70">@L["Fleet_Active_Hint"]</div>
             </div>
         </div>
         @* D64: shown in the "Featured" section of the home page (with a photo, while visible). *@
-        <div class="col-sm-8 d-flex align-items-center">
-            <label class="flex cursor-pointer items-start gap-3" for="featured">
+        <div class="col-span-12 sm:col-span-8 flex items-center">
+            <label class="flex cursor-pointer items-start gap-4" for="featured">
                 <InputCheckbox id="featured" class="toggle toggle-primary mt-0.5" @bind-Value="Model.IsFeatured" />
                 <span>
                     <span class="block text-sm font-medium">@L["Fleet_Featured"]</span>
@@ -82,13 +82,13 @@
         </div>
     </fieldset>
 
-    <hr class="my-4" />
+    <hr class="my-6 border-base-300" />
 
-    <h2 class="h5">@L["Fleet_Images"]</h2>
+    <h2 class="text-lg font-semibold">@L["Fleet_Images"]</h2>
 
     @if (_uploadErrors.Count > 0)
     {
-        <div class="alert alert-warning" role="alert">
+        <div class="alert alert-soft alert-warning" role="alert">
             <p class="mb-1">@L[_savedWithUploadErrors ? "Fleet_SavedWithPhotoErrors" : "Fleet_PhotoErrors"]</p>
             <ul class="mb-0">
                 @foreach (var (file, error) in _uploadErrors)
@@ -107,17 +107,17 @@
 
     @if (Fleet.CanManage)
     {
-        <div class="mb-3">
-            <label class="form-label" for="images">@L["Fleet_AddImages"]</label>
-            <InputFile id="images" class="form-control" multiple accept="image/jpeg,image/png,image/webp" OnChange="OnFilesPickedAsync" disabled="@_busy" />
-            <div class="form-text">@L["Fleet_Images_Hint"]</div>
+        <div class="mb-4">
+            <label class="mb-1.5 block text-sm font-medium" for="images">@L["Fleet_AddImages"]</label>
+            <InputFile id="images" class="file-input w-full" multiple accept="image/jpeg,image/png,image/webp" OnChange="OnFilesPickedAsync" disabled="@_busy" />
+            <div class="mt-1 text-xs text-base-content/70">@L["Fleet_Images_Hint"]</div>
         </div>
     }
 
     @if (Model.Id == 0 && _pending.Count > 0)
     {
-        <p class="small mb-2">@string.Format(L["Fleet_PhotosPending"], _pending.Count)</p>
-        <ul class="small text-body-secondary">
+        <p class="text-sm mb-2">@string.Format(L["Fleet_PhotosPending"], _pending.Count)</p>
+        <ul class="text-sm text-base-content/70">
             @foreach (var file in _pending)
             {
                 <li dir="ltr">@file.Name</li>
@@ -127,29 +127,33 @@
 
     @if (Model.Images.Count > 0)
     {
-        <div class="mb-3 grid grid-cols-2 gap-3 md:grid-cols-3">
+        <div class="mb-4 grid grid-cols-2 gap-4 md:grid-cols-3">
             @foreach (var (image, index) in Model.Images.Select((img, i) => (img, i)))
             {
                 <div>
-                    <div class="card h-full overflow-hidden border @(image.IsPrimary ? "border-primary" : "border-base-300")">
+                    <div class="card h-full overflow-hidden border-2 bg-base-100 shadow-xs @(image.IsPrimary ? "border-primary" : "border-base-300")">
                         <img src="@MediaUrl.For(image.ThumbnailPath)" class="aspect-[4/3] w-full object-cover" alt="" loading="lazy" />
                         <div class="flex flex-wrap items-center gap-1 p-2">
                             @if (image.IsPrimary)
                             {
-                                <span class="badge text-bg-primary">@L["Fleet_PrimaryImage"]</span>
+                                <StatusBadge Text="@L["Fleet_PrimaryImage"]" Tone="StatusTone.Info" Status="Primary" />
                             }
                             @if (Fleet.CanManage)
                             {
                                 @if (!image.IsPrimary)
                                 {
-                                    <button type="button" class="btn btn-sm btn-outline-primary" @onclick="() => ImageActionAsync(Fleet.SetPrimaryImageAsync(image.Id))">@L["Fleet_SetPrimary"]</button>
+                                    <div class="tooltip tooltip-top" data-tip="@L["Fleet_SetPrimary"]">
+                                        <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label="@L["Fleet_SetPrimary"]" @onclick="() => ImageActionAsync(Fleet.SetPrimaryImageAsync(image.Id))"><Icon Name="star" /></button>
+                                    </div>
                                 }
-                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@(index == 0)" aria-label="@L["Fleet_MoveEarlier"]"
-                                        @onclick="() => ImageActionAsync(Fleet.MoveImageAsync(image.Id, -1))">@(AppCultures.IsRightToLeft ? "→" : "←")</button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@(index == Model.Images.Count - 1)" aria-label="@L["Fleet_MoveLater"]"
-                                        @onclick="() => ImageActionAsync(Fleet.MoveImageAsync(image.Id, 1))">@(AppCultures.IsRightToLeft ? "←" : "→")</button>
-                                <button type="button" class="btn btn-sm btn-outline-danger ms-auto" aria-label="@L["Common_Delete"]"
-                                        @onclick="() => ImageActionAsync(Fleet.DeleteImageAsync(image.Id))">✕</button>
+                                <button type="button" class="btn btn-ghost btn-sm btn-square" disabled="@(index == 0)" aria-label="@L["Fleet_MoveEarlier"]"
+                                        @onclick="() => ImageActionAsync(Fleet.MoveImageAsync(image.Id, -1))"><Icon Name="chevron-left" Mirror="true" /></button>
+                                <button type="button" class="btn btn-ghost btn-sm btn-square" disabled="@(index == Model.Images.Count - 1)" aria-label="@L["Fleet_MoveLater"]"
+                                        @onclick="() => ImageActionAsync(Fleet.MoveImageAsync(image.Id, 1))"><Icon Name="chevron-right" Mirror="true" /></button>
+                                <div class="tooltip tooltip-end ms-auto" data-tip="@L["Common_Delete"]">
+                                    <button type="button" class="btn btn-ghost btn-sm btn-square text-error" aria-label="@L["Common_Delete"]"
+                                            @onclick="() => ImageActionAsync(Fleet.DeleteImageAsync(image.Id))"><Icon Name="trash-2" /></button>
+                                </div>
                             }
                         </div>
                     </div>
@@ -160,7 +164,7 @@
 
     @if (_busy)
     {
-        <p class="text-body-secondary">@L["Common_Loading"]</p>
+        <p class="text-base-content/70">@L["Common_Loading"]</p>
     }
 
     @if (Fleet.CanManage)

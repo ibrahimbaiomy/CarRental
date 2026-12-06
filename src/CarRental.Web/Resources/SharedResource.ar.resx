@@ -1303,6 +1303,9 @@
   <data name="Fleet_NewCategory" xml:space="preserve">
     <value>فئة جديدة</value>
   </data>
+  <data name="Fleet_Photo" xml:space="preserve">
+    <value>الصورة</value>
+  </data>
   <data name="Fleet_PhotoErrors" xml:space="preserve">
     <value>بعض الصور لم ترفع:</value>
   </data>
