@@ -2,16 +2,16 @@
 @using CarRental.Web.Infrastructure.Localization
 
 @* Radio list of free cars (from BookingService.AvailableCarsAsync). *@
-<div class="list-group">
+<div class="divide-y divide-base-300 rounded-box border border-base-300">
     @foreach (var car in Cars)
     {
-        <label class="list-group-item d-flex flex-wrap align-items-center gap-2">
-            <input class="form-check-input mt-0" type="radio" name="@_name" checked="@(car.Id == Selected)"
+        <label class="px-4 py-3 flex flex-wrap items-center gap-2">
+            <input class="radio radio-sm mt-0" type="radio" name="@_name" checked="@(car.Id == Selected)"
                    @onchange="() => SelectedChanged.InvokeAsync(car.Id)" />
-            <span class="fw-semibold">@car.Make @car.Model @car.Year</span>
-            <span class="small text-body-secondary" dir="ltr">@car.PlateNumber</span>
-            <span class="small">@(AppCultures.CurrentLanguage == "en" ? car.CategoryNameEn : car.CategoryNameAr)</span>
-            <span class="ms-auto small"><Money Value="car.DailyPrice" /> @L["Bookings_PerDay"]</span>
+            <span class="font-semibold">@car.Make @car.Model @car.Year</span>
+            <span class="text-sm text-base-content/70" dir="ltr">@car.PlateNumber</span>
+            <span class="text-sm">@(AppCultures.CurrentLanguage == "en" ? car.CategoryNameEn : car.CategoryNameAr)</span>
+            <span class="ms-auto text-sm"><Money Value="car.DailyPrice" /> @L["Bookings_PerDay"]</span>
         </label>
     }
 </div>

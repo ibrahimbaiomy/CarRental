@@ -23,72 +23,72 @@
         }
         else
         {
-            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <div class="flex flex-wrap items-center gap-2 mb-4">
                 <BookingStatusBadge Status="_b.Status" IsLapsed="_b.IsLapsed" />
-                <span class="badge text-bg-light">@L[$"BookingSource_{_b.Source}"]</span>
+                <StatusBadge Text="@L[$"BookingSource_{_b.Source}"]" Tone="StatusTone.Ghost" Status="@_b.Source.ToString()" />
                 @if (_b.ExpiresAt is { } deadline && _b.Status is BookingStatus.Pending or BookingStatus.Confirmed)
                 {
-                    <span class="small text-body-secondary">@L["Bookings_ExpiresAt"]: @Local(deadline)</span>
+                    <span class="text-sm text-base-content/70">@L["Bookings_ExpiresAt"]: @Local(deadline)</span>
                 }
             </div>
 
-            <div class="row g-3">
-                <div class="col-12 col-md-6">
-                    <h3 class="h6">@L["Bookings_Customer"]</h3>
+            <div class="grid grid-cols-12 gap-4">
+                <div class="col-span-12 md:col-span-6">
+                    <h3 class="mb-1.5 text-sm font-semibold text-base-content/70">@L["Bookings_Customer"]</h3>
                     <div>@_b.CustomerName</div>
                     <div class="text-start" dir="ltr">@_b.CustomerPhone</div>
                     @if (_b.CustomerEmail is not null)
                     {
-                        <div class="text-start text-break" dir="ltr">@_b.CustomerEmail</div>
+                        <div class="text-start break-words" dir="ltr">@_b.CustomerEmail</div>
                     }
                 </div>
-                <div class="col-12 col-md-6">
-                    <h3 class="h6">@L["Bookings_Car"]</h3>
+                <div class="col-span-12 md:col-span-6">
+                    <h3 class="mb-1.5 text-sm font-semibold text-base-content/70">@L["Bookings_Car"]</h3>
                     <div>@_b.CarName</div>
                     <div class="text-start" dir="ltr">@_b.PlateNumber</div>
                     @if (_b.WithDriver)
                     {
-                        <div class="small">@L["Bookings_WithDriver"]</div>
+                        <div class="text-sm">@L["Bookings_WithDriver"]</div>
                     }
                 </div>
-                <div class="col-12 col-md-6">
-                    <h3 class="h6">@L["Bookings_Dates"]</h3>
+                <div class="col-span-12 md:col-span-6">
+                    <h3 class="mb-1.5 text-sm font-semibold text-base-content/70">@L["Bookings_Dates"]</h3>
                     <div>@L["Bookings_Pickup"]: @Local(_b.PickupDate)</div>
                     <div>@L["Bookings_Return"]: @Local(_b.ReturnDate)</div>
                     <div>@L["Bookings_RentalDays"]: @_b.RentalDays</div>
                 </div>
-                <div class="col-12 col-md-6">
-                    <h3 class="h6">@L["Bookings_Price"]</h3>
-                    <dl class="row small mb-0">
-                        <dt class="col-7">@L["Bookings_DailyPrice"]</dt>
-                        <dd class="col-5 text-end"><Money Value="_b.DailyPrice" /></dd>
+                <div class="col-span-12 md:col-span-6">
+                    <h3 class="mb-1.5 text-sm font-semibold text-base-content/70">@L["Bookings_Price"]</h3>
+                    <dl class="grid grid-cols-12 text-sm mb-0">
+                        <dt class="col-span-7">@L["Bookings_DailyPrice"]</dt>
+                        <dd class="col-span-5 text-end"><Money Value="_b.DailyPrice" /></dd>
                         @if (_b.WithDriver)
                         {
-                            <dt class="col-7">@L["Bookings_DriverDailyFee"]</dt>
-                            <dd class="col-5 text-end"><Money Value="_b.DriverDailyFee" /></dd>
+                            <dt class="col-span-7">@L["Bookings_DriverDailyFee"]</dt>
+                            <dd class="col-span-5 text-end"><Money Value="_b.DriverDailyFee" /></dd>
                         }
-                        <dt class="col-7">@L["Bookings_Subtotal"]</dt>
-                        <dd class="col-5 text-end"><Money Value="_b.Subtotal" /></dd>
-                        <dt class="col-7">@string.Format(L["Bookings_TaxPercent"], _b.TaxPercent.ToString("0.##", CultureInfo.CurrentCulture))</dt>
-                        <dd class="col-5 text-end"><Money Value="_b.TaxAmount" /></dd>
-                        <dt class="col-7">@L["Bookings_Total"]</dt>
-                        <dd class="col-5 text-end fw-semibold"><Money Value="_b.TotalAmount" /></dd>
-                        <dt class="col-7">@L["Bookings_Deposit"]</dt>
-                        <dd class="col-5 text-end"><Money Value="_b.DepositAmount" /></dd>
+                        <dt class="col-span-7">@L["Bookings_Subtotal"]</dt>
+                        <dd class="col-span-5 text-end"><Money Value="_b.Subtotal" /></dd>
+                        <dt class="col-span-7">@string.Format(L["Bookings_TaxPercent"], _b.TaxPercent.ToString("0.##", CultureInfo.CurrentCulture))</dt>
+                        <dd class="col-span-5 text-end"><Money Value="_b.TaxAmount" /></dd>
+                        <dt class="col-span-7">@L["Bookings_Total"]</dt>
+                        <dd class="col-span-5 text-end font-semibold"><Money Value="_b.TotalAmount" /></dd>
+                        <dt class="col-span-7">@L["Bookings_Deposit"]</dt>
+                        <dd class="col-span-5 text-end"><Money Value="_b.DepositAmount" /></dd>
                     </dl>
                 </div>
-                <div class="col-12">
-                    <h3 class="h6">@L["Bookings_Policy"]</h3>
-                    <p class="small mb-0">@L.Policy(_b.CancellationFeeMode, _b.CancellationFeeValue, _b.FreeCancellationHours, _b.CancellationFeeTaxable)</p>
+                <div class="col-span-12">
+                    <h3 class="mb-1.5 text-sm font-semibold text-base-content/70">@L["Bookings_Policy"]</h3>
+                    <p class="text-sm mb-0">@L.Policy(_b.CancellationFeeMode, _b.CancellationFeeValue, _b.FreeCancellationHours, _b.CancellationFeeTaxable)</p>
                 </div>
                 @if (_b.CancelledAt is { } cancelledAt)
                 {
-                    <div class="col-12">
-                        <div class="alert alert-secondary small mb-0">
+                    <div class="col-span-12">
+                        <div class="alert alert-soft text-sm mb-0">
                             <div>@L[$"BookingStatus_{_b.Status}"]: @Local(cancelledAt)</div>
                             @if (_b.CancellationReason is not null)
                             {
-                                <div class="text-break">@_b.CancellationReason</div>
+                                <div class="break-words">@_b.CancellationReason</div>
                             }
                             <div>@L["Bookings_CancellationFee"]: <Money Value="(_b.CancellationFeeAmount ?? 0) + (_b.CancellationFeeTax ?? 0)" /></div>
                         </div>
@@ -96,15 +96,15 @@
                 }
                 @if (_b.Notes is not null)
                 {
-                    <div class="col-12">
-                        <h3 class="h6">@L["Bookings_Notes"]</h3>
-                        <p class="small text-break mb-0">@_b.Notes</p>
+                    <div class="col-span-12">
+                        <h3 class="mb-1.5 text-sm font-semibold text-base-content/70">@L["Bookings_Notes"]</h3>
+                        <p class="text-sm break-words mb-0">@_b.Notes</p>
                     </div>
                 }
                 @if (_b.LateHours is int lateHours && lateHours > 0)
                 {
-                    <div class="col-12">
-                        <div class="alert alert-warning small mb-0">
+                    <div class="col-span-12">
+                        <div class="alert alert-soft alert-warning text-sm mb-0">
                             @string.Format(L["Handovers_LateSummary"], lateHours) <Money Value="_b.LateFeeAmount ?? 0" />
                         </div>
                     </div>
@@ -115,8 +115,8 @@
                 }
                 @if (_b.Handovers.Count > 0 && _mode == Mode.View)
                 {
-                    <div class="col-12">
-                        <h3 class="h6">@L["Handovers_Title"]</h3>
+                    <div class="col-span-12">
+                        <h3 class="mb-1.5 text-sm font-semibold text-base-content/70">@L["Handovers_Title"]</h3>
                         @foreach (var h in _b.Handovers)
                         {
                             <HandoverPanel @key="h.Id" Handover="h" OnChanged="LoadAsync" />
@@ -132,7 +132,7 @@
             @if (_mode != Mode.View)
             {
                 <hr />
-                <h3 class="h6">@L[$"Bookings_Action_{_mode}"]</h3>
+                <h3 class="mb-1.5 text-sm font-semibold text-base-content/70">@L[$"Bookings_Action_{_mode}"]</h3>
             }
             @switch (_mode)
             {
@@ -140,7 +140,7 @@
                 case Mode.NoShow:
                     @if (_preview is not null)
                     {
-                        <div class="alert @(_preview.IsFree ? "alert-success" : "alert-warning") small" role="status">
+                        <div class="alert @(_preview.IsFree ? "alert-soft alert-success" : "alert-soft alert-warning") text-sm" role="status">
                             @if (_preview.IsFree)
                             {
                                 @L["Bookings_CancelFree"]
@@ -149,161 +149,161 @@
                             {
                                 <div>@L["Bookings_CancellationFee"]: <Money Value="_preview.Fee" /></div>
                                 <div>@L["Bookings_Tax"]: <Money Value="_preview.Tax" /></div>
-                                <div class="fw-semibold">@L["Bookings_Total"]: <Money Value="_preview.Total" /></div>
+                                <div class="font-semibold">@L["Bookings_Total"]: <Money Value="_preview.Total" /></div>
                             }
                         </div>
                     }
-                    <label class="form-label" for="bk-reason">@L["Bookings_Reason"]</label>
-                    <textarea id="bk-reason" class="form-control" rows="2" maxlength="500" @bind="_reason" @bind:event="oninput"></textarea>
+                    <label class="mb-1.5 block text-sm font-medium" for="bk-reason">@L["Bookings_Reason"]</label>
+                    <textarea id="bk-reason" class="textarea w-full" rows="2" maxlength="500" @bind="_reason" @bind:event="oninput"></textarea>
                     break;
                 case Mode.Extend:
-                    <label class="form-label" for="bk-new-return">@L["Bookings_NewReturn"]</label>
-                    <input id="bk-new-return" type="datetime-local" class="form-control" step="@(BookingRules.TimeStepMinutes * 60)"
+                    <label class="mb-1.5 block text-sm font-medium" for="bk-new-return">@L["Bookings_NewReturn"]</label>
+                    <input id="bk-new-return" type="datetime-local" class="input w-full" step="@(BookingRules.TimeStepMinutes * 60)"
                            @bind="_newReturn" @bind:format="yyyy-MM-ddTHH:mm" />
-                    <div class="form-text">@L["Bookings_ExtendHint"]</div>
+                    <div class="mt-1 text-xs text-base-content/70">@L["Bookings_ExtendHint"]</div>
                     break;
                 case Mode.Deadline:
-                    <label class="form-label" for="bk-deadline">@L["Bookings_NewDeadline"]</label>
-                    <input id="bk-deadline" type="datetime-local" class="form-control" step="@(BookingRules.TimeStepMinutes * 60)"
+                    <label class="mb-1.5 block text-sm font-medium" for="bk-deadline">@L["Bookings_NewDeadline"]</label>
+                    <input id="bk-deadline" type="datetime-local" class="input w-full" step="@(BookingRules.TimeStepMinutes * 60)"
                            @bind="_newDeadline" @bind:format="yyyy-MM-ddTHH:mm" />
-                    <div class="form-text">@L["Bookings_DeadlineHint"]</div>
-                    <button type="button" class="btn btn-sm btn-outline-danger mt-2" @onclick="WaiveDeadlineAsync" disabled="@_busy">@L["Bookings_WaiveDeadline"]</button>
+                    <div class="mt-1 text-xs text-base-content/70">@L["Bookings_DeadlineHint"]</div>
+                    <button type="button" class="btn btn-sm btn-ghost text-error mt-2" @onclick="WaiveDeadlineAsync" disabled="@_busy">@L["Bookings_WaiveDeadline"]</button>
                     break;
                 case Mode.Pickup:
-                    <div class="alert alert-info small" role="status">
+                    <div class="alert alert-soft alert-info text-sm" role="status">
                         <div>@L["Handovers_DepositToCollect"]: <Money Value="_b.DepositAmount" /></div>
                         @if (_balanceDue is > 0)
                         {
                             <div>@L["Handovers_BalanceToCollect"]: <Money Value="_balanceDue.Value" /></div>
                         }
                     </div>
-                    <div class="row g-2">
+                    <div class="grid grid-cols-12 gap-2">
                         @if (_b.DepositAmount > 0)
                         {
-                            <div class="col-sm-6">
-                                <label class="form-label" for="ho-dep-method">@L["Handovers_DepositMethod"]</label>
-                                <select id="ho-dep-method" class="form-select" @bind="_pickup.DepositMethod">
+                            <div class="col-span-12 sm:col-span-6">
+                                <label class="mb-1.5 block text-sm font-medium" for="ho-dep-method">@L["Handovers_DepositMethod"]</label>
+                                <select id="ho-dep-method" class="select w-full" @bind="_pickup.DepositMethod">
                                     <option value="@PaymentMethod.Cash">@L["PaymentMethod_Cash"]</option>
                                     <option value="@PaymentMethod.Card">@L["PaymentMethod_Card"]</option>
                                 </select>
                             </div>
                         }
-                        <div class="col-sm-6">
-                            <label class="form-label" for="ho-odo">@L["Handovers_Odometer"]</label>
-                            <input id="ho-odo" type="number" class="form-control" dir="ltr" min="@_b.CarMileage" @bind="_pickup.Odometer" />
-                            <div class="form-text">@string.Format(L["Handovers_OdometerMin"], _b.CarMileage.ToString("N0"))</div>
+                        <div class="col-span-12 sm:col-span-6">
+                            <label class="mb-1.5 block text-sm font-medium" for="ho-odo">@L["Handovers_Odometer"]</label>
+                            <input id="ho-odo" type="number" class="input w-full" dir="ltr" min="@_b.CarMileage" @bind="_pickup.Odometer" />
+                            <div class="mt-1 text-xs text-base-content/70">@string.Format(L["Handovers_OdometerMin"], _b.CarMileage.ToString("N0"))</div>
                         </div>
-                        <div class="col-sm-6">
-                            <label class="form-label" for="ho-fuel">@L["Handovers_Fuel"]</label>
-                            <select id="ho-fuel" class="form-select" @bind="_pickup.FuelLevel">
+                        <div class="col-span-12 sm:col-span-6">
+                            <label class="mb-1.5 block text-sm font-medium" for="ho-fuel">@L["Handovers_Fuel"]</label>
+                            <select id="ho-fuel" class="select w-full" @bind="_pickup.FuelLevel">
                                 @foreach (var level in Enum.GetValues<FuelLevel>())
                                 {
                                     <option value="@level">@L[$"FuelLevel_{level}"]</option>
                                 }
                             </select>
                         </div>
-                        <div class="col-12">
-                            <label class="form-label" for="ho-damage">@L["Handovers_ExistingDamage"]</label>
-                            <textarea id="ho-damage" class="form-control" rows="2" maxlength="2000" @bind="_pickup.DamageNotes"></textarea>
+                        <div class="col-span-12">
+                            <label class="mb-1.5 block text-sm font-medium" for="ho-damage">@L["Handovers_ExistingDamage"]</label>
+                            <textarea id="ho-damage" class="textarea w-full" rows="2" maxlength="2000" @bind="_pickup.DamageNotes"></textarea>
                         </div>
                     </div>
-                    <div class="form-text">@L["Handovers_PhotosAfterSave"]</div>
+                    <div class="mt-1 text-xs text-base-content/70">@L["Handovers_PhotosAfterSave"]</div>
                     break;
                 case Mode.Return:
                     @if (_balanceDue is > 0)
                     {
-                        <div class="alert alert-info small" role="status">@L["Handovers_BalanceBeforeReturn"]: <Money Value="_balanceDue.Value" /></div>
+                        <div class="alert alert-soft alert-info text-sm" role="status">@L["Handovers_BalanceBeforeReturn"]: <Money Value="_balanceDue.Value" /></div>
                     }
-                    <div class="row g-2">
-                        <div class="col-sm-6">
-                            <label class="form-label" for="ho-actual">@L["Handovers_ActualReturn"]</label>
-                            <input id="ho-actual" type="datetime-local" class="form-control"
+                    <div class="grid grid-cols-12 gap-2">
+                        <div class="col-span-12 sm:col-span-6">
+                            <label class="mb-1.5 block text-sm font-medium" for="ho-actual">@L["Handovers_ActualReturn"]</label>
+                            <input id="ho-actual" type="datetime-local" class="input w-full"
                                    @bind="_return.ActualReturnLocal" @bind:format="yyyy-MM-ddTHH:mm" @bind:after="PreviewReturnAsync" />
-                            <div class="form-text">@L["Handovers_ActualReturnHint"]</div>
+                            <div class="mt-1 text-xs text-base-content/70">@L["Handovers_ActualReturnHint"]</div>
                         </div>
-                        <div class="col-sm-6">
-                            <label class="form-label" for="ho-odo">@L["Handovers_Odometer"]</label>
-                            <input id="ho-odo" type="number" class="form-control" dir="ltr" min="@PickupOdometer" @bind="_return.Odometer" />
-                            <div class="form-text">@string.Format(L["Handovers_OdometerMin"], PickupOdometer.ToString("N0"))</div>
+                        <div class="col-span-12 sm:col-span-6">
+                            <label class="mb-1.5 block text-sm font-medium" for="ho-odo">@L["Handovers_Odometer"]</label>
+                            <input id="ho-odo" type="number" class="input w-full" dir="ltr" min="@PickupOdometer" @bind="_return.Odometer" />
+                            <div class="mt-1 text-xs text-base-content/70">@string.Format(L["Handovers_OdometerMin"], PickupOdometer.ToString("N0"))</div>
                         </div>
-                        <div class="col-sm-6">
-                            <label class="form-label" for="ho-fuel">@L["Handovers_Fuel"]</label>
-                            <select id="ho-fuel" class="form-select" @bind="_return.FuelLevel">
+                        <div class="col-span-12 sm:col-span-6">
+                            <label class="mb-1.5 block text-sm font-medium" for="ho-fuel">@L["Handovers_Fuel"]</label>
+                            <select id="ho-fuel" class="select w-full" @bind="_return.FuelLevel">
                                 @foreach (var level in Enum.GetValues<FuelLevel>())
                                 {
                                     <option value="@level">@L[$"FuelLevel_{level}"]</option>
                                 }
                             </select>
                         </div>
-                        <div class="col-12">
-                            <label class="form-label" for="ho-damage">@L["Handovers_Damage"]</label>
-                            <textarea id="ho-damage" class="form-control" rows="2" maxlength="2000" @bind="_return.DamageNotes"></textarea>
+                        <div class="col-span-12">
+                            <label class="mb-1.5 block text-sm font-medium" for="ho-damage">@L["Handovers_Damage"]</label>
+                            <textarea id="ho-damage" class="textarea w-full" rows="2" maxlength="2000" @bind="_return.DamageNotes"></textarea>
                         </div>
-                        <div class="col-12">
-                            <div class="form-check">
-                                <input id="ho-repair" type="checkbox" class="form-check-input" @bind="_return.NeedsRepair" />
-                                <label class="form-check-label" for="ho-repair">@L["Handovers_NeedsRepair"]</label>
-                                <div class="form-text">@L["Handovers_NeedsRepairHint"]</div>
+                        <div class="col-span-12">
+                            <div class="flex items-center gap-2">
+                                <input id="ho-repair" type="checkbox" class="checkbox checkbox-sm" @bind="_return.NeedsRepair" />
+                                <label class="text-sm" for="ho-repair">@L["Handovers_NeedsRepair"]</label>
+                                <div class="mt-1 text-xs text-base-content/70">@L["Handovers_NeedsRepairHint"]</div>
                             </div>
                         </div>
                     </div>
-                    <h4 class="h6 mt-3">@L["Billing_ExtraCharges"]</h4>
+                    <h4 class="text-base font-semibold mt-4">@L["Billing_ExtraCharges"]</h4>
                     @for (var i = 0; i < _return.ExtraCharges.Count; i++)
                     {
                         var extra = _return.ExtraCharges[i];
                         var n = i;
-                        <div class="row g-2 align-items-center mb-2" @key="extra">
-                            <div class="col-12 col-sm-6">
-                                <label class="visually-hidden" for="ex-desc-@n">@L["Billing_ExtraDescription"]</label>
-                                <input id="ex-desc-@n" class="form-control" maxlength="200" placeholder="@L["Billing_ExtraDescription"]" @bind="extra.Description" />
+                        <div class="grid grid-cols-12 gap-2 items-center mb-2" @key="extra">
+                            <div class="col-span-12 sm:col-span-6">
+                                <label class="sr-only" for="ex-desc-@n">@L["Billing_ExtraDescription"]</label>
+                                <input id="ex-desc-@n" class="input w-full" maxlength="200" placeholder="@L["Billing_ExtraDescription"]" @bind="extra.Description" />
                             </div>
-                            <div class="col-6 col-sm-3">
-                                <label class="visually-hidden" for="ex-amount-@n">@L["Billing_Amount"]</label>
-                                <input id="ex-amount-@n" type="number" class="form-control" dir="ltr" min="0.01" step="0.01"
+                            <div class="col-span-6 sm:col-span-3">
+                                <label class="sr-only" for="ex-amount-@n">@L["Billing_Amount"]</label>
+                                <input id="ex-amount-@n" type="number" class="input w-full" dir="ltr" min="0.01" step="0.01"
                                        placeholder="@L["Billing_Amount"]" @bind="extra.Amount" />
                             </div>
-                            <div class="col-4 col-sm-2">
-                                <div class="form-check">
-                                    <input id="ex-tax-@n" type="checkbox" class="form-check-input" @bind="extra.IsTaxable" />
-                                    <label class="form-check-label" for="ex-tax-@n">@L["Billing_Taxable"]</label>
+                            <div class="col-span-4 sm:col-span-2">
+                                <div class="flex items-center gap-2">
+                                    <input id="ex-tax-@n" type="checkbox" class="checkbox checkbox-sm" @bind="extra.IsTaxable" />
+                                    <label class="text-sm" for="ex-tax-@n">@L["Billing_Taxable"]</label>
                                 </div>
                             </div>
-                            <div class="col-2 col-sm-1 text-end">
-                                <button type="button" class="btn btn-sm btn-outline-danger" aria-label="@L["Common_Delete"]"
+                            <div class="col-span-2 sm:col-span-1 text-end">
+                                <button type="button" class="btn btn-sm btn-ghost text-error" aria-label="@L["Common_Delete"]"
                                         @onclick="() => _return.ExtraCharges.Remove(extra)">×</button>
                             </div>
                         </div>
                     }
                     @if (_return.ExtraCharges.Count < ExtraChargeDto.MaxPerReturn)
                     {
-                        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => _return.ExtraCharges.Add(new ExtraChargeDto())">
+                        <button type="button" class="btn btn-sm btn-ghost" @onclick="() => _return.ExtraCharges.Add(new ExtraChargeDto())">
                             @L["Billing_AddExtraCharge"]
                         </button>
                     }
-                    <div class="form-text">@L["Billing_ExtraChargesHint"]</div>
+                    <div class="mt-1 text-xs text-base-content/70">@L["Billing_ExtraChargesHint"]</div>
                     @if (_returnPreview is { DepositHeld: > 0 })
                     {
-                        <h4 class="h6 mt-3">@L["Billing_DepositHeld"]: <Money Value="_returnPreview.DepositHeld" /></h4>
-                        <div class="row g-2">
-                            <div class="col-sm-6">
-                                <div class="form-check">
-                                    <input id="ho-apply-dep" type="checkbox" class="form-check-input" @bind="_return.ApplyDepositToBalance" />
-                                    <label class="form-check-label" for="ho-apply-dep">@L["Handovers_ApplyDeposit"]</label>
+                        <h4 class="text-base font-semibold mt-4">@L["Billing_DepositHeld"]: <Money Value="_returnPreview.DepositHeld" /></h4>
+                        <div class="grid grid-cols-12 gap-2">
+                            <div class="col-span-12 sm:col-span-6">
+                                <div class="flex items-center gap-2">
+                                    <input id="ho-apply-dep" type="checkbox" class="checkbox checkbox-sm" @bind="_return.ApplyDepositToBalance" />
+                                    <label class="text-sm" for="ho-apply-dep">@L["Handovers_ApplyDeposit"]</label>
                                 </div>
                             </div>
-                            <div class="col-sm-6">
-                                <label class="form-label" for="ho-dep-refund">@L["Handovers_DepositRefundMethod"]</label>
-                                <select id="ho-dep-refund" class="form-select" @bind="_return.DepositRefundMethod">
+                            <div class="col-span-12 sm:col-span-6">
+                                <label class="mb-1.5 block text-sm font-medium" for="ho-dep-refund">@L["Handovers_DepositRefundMethod"]</label>
+                                <select id="ho-dep-refund" class="select w-full" @bind="_return.DepositRefundMethod">
                                     <option value="@PaymentMethod.Cash">@L["PaymentMethod_Cash"]</option>
                                     <option value="@PaymentMethod.Card">@L["PaymentMethod_Card"]</option>
                                 </select>
                             </div>
                         </div>
-                        <div class="form-text">@L["Handovers_DepositSettleHint"]</div>
+                        <div class="mt-1 text-xs text-base-content/70">@L["Handovers_DepositSettleHint"]</div>
                     }
                     @if (_returnPreview is not null)
                     {
-                        <div class="alert @(_returnPreview.LateHours > 0 ? "alert-warning" : "alert-success") small mt-2 mb-0" role="status">
+                        <div class="alert @(_returnPreview.LateHours > 0 ? "alert-soft alert-warning" : "alert-soft alert-success") text-sm mt-2 mb-0" role="status">
                             @if (_returnPreview.LateHours > 0)
                             {
                                 @string.Format(L["Handovers_LateSummary"], _returnPreview.LateHours) <Money Value="_returnPreview.LateFeeAmount" />
@@ -314,7 +314,7 @@
                             }
                         </div>
                     }
-                    <div class="form-text">@L["Handovers_PhotosAfterSave"]</div>
+                    <div class="mt-1 text-xs text-base-content/70">@L["Handovers_PhotosAfterSave"]</div>
                     break;
                 case Mode.Reassign:
                     @if (_cars is null)
@@ -323,15 +323,15 @@
                     }
                     else if (_cars.Count == 0)
                     {
-                        <p class="text-body-secondary">@L["Bookings_NoFreeCars"]</p>
+                        <p class="text-base-content/70">@L["Bookings_NoFreeCars"]</p>
                     }
                     else
                     {
                         <CarPicker Cars="_cars" @bind-Selected="_newCarId" />
-                        <div class="form-check mt-2">
-                            <input id="bk-recalc" type="checkbox" class="form-check-input" @bind="_recalculate" />
-                            <label class="form-check-label" for="bk-recalc">@L["Bookings_Recalculate"]</label>
-                            <div class="form-text">@L["Bookings_RecalculateHint"]</div>
+                        <div class="flex items-center gap-2 mt-2">
+                            <input id="bk-recalc" type="checkbox" class="checkbox checkbox-sm" @bind="_recalculate" />
+                            <label class="text-sm" for="bk-recalc">@L["Bookings_Recalculate"]</label>
+                            <div class="mt-1 text-xs text-base-content/70">@L["Bookings_RecalculateHint"]</div>
                         </div>
                     }
                     break;
@@ -357,31 +357,31 @@
                 }
                 @if (_b.Actions.Deadline)
                 {
-                    <button type="button" class="btn btn-outline-primary" @onclick="() => StartAsync(Mode.Deadline)">@L["Bookings_Action_Deadline"]</button>
+                    <button type="button" class="btn btn-outline btn-primary" @onclick="() => StartAsync(Mode.Deadline)">@L["Bookings_Action_Deadline"]</button>
                 }
                 @if (_b.Actions.Extend)
                 {
-                    <button type="button" class="btn btn-outline-primary" @onclick="() => StartAsync(Mode.Extend)">@L["Bookings_Action_Extend"]</button>
+                    <button type="button" class="btn btn-outline btn-primary" @onclick="() => StartAsync(Mode.Extend)">@L["Bookings_Action_Extend"]</button>
                 }
                 @if (_b.Actions.Reassign)
                 {
-                    <button type="button" class="btn btn-outline-primary" @onclick="() => StartAsync(Mode.Reassign)">@L["Bookings_Action_Reassign"]</button>
+                    <button type="button" class="btn btn-outline btn-primary" @onclick="() => StartAsync(Mode.Reassign)">@L["Bookings_Action_Reassign"]</button>
                 }
                 @if (_b.Actions.NoShow)
                 {
-                    <button type="button" class="btn btn-outline-dark" @onclick="() => StartAsync(Mode.NoShow)">@L["Bookings_Action_NoShow"]</button>
+                    <button type="button" class="btn btn-outline" @onclick="() => StartAsync(Mode.NoShow)">@L["Bookings_Action_NoShow"]</button>
                 }
                 @if (_b.Actions.Cancel)
                 {
-                    <button type="button" class="btn btn-outline-danger" @onclick="() => StartAsync(Mode.Cancel)">@L["Bookings_Action_Cancel"]</button>
+                    <button type="button" class="btn btn-ghost text-error" @onclick="() => StartAsync(Mode.Cancel)">@L["Bookings_Action_Cancel"]</button>
                 }
             }
-            <button type="button" class="btn btn-outline-secondary" @onclick="() => IsOpenChanged.InvokeAsync(false)">@L["Common_Close"]</button>
+            <button type="button" class="btn btn-ghost" @onclick="() => IsOpenChanged.InvokeAsync(false)">@L["Common_Close"]</button>
         }
         else
         {
-            <button type="button" class="btn btn-outline-secondary" @onclick="Back" disabled="@_busy">@L["Bookings_Back"]</button>
-            <button type="button" class="btn @(_mode is Mode.Cancel or Mode.NoShow ? "btn-danger" : "btn-primary")" @onclick="RunAsync"
+            <button type="button" class="btn btn-ghost" @onclick="Back" disabled="@_busy">@L["Bookings_Back"]</button>
+            <button type="button" class="btn @(_mode is Mode.Cancel or Mode.NoShow ? "btn-error" : "btn-primary")" @onclick="RunAsync"
                     disabled="@(_busy || !CanRun)">@L[$"Bookings_Do_{_mode}"]</button>
         }
     </Footer>

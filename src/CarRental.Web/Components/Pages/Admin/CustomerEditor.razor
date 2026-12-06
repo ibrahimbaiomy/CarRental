@@ -22,16 +22,16 @@ else
 
         @if (_matches.Count > 0)
         {
-            <div class="alert @(_phoneWarningOnly ? "alert-warning" : "alert-danger")" role="alert">
+            <div class="alert @(_phoneWarningOnly ? "alert-soft alert-warning" : "alert-soft alert-error")" role="alert">
                 <p class="mb-2">@L[_phoneWarningOnly ? "Customers_PhoneWarning" : "Customers_ExistingCustomers"]</p>
-                <ul class="list-unstyled mb-2">
+                <ul class="list-none space-y-1 mb-2">
                     @foreach (var m in _matches)
                     {
-                        <li class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                            <span class="badge text-bg-secondary">@L[$"Customers_Match_{m.Field}"]</span>
+                        <li class="flex flex-wrap items-center gap-2 mb-1">
+                            <StatusBadge Text="@L[$"Customers_Match_{m.Field}"]" Tone="StatusTone.Ghost" Status="@m.Field.ToString()" />
                             <span>@m.FullName</span>
-                            <span dir="ltr" class="text-body-secondary">@m.Phone</span>
-                            <button type="button" class="btn btn-sm btn-outline-primary" @onclick="() => OnOpenOther.InvokeAsync(m.Id)">@L["Customers_Open"]</button>
+                            <span dir="ltr" class="text-base-content/70">@m.Phone</span>
+                            <button type="button" class="btn btn-sm btn-outline btn-primary" @onclick="() => OnOpenOther.InvokeAsync(m.Id)">@L["Customers_Open"]</button>
                         </li>
                     }
                 </ul>
@@ -42,68 +42,68 @@ else
             </div>
         }
 
-        <fieldset disabled="@(!Customers.CanEdit)" class="row g-3">
-            <div class="col-sm-6">
-                <label class="form-label" for="c-name">@L["Field_FullName"]</label>
-                <InputText id="c-name" class="form-control" @bind-Value="_form.FullName" />
-                <ValidationMessage For="() => _form.FullName" class="text-danger" />
+        <fieldset disabled="@(!Customers.CanEdit)" class="grid grid-cols-12 gap-4">
+            <div class="col-span-12 sm:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="c-name">@L["Field_FullName"]</label>
+                <InputText id="c-name" class="input w-full" @bind-Value="_form.FullName" />
+                <ValidationMessage For="() => _form.FullName" class="text-error" />
             </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="c-phone">@L["Field_Phone"]</label>
-                <InputText id="c-phone" type="tel" class="form-control" dir="ltr" @bind-Value="_form.Phone" />
-                <ValidationMessage For="() => _form.Phone" class="text-danger" />
+            <div class="col-span-12 sm:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="c-phone">@L["Field_Phone"]</label>
+                <InputText id="c-phone" type="tel" class="input w-full" dir="ltr" @bind-Value="_form.Phone" />
+                <ValidationMessage For="() => _form.Phone" class="text-error" />
             </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="c-email">@L["Field_Email"]</label>
-                <InputText id="c-email" type="email" class="form-control" dir="ltr" @bind-Value="_form.Email" disabled="@_details?.HasAccount" />
+            <div class="col-span-12 sm:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="c-email">@L["Field_Email"]</label>
+                <InputText id="c-email" type="email" class="input w-full" dir="ltr" @bind-Value="_form.Email" disabled="@_details?.HasAccount" />
                 @if (_details?.HasAccount == true)
                 {
-                    <div class="form-text">@L["Customers_EmailIsLogin"]</div>
+                    <div class="mt-1 text-xs text-base-content/70">@L["Customers_EmailIsLogin"]</div>
                 }
-                <ValidationMessage For="() => _form.Email" class="text-danger" />
+                <ValidationMessage For="() => _form.Email" class="text-error" />
             </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="c-lang">@L["Customers_PreferredLanguage"]</label>
-                <InputSelect id="c-lang" class="form-select" @bind-Value="_form.PreferredLanguage">
+            <div class="col-span-12 sm:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="c-lang">@L["Customers_PreferredLanguage"]</label>
+                <InputSelect id="c-lang" class="select w-full" @bind-Value="_form.PreferredLanguage">
                     <option value="ar">@L["Language_Arabic"]</option>
                     <option value="en">@L["Language_English"]</option>
                 </InputSelect>
             </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="c-nid">@L["Customers_NationalId"]</label>
-                <InputText id="c-nid" class="form-control" dir="ltr" @bind-Value="_form.NationalId" @bind-Value:after="FillDateOfBirthFromId" />
-                <div class="form-text">@L["Customers_NumberHint"]</div>
-                <ValidationMessage For="() => _form.NationalId" class="text-danger" />
+            <div class="col-span-12 sm:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="c-nid">@L["Customers_NationalId"]</label>
+                <InputText id="c-nid" class="input w-full" dir="ltr" @bind-Value="_form.NationalId" @bind-Value:after="FillDateOfBirthFromId" />
+                <div class="mt-1 text-xs text-base-content/70">@L["Customers_NumberHint"]</div>
+                <ValidationMessage For="() => _form.NationalId" class="text-error" />
             </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="c-dob">@L["Customers_DateOfBirth"]</label>
-                <InputDate id="c-dob" class="form-control" @bind-Value="_form.DateOfBirth" />
-                <div class="form-text">@L["Customers_DobFromIdHint"]</div>
+            <div class="col-span-12 sm:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="c-dob">@L["Customers_DateOfBirth"]</label>
+                <InputDate id="c-dob" class="input w-full" @bind-Value="_form.DateOfBirth" />
+                <div class="mt-1 text-xs text-base-content/70">@L["Customers_DobFromIdHint"]</div>
             </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="c-lic">@L["Customers_LicenseNumber"]</label>
-                <InputText id="c-lic" class="form-control" dir="ltr" @bind-Value="_form.LicenseNumber" />
-                <ValidationMessage For="() => _form.LicenseNumber" class="text-danger" />
+            <div class="col-span-12 sm:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="c-lic">@L["Customers_LicenseNumber"]</label>
+                <InputText id="c-lic" class="input w-full" dir="ltr" @bind-Value="_form.LicenseNumber" />
+                <ValidationMessage For="() => _form.LicenseNumber" class="text-error" />
             </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="c-exp">@L["Customers_LicenseExpiry"]</label>
-                <InputDate id="c-exp" class="form-control" @bind-Value="_form.LicenseExpiry" />
+            <div class="col-span-12 sm:col-span-6">
+                <label class="mb-1.5 block text-sm font-medium" for="c-exp">@L["Customers_LicenseExpiry"]</label>
+                <InputDate id="c-exp" class="input w-full" @bind-Value="_form.LicenseExpiry" />
             </div>
-            <div class="col-12">
-                <label class="form-label" for="c-notes">@L["Customers_Notes"]</label>
-                <InputTextArea id="c-notes" class="form-control" rows="2" @bind-Value="_form.Notes" />
-                <ValidationMessage For="() => _form.Notes" class="text-danger" />
+            <div class="col-span-12">
+                <label class="mb-1.5 block text-sm font-medium" for="c-notes">@L["Customers_Notes"]</label>
+                <InputTextArea id="c-notes" class="textarea w-full" rows="2" @bind-Value="_form.Notes" />
+                <ValidationMessage For="() => _form.Notes" class="text-error" />
             </div>
         </fieldset>
     </EditForm>
 
     @if (_details is not null)
     {
-        <div class="mt-3"><LicenseStatusPanel Status="_details.License" /></div>
+        <div class="mt-4"><LicenseStatusPanel Status="_details.License" /></div>
     }
 
-    <hr class="my-4" />
-    <h2 class="h5">@L["Documents_Title"]</h2>
+    <hr class="my-6" />
+    <h2 class="text-lg font-semibold">@L["Documents_Title"]</h2>
     <DocumentsPanel Documents="_details?.Documents ?? []" Pending="_pending" UploadErrors="_uploadErrors" DeleteErrors="_deleteErrors"
                     SavedWithErrors="_savedWithErrors" CanEdit="Customers.CanEdit" Busy="_busy"
                     OnFilesPicked="OnFilesPickedAsync" OnDelete="DeleteDocumentAsync" />
@@ -113,16 +113,16 @@ else
         @* The blacklist has its own row action and popup on the customers table. *@
         @if (_details.HasAccount)
         {
-            <hr class="my-4" />
-            <h2 class="h5">@L["Customers_Account"]</h2>
+            <hr class="my-6" />
+            <h2 class="text-lg font-semibold">@L["Customers_Account"]</h2>
             <p class="mb-2">
-                <span class="badge @(_details.AccountActive == true ? "text-bg-success" : "text-bg-secondary")">
+                <span class="badge @(_details.AccountActive == true ? "badge-soft badge-success" : "badge-soft badge-neutral")">
                     @L[_details.AccountActive == true ? "Users_Active" : "Users_Inactive"]
                 </span>
             </p>
             @if (Customers.CanManageAccount)
             {
-                <button type="button" class="btn @(_details.AccountActive == true ? "btn-outline-danger" : "btn-outline-success")"
+                <button type="button" class="btn @(_details.AccountActive == true ? "btn-ghost text-error" : "btn-outline btn-success")"
                         @onclick="() => _confirmAccount = true" disabled="@_busy">
                     @L[_details.AccountActive == true ? "Users_Deactivate" : "Users_Reactivate"]
                 </button>

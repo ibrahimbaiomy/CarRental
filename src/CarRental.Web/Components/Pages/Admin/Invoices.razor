@@ -8,24 +8,23 @@
    day; each row opens the invoice popup (no ids in the URL, D48). *@
 <PageTitle>@L["Invoices_Title"]</PageTitle>
 
-<h1 class="h3 mb-3">@L["Invoices_Title"]</h1>
+<PageHeader Title="@L["Invoices_Title"]" />
 
-<div class="row g-2 mb-3">
-    <div class="col-12 col-lg-4">
-        <input type="search" class="form-control" placeholder="@L["Invoices_Search"]" aria-label="@L["Invoices_Search"]"
+<div class="mb-6 flex flex-wrap items-end gap-3">
+    <label class="input min-w-56 flex-1">
+        <Icon Name="search" Class="opacity-60" />
+        <input type="search" class="grow" placeholder="@L["Invoices_Search"]" aria-label="@L["Invoices_Search"]"
                @bind="_filter.Search" @bind:event="oninput" @bind:after="SearchAsync" />
-    </div>
-    <div class="col-6 col-sm-3 col-lg-2">
-        <select class="form-select" aria-label="@L["Billing_Status"]" @bind="StatusFilter" @bind:after="SearchAsync">
+    </label>
+    <div class="flex w-full gap-2 sm:w-auto">
+        <select class="select flex-1 sm:w-auto sm:min-w-40" aria-label="@L["Billing_Status"]" @bind="StatusFilter" @bind:after="SearchAsync">
             <option value="">@L["Invoices_AllStatuses"]</option>
             @foreach (var status in Enum.GetValues<InvoiceStatus>())
             {
                 <option value="@status">@L[$"InvoiceStatus_{status}"]</option>
             }
         </select>
-    </div>
-    <div class="col-6 col-sm-3 col-lg-2">
-        <select class="form-select" aria-label="@L["Billing_Type"]" @bind="TypeFilter" @bind:after="SearchAsync">
+        <select class="select flex-1 sm:w-auto sm:min-w-40" aria-label="@L["Billing_Type"]" @bind="TypeFilter" @bind:after="SearchAsync">
             <option value="">@L["Invoices_AllTypes"]</option>
             @foreach (var type in Enum.GetValues<InvoiceType>())
             {
@@ -33,67 +32,65 @@
             }
         </select>
     </div>
-    <div class="col-6 col-sm-3 col-lg-2">
-        <label class="visually-hidden" for="inv-from">@L["Invoices_IssuedFrom"]</label>
-        <input id="inv-from" type="date" class="form-control" title="@L["Invoices_IssuedFrom"]" @bind="_filter.IssuedFrom" @bind:after="SearchAsync" />
-    </div>
-    <div class="col-6 col-sm-3 col-lg-2">
-        <label class="visually-hidden" for="inv-to">@L["Invoices_IssuedTo"]</label>
-        <input id="inv-to" type="date" class="form-control" title="@L["Invoices_IssuedTo"]" @bind="_filter.IssuedTo" @bind:after="SearchAsync" />
+    <div class="flex w-full gap-2 sm:w-auto">
+        <div class="flex-1 sm:w-40">
+            <label class="mb-1.5 block text-xs text-base-content/70" for="inv-from">@L["Invoices_IssuedFrom"]</label>
+            <input id="inv-from" type="date" class="input w-full" @bind="_filter.IssuedFrom" @bind:after="SearchAsync" />
+        </div>
+        <div class="flex-1 sm:w-40">
+            <label class="mb-1.5 block text-xs text-base-content/70" for="inv-to">@L["Invoices_IssuedTo"]</label>
+            <input id="inv-to" type="date" class="input w-full" @bind="_filter.IssuedTo" @bind:after="SearchAsync" />
+        </div>
     </div>
 </div>
 
-<ResultErrors Errors="_listErrors" />
+<div class="mb-4 empty:hidden"><ResultErrors Errors="_listErrors" /></div>
 
-@if (_page is null)
+@if (_listErrors is null || _page is not null)
 {
-    @if (_listErrors is null)
-    {
-        <p>@L["Common_Loading"]</p>
-    }
-}
-else if (_page.TotalCount == 0)
-{
-    <p class="text-body-secondary">@L["Common_Empty"]</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
+    <TableCard Loading="_page is null" IsEmpty="_page?.TotalCount == 0">
+        <Empty>
+            <EmptyState Icon="file-text" Title="@L["Common_Empty"]" />
+        </Empty>
+        <ChildContent>
             <thead>
                 <tr>
                     <th>@L["Billing_Invoice"]</th>
-                    <th class="d-none d-md-table-cell">@L["Bookings_Booking"]</th>
+                    <th class="hidden md:table-cell">@L["Bookings_Booking"]</th>
                     <th>@L["Bookings_Customer"]</th>
-                    <th class="d-none d-lg-table-cell">@L["Invoice_IssueDate"]</th>
-                    <th class="d-none d-sm-table-cell">@L["Billing_Type"]</th>
+                    <th class="hidden lg:table-cell">@L["Invoice_IssueDate"]</th>
+                    <th class="hidden sm:table-cell">@L["Billing_Type"]</th>
                     <th class="text-end">@L["Billing_Total"]</th>
-                    <th class="text-end d-none d-md-table-cell">@L["Billing_Paid"]</th>
+                    <th class="hidden text-end md:table-cell">@L["Billing_Paid"]</th>
                     <th>@L["Billing_Status"]</th>
-                    <th></th>
+                    <th class="w-px"><span class="sr-only">@L["Common_MoreActions"]</span></th>
                 </tr>
             </thead>
             <tbody>
-                @foreach (var i in _page.Items)
+                @foreach (var i in _page!.Items)
                 {
                     <tr>
-                        <td dir="ltr" class="text-start text-nowrap">@i.Number</td>
-                        <td dir="ltr" class="text-start text-nowrap d-none d-md-table-cell">@i.BookingNumber</td>
+                        <td dir="ltr" class="whitespace-nowrap text-start font-medium">@i.Number</td>
+                        <td dir="ltr" class="hidden whitespace-nowrap text-start md:table-cell">@i.BookingNumber</td>
                         <td>@i.CustomerName</td>
-                        <td class="text-nowrap d-none d-lg-table-cell">@Clock.ToLocal(i.IssueDate).ToString("d")</td>
-                        <td class="d-none d-sm-table-cell">@L[$"InvoiceType_{i.Type}"]</td>
+                        <td class="hidden whitespace-nowrap lg:table-cell">@Clock.ToLocal(i.IssueDate).ToString("d")</td>
+                        <td class="hidden sm:table-cell"><StatusBadge Text="@L[$"InvoiceType_{i.Type}"]" Tone="StatusTone.Ghost" Status="@i.Type.ToString()" /></td>
                         <td class="text-end"><Money Value="i.Total" /></td>
-                        <td class="text-end d-none d-md-table-cell"><Money Value="i.Paid" /></td>
+                        <td class="hidden text-end md:table-cell"><Money Value="i.Paid" /></td>
                         <td><InvoiceStatusBadge Status="i.Status" /></td>
-                        <td class="text-end">
-                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => Open(i.Id)">@L["Common_View"]</button>
+                        <td class="w-px whitespace-nowrap">
+                            <RowActions>
+                                <RowAction Icon="eye" Label="@L["Common_View"]" OnClick="() => Open(i.Id)" />
+                            </RowActions>
                         </td>
                     </tr>
                 }
             </tbody>
-        </table>
-    </div>
-    <Pager Page="_page" OnPageChanged="GoToPageAsync" />
+        </ChildContent>
+        <Footer>
+            <Pager Page="_page!" OnPageChanged="GoToPageAsync" />
+        </Footer>
+    </TableCard>
 }
 
 <InvoiceDialog @bind-IsOpen="_viewing" InvoiceId="_invoiceId" OnChanged="LoadAsync" />

@@ -9,36 +9,36 @@
 @if (_billing is not null)
 {
     var m = _billing.Money;
-    <div class="col-12">
-        <h3 class="h6">@L["Billing_Title"]</h3>
-        <dl class="row small mb-2">
-            <dt class="col-7 col-sm-4">@L["Billing_Due"]</dt>
-            <dd class="col-5 col-sm-2 text-end"><Money Value="m.Due" /></dd>
-            <dt class="col-7 col-sm-4">@L["Billing_Paid"]</dt>
-            <dd class="col-5 col-sm-2 text-end"><Money Value="m.NetPaid" /></dd>
-            <dt class="col-7 col-sm-4">@L["Billing_BalanceDue"]</dt>
-            <dd class="col-5 col-sm-2 text-end fw-semibold @(m.BalanceDue > 0 ? "text-danger" : null)"><Money Value="m.BalanceDue" /></dd>
+    <div class="col-span-12">
+        <h3 class="mb-1.5 text-sm font-semibold text-base-content/70">@L["Billing_Title"]</h3>
+        <dl class="grid grid-cols-12 text-sm mb-2">
+            <dt class="col-span-7 sm:col-span-4">@L["Billing_Due"]</dt>
+            <dd class="col-span-5 sm:col-span-2 text-end"><Money Value="m.Due" /></dd>
+            <dt class="col-span-7 sm:col-span-4">@L["Billing_Paid"]</dt>
+            <dd class="col-span-5 sm:col-span-2 text-end"><Money Value="m.NetPaid" /></dd>
+            <dt class="col-span-7 sm:col-span-4">@L["Billing_BalanceDue"]</dt>
+            <dd class="col-span-5 sm:col-span-2 text-end font-semibold @(m.BalanceDue > 0 ? "text-error" : null)"><Money Value="m.BalanceDue" /></dd>
             @if (m.RefundDue > 0)
             {
-                <dt class="col-7 col-sm-4">@L["Billing_RefundDue"]</dt>
-                <dd class="col-5 col-sm-2 text-end fw-semibold text-warning-emphasis"><Money Value="m.RefundDue" /></dd>
+                <dt class="col-span-7 sm:col-span-4">@L["Billing_RefundDue"]</dt>
+                <dd class="col-span-5 sm:col-span-2 text-end font-semibold text-warning"><Money Value="m.RefundDue" /></dd>
             }
             @if (m.OnlineToRefund > 0)
             {
-                <dt class="col-7 col-sm-4">@L["Billing_OnlineToRefund"]</dt>
-                <dd class="col-5 col-sm-2 text-end fw-semibold text-danger"><Money Value="m.OnlineToRefund" /></dd>
+                <dt class="col-span-7 sm:col-span-4">@L["Billing_OnlineToRefund"]</dt>
+                <dd class="col-span-5 sm:col-span-2 text-end font-semibold text-error"><Money Value="m.OnlineToRefund" /></dd>
             }
             @if (_billing.DepositAmount > 0 || m.DepositHeld > 0)
             {
-                <dt class="col-7 col-sm-4">@L["Billing_DepositHeld"]</dt>
-                <dd class="col-5 col-sm-2 text-end"><Money Value="m.DepositHeld" /></dd>
+                <dt class="col-span-7 sm:col-span-4">@L["Billing_DepositHeld"]</dt>
+                <dd class="col-span-5 sm:col-span-2 text-end"><Money Value="m.DepositHeld" /></dd>
             }
         </dl>
 
         @if (_billing.Invoices.Count > 0)
         {
-            <div class="table-responsive">
-                <table class="table table-sm small align-middle mb-2">
+            <div class="overflow-x-auto">
+                <table class="table table-sm text-sm align-middle mb-2">
                     <thead>
                         <tr>
                             <th>@L["Billing_Invoice"]</th>
@@ -52,14 +52,14 @@
                     <tbody>
                         @foreach (var invoice in _billing.Invoices)
                         {
-                            <tr class="@(invoice.Status == InvoiceStatus.Void ? "text-body-secondary" : null)">
-                                <td dir="ltr" class="text-start text-nowrap">@invoice.Number</td>
+                            <tr class="@(invoice.Status == InvoiceStatus.Void ? "text-base-content/70" : null)">
+                                <td dir="ltr" class="text-start whitespace-nowrap">@invoice.Number</td>
                                 <td>@L[$"InvoiceType_{invoice.Type}"]</td>
                                 <td>
                                     <InvoiceStatusBadge Status="invoice.Status" />
                                     @if (invoice.VoidCause is { } cause)
                                     {
-                                        <div class="small">@L[$"InvoiceVoidCause_{cause}"]@(invoice.VoidReason is null ? null : $": {invoice.VoidReason}")</div>
+                                        <div class="text-sm">@L[$"InvoiceVoidCause_{cause}"]@(invoice.VoidReason is null ? null : $": {invoice.VoidReason}")</div>
                                     }
                                 </td>
                                 <td class="text-end"><Money Value="invoice.Total" /></td>
@@ -67,7 +67,7 @@
                                 <td class="text-end">
                                     @if (OpenInvoice.HasDelegate)
                                     {
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => OpenInvoice.InvokeAsync(invoice.Id)">@L["Billing_View"]</button>
+                                        <button type="button" class="btn btn-sm btn-ghost" @onclick="() => OpenInvoice.InvokeAsync(invoice.Id)">@L["Billing_View"]</button>
                                     }
                                 </td>
                             </tr>
@@ -79,8 +79,8 @@
 
         @if (_billing.Payments.Count > 0)
         {
-            <div class="table-responsive">
-                <table class="table table-sm small align-middle mb-2">
+            <div class="overflow-x-auto">
+                <table class="table table-sm text-sm align-middle mb-2">
                     <thead>
                         <tr>
                             <th>@L["Billing_PaidAt"]</th>
@@ -94,20 +94,20 @@
                         @foreach (var p in _billing.Payments)
                         {
                             <tr>
-                                <td class="text-nowrap">@Clock.ToLocal(p.PaidAt).ToString("g")</td>
+                                <td class="whitespace-nowrap">@Clock.ToLocal(p.PaidAt).ToString("g")</td>
                                 <td>
                                     @L[$"PaymentKind_{p.Kind}"]
                                     @if (p.Status != PaymentStatus.Succeeded)
                                     {
-                                        <span class="badge text-bg-secondary">@L[$"PaymentStatus_{p.Status}"]</span>
+                                        <StatusBadge Text="@L[$"PaymentStatus_{p.Status}"]" Tone="StatusTones.For(p.Status)" Status="@p.Status.ToString()" />
                                     }
                                     @if (p.NeedsRefund)
                                     {
-                                        <span class="badge text-bg-danger">@L["Billing_NeedsRefund"]</span>
+                                        <StatusBadge Text="@L["Billing_NeedsRefund"]" Tone="StatusTone.Error" Status="NeedsRefund" />
                                     }
                                     @if (p.Notes is not null)
                                     {
-                                        <div class="text-body-secondary text-break">@p.Notes</div>
+                                        <div class="text-base-content/70 break-words">@p.Notes</div>
                                     }
                                 </td>
                                 <td>@L[$"PaymentMethod_{p.Method}"]</td>
@@ -124,31 +124,31 @@
         @if (_form != Form.None)
         {
             <div class="border rounded p-2 mb-2">
-                <div class="row g-2 align-items-end">
-                    <div class="col-12 col-sm-4">
-                        <label class="form-label small" for="bp-amount">@L["Billing_Amount"]</label>
-                        <input id="bp-amount" type="number" class="form-control" dir="ltr" min="0.01" step="0.01" @bind="_amount" />
+                <div class="grid grid-cols-12 gap-2 items-end">
+                    <div class="col-span-12 sm:col-span-4">
+                        <label class="mb-1.5 block text-sm font-medium" for="bp-amount">@L["Billing_Amount"]</label>
+                        <input id="bp-amount" type="number" class="input w-full" dir="ltr" min="0.01" step="0.01" @bind="_amount" />
                     </div>
-                    <div class="col-12 col-sm-4">
-                        <label class="form-label small" for="bp-method">@L["Billing_Method"]</label>
-                        <select id="bp-method" class="form-select" @bind="_method">
+                    <div class="col-span-12 sm:col-span-4">
+                        <label class="mb-1.5 block text-sm font-medium" for="bp-method">@L["Billing_Method"]</label>
+                        <select id="bp-method" class="select w-full" @bind="_method">
                             @foreach (var method in Methods)
                             {
                                 <option value="@method">@L[$"PaymentMethod_{method}"]</option>
                             }
                         </select>
                     </div>
-                    <div class="col-12 col-sm-4">
-                        <label class="form-label small" for="bp-notes">@L["Billing_Notes"]</label>
-                        <input id="bp-notes" class="form-control" maxlength="500" @bind="_notes" />
+                    <div class="col-span-12 sm:col-span-4">
+                        <label class="mb-1.5 block text-sm font-medium" for="bp-notes">@L["Billing_Notes"]</label>
+                        <input id="bp-notes" class="input w-full" maxlength="500" @bind="_notes" />
                     </div>
                 </div>
                 @if (_form == Form.Refund && _method == PaymentMethod.Online)
                 {
-                    <div class="form-text">@L["Billing_OnlineRefundHint"]</div>
+                    <div class="mt-1 text-xs text-base-content/70">@L["Billing_OnlineRefundHint"]</div>
                 }
-                <div class="d-flex gap-2 justify-content-end mt-2">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => _form = Form.None" disabled="@_busy">@L["Common_Cancel"]</button>
+                <div class="flex gap-2 justify-end mt-2">
+                    <button type="button" class="btn btn-sm btn-ghost" @onclick="() => _form = Form.None" disabled="@_busy">@L["Common_Cancel"]</button>
                     <button type="button" class="btn btn-sm btn-primary" @onclick="SaveAsync" disabled="@(_busy || _amount <= 0)">
                         @L[_form == Form.Payment ? "Billing_RecordPayment" : "Billing_RecordRefund"]
                     </button>
@@ -157,14 +157,14 @@
         }
         else
         {
-            <div class="d-flex flex-wrap gap-2">
+            <div class="flex flex-wrap gap-2">
                 @if (_billing.CanRecordPayment && m.BalanceDue > 0)
                 {
-                    <button type="button" class="btn btn-sm btn-outline-success" @onclick="() => Start(Form.Payment)">@L["Billing_RecordPayment"]</button>
+                    <button type="button" class="btn btn-sm btn-outline btn-success" @onclick="() => Start(Form.Payment)">@L["Billing_RecordPayment"]</button>
                 }
                 @if (_billing.CanRefund && (m.RefundDue > 0 || m.OnlineToRefund > 0))
                 {
-                    <button type="button" class="btn btn-sm btn-outline-warning" @onclick="() => Start(Form.Refund)">@L["Billing_RecordRefund"]</button>
+                    <button type="button" class="btn btn-sm btn-outline btn-warning" @onclick="() => Start(Form.Refund)">@L["Billing_RecordRefund"]</button>
                 }
             </div>
         }

@@ -11,20 +11,20 @@
     <ChildContent>
         <ResultErrors Errors="_errors" />
 
-        <fieldset class="mb-3">
-            <legend class="h6">@L["Bookings_Customer"]</legend>
+        <fieldset class="mb-4">
+            <legend class="text-base font-semibold">@L["Bookings_Customer"]</legend>
             @if (_customer is null)
             {
-                <input type="search" class="form-control" placeholder="@L["Customers_Search"]" aria-label="@L["Customers_Search"]"
+                <input type="search" class="input w-full" placeholder="@L["Customers_Search"]" aria-label="@L["Customers_Search"]"
                        @bind="_customerSearch" @bind:event="oninput" @bind:after="SearchCustomersAsync" />
                 @if (_customers is { Count: > 0 })
                 {
-                    <div class="list-group mt-1">
+                    <div class="divide-y divide-base-300 rounded-box border border-base-300 mt-1">
                         @foreach (var c in _customers)
                         {
-                            <button type="button" class="list-group-item list-group-item-action d-flex flex-wrap gap-2 align-items-center" @onclick="() => ChooseCustomer(c)">
+                            <button type="button" class="px-4 py-3 hover:bg-base-200 flex flex-wrap gap-2 items-center" @onclick="() => ChooseCustomer(c)">
                                 <span>@c.FullName</span>
-                                <span class="small text-body-secondary" dir="ltr">@c.Phone</span>
+                                <span class="text-sm text-base-content/70" dir="ltr">@c.Phone</span>
                                 <CustomerFlags Customer="c" />
                             </button>
                         }
@@ -32,54 +32,54 @@
                 }
                 else if (_customers is not null)
                 {
-                    <div class="form-text">@L["Common_Empty"]</div>
+                    <div class="mt-1 text-xs text-base-content/70">@L["Common_Empty"]</div>
                 }
             }
             else
             {
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <span class="fw-semibold">@_customer.FullName</span>
-                    <span class="text-body-secondary" dir="ltr">@_customer.Phone</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-semibold">@_customer.FullName</span>
+                    <span class="text-base-content/70" dir="ltr">@_customer.Phone</span>
                     <CustomerFlags Customer="_customer" />
                     <button type="button" class="btn btn-sm btn-link" @onclick="ClearCustomer">@L["Bookings_ChangeCustomer"]</button>
                 </div>
             }
         </fieldset>
 
-        <fieldset class="mb-3">
-            <legend class="h6">@L["Bookings_Dates"]</legend>
-            <div class="row g-2">
-                <div class="col-12 col-sm-6">
-                    <label class="form-label" for="bk-pickup">@L["Bookings_Pickup"]</label>
-                    <input id="bk-pickup" type="datetime-local" class="form-control" step="@(_step * 60)"
+        <fieldset class="mb-4">
+            <legend class="text-base font-semibold">@L["Bookings_Dates"]</legend>
+            <div class="grid grid-cols-12 gap-2">
+                <div class="col-span-12 sm:col-span-6">
+                    <label class="mb-1.5 block text-sm font-medium" for="bk-pickup">@L["Bookings_Pickup"]</label>
+                    <input id="bk-pickup" type="datetime-local" class="input w-full" step="@(_step * 60)"
                            @bind="_pickup" @bind:format="yyyy-MM-ddTHH:mm" @bind:after="DatesChanged" />
                 </div>
-                <div class="col-12 col-sm-6">
-                    <label class="form-label" for="bk-return">@L["Bookings_Return"]</label>
-                    <input id="bk-return" type="datetime-local" class="form-control" step="@(_step * 60)"
+                <div class="col-span-12 sm:col-span-6">
+                    <label class="mb-1.5 block text-sm font-medium" for="bk-return">@L["Bookings_Return"]</label>
+                    <input id="bk-return" type="datetime-local" class="input w-full" step="@(_step * 60)"
                            @bind="_return" @bind:format="yyyy-MM-ddTHH:mm" @bind:after="DatesChanged" />
                 </div>
             </div>
-            <div class="form-text">@L["Bookings_TimeStepHint"]</div>
+            <div class="mt-1 text-xs text-base-content/70">@L["Bookings_TimeStepHint"]</div>
             @if (_options?.DriverEnabled == true)
             {
-                <div class="form-check mt-2">
-                    <input id="bk-driver" type="checkbox" class="form-check-input" @bind="_withDriver" @bind:after="QuoteAsync" />
-                    <label class="form-check-label" for="bk-driver">
+                <div class="flex items-center gap-2 mt-2">
+                    <input id="bk-driver" type="checkbox" class="checkbox checkbox-sm" @bind="_withDriver" @bind:after="QuoteAsync" />
+                    <label class="text-sm" for="bk-driver">
                         @L["Bookings_WithDriver"] (<Money Value="_options.DriverDailyFee" /> @L["Bookings_PerDay"])
                     </label>
                 </div>
             }
-            <button type="button" class="btn btn-outline-primary mt-2" @onclick="FindCarsAsync" disabled="@_busy">@L["Bookings_FindCars"]</button>
+            <button type="button" class="btn btn-outline btn-primary mt-2" @onclick="FindCarsAsync" disabled="@_busy">@L["Bookings_FindCars"]</button>
         </fieldset>
 
         @if (_cars is not null)
         {
-            <fieldset class="mb-3">
-                <legend class="h6">@L["Bookings_Car"]</legend>
+            <fieldset class="mb-4">
+                <legend class="text-base font-semibold">@L["Bookings_Car"]</legend>
                 @if (_cars.Count == 0)
                 {
-                    <p class="text-body-secondary mb-0">@L["Bookings_NoFreeCars"]</p>
+                    <p class="text-base-content/70 mb-0">@L["Bookings_NoFreeCars"]</p>
                 }
                 else
                 {
@@ -92,19 +92,19 @@
         {
             <QuoteSummary Quote="_quote" />
 
-            <div class="mb-3">
-                <label class="form-label" for="bk-notes">@L["Bookings_Notes"]</label>
-                <textarea id="bk-notes" class="form-control" rows="2" maxlength="2000" @bind="_notes"></textarea>
+            <div class="mb-4">
+                <label class="mb-1.5 block text-sm font-medium" for="bk-notes">@L["Bookings_Notes"]</label>
+                <textarea id="bk-notes" class="textarea w-full" rows="2" maxlength="2000" @bind="_notes"></textarea>
             </div>
-            <div class="form-check">
-                <input id="bk-confirm-now" type="checkbox" class="form-check-input" @bind="_confirmNow" />
-                <label class="form-check-label" for="bk-confirm-now">@L["Bookings_ConfirmNow"]</label>
-                <div class="form-text">@L["Bookings_ConfirmNowHint"]</div>
+            <div class="flex items-center gap-2">
+                <input id="bk-confirm-now" type="checkbox" class="checkbox checkbox-sm" @bind="_confirmNow" />
+                <label class="text-sm" for="bk-confirm-now">@L["Bookings_ConfirmNow"]</label>
+                <div class="mt-1 text-xs text-base-content/70">@L["Bookings_ConfirmNowHint"]</div>
             </div>
         }
     </ChildContent>
     <Footer>
-        <button type="button" class="btn btn-outline-secondary" @onclick="() => IsOpenChanged.InvokeAsync(false)">@L["Common_Cancel"]</button>
+        <button type="button" class="btn btn-ghost" @onclick="() => IsOpenChanged.InvokeAsync(false)">@L["Common_Cancel"]</button>
         <button type="button" class="btn btn-primary" @onclick="CreateAsync" disabled="@(!CanCreate || _busy)">
             @L[_confirmNow ? "Bookings_CreateConfirmed" : "Bookings_Create"]
         </button>

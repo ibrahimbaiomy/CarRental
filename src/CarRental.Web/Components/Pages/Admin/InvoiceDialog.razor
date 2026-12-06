@@ -22,44 +22,44 @@
         }
         else
         {
-            <div class="alert alert-warning small">@L["Invoice_CorrectHint"]</div>
-            <label class="form-label" for="ic-reason">@L["Invoice_CorrectReason"]</label>
-            <textarea id="ic-reason" class="form-control mb-3" rows="2" maxlength="500" @bind="_edit.Reason" @bind:event="oninput"></textarea>
+            <div class="alert alert-soft alert-warning text-sm">@L["Invoice_CorrectHint"]</div>
+            <label class="mb-1.5 block text-sm font-medium" for="ic-reason">@L["Invoice_CorrectReason"]</label>
+            <textarea id="ic-reason" class="textarea w-full mb-4" rows="2" maxlength="500" @bind="_edit.Reason" @bind:event="oninput"></textarea>
             @for (var i = 0; i < _edit.Lines.Count; i++)
             {
                 var line = _edit.Lines[i];
                 var n = i;
                 <div class="border rounded p-2 mb-2" @key="line">
-                    <div class="row g-2 align-items-end">
-                        <div class="col-12 col-sm-4">
-                            <label class="form-label small" for="ic-kind-@n">@L["Invoice_Item"]</label>
-                            <select id="ic-kind-@n" class="form-select form-select-sm" @bind="line.Kind">
+                    <div class="grid grid-cols-12 gap-2 items-end">
+                        <div class="col-span-12 sm:col-span-4">
+                            <label class="mb-1.5 block text-sm font-medium" for="ic-kind-@n">@L["Invoice_Item"]</label>
+                            <select id="ic-kind-@n" class="select w-full select-sm" @bind="line.Kind">
                                 @foreach (var kind in Enum.GetValues<InvoiceLineKind>())
                                 {
                                     <option value="@kind">@L[$"InvoiceLine_{kind}"]</option>
                                 }
                             </select>
                         </div>
-                        <div class="col-12 col-sm-8">
-                            <label class="form-label small" for="ic-desc-@n">@L["Billing_ExtraDescription"]</label>
-                            <input id="ic-desc-@n" class="form-control form-control-sm" maxlength="200" @bind="line.Description" />
+                        <div class="col-span-12 sm:col-span-8">
+                            <label class="mb-1.5 block text-sm font-medium" for="ic-desc-@n">@L["Billing_ExtraDescription"]</label>
+                            <input id="ic-desc-@n" class="input w-full input-sm" maxlength="200" @bind="line.Description" />
                         </div>
-                        <div class="col-4 col-sm-2">
-                            <label class="form-label small" for="ic-qty-@n">@L["Invoice_Quantity"]</label>
-                            <input id="ic-qty-@n" type="number" class="form-control form-control-sm" dir="ltr" min="1" max="9999" @bind="line.Quantity" />
+                        <div class="col-span-4 sm:col-span-2">
+                            <label class="mb-1.5 block text-sm font-medium" for="ic-qty-@n">@L["Invoice_Quantity"]</label>
+                            <input id="ic-qty-@n" type="number" class="input w-full input-sm" dir="ltr" min="1" max="9999" @bind="line.Quantity" />
                         </div>
-                        <div class="col-8 col-sm-4">
-                            <label class="form-label small" for="ic-price-@n">@L["Invoice_UnitPrice"]</label>
-                            <input id="ic-price-@n" type="number" class="form-control form-control-sm" dir="ltr" min="0" step="0.01" @bind="line.UnitPrice" />
+                        <div class="col-span-8 sm:col-span-4">
+                            <label class="mb-1.5 block text-sm font-medium" for="ic-price-@n">@L["Invoice_UnitPrice"]</label>
+                            <input id="ic-price-@n" type="number" class="input w-full input-sm" dir="ltr" min="0" step="0.01" @bind="line.UnitPrice" />
                         </div>
-                        <div class="col-8 col-sm-4">
-                            <div class="form-check">
-                                <input id="ic-tax-@n" type="checkbox" class="form-check-input" @bind="line.IsTaxable" />
-                                <label class="form-check-label small" for="ic-tax-@n">@L["Billing_Taxable"]</label>
+                        <div class="col-span-8 sm:col-span-4">
+                            <div class="flex items-center gap-2">
+                                <input id="ic-tax-@n" type="checkbox" class="checkbox checkbox-sm" @bind="line.IsTaxable" />
+                                <label class="text-sm" for="ic-tax-@n">@L["Billing_Taxable"]</label>
                             </div>
                         </div>
-                        <div class="col-4 col-sm-2 text-end">
-                            <button type="button" class="btn btn-sm btn-outline-danger" aria-label="@L["Common_Delete"]"
+                        <div class="col-span-4 sm:col-span-2 text-end">
+                            <button type="button" class="btn btn-sm btn-ghost text-error" aria-label="@L["Common_Delete"]"
                                     @onclick="() => _edit.Lines.Remove(line)">×</button>
                         </div>
                     </div>
@@ -67,16 +67,16 @@
             }
             @if (_edit.Lines.Count < InvoiceReissueDto.MaxLines)
             {
-                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => _edit.Lines.Add(new InvoiceLineEditDto())">@L["Invoice_AddLine"]</button>
+                <button type="button" class="btn btn-sm btn-ghost" @onclick="() => _edit.Lines.Add(new InvoiceLineEditDto())">@L["Invoice_AddLine"]</button>
             }
-            <div class="mt-2 small">@L["Bookings_Subtotal"]: <Money Value="_edit.Lines.Sum(l => l.Quantity * l.UnitPrice)" /></div>
+            <div class="mt-2 text-sm">@L["Bookings_Subtotal"]: <Money Value="_edit.Lines.Sum(l => l.Quantity * l.UnitPrice)" /></div>
         }
     </ChildContent>
     <Footer>
         @if (_correcting)
         {
-            <button type="button" class="btn btn-outline-secondary" @onclick="() => _correcting = false" disabled="@_busy">@L["Bookings_Back"]</button>
-            <button type="button" class="btn btn-danger" @onclick="ReissueAsync" disabled="@(_busy || string.IsNullOrWhiteSpace(_edit.Reason))">@L["Invoice_Reissue"]</button>
+            <button type="button" class="btn btn-ghost" @onclick="() => _correcting = false" disabled="@_busy">@L["Bookings_Back"]</button>
+            <button type="button" class="btn btn-error" @onclick="ReissueAsync" disabled="@(_busy || string.IsNullOrWhiteSpace(_edit.Reason))">@L["Invoice_Reissue"]</button>
         }
         else
         {
@@ -85,10 +85,10 @@
                 <button type="button" class="btn btn-primary" @onclick="PrintAsync">@L["Invoice_Print"]</button>
                 @if (_invoice.CanCorrect)
                 {
-                    <button type="button" class="btn btn-outline-danger" @onclick="StartCorrection">@L["Invoice_Correct"]</button>
+                    <button type="button" class="btn btn-ghost text-error" @onclick="StartCorrection">@L["Invoice_Correct"]</button>
                 }
             }
-            <button type="button" class="btn btn-outline-secondary" @onclick="() => IsOpenChanged.InvokeAsync(false)">@L["Common_Close"]</button>
+            <button type="button" class="btn btn-ghost" @onclick="() => IsOpenChanged.InvokeAsync(false)">@L["Common_Close"]</button>
         }
     </Footer>
 </Popup>

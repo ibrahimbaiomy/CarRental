@@ -3,11 +3,11 @@
 @* Badges that matter when booking (D16): blacklisted, license data incomplete. *@
 @if (Customer.IsBlacklisted)
 {
-    <span class="badge text-bg-danger">@L["Customers_Blacklisted"]</span>
+    <StatusBadge Text="@L["Customers_Blacklisted"]" Tone="StatusTone.Error" Status="Blacklisted" />
 }
 @if (!Customer.LicenseComplete)
 {
-    <span class="badge text-bg-warning">@L["Customers_LicenseIncomplete"]</span>
+    <StatusBadge Text="@L["Customers_LicenseIncomplete"]" Tone="StatusTone.Warning" Status="LicenseIncomplete" />
 }
 
 @code {
