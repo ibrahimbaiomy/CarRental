@@ -4,47 +4,51 @@
 @inject IClock Clock
 
 @* The rows of a report with the columns shared with the CSV export. Rows of a booking get View (booking popup, D48). *@
-@if (Rows.TotalCount == 0)
-{
-    <p class="text-base-content/70">@L["Common_Empty"]</p>
-}
-else
-{
-    <div class="overflow-x-auto">
-        <table class="table table-sm data-table align-middle">
-            <thead>
+<TableCard IsEmpty="Rows.TotalCount == 0">
+    <Empty>
+        <EmptyState Icon="chart-column" Title="@L["Common_Empty"]" />
+    </Empty>
+    <ChildContent>
+        <thead>
+            <tr>
+                @foreach (var c in Columns)
+                {
+                    <th>@L[c.HeaderKey]</th>
+                }
+                @if (BookingId is not null)
+                {
+                    <th class="w-px print:hidden"><span class="sr-only">@L["Common_MoreActions"]</span></th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Rows.Items)
+            {
                 <tr>
                     @foreach (var c in Columns)
                     {
-                        <th class="whitespace-nowrap">@L[c.HeaderKey]</th>
+                        <td class="@(ReportTables.IsNumber(c.Value(row)) ? "text-end whitespace-nowrap tabular-nums" : null)">@ReportTables.Display(c.Value(row), Clock, L)</td>
                     }
-                    @if (BookingId is not null)
+                    @if (BookingId?.Invoke(row) is int id)
                     {
-                        <th></th>
+                        <td class="w-px whitespace-nowrap print:hidden">
+                            <RowActions>
+                                <RowAction Icon="eye" Label="@L["Common_View"]" OnClick="() => OnOpen.InvokeAsync(id)" />
+                            </RowActions>
+                        </td>
+                    }
+                    else if (BookingId is not null)
+                    {
+                        <td></td>
                     }
                 </tr>
-            </thead>
-            <tbody>
-                @foreach (var row in Rows.Items)
-                {
-                    <tr>
-                        @foreach (var c in Columns)
-                        {
-                            <td class="@(ReportTables.IsNumber(c.Value(row)) ? "text-end whitespace-nowrap tabular-nums" : null)">@ReportTables.Display(c.Value(row), Clock, L)</td>
-                        }
-                        @if (BookingId?.Invoke(row) is int id)
-                        {
-                            <td class="text-end">
-                                <button type="button" class="btn btn-sm btn-ghost" @onclick="() => OnOpen.InvokeAsync(id)">@L["Common_View"]</button>
-                            </td>
-                        }
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-    <Pager Page="Rows" OnPageChanged="OnPageChanged" />
-}
+            }
+        </tbody>
+    </ChildContent>
+    <Footer>
+        <Pager Page="Rows" OnPageChanged="OnPageChanged" />
+    </Footer>
+</TableCard>
 
 @code {
     [Parameter, EditorRequired]

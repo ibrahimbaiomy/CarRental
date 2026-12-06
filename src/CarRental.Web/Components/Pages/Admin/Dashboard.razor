@@ -10,16 +10,13 @@
 
 <PageTitle>@L["Nav_Dashboard"]</PageTitle>
 
-<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-    <div>
-        <h1 class="text-2xl font-semibold mb-0">@L["Nav_Dashboard"]</h1>
-        @if (_dashboard is not null)
-        {
-            <div class="text-base-content/70">@_dashboard.Today.ToString("D", CultureInfo.CurrentCulture)</div>
-        }
-    </div>
-    <button type="button" class="btn btn-ghost" @onclick="LoadAsync" disabled="@_loading">@L["Common_Reload"]</button>
-</div>
+<PageHeader Title="@L["Nav_Dashboard"]" Description="@_dashboard?.Today.ToString("D", CultureInfo.CurrentCulture)">
+    <Actions>
+        <button type="button" class="btn btn-ghost gap-2" @onclick="LoadAsync" disabled="@_loading">
+            <Icon Name="refresh-cw" Class="@(_loading ? "animate-spin" : null)" />@L["Common_Reload"]
+        </button>
+    </Actions>
+</PageHeader>
 
 <ResultErrors Errors="_errors" />
 

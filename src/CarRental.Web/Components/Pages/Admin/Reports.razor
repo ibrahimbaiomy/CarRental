@@ -13,41 +13,40 @@
 
 <PageTitle>@L["Reports_Title"]</PageTitle>
 
-<h1 class="text-2xl font-semibold mb-4">@L["Reports_Title"]</h1>
+<PageHeader Title="@L["Reports_Title"]">
+    <Actions>
+        @if (_errors is null && _kind is { } exportKind)
+        {
+            <a class="btn btn-ghost gap-2 print:hidden" href="@ReportQuery.Url("reports/export", exportKind, _from, _to)" download><Icon Name="download" />@L["Reports_ExportCsv"]</a>
+        }
+        <button type="button" class="btn btn-ghost gap-2 print:hidden" @onclick="PrintAsync"><Icon Name="printer" />@L["Reports_Print"]</button>
+    </Actions>
+</PageHeader>
 
 @if (_kind is { } printed)
 {
     <p class="hidden print:block">@L[$"Reports_{printed}"] · @_from?.ToString("d", CultureInfo.CurrentCulture) – @_to?.ToString("d", CultureInfo.CurrentCulture)</p>
 }
 
-<ul class="flex flex-wrap gap-1 nav-tabs mb-4 print:hidden">
+<nav class="tabs tabs-border mb-6 overflow-x-auto flex-nowrap print:hidden" aria-label="@L["Reports_Title"]">
     @foreach (var kind in ReportService.Available)
     {
-        <li>
-            <a class="nav-link @(kind == _kind ? "active" : null)" aria-current="@(kind == _kind ? "page" : null)"
-               href="@ReportQuery.Url("admin/reports", kind, _from, _to)">@L[$"Reports_{kind}"]</a>
-        </li>
+        <a class="tab whitespace-nowrap @(kind == _kind ? "tab-active" : null)" aria-current="@(kind == _kind ? "page" : null)"
+           href="@ReportQuery.Url("admin/reports", kind, _from, _to)">@L[$"Reports_{kind}"]</a>
     }
-</ul>
+</nav>
 
-<form class="grid grid-cols-12 gap-2 items-end mb-4 print:hidden" @onsubmit="Show" @onsubmit:preventDefault>
-    <div class="col-span-6 md:col-span-3 lg:col-span-2">
-        <label class="mb-1.5 block text-sm font-medium mb-0" for="rp-from">@L["Reports_From"]</label>
+<form class="mb-6 flex flex-wrap items-end gap-3 print:hidden" @onsubmit="Show" @onsubmit:preventDefault>
+    <div class="w-40">
+        <label class="mb-1.5 block text-sm font-medium" for="rp-from">@L["Reports_From"]</label>
         <input id="rp-from" type="date" class="input w-full" @bind="_from" />
     </div>
-    <div class="col-span-6 md:col-span-3 lg:col-span-2">
-        <label class="mb-1.5 block text-sm font-medium mb-0" for="rp-to">@L["Reports_To"]</label>
+    <div class="w-40">
+        <label class="mb-1.5 block text-sm font-medium" for="rp-to">@L["Reports_To"]</label>
         <input id="rp-to" type="date" class="input w-full" @bind="_to" />
     </div>
-    <div class="col-span-12 md:col-span-4 flex flex-wrap gap-2">
-        <button type="submit" class="btn btn-primary">@L["Reports_Show"]</button>
-        @if (_errors is null && _kind is { } exportKind)
-        {
-            <a class="btn btn-ghost" href="@ReportQuery.Url("reports/export", exportKind, _from, _to)" download>@L["Reports_ExportCsv"]</a>
-        }
-        <button type="button" class="btn btn-ghost" @onclick="PrintAsync">@L["Reports_Print"]</button>
-    </div>
-    <div class="col-span-12 mt-1 text-xs text-base-content/70">@string.Format(L["Reports_RangeHint"], ReportRangeDto.MaxDays)</div>
+    <button type="submit" class="btn btn-primary">@L["Reports_Show"]</button>
+    <p class="w-full text-xs text-base-content/70">@string.Format(L["Reports_RangeHint"], ReportRangeDto.MaxDays)</p>
 </form>
 
 <ResultErrors Errors="_errors" />
@@ -98,8 +97,8 @@
             <Stat Label="@L["Reports_DepositApplied"]"><Money Value="r.Summary.DepositApplied" /></Stat>
             <Stat Label="@L["Reports_DepositReturned"]"><Money Value="r.Summary.DepositReturned" /></Stat>
         </div>
-        <div class="overflow-x-auto mb-2">
-            <table class="table table-sm w-auto">
+        <div class="mb-4 overflow-x-auto rounded-box border border-base-300 bg-base-100 shadow-xs">
+            <table class="data-table table table-sm">
                 <thead>
                     <tr>
                         <th>@L["Reports_Col_Method"]</th>
@@ -155,8 +154,8 @@
         <CountList Items="Counts(r.Summary.ByStatus)" />
         @if (r.Summary.ByCar.Count > 0)
         {
-            <div class="overflow-x-auto mb-2">
-                <table class="table table-sm w-auto">
+            <div class="mb-4 overflow-x-auto rounded-box border border-base-300 bg-base-100 shadow-xs">
+                <table class="data-table table table-sm">
                     <thead><tr><th>@L["Reports_Col_Car"]</th><th>@L["Reports_Col_Plate"]</th><th class="text-end">@L["Reports_IncidentCount"]</th><th class="text-end">@L["Reports_Col_EstimatedCost"]</th></tr></thead>
                     <tbody>
                         @foreach (var c in r.Summary.ByCar)
