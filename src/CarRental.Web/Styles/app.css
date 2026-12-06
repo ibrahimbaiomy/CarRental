@@ -7,6 +7,7 @@
 /* Only our markup is scanned. Classes in C# must be written whole (UI guidelines §1.6). */
 @source "../Components";
 @source "../wwwroot/js";
+@source "../../BlazorKit";
 @source not "./vendor";
 
 @plugin "./vendor/daisyui.mjs" {

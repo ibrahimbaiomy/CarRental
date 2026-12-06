@@ -685,6 +685,42 @@
   <data name="Dashboard_WasDueBack" xml:space="preserve">
     <value>كان موعد الإرجاع {0}</value>
   </data>
+  <data name="DatePicker_ChooseEnd" xml:space="preserve">
+    <value>اختر يوم الإرجاع</value>
+  </data>
+  <data name="DatePicker_ChooseStart" xml:space="preserve">
+    <value>اختر يوم الاستلام</value>
+  </data>
+  <data name="DatePicker_Done" xml:space="preserve">
+    <value>تم</value>
+  </data>
+  <data name="DatePicker_NextMonth" xml:space="preserve">
+    <value>الشهر التالي</value>
+  </data>
+  <data name="DatePicker_NotSelectable" xml:space="preserve">
+    <value>لا يمكن اختياره</value>
+  </data>
+  <data name="DatePicker_PartlyBusy" xml:space="preserve">
+    <value>محجوزة جزئيًا</value>
+  </data>
+  <data name="DatePicker_PartlyBusyHint" xml:space="preserve">
+    <value>الأيام المحجوزة جزئيًا متاحة في بعض الساعات، ويُتحقق من الوقت عند حفظ الحجز.</value>
+  </data>
+  <data name="DatePicker_PickupTime" xml:space="preserve">
+    <value>وقت الاستلام</value>
+  </data>
+  <data name="DatePicker_Placeholder" xml:space="preserve">
+    <value>اختر التواريخ</value>
+  </data>
+  <data name="DatePicker_PreviousMonth" xml:space="preserve">
+    <value>الشهر السابق</value>
+  </data>
+  <data name="DatePicker_ReturnTime" xml:space="preserve">
+    <value>وقت الإرجاع</value>
+  </data>
+  <data name="DatePicker_Unavailable" xml:space="preserve">
+    <value>محجوزة بالكامل</value>
+  </data>
   <data name="Documents_Add" xml:space="preserve">
     <value>إضافة ملفات</value>
   </data>

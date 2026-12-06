@@ -42,6 +42,7 @@
     <TailwindSource Include="$(MSBuildThisFileDirectory)Styles/**/*.css;$(MSBuildThisFileDirectory)Styles/**/*.mjs" />
     <TailwindSource Include="$(MSBuildThisFileDirectory)Components/**/*.razor;$(MSBuildThisFileDirectory)Components/**/*.cs" />
     <TailwindSource Include="$(MSBuildThisFileDirectory)wwwroot/js/**/*.js" />
+    <TailwindSource Include="$(MSBuildThisFileDirectory)../BlazorKit/**/*.razor;$(MSBuildThisFileDirectory)../BlazorKit/**/*.cs" />
     <TailwindSource Include="$(MSBuildThisFileFullPath)" />
   </ItemGroup>
 

@@ -11,6 +11,7 @@ public partial class UiConventionTests
 {
     private static readonly string Repo = FindRepo();
     private static readonly string Components = Path.Combine(Repo, "src", "CarRental.Web", "Components");
+    private static readonly string BlazorKit = Path.Combine(Repo, "src", "BlazorKit");
 
     /// <summary>Every screen is on Tailwind + daisyUI (D62): the whole Components tree is checked.</summary>
     private static readonly string[] Converted = ["."];
@@ -151,8 +152,12 @@ public partial class UiConventionTests
         }
     }
 
+    /// <summary>The app's components and BlazorKit's (D65), or one folder.</summary>
     private static IEnumerable<string> Sources(string? root = null) =>
-        Directory.GetFiles(root ?? Components, "*.*", SearchOption.AllDirectories)
+        (root is null ? [Components, BlazorKit] : new[] { root })
+            .SelectMany(folder => Directory.GetFiles(folder, "*.*", SearchOption.AllDirectories))
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
+                && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Where(f => f.EndsWith(".razor", StringComparison.Ordinal) || f.EndsWith(".cs", StringComparison.Ordinal))
             .Where(f => !f.EndsWith("IconPaths.cs", StringComparison.Ordinal));
 

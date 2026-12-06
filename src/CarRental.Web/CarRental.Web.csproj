@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\BlazorKit\BlazorKit.csproj" />
     <ProjectReference Include="..\CarRental.Core\CarRental.Core.csproj" />
     <InternalsVisibleTo Include="CarRental.Web.Tests" />
   </ItemGroup>

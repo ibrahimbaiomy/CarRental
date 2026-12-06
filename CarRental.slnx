@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/BlazorKit/BlazorKit.csproj" />
     <Project Path="src/CarRental.Core/CarRental.Core.csproj" />
     <Project Path="src/CarRental.Web/CarRental.Web.csproj" />
   </Folder>

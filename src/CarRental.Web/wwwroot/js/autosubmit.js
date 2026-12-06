@@ -4,11 +4,12 @@
 //   data-autosubmit="change": send on change (checkboxes, selects).
 //   data-autosubmit="blur":   send when the field is left after a change (date inputs fire "change"
 //                             while the user is still typing the parts of the date).
+//   window.autosubmit.send(element): the same from code (the /book date picker sends when it closes, D65).
 (function () {
     const changed = new WeakSet();
 
     function send(field) {
-        const form = field.form;
+        const form = field.form || (field.closest ? field.closest("form") : null);
         if (!form) {
             return;
         }
@@ -42,4 +43,5 @@
             send(field);
         }
     });
+    window.autosubmit = { send: send };
 })();

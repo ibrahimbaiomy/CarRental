@@ -10,6 +10,7 @@ WORKDIR /src
 
 # Restore first, from the project files only, so the layer is cached until a package changes.
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
+COPY src/BlazorKit/BlazorKit.csproj src/BlazorKit/
 COPY src/CarRental.Core/CarRental.Core.csproj src/CarRental.Core/
 COPY src/CarRental.Web/CarRental.Web.csproj src/CarRental.Web/Tailwind.targets src/CarRental.Web/
 RUN dotnet restore src/CarRental.Web/CarRental.Web.csproj

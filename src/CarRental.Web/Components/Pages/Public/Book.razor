@@ -49,19 +49,10 @@
                             <p class="text-sm text-base-content/70">@(AppCultures.CurrentLanguage == "en" ? r.Car.CategoryNameEn : r.Car.CategoryNameAr)</p>
                         </div>
 
-                        <div class="grid gap-4 sm:grid-cols-2">
-                            <div>
-                                <label class="mb-1.5 block text-sm font-medium" for="b-pickup">@L["Bookings_Pickup"]</label>
-                                <input id="b-pickup" name="b.Pickup" type="datetime-local" class="input w-full" step="1800"
-                                       value="@Form!.Pickup" data-autosubmit="blur" />
-                            </div>
-                            <div>
-                                <label class="mb-1.5 block text-sm font-medium" for="b-return">@L["Bookings_Return"]</label>
-                                <input id="b-return" name="b.Return" type="datetime-local" class="input w-full" step="1800"
-                                       value="@Form!.Return" data-autosubmit="blur" />
-                            </div>
+                        <div>
+                            <label class="mb-1.5 block text-sm font-medium" for="b-dates">@L["Bookings_Dates"]</label>
+                            <BookDatesField CarId="Form!.CarId" Pickup="@Form!.Pickup" Return="@Form!.Return" />
                         </div>
-                        <p class="-mt-2 text-xs text-base-content/70">@L["Bookings_TimeStepHint"]</p>
 
                         @if (r.DateErrors.Count > 0)
                         {

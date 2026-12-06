@@ -10,7 +10,7 @@ Car rental management web app (MVP). Arabic (default, RTL) + English. One deploy
 ## Stack
 - .NET 10 LTS, pinned in `global.json` (D1). Blazor Web App: Static SSR for public pages; Interactive Server for the admin area and the customer account area (D1)
 - EF Core + SQL Server, ASP.NET Core Identity (role-based)
-- Solution: `src/CarRental.Core` (class library: ALL business logic + `AppDbContext`), `src/CarRental.Web` (UI + integrations), `tests/CarRental.Core.Tests` (business rules), `tests/CarRental.Web.Tests` (page flows with `WebApplicationFactory`, D37)
+- Solution: `src/CarRental.Core` (class library: ALL business logic + `AppDbContext`), `src/CarRental.Web` (UI + integrations), `src/BlazorKit` (reusable components, no reference to the app, D65), `tests/CarRental.Core.Tests` (business rules), `tests/CarRental.Web.Tests` (page flows with `WebApplicationFactory`, D37)
 
 ## Non-negotiable rules
 - Business logic lives in `CarRental.Core` only, in feature folders (`Fleet/`, `Bookings/`, `Billing/`, ...). `CarRental.Web` has UI, Controllers for external callers, and implementations of the Core interfaces.

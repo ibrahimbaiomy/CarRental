@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    Reusable Blazor components (D65): generic, no reference to the app. Styled with Tailwind CSS + daisyUI
+    classes only; the host app builds the CSS and lists this folder as a Tailwind source. Texts come in as
+    parameters, so the host localizes them.
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+</Project>

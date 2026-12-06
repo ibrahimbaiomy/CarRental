@@ -129,7 +129,8 @@ internal static class CarAvailability
     /// When the car is taken between now and <paramref name="until"/>, for display to the renter (D31):
     /// each holding booking and maintenance record widened by the turnaround on both sides (D41), so a new
     /// booking may end at a period's start or begin at its end; an open maintenance record runs to
-    /// <paramref name="until"/>. Overlapping periods are merged and starts before now are clipped to now.
+    /// <paramref name="until"/>. Overlapping periods are merged and starts before now (or before <paramref name="from"/>,
+    /// when later) are clipped to it. <paramref name="excludeBookingId"/> leaves one booking out (for its own extension).
     /// Times are UTC, ordered. A hint only; the decision is taken under the lock.
     /// </summary>
     public static async Task<IReadOnlyList<(DateTimeOffset From, DateTimeOffset To)>> BusyPeriodsAsync(
@@ -137,9 +138,12 @@ internal static class CarAvailability
         int carId,
         DateTimeOffset now,
         DateTimeOffset until,
-        int turnaroundMinutes)
+        int turnaroundMinutes,
+        DateTimeOffset? from = null,
+        int excludeBookingId = 0)
     {
-        var bookings = await Conflicting(db, now, until, turnaroundMinutes, now)
+        var start = from is DateTimeOffset f && f > now ? f : now;
+        var bookings = await Conflicting(db, start, until, turnaroundMinutes, now, excludeBookingId)
             .Where(b => b.CarId == carId)
             .Select(b => new
             {
@@ -147,7 +151,7 @@ internal static class CarAvailability
                 End = b.Status == BookingStatus.PickedUp && b.ReturnDate < now ? now : b.ReturnDate,
             })
             .ToListAsync();
-        var maintenance = await MaintenanceConflicting(db, now, until, turnaroundMinutes)
+        var maintenance = await MaintenanceConflicting(db, start, until, turnaroundMinutes)
             .Where(m => m.CarId == carId)
             .Select(m => new { Start = m.StartDate, m.EndDate })
             .ToListAsync();
@@ -162,8 +166,8 @@ internal static class CarAvailability
         var periods = new List<(DateTimeOffset From, DateTimeOffset To)>();
         foreach (var (rowFrom, to) in rows)
         {
-            var from = rowFrom < now ? now : rowFrom;
-            if (periods.Count > 0 && from <= periods[^1].To)
+            var periodFrom = rowFrom < start ? start : rowFrom;
+            if (periods.Count > 0 && periodFrom <= periods[^1].To)
             {
                 if (to > periods[^1].To)
                 {
@@ -173,7 +177,7 @@ internal static class CarAvailability
                 continue;
             }
 
-            periods.Add((from, to));
+            periods.Add((periodFrom, to));
         }
 
         return periods;

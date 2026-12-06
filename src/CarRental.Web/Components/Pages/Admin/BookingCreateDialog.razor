@@ -47,20 +47,10 @@
         </fieldset>
 
         <fieldset class="mb-4">
-            <legend class="text-base font-semibold">@L["Bookings_Dates"]</legend>
-            <div class="grid grid-cols-12 gap-2">
-                <div class="col-span-12 sm:col-span-6">
-                    <label class="mb-1.5 block text-sm font-medium" for="bk-pickup">@L["Bookings_Pickup"]</label>
-                    <input id="bk-pickup" type="datetime-local" class="input w-full" step="@(_step * 60)"
-                           @bind="_pickup" @bind:format="yyyy-MM-ddTHH:mm" @bind:after="DatesChanged" />
-                </div>
-                <div class="col-span-12 sm:col-span-6">
-                    <label class="mb-1.5 block text-sm font-medium" for="bk-return">@L["Bookings_Return"]</label>
-                    <input id="bk-return" type="datetime-local" class="input w-full" step="@(_step * 60)"
-                           @bind="_return" @bind:format="yyyy-MM-ddTHH:mm" @bind:after="DatesChanged" />
-                </div>
-            </div>
-            <div class="mt-1 text-xs text-base-content/70">@L["Bookings_TimeStepHint"]</div>
+            <legend class="mb-1.5 text-base font-semibold">@L["Bookings_Dates"]</legend>
+            @* Dates come before the car here, so no busy days: only past days are greyed out (D65). *@
+            <DateRangePicker Id="bk-dates" @bind-Value="_dates" @bind-Value:after="ClearCar" Texts="DatePickers.Texts(L)"
+                             MinDate="Clock.Today" Today="Clock.Today" StepMinutes="_step" />
             @if (_options?.DriverEnabled == true)
             {
                 <div class="flex items-center gap-2 mt-2">
@@ -70,7 +60,7 @@
                     </label>
                 </div>
             }
-            <button type="button" class="btn btn-outline btn-primary mt-2" @onclick="FindCarsAsync" disabled="@_busy">@L["Bookings_FindCars"]</button>
+            <button type="button" class="btn btn-outline btn-primary mt-2" @onclick="FindCarsAsync" disabled="@(_busy || !_dates.IsComplete)">@L["Bookings_FindCars"]</button>
         </fieldset>
 
         @if (_cars is not null)
@@ -117,8 +107,7 @@
     private string? _customerSearch;
     private IReadOnlyList<CustomerListDto>? _customers;
     private CustomerListDto? _customer;
-    private DateTime _pickup;
-    private DateTime _return;
+    private DateRange _dates;
     private bool _withDriver;
     private IReadOnlyList<AvailableCarDto>? _cars;
     private int _carId;
@@ -139,7 +128,11 @@
     [Parameter]
     public EventCallback<int> OnCreated { get; set; }
 
-    private bool CanCreate => _customer is not null && _carId > 0 && _quote is not null;
+    private bool CanCreate => _customer is not null && _carId > 0 && _quote is not null && _dates.IsComplete;
+
+    private DateTime Pickup => _dates.Start!.Value;
+
+    private DateTime Return => _dates.End!.Value;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -157,8 +150,7 @@
         _options = await BookingService.FormOptionsAsync();
         _step = _options.TimeStepMinutes;
         var tomorrow = Clock.Today.AddDays(1).ToDateTime(new TimeOnly(10, 0));
-        _pickup = tomorrow;
-        _return = tomorrow.AddDays(1);
+        _dates = new DateRange(tomorrow, tomorrow.AddDays(1));
         _customerSearch = null;
         _customers = null;
         _customer = null;
@@ -190,8 +182,6 @@
 
     private void ClearCustomer() => _customer = null;
 
-    private void DatesChanged() => ClearCar();
-
     private void ClearCar()
     {
         _cars = null;
@@ -205,7 +195,7 @@
         try
         {
             ClearCar();
-            var result = await BookingService.AvailableCarsAsync(_pickup, _return);
+            var result = await BookingService.AvailableCarsAsync(Pickup, Return);
             _cars = result.IsSuccess ? result.Value : null;
             _errors = result.IsSuccess ? null : result.Errors;
         }
@@ -223,12 +213,12 @@
 
     private async Task QuoteAsync()
     {
-        if (_carId == 0)
+        if (_carId == 0 || !_dates.IsComplete)
         {
             return;
         }
 
-        var result = await BookingService.QuoteAsync(_carId, _pickup, _return, _withDriver);
+        var result = await BookingService.QuoteAsync(_carId, Pickup, Return, _withDriver);
         _quote = result.IsSuccess ? result.Value : null;
         _errors = result.IsSuccess ? null : result.Errors;
     }
@@ -242,8 +232,8 @@
             {
                 CarId = _carId,
                 CustomerId = _customer!.Id,
-                PickupLocal = _pickup,
-                ReturnLocal = _return,
+                PickupLocal = Pickup,
+                ReturnLocal = Return,
                 WithDriver = _withDriver,
                 Notes = _notes,
                 ConfirmNow = _confirmNow,

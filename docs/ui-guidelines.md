@@ -194,6 +194,8 @@ card bg-base-100 border border-base-300 shadow-xs
 - Numbers and money: `NumberField`, `text-end` only in tables, not inputs; currency shown as a `join` suffix ("EGP").
 - Form-level errors (`ResultErrors`): `alert alert-soft alert-error` with icon, above the form actions.
 - Buttons: the submit button is the only `btn-primary`; while saving it is disabled with a spinner.
+- Dates with times (a pickup and a return): BlazorKit `DateRangePicker` (D65), never a pair of `datetime-local` inputs. Texts from `DatePickers.Texts(L)`, day states from `DatePickers.DayStatesAsync(BookingService.CarCalendarAsync(...))`; unavailable days `bg-error/10 text-error` crossed out, partly busy `bg-warning/20` with an amber dot, disabled `text-base-content/30`, chosen days `bg-primary`, the range between `bg-primary/15`.
+- Reusable, app-free components go in `src/BlazorKit` (D65): Tailwind/daisyUI classes only, logical utilities, every text a parameter, no reference to CarRental. The guard tests (logical utilities, whole class names) read BlazorKit too.
 
 ---
 

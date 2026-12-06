@@ -1,0 +1,498 @@
+@namespace BlazorKit.Dates
+@implements IDisposable
+
+@* A start-and-end picker that looks like an input. Clicking it opens a panel under it (in the page flow, so it
+   works inside scrolling popups): two months side by side from sm, one on phones; day states from LoadDays
+   (unavailable red and not selectable, partly busy amber and selectable, disabled grey); the end cannot be before
+   the start or across an unavailable day; time selects on StepMinutes steps under the months. Arrow keys move
+   between days (mirrored in RTL), Page Up / Page Down change month, Escape closes. Texts come from the host.
+   StartName / EndName also render hidden inputs ("yyyy-MM-ddTHH:mm") for a plain form post. *@
+
+<div class="w-full">
+    @if (StartName is not null)
+    {
+        <input type="hidden" name="@StartName" value="@Wire(Value.Start)" />
+    }
+    @if (EndName is not null)
+    {
+        <input type="hidden" name="@EndName" value="@Wire(Value.End)" />
+    }
+
+    <button type="button" id="@Id" class="input h-auto min-h-10 w-full justify-start gap-2 py-2 text-start" disabled="@Disabled"
+            aria-expanded="@(_open ? "true" : "false")" aria-controls="@_panelId" @onclick="ToggleAsync">
+        <svg class="size-4 shrink-0 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" />
+        </svg>
+        @if (Value.Start is null && Value.End is null)
+        {
+            <span class="text-base-content/50">@Texts.Placeholder</span>
+        }
+        else
+        {
+            <span class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span class="whitespace-nowrap"><span class="sr-only">@Texts.StartLabel: </span>@Show(Value.Start)</span>
+                <svg class="size-4 shrink-0 opacity-60 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+                </svg>
+                @if (Value.End is null)
+                {
+                    <span class="text-base-content/50">@Texts.EndLabel</span>
+                }
+                else
+                {
+                    <span class="whitespace-nowrap"><span class="sr-only">@Texts.EndLabel: </span>@Show(Value.End)</span>
+                }
+            </span>
+        }
+    </button>
+
+    @if (_open)
+    {
+        <div id="@_panelId" class="mt-2 rounded-box border border-base-300 bg-base-100 p-3 shadow-sm sm:p-4"
+             @onkeydown="OnKeyDownAsync" @onkeydown:stopPropagation="true">
+            <div class="mb-3 flex items-center justify-between gap-2">
+                <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label="@Texts.PreviousMonth" disabled="@(!CanGoBack)" @onclick="() => MoveMonthAsync(-1)">
+                    <svg class="size-4 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+                </button>
+                <p class="flex items-center gap-2 text-sm text-base-content/70" aria-live="polite">
+                    @(PickingEnd ? Texts.ChooseEnd : Texts.ChooseStart)
+                    @if (_loading)
+                    {
+                        <span class="loading loading-spinner loading-xs" role="status" aria-label="@Texts.Loading"></span>
+                    }
+                </p>
+                <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label="@Texts.NextMonth" @onclick="() => MoveMonthAsync(1)">
+                    <svg class="size-4 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                </button>
+            </div>
+
+            <div class="grid gap-6 sm:grid-cols-2">
+                @foreach (var month in VisibleMonths)
+                {
+                    <div class="@(month == _month ? null : "hidden sm:block")">
+                        <h3 class="mb-2 text-center text-sm font-semibold">@month.ToString("MMMM yyyy", Culture)</h3>
+                        <div class="grid grid-cols-7 gap-y-1 text-center">
+                            @foreach (var weekday in WeekDays)
+                            {
+                                <abbr class="pb-1 text-xs text-base-content/60 no-underline" title="@Culture.DateTimeFormat.GetDayName(weekday)">@Culture.DateTimeFormat.GetShortestDayName(weekday)</abbr>
+                            }
+                            @foreach (var cell in DateRangeRules.MonthCells(month, FirstDay))
+                            {
+                                if (cell is DateOnly day)
+                                {
+                                    <button type="button" class="@DayClass(day)" tabindex="@(day == _focus ? 0 : -1)"
+                                            aria-disabled="@(CanClick(day) ? "false" : "true")" aria-pressed="@(IsEndpoint(day) ? "true" : "false")"
+                                            aria-label="@DayLabel(day)" @ref="_dayRefs[day]" @onclick="() => ClickAsync(day)">
+                                        @day.Day
+                                        @if (State(day) == DayState.PartlyBusy)
+                                        {
+                                            <span class="absolute inset-x-0 bottom-0.5 mx-auto size-1 rounded-full bg-warning" aria-hidden="true"></span>
+                                        }
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span aria-hidden="true"></span>
+                                }
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="mt-4 grid gap-3 border-t border-base-300 pt-4 sm:grid-cols-2">
+                @if (!FixedStart)
+                {
+                    <div>
+                        <label class="mb-1.5 block text-sm font-medium" for="@($"{_panelId}-start")">@Texts.StartTime</label>
+                        <select id="@($"{_panelId}-start")" class="select w-full" @onchange="StartTimeChangedAsync">
+                            @foreach (var time in _times)
+                            {
+                                <option value="@time.ToString("HH:mm", CultureInfo.InvariantCulture)" selected="@(time == _startTime)">@time.ToString("HH:mm", CultureInfo.InvariantCulture)</option>
+                            }
+                        </select>
+                    </div>
+                }
+                <div>
+                    <label class="mb-1.5 block text-sm font-medium" for="@($"{_panelId}-end")">@Texts.EndTime</label>
+                    <select id="@($"{_panelId}-end")" class="select w-full" @onchange="EndTimeChangedAsync">
+                        @foreach (var time in _times)
+                        {
+                            <option value="@time.ToString("HH:mm", CultureInfo.InvariantCulture)" selected="@(time == _endTime)"
+                                    disabled="@(SameDay && time <= _startTime)">@time.ToString("HH:mm", CultureInfo.InvariantCulture)</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                @if (LoadDays is not null)
+                {
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-base-content/70">
+                        <span class="inline-flex items-center gap-1.5"><span class="size-3 rounded-sm bg-error/20 ring-1 ring-error/40" aria-hidden="true"></span>@Texts.Unavailable</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="size-3 rounded-sm bg-warning/25 ring-1 ring-warning/50" aria-hidden="true"></span>@Texts.PartlyBusy</span>
+                    </div>
+                }
+                else
+                {
+                    <span></span>
+                }
+                <button type="button" class="btn btn-primary btn-sm" @onclick="CloseAsync">@Texts.Done</button>
+            </div>
+            @if (LoadDays is not null && _days.Values.Any(s => s == DayState.PartlyBusy))
+            {
+                <p class="mt-2 text-xs text-base-content/70">@Texts.PartlyBusyHint</p>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private readonly string _panelId = $"drp-{Guid.NewGuid():N}";
+    private readonly Dictionary<DateOnly, DayState> _days = [];
+    private readonly HashSet<DateOnly> _loadedMonths = [];
+    private readonly Dictionary<DateOnly, ElementReference> _dayRefs = [];
+    private readonly CancellationTokenSource _disposed = new();
+    private IReadOnlyList<TimeOnly> _times = [];
+    private int _timesStep;
+    private DateRange? _lastValue;
+    private DateOnly? _startDate;
+    private DateOnly? _endDate;
+    private TimeOnly _startTime;
+    private TimeOnly _endTime;
+    private DateOnly _month;
+    private DateOnly _focus;
+    private bool _focusPending;
+    private bool _open;
+    private bool _loading;
+
+    /// <summary>The chosen range; use <c>@bind-Value</c> (and <c>@bind-Value:after</c>).</summary>
+    [Parameter]
+    public DateRange Value { get; set; }
+
+    [Parameter]
+    public EventCallback<DateRange> ValueChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public DateRangePickerTexts Texts { get; set; } = default!;
+
+    /// <summary>Only the end can be chosen (for example extending a booking); <see cref="Value"/> must carry the start.</summary>
+    [Parameter]
+    public bool FixedStart { get; set; }
+
+    /// <summary>Days before it are disabled.</summary>
+    [Parameter]
+    public DateOnly? MinDate { get; set; }
+
+    /// <summary>Marked in the calendar and the month shown first when nothing is chosen.</summary>
+    [Parameter]
+    public DateOnly? Today { get; set; }
+
+    /// <summary>Day states, loaded for the months on screen each time the panel opens or the month changes.</summary>
+    [Parameter]
+    public DayStatesLoader? LoadDays { get; set; }
+
+    [Parameter]
+    public int StepMinutes { get; set; } = 30;
+
+    /// <summary>The time a newly chosen day starts with.</summary>
+    [Parameter]
+    public TimeOnly DefaultTime { get; set; } = new(10, 0);
+
+    /// <summary>How a chosen date and time is shown in the closed field (current culture).</summary>
+    [Parameter]
+    public string DisplayFormat { get; set; } = "ddd d MMM yyyy, HH:mm";
+
+    [Parameter]
+    public string? Id { get; set; }
+
+    [Parameter]
+    public string? StartName { get; set; }
+
+    [Parameter]
+    public string? EndName { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>Raised when the panel closes (Done, Escape or the field).</summary>
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private static CultureInfo Culture => CultureInfo.CurrentCulture;
+
+    private static bool Rtl => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+
+    private DayOfWeek FirstDay => Culture.DateTimeFormat.FirstDayOfWeek;
+
+    private IEnumerable<DayOfWeek> WeekDays => Enumerable.Range(0, 7).Select(i => (DayOfWeek)(((int)FirstDay + i) % 7));
+
+    private IEnumerable<DateOnly> VisibleMonths => [_month, _month.AddMonths(1)];
+
+    private bool PickingEnd => FixedStart || (_startDate is not null && _endDate is null);
+
+    private bool SameDay => _startDate is not null && _startDate == _endDate;
+
+    private DateOnly TodayOrMin => Today ?? MinDate ?? DateOnly.FromDateTime(DateTime.Today);
+
+    private bool CanGoBack => MinDate is not DateOnly min || _month > FirstOfMonth(min);
+
+    protected override void OnParametersSet()
+    {
+        if (_timesStep != StepMinutes)
+        {
+            _times = DateRangeRules.Times(StepMinutes);
+            _timesStep = StepMinutes;
+        }
+
+        if (_lastValue == Value)
+        {
+            return;
+        }
+
+        _lastValue = Value;
+        _startDate = Value.Start is DateTime start ? DateOnly.FromDateTime(start) : null;
+        _endDate = Value.End is DateTime end ? DateOnly.FromDateTime(end) : null;
+        _startTime = Value.Start is DateTime s ? TimeOnly.FromDateTime(s) : DefaultTime;
+        _endTime = Value.End is DateTime e ? TimeOnly.FromDateTime(e) : _startTime;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusPending && _open && _dayRefs.TryGetValue(_focus, out var day))
+        {
+            _focusPending = false;
+            try
+            {
+                await day.FocusAsync();
+            }
+            catch (InvalidOperationException)
+            {
+                // Not interactive (prerendering) or the element is gone: nothing to focus.
+            }
+        }
+    }
+
+    private async Task ToggleAsync()
+    {
+        if (_open)
+        {
+            await CloseAsync();
+            return;
+        }
+
+        _open = true;
+        _days.Clear();
+        _loadedMonths.Clear();
+        var shown = (FixedStart ? _endDate ?? MinDate : _startDate) ?? TodayOrMin;
+        if (MinDate is DateOnly min && shown < min)
+        {
+            shown = min;
+        }
+
+        _month = FirstOfMonth(shown);
+        _focus = (FixedStart ? _endDate : _startDate) ?? shown;
+        await LoadAsync();
+    }
+
+    private async Task CloseAsync()
+    {
+        _open = false;
+        await OnClose.InvokeAsync();
+    }
+
+    private async Task MoveMonthAsync(int months)
+    {
+        _month = _month.AddMonths(months);
+        await LoadAsync();
+    }
+
+    /// <summary>Loads the day states of the months on screen that are not loaded yet.</summary>
+    private async Task LoadAsync()
+    {
+        if (LoadDays is null)
+        {
+            return;
+        }
+
+        var missing = VisibleMonths.Where(m => !_loadedMonths.Contains(m)).ToList();
+        if (missing.Count == 0)
+        {
+            return;
+        }
+
+        _loading = true;
+        try
+        {
+            var from = missing.Min();
+            var to = missing.Max().AddMonths(1).AddDays(-1);
+            var states = await LoadDays(from, to, _disposed.Token);
+            foreach (var (day, state) in states)
+            {
+                _days[day] = state;
+            }
+
+            _loadedMonths.UnionWith(missing);
+        }
+        catch (OperationCanceledException)
+        {
+            // The component went away.
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private DayState State(DateOnly day) => DateRangeRules.StateOf(day, _days, MinDate);
+
+    private bool CanClick(DateOnly day)
+    {
+        if (PickingEnd && _startDate is DateOnly start && (FixedStart || day >= start))
+        {
+            return DateRangeRules.CanEnd(start, _startTime, day, _days, MinDate, StepMinutes);
+        }
+
+        return DateRangeRules.IsSelectable(State(day));
+    }
+
+    private bool IsEndpoint(DateOnly day) => day == _startDate || day == _endDate;
+
+    private async Task ClickAsync(DateOnly day)
+    {
+        _focus = day;
+        if (!CanClick(day))
+        {
+            return;
+        }
+
+        var (start, end) = DateRangeRules.Click(_startDate, _endDate, _startTime, day, FixedStart, _days, MinDate, StepMinutes);
+        _startDate = start;
+        _endDate = end;
+        if (start is DateOnly s && end is DateOnly e)
+        {
+            _endTime = DateRangeRules.EndTimeAfter(s, _startTime, e, _endTime, StepMinutes);
+        }
+
+        await EmitAsync();
+    }
+
+    private async Task StartTimeChangedAsync(ChangeEventArgs e)
+    {
+        if (!TimeOnly.TryParseExact(e.Value?.ToString(), "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
+        {
+            return;
+        }
+
+        _startTime = time;
+        if (_startDate is DateOnly start && _endDate is DateOnly end)
+        {
+            _endTime = DateRangeRules.EndTimeAfter(start, _startTime, end, _endTime, StepMinutes);
+            if (start == end && _endTime <= _startTime)
+            {
+                _endDate = null; // no later time that day: choose the end again
+            }
+        }
+
+        await EmitAsync();
+    }
+
+    private async Task EndTimeChangedAsync(ChangeEventArgs e)
+    {
+        if (TimeOnly.TryParseExact(e.Value?.ToString(), "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time)
+            && !(SameDay && time <= _startTime))
+        {
+            _endTime = time;
+            await EmitAsync();
+        }
+    }
+
+    private async Task EmitAsync()
+    {
+        var value = new DateRange(_startDate?.ToDateTime(_startTime), _endDate?.ToDateTime(_endTime));
+        _lastValue = value;
+        Value = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs e)
+    {
+        var step = e.Key switch
+        {
+            "ArrowRight" => Rtl ? -1 : 1,
+            "ArrowLeft" => Rtl ? 1 : -1,
+            "ArrowDown" => 7,
+            "ArrowUp" => -7,
+            _ => 0,
+        };
+
+        if (e.Key == "Escape")
+        {
+            await CloseAsync();
+            return;
+        }
+
+        var target = e.Key switch
+        {
+            "PageDown" => _focus.AddMonths(1),
+            "PageUp" => _focus.AddMonths(-1),
+            _ when step != 0 => _focus.AddDays(step),
+            _ => (DateOnly?)null,
+        };
+
+        if (target is not DateOnly next)
+        {
+            return;
+        }
+
+        _focus = next;
+        var month = FirstOfMonth(next);
+        if (month < _month || month > _month.AddMonths(1))
+        {
+            _month = month < _month ? month : month.AddMonths(-1);
+            await LoadAsync();
+        }
+
+        _focusPending = true;
+    }
+
+    private string DayClass(DateOnly day)
+    {
+        var state = State(day);
+        var clickable = CanClick(day);
+        var endpoint = IsEndpoint(day);
+        var inRange = _startDate is DateOnly s && _endDate is DateOnly e && day > s && day < e;
+        var tone = endpoint ? "bg-primary text-primary-content font-semibold"
+            : inRange ? "bg-primary/15"
+            : state == DayState.Unavailable ? "bg-error/10 text-error line-through cursor-not-allowed"
+            : !clickable ? "text-base-content/30 cursor-not-allowed"
+            : state == DayState.PartlyBusy ? "bg-warning/20 hover:bg-warning/30"
+            : "hover:bg-base-200";
+        var today = day == Today && !endpoint ? "ring-1 ring-base-content/40" : null;
+        return string.Join(' ', "relative mx-auto flex size-9 items-center justify-center rounded-field text-sm tabular-nums",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary", tone, today);
+    }
+
+    private string DayLabel(DateOnly day)
+    {
+        var text = day.ToString("dddd d MMMM yyyy", Culture);
+        var state = State(day);
+        var note = state == DayState.Unavailable ? Texts.Unavailable
+            : !CanClick(day) ? Texts.NotSelectable
+            : state == DayState.PartlyBusy ? Texts.PartlyBusy
+            : null;
+        return note is null ? text : $"{text}, {note}";
+    }
+
+    private string? Show(DateTime? value) => value?.ToString(DisplayFormat, Culture);
+
+    private static string? Wire(DateTime? value) => value?.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture);
+
+    private static DateOnly FirstOfMonth(DateOnly day) => new(day.Year, day.Month, 1);
+
+    public void Dispose()
+    {
+        _disposed.Cancel();
+        _disposed.Dispose();
+    }
+}

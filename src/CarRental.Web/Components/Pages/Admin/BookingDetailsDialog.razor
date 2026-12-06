@@ -158,8 +158,10 @@
                     break;
                 case Mode.Extend:
                     <label class="mb-1.5 block text-sm font-medium" for="bk-new-return">@L["Bookings_NewReturn"]</label>
-                    <input id="bk-new-return" type="datetime-local" class="input w-full" step="@(BookingRules.TimeStepMinutes * 60)"
-                           @bind="_newReturn" @bind:format="yyyy-MM-ddTHH:mm" />
+                    @* Pickup stays; only the return moves. This booking is left out of the car's busy days (D65). *@
+                    <DateRangePicker Id="bk-new-return" FixedStart="true" Value="ExtendRange" ValueChanged="ExtendRangeChanged"
+                                     Texts="DatePickers.Texts(L)" MinDate="ExtendMinDate" Today="Clock.Today"
+                                     LoadDays="ExtendDaysAsync" StepMinutes="BookingRules.TimeStepMinutes" />
                     <div class="mt-1 text-xs text-base-content/70">@L["Bookings_ExtendHint"]</div>
                     break;
                 case Mode.Deadline:
@@ -425,6 +427,29 @@
     private BookingIncidentsPanel? _incidentsPanel;
     private bool _incidentOpen;
     private int _incidentId;
+
+    private DateRange ExtendRange => new(Clock.ToLocal(_b!.PickupDate).DateTime, _newReturn);
+
+    /// <summary>The new return is after the current one (D28): its day is the first that can be chosen, never a past day.</summary>
+    private DateOnly ExtendMinDate
+    {
+        get
+        {
+            var currentReturn = DateOnly.FromDateTime(Clock.ToLocal(_b!.ReturnDate).DateTime);
+            return currentReturn > Clock.Today ? currentReturn : Clock.Today;
+        }
+    }
+
+    private void ExtendRangeChanged(DateRange range)
+    {
+        if (range.End is DateTime end)
+        {
+            _newReturn = end;
+        }
+    }
+
+    private Task<IReadOnlyDictionary<DateOnly, DayState>> ExtendDaysAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken) =>
+        DatePickers.DayStatesAsync(BookingService.CarCalendarAsync(_b!.CarId, from, to, _b.Id));
 
     private void OpenInvoice(int invoiceId)
     {

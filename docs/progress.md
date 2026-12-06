@@ -279,6 +279,20 @@ UI redesign notes:
 - No screenshots since group 4, by agreement: the full browser check by the user covers every screen in both languages and at 390 px.
 - Tests after the docs group: 579 Core and 145 web tests pass after `dotnet build --no-incremental`.
 
+## Changes from the user's browser check (before the Session 11 full browser check)
+
+Order agreed with the user: step 1, then A, B, DataPicker, D and F, one commit each.
+
+| Step | Status | Notes |
+|---|---|---|
+| 0. Return date (and pickup) did not change on the staff new-booking popup | replaced | Not investigated, by the user's choice: the `datetime-local` pair is replaced by the range picker (step 1); the user tests it there. |
+| 1. `src/BlazorKit` and its `DateRangePicker` on staff new booking, Extend and `/book` | done, waiting for the user's test | D65, D1 updated. Razor Class Library (no reference to CarRental) in the solution, the Tailwind sources, the Dockerfile restore layer and the UI guard tests. Day states from `BookingService.CarCalendarAsync` (pure rules `CarCalendar`; `CarAvailability.BusyPeriodsAsync` gained a start and a booking to leave out). `/book` stays Static SSR with the picker as an Interactive Server part (`BookDatesField`) that writes `b.Pickup` / `b.Return` as hidden fields and sends "Update price" when its panel closes with new dates (`autosubmit.send`). Tests: `CarCalendarTests` (Core), `DateRangeRulesTests`, the `/book` page renders the picker. |
+| A. Arabic search normalization | pending | |
+| B. Driver rule (forced driver when the licence would block: incomplete, expires before return, under age) | pending | D16, D26 to be rewritten. |
+| DataPicker (customer picker on staff new booking) | pending | BlazorKit. |
+| D. Server-side sorting and paging on every list, `DefaultPageSize` setting (10) | pending | Admin lists and My/Bookings, not `/cars`; sizes 10/25/50/100. |
+| F. Settings save on change | pending | Invalid text: error shown, not saved, typed value kept. |
+
 ## Open items
 
 Product build (no client yet): Paymob in test mode, email to a test SMTP inbox, no SMS/WhatsApp provider, role matrix as written (D53).

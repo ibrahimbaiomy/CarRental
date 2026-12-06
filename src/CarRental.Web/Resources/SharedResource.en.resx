@@ -685,6 +685,42 @@
   <data name="Dashboard_WasDueBack" xml:space="preserve">
     <value>Was due back {0}</value>
   </data>
+  <data name="DatePicker_ChooseEnd" xml:space="preserve">
+    <value>Choose the return day</value>
+  </data>
+  <data name="DatePicker_ChooseStart" xml:space="preserve">
+    <value>Choose the pickup day</value>
+  </data>
+  <data name="DatePicker_Done" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="DatePicker_NextMonth" xml:space="preserve">
+    <value>Next month</value>
+  </data>
+  <data name="DatePicker_NotSelectable" xml:space="preserve">
+    <value>Not available</value>
+  </data>
+  <data name="DatePicker_PartlyBusy" xml:space="preserve">
+    <value>Partly booked</value>
+  </data>
+  <data name="DatePicker_PartlyBusyHint" xml:space="preserve">
+    <value>Partly booked days are free for some hours; the time is checked when the booking is saved.</value>
+  </data>
+  <data name="DatePicker_PickupTime" xml:space="preserve">
+    <value>Pickup time</value>
+  </data>
+  <data name="DatePicker_Placeholder" xml:space="preserve">
+    <value>Choose dates</value>
+  </data>
+  <data name="DatePicker_PreviousMonth" xml:space="preserve">
+    <value>Previous month</value>
+  </data>
+  <data name="DatePicker_ReturnTime" xml:space="preserve">
+    <value>Return time</value>
+  </data>
+  <data name="DatePicker_Unavailable" xml:space="preserve">
+    <value>Fully booked</value>
+  </data>
   <data name="Documents_Add" xml:space="preserve">
     <value>Add files</value>
   </data>

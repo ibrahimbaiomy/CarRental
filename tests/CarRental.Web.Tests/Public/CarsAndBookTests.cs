@@ -196,6 +196,10 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
         var page = await response.Content.ReadAsStringAsync();
         Assert.Equal(pickup, InputValue(page, "b.Pickup"));
         Assert.Equal(ret, InputValue(page, "b.Return"));
+        // D65: the dates are the interactive range picker (prerendered, then Interactive Server), hidden inputs for the form.
+        Assert.Matches("<button[^>]*id=\"b-dates\"", page);
+        Assert.Contains("Blazor:{\"type\":\"server\"", page);
+        Assert.DoesNotContain("datetime-local", page);
         Assert.Contains(Money(3000m), page); // 3 days x 1000
         Assert.Contains(string.Format(Text("Public_Book_Busy_Range"), Local(_app.LocalAt(20, 9)), Local(_app.LocalAt(21, 11))), page);
         Assert.DoesNotContain("Other", page); // no data of the other renter

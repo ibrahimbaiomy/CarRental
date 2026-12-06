@@ -1,0 +1,52 @@
+@using CarRental.Core.Bookings
+@using CarRental.Core.Common
+@using CarRental.Web.Infrastructure.Bookings
+@rendermode InteractiveServer
+@inject BookingService Bookings
+@inject IClock Clock
+@inject IJSRuntime JS
+
+@* The dates on /book (D1, D65): an Interactive Server part inside the Static SSR page and its form. The picker shows
+   the car's busy days (D31) and writes b.Pickup / b.Return as hidden inputs, so "Update price" and "Send request"
+   post them as before. Closing the panel with changed, complete dates sends "Update price" (autosubmit.js). *@
+<div @ref="_host">
+    <DateRangePicker Id="b-dates" @bind-Value="_value" Texts="DatePickers.Texts(L)" MinDate="Clock.Today" Today="Clock.Today"
+                     LoadDays="LoadDaysAsync" StartName="b.Pickup" EndName="b.Return" OnClose="SendAsync" />
+</div>
+
+@code {
+    private ElementReference _host;
+    private DateRange _value;
+    private DateRange _shown;
+
+    [Parameter, EditorRequired]
+    public int CarId { get; set; }
+
+    /// <summary>The posted pickup ("yyyy-MM-ddTHH:mm", company-local), if any.</summary>
+    [Parameter]
+    public string? Pickup { get; set; }
+
+    [Parameter]
+    public string? Return { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _value = new DateRange(LocalTimeParam.Parse(Pickup), LocalTimeParam.Parse(Return));
+        _shown = _value;
+    }
+
+    private Task<IReadOnlyDictionary<DateOnly, DayState>> LoadDaysAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken) =>
+        DatePickers.DayStatesAsync(Bookings.CarCalendarAsync(CarId, from, to));
+
+    /// <summary>New complete dates: the page shows their price (the form's "Update price").</summary>
+    private async Task SendAsync()
+    {
+        if (!_value.IsComplete || _value == _shown)
+        {
+            return;
+        }
+
+        _shown = _value;
+        await JS.InvokeVoidAsync("autosubmit.send", _host);
+    }
+}
