@@ -1,0 +1,11 @@
+@* The action buttons of an editor shown inside a Popup body (UI guidelines §6), for forms whose submit button
+   must stay inside the form or next to it. Sticks to the bottom of the popup while the body scrolls, so Save
+   and Cancel are always visible however long the form is. Popups without a form use Popup's Footer instead. *@
+<div class="popup-actions sticky bottom-0 z-10 -mx-5 -mb-5 mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-base-300 bg-base-100 px-5 py-3">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

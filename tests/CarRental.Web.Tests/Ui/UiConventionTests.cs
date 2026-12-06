@@ -38,6 +38,21 @@ public partial class UiConventionTests
         Assert.True(findings.Count == 0, "Bootstrap classes in converted folders (D62):\n" + string.Join('\n', findings));
     }
 
+    /// <summary>
+    /// Bootstrap names that Tailwind also defines with another meaning, anywhere (converted or not): h-100 / w-100
+    /// are 25rem in Tailwind, not 100%, and cut content off (the car editor hid its Save button that way).
+    /// </summary>
+    [Fact]
+    public void No_bootstrap_names_that_mean_something_else_in_tailwind()
+    {
+        var findings = Sources()
+            .SelectMany(f => Tokens(f).Where(t => Strip(t.Token) is "h-100" or "w-100" or "h-50" or "w-50" or "w-75" or "w-25" or "h-25" or "h-75")
+                .Select(t => $"{Rel(f)}:{t.Line}: {t.Token}"))
+            .ToList();
+
+        Assert.True(findings.Count == 0, "Use h-full / w-full (Bootstrap sizes are fixed rem sizes in Tailwind):\n" + string.Join('\n', findings));
+    }
+
     [Fact]
     public void Class_attributes_are_not_built_from_pieces()
     {

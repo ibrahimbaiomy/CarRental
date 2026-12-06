@@ -59,5 +59,9 @@ public class DemoSeedTests : IClassFixture<DemoWebFactory>
 
         var image = await browser.GetAsync($"media/{thumbnails[0]}");
         Assert.Equal("image/webp", image.Content.Headers.ContentType?.MediaType);
+
+        // D64: four demo cars are featured, so the home page shows the Featured section.
+        Assert.Equal(4, await db.Cars.CountAsync(c => c.IsFeatured && c.Images.Any(i => i.IsPrimary)));
+        Assert.Contains("data-home-section=\"home-featured\"", await browser.GetStringAsync(""), StringComparison.Ordinal);
     }
 }

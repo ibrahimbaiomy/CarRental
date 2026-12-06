@@ -19,7 +19,8 @@ internal static class DemoCatalog
 
     public sealed record CategorySpec(string Key, string NameAr, string NameEn, decimal Deposit);
 
-    public sealed record CarSpec(string Key, string Folder, int Year, CarColor Color, string Category, decimal DailyPrice, string Plate, int Mileage);
+    /// <summary>A demo car; <see cref="Featured"/> puts it in the home page "Featured" section (D64).</summary>
+    public sealed record CarSpec(string Key, string Folder, int Year, CarColor Color, string Category, decimal DailyPrice, string Plate, int Mileage, bool Featured = false);
 
     public sealed record CustomerSpec(string FullName, string Phone, string Email, string? NationalId, string? LicenseNumber, int? LicenseYearsLeft, string Language);
 
@@ -40,11 +41,11 @@ internal static class DemoCatalog
     [
         new("mg 5", "MG5", 2024, CarColor.Red, Economy, 1100m, "م ل ك 6290", 12700),
         new("hyundai elantra ad", "Hyundai_Elantra_AD", 2022, CarColor.Silver, Economy, 1300m, "س ع د 3175", 42300),
-        new("toyota corolla", "Toyota_Corolla", 2024, CarColor.White, Economy, 1500m, "ر ص ن 4821", 18500),
-        new("mg hs", "MG_HS_2025", 2025, CarColor.Gray, Suv, 2200m, "ب ه و 7034", 8600),
+        new("toyota corolla", "Toyota_Corolla", 2024, CarColor.White, Economy, 1500m, "ر ص ن 4821", 18500, Featured: true),
+        new("mg hs", "MG_HS_2025", 2025, CarColor.Gray, Suv, 2200m, "ب ه و 7034", 8600, Featured: true),
         new("opel grandland", "Opel_Grandland_2024", 2024, CarColor.Blue, Suv, 2500m, "ط ف ق 1586", 21400),
-        new("jetour x90 plus", "Jetour_X90_Plus_2026", 2026, CarColor.Black, Suv, 3200m, "ج ن ي 9402", 3200),
-        new("bmw 320i", "BMW_320i_2024", 2024, CarColor.White, Luxury, 4000m, "ل ر س 2648", 15800),
+        new("jetour x90 plus", "Jetour_X90_Plus_2026", 2026, CarColor.Black, Suv, 3200m, "ج ن ي 9402", 3200, Featured: true),
+        new("bmw 320i", "BMW_320i_2024", 2024, CarColor.White, Luxury, 4000m, "ل ر س 2648", 15800, Featured: true),
         new("mercedes c200 amg", "Mercedes_C200_AMG_2023", 2023, CarColor.Black, Luxury, 4500m, "ع م ر 5317", 27900),
     ];
 

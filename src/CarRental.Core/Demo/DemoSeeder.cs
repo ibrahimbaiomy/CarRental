@@ -229,6 +229,7 @@ public sealed class DemoSeeder
                     CategoryId = categories[spec?.Category ?? DemoCatalog.Economy],
                     DailyPrice = spec?.DailyPrice ?? 1000m,
                     Mileage = spec?.Mileage ?? 10000,
+                    IsFeatured = spec?.Featured ?? false,
                 }), $"car {folder.Name}");
 
                 // The first file by name is added first and so becomes the primary photo.

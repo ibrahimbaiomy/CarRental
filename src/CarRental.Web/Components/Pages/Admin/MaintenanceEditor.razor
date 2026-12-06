@@ -91,13 +91,13 @@ else
                     SavedWithErrors="_savedWithErrors" CanEdit="MaintenanceService.CanManage" Busy="_busy" ShowKind="false" Hint="@L["Maintenance_FilesHint"]"
                     OnFilesPicked="OnFilesPickedAsync" OnDelete="DeleteFileAsync" />
 
-    <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
-        <button type="button" class="btn btn-outline-secondary" @onclick="OnClose" disabled="@_busy">@L["Common_Close"]</button>
+    <PopupActions>
+        <button type="button" class="btn btn-ghost" @onclick="OnClose" disabled="@_busy">@L["Common_Close"]</button>
         @if (MaintenanceService.CanManage)
         {
             <button type="submit" form="maintenance-form" class="btn btn-primary" disabled="@_busy">@L["Common_Save"]</button>
         }
-    </div>
+    </PopupActions>
 }
 
 @code {

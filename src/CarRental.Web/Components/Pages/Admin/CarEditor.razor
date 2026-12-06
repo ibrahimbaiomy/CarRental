@@ -127,13 +127,13 @@
 
     @if (Model.Images.Count > 0)
     {
-        <div class="row g-2 mb-3">
+        <div class="mb-3 grid grid-cols-2 gap-3 md:grid-cols-3">
             @foreach (var (image, index) in Model.Images.Select((img, i) => (img, i)))
             {
-                <div class="col-6 col-md-4">
-                    <div class="card h-100 @(image.IsPrimary ? "border-primary" : null)">
-                        <img src="@MediaUrl.For(image.ThumbnailPath)" class="card-img-top" alt="" style="aspect-ratio:4/3;object-fit:cover" loading="lazy" />
-                        <div class="card-body p-2 d-flex flex-wrap gap-1 align-items-center">
+                <div>
+                    <div class="card h-full overflow-hidden border @(image.IsPrimary ? "border-primary" : "border-base-300")">
+                        <img src="@MediaUrl.For(image.ThumbnailPath)" class="aspect-[4/3] w-full object-cover" alt="" loading="lazy" />
+                        <div class="flex flex-wrap items-center gap-1 p-2">
                             @if (image.IsPrimary)
                             {
                                 <span class="badge text-bg-primary">@L["Fleet_PrimaryImage"]</span>
@@ -165,10 +165,10 @@
 
     @if (Fleet.CanManage)
     {
-        <div class="d-flex flex-wrap gap-2 justify-content-end">
-            <button type="button" class="btn btn-outline-secondary" @onclick="OnClose" disabled="@_busy">@L["Common_Close"]</button>
+        <PopupActions>
+            <button type="button" class="btn btn-ghost" @onclick="OnClose" disabled="@_busy">@L["Common_Close"]</button>
             <button type="submit" class="btn btn-primary" disabled="@_busy">@L["Common_Save"]</button>
-        </div>
+        </PopupActions>
     }
 </EditForm>
 

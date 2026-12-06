@@ -130,13 +130,13 @@ else
         }
     }
 
-    <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
-        <button type="button" class="btn btn-outline-secondary" @onclick="OnClose" disabled="@_busy">@L["Common_Close"]</button>
+    <PopupActions>
+        <button type="button" class="btn btn-ghost" @onclick="OnClose" disabled="@_busy">@L["Common_Close"]</button>
         @if (Customers.CanEdit)
         {
             <button type="submit" form="customer-form" class="btn btn-primary" disabled="@_busy">@L["Common_Save"]</button>
         }
-    </div>
+    </PopupActions>
 
     <ConfirmDialog @bind-IsOpen="_confirmAccount"
                    Title="@L[_details?.AccountActive == true ? "Users_Deactivate" : "Users_Reactivate"]"

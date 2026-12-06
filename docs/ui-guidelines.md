@@ -177,6 +177,7 @@ card bg-base-100 border border-base-300 shadow-xs
   - header: title `text-lg font-semibold` at the start, close `btn btn-ghost btn-sm btn-square` (`x` icon) at the end, `border-b border-base-300 px-5 py-4`;
   - body: `px-5 py-5`, scrolls inside the popup (`max-h-[calc(100dvh-10rem)] overflow-y-auto`);
   - footer: `border-t border-base-300 px-5 py-3 flex justify-end gap-2`: Cancel (`btn btn-ghost`) then the primary action (`btn btn-primary`, or `btn btn-error` for destructive).
+- **Action buttons are always in view.** Buttons that do not need to be inside a form go in Popup's `Footer` (outside the scrolling body). An editor whose submit button belongs to its form puts its buttons in `PopupActions` at the end of the form: a row that sticks to the bottom of the scrolling body. Never a plain button row at the end of a long body. (`PopupTests` checks both.)
 - Sizes: Small `max-w-md`, Medium `max-w-2xl`, Large `max-w-5xl`.
 - Below `sm`: bottom sheet (`modal-bottom sm:modal-middle`), full width, rounded top corners only.
 - Sections inside a large popup (booking details): `h3 text-sm font-semibold` + content, separated by `divider` or `bg-base-200 rounded-box p-4` panels. No cards inside popups.
