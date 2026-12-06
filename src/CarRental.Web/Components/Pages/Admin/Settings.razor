@@ -8,7 +8,7 @@
 
 <PageTitle>@L["Settings_Title"]</PageTitle>
 
-<h1 class="h3 mb-3">@L["Settings_Title"]</h1>
+<PageHeader Title="@L["Settings_Title"]" />
 
 @if (_model is null)
 {
@@ -20,17 +20,17 @@
 }
 else
 {
-    <section class="card mb-3">
-        <div class="card-header fw-semibold">@L["Settings_Logo"]</div>
-        <div class="card-body d-flex flex-wrap align-items-center gap-3">
+    <section class="card mb-4 border border-base-300 bg-base-100 shadow-xs">
+        <div class="border-b border-base-300 px-5 py-3 font-semibold">@L["Settings_Logo"]</div>
+        <div class="card-body flex flex-wrap items-center gap-4">
             @if (!string.IsNullOrEmpty(_model.LogoPath))
             {
-                <img src="@MediaUrl.For(_model.LogoPath)" alt="@L["Settings_Logo"]" style="max-height:64px;max-width:200px" />
-                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="RemoveLogoAsync" disabled="@_saving">@L["Common_Delete"]</button>
+                <img src="@MediaUrl.For(_model.LogoPath)" alt="@L["Settings_Logo"]" class="h-16 w-auto max-w-52 rounded-field border border-base-300 bg-base-100 object-contain p-1" />
+                <button type="button" class="btn btn-sm btn-ghost gap-1.5 text-error" @onclick="RemoveLogoAsync" disabled="@_saving"><Icon Name="trash-2" />@L["Common_Delete"]</button>
             }
-            <div class="flex-grow-1">
-                <InputFile class="form-control" accept="image/jpeg,image/png,image/webp" OnChange="UploadLogoAsync" disabled="@_saving" aria-label="@L["Settings_Logo"]" />
-                <div class="form-text">@L["Settings_Logo_Hint"]</div>
+            <div class="grow">
+                <InputFile class="file-input w-full" accept="image/jpeg,image/png,image/webp" OnChange="UploadLogoAsync" disabled="@_saving" aria-label="@L["Settings_Logo"]" />
+                <div class="mt-1 text-xs text-base-content/70">@L["Settings_Logo_Hint"]</div>
             </div>
         </div>
     </section>
@@ -40,84 +40,83 @@ else
         <ResultErrors Errors="_errors" />
         @if (_saved)
         {
-            <div class="alert alert-success" role="status">@L["Common_Saved"]</div>
+            <div class="alert alert-soft alert-success mb-4 text-sm" role="status"><Icon Name="circle-check" Size="20" />@L["Common_Saved"]</div>
         }
 
-        <section class="card mb-3">
-            <div class="card-header fw-semibold">@L["Settings_Section_Company"]</div>
-            <div class="card-body row g-3">
-                <div class="col-md-6">
-                    <label class="form-label" for="nameAr">@L["Settings_CompanyNameAr"]</label>
-                    <InputText id="nameAr" class="form-control" dir="rtl" @bind-Value="_model.CompanyNameAr" />
-                    <ValidationMessage For="() => _model.CompanyNameAr" class="text-danger" />
+        <section class="card mb-4 border border-base-300 bg-base-100 shadow-xs">
+            <div class="border-b border-base-300 px-5 py-3 font-semibold">@L["Settings_Section_Company"]</div>
+            <div class="card-body grid grid-cols-12 gap-4">
+                <div class="col-span-12 md:col-span-6">
+                    <label class="mb-1.5 block text-sm font-medium" for="nameAr">@L["Settings_CompanyNameAr"]</label>
+                    <InputText id="nameAr" class="input w-full" dir="rtl" @bind-Value="_model.CompanyNameAr" />
+                    <ValidationMessage For="() => _model.CompanyNameAr" class="text-error" />
                 </div>
-                <div class="col-md-6">
-                    <label class="form-label" for="nameEn">@L["Settings_CompanyNameEn"]</label>
-                    <InputText id="nameEn" class="form-control" dir="ltr" @bind-Value="_model.CompanyNameEn" />
-                    <ValidationMessage For="() => _model.CompanyNameEn" class="text-danger" />
+                <div class="col-span-12 md:col-span-6">
+                    <label class="mb-1.5 block text-sm font-medium" for="nameEn">@L["Settings_CompanyNameEn"]</label>
+                    <InputText id="nameEn" class="input w-full" dir="ltr" @bind-Value="_model.CompanyNameEn" />
+                    <ValidationMessage For="() => _model.CompanyNameEn" class="text-error" />
                 </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="phone">@L["Field_Phone"]</label>
-                    <InputText id="phone" type="tel" class="form-control" dir="ltr" @bind-Value="_model.CompanyPhone" />
-                    <ValidationMessage For="() => _model.CompanyPhone" class="text-danger" />
+                <div class="col-span-12 md:col-span-4">
+                    <label class="mb-1.5 block text-sm font-medium" for="phone">@L["Field_Phone"]</label>
+                    <InputText id="phone" type="tel" class="input w-full" dir="ltr" @bind-Value="_model.CompanyPhone" />
+                    <ValidationMessage For="() => _model.CompanyPhone" class="text-error" />
                 </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="email">@L["Field_Email"]</label>
-                    <InputText id="email" type="email" class="form-control" dir="ltr" @bind-Value="_model.CompanyEmail" />
-                    <ValidationMessage For="() => _model.CompanyEmail" class="text-danger" />
+                <div class="col-span-12 md:col-span-4">
+                    <label class="mb-1.5 block text-sm font-medium" for="email">@L["Field_Email"]</label>
+                    <InputText id="email" type="email" class="input w-full" dir="ltr" @bind-Value="_model.CompanyEmail" />
+                    <ValidationMessage For="() => _model.CompanyEmail" class="text-error" />
                 </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="trn">@L["Settings_TaxRegistrationNumber"]</label>
-                    <InputText id="trn" class="form-control" dir="ltr" @bind-Value="_model.TaxRegistrationNumber" />
-                    <ValidationMessage For="() => _model.TaxRegistrationNumber" class="text-danger" />
+                <div class="col-span-12 md:col-span-4">
+                    <label class="mb-1.5 block text-sm font-medium" for="trn">@L["Settings_TaxRegistrationNumber"]</label>
+                    <InputText id="trn" class="input w-full" dir="ltr" @bind-Value="_model.TaxRegistrationNumber" />
+                    <ValidationMessage For="() => _model.TaxRegistrationNumber" class="text-error" />
                 </div>
-                <div class="col-12">
-                    <label class="form-label" for="address">@L["Settings_CompanyAddress"]</label>
-                    <InputText id="address" class="form-control" @bind-Value="_model.CompanyAddress" />
-                    <ValidationMessage For="() => _model.CompanyAddress" class="text-danger" />
+                <div class="col-span-12">
+                    <label class="mb-1.5 block text-sm font-medium" for="address">@L["Settings_CompanyAddress"]</label>
+                    <InputText id="address" class="input w-full" @bind-Value="_model.CompanyAddress" />
+                    <ValidationMessage For="() => _model.CompanyAddress" class="text-error" />
                 </div>
-                <div class="col-12">
-                    <label class="form-label" for="ops">@L["Settings_OpsEmails"]</label>
-                    <InputText id="ops" class="form-control" dir="ltr" @bind-Value="_model.OpsEmails" />
-                    <div class="form-text">@L["Settings_OpsEmails_Hint"]</div>
-                    <ValidationMessage For="() => _model.OpsEmails" class="text-danger" />
+                <div class="col-span-12">
+                    <label class="mb-1.5 block text-sm font-medium" for="ops">@L["Settings_OpsEmails"]</label>
+                    <InputText id="ops" class="input w-full" dir="ltr" @bind-Value="_model.OpsEmails" />
+                    <div class="mt-1 text-xs text-base-content/70">@L["Settings_OpsEmails_Hint"]</div>
+                    <ValidationMessage For="() => _model.OpsEmails" class="text-error" />
                 </div>
             </div>
         </section>
 
         @* D63: one of the designed themes; saving reloads the page, so the new colours apply at once. *@
-        <section class="card mb-3" aria-labelledby="branding-title">
-            <div class="card-header fw-semibold" id="branding-title">@L["Settings_Section_Branding"]</div>
+        <section class="card mb-4 border border-base-300 bg-base-100 shadow-xs" aria-labelledby="branding-title">
+            <div class="border-b border-base-300 px-5 py-3 font-semibold" id="branding-title">@L["Settings_Section_Branding"]</div>
             <div class="card-body">
-                <label class="form-label" for="theme">@L["Settings_BrandTheme"]</label>
-                <InputSelect id="theme" class="form-select" @bind-Value="_model.BrandTheme">
+                <label class="mb-1.5 block text-sm font-medium" for="theme">@L["Settings_BrandTheme"]</label>
+                <InputSelect id="theme" class="select w-full" @bind-Value="_model.BrandTheme">
                     @foreach (var theme in BrandThemes.All)
                     {
                         <option value="@theme">@L[$"BrandTheme_{theme}"]</option>
                     }
                 </InputSelect>
-                <ValidationMessage For="() => _model.BrandTheme" class="text-danger" />
-                <div class="form-text">@L["Settings_BrandTheme_Hint"]</div>
-                <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                <ValidationMessage For="() => _model.BrandTheme" class="text-error" />
+                <div class="mt-1 text-xs text-base-content/70">@L["Settings_BrandTheme_Hint"]</div>
+                <div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
                     @foreach (var theme in BrandThemes.All)
                     {
-                        var selected = theme == _model.BrandTheme;
-                        <button type="button" class="flex flex-col gap-1.5 rounded-box p-1.5 text-sm @(selected ? "ring-2 ring-primary" : "ring-1 ring-base-300 hover:ring-base-content/30")"
-                                aria-pressed="@(selected ? "true" : "false")" @onclick="() => _model.BrandTheme = theme">
+                        <button type="button" class="flex flex-col gap-1.5 rounded-box p-1.5 text-sm @(IsChosen(theme) ? "ring-2 ring-primary" : "ring-1 ring-base-300 hover:ring-base-content/30")"
+                                aria-pressed="@(IsChosen(theme) ? "true" : "false")" @onclick="() => _model.BrandTheme = theme">
                             <ThemePreview Theme="theme" />
-                            <span class="@(selected ? "font-semibold" : null)">@L[$"BrandTheme_{theme}"]</span>
+                            <span class="@(IsChosen(theme) ? "font-semibold" : null)">@L[$"BrandTheme_{theme}"]</span>
                         </button>
                     }
                 </div>
             </div>
         </section>
 
-        <section class="card mb-3">
-            <div class="card-header fw-semibold">@L["Settings_Section_Regional"]</div>
-            <div class="card-body row g-3">
-                <div class="col-md-6">
-                    <label class="form-label" for="tz">@L["Settings_TimeZone"]</label>
-                    <InputSelect id="tz" class="form-select" dir="ltr" @bind-Value="_model.TimeZoneId">
+        <section class="card mb-4 border border-base-300 bg-base-100 shadow-xs">
+            <div class="border-b border-base-300 px-5 py-3 font-semibold">@L["Settings_Section_Regional"]</div>
+            <div class="card-body grid grid-cols-12 gap-4">
+                <div class="col-span-12 md:col-span-6">
+                    <label class="mb-1.5 block text-sm font-medium" for="tz">@L["Settings_TimeZone"]</label>
+                    <InputSelect id="tz" class="select w-full" dir="ltr" @bind-Value="_model.TimeZoneId">
                         @if (!TimeZoneChoices.All.Any(z => z.Id == _model.TimeZoneId))
                         {
                             <option value="@_model.TimeZoneId">@_model.TimeZoneId</option>
@@ -127,27 +126,27 @@ else
                             <option value="@zone.Id">@zone.Label</option>
                         }
                     </InputSelect>
-                    <div class="form-text text-warning-emphasis">@L["Settings_TimeZone_Warning"]</div>
+                    <div class="mt-1 text-xs text-base-content/70 text-warning">@L["Settings_TimeZone_Warning"]</div>
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label" for="lang">@L["Settings_DefaultLanguage"]</label>
-                    <InputSelect id="lang" class="form-select" @bind-Value="_model.DefaultLanguage">
+                <div class="col-span-12 md:col-span-3">
+                    <label class="mb-1.5 block text-sm font-medium" for="lang">@L["Settings_DefaultLanguage"]</label>
+                    <InputSelect id="lang" class="select w-full" @bind-Value="_model.DefaultLanguage">
                         <option value="ar">@L["Language_Arabic"]</option>
                         <option value="en">@L["Language_English"]</option>
                     </InputSelect>
                 </div>
-                <div class="col-md-3 d-flex align-items-end">
-                    <div class="form-check">
-                        <InputCheckbox id="switcher" class="form-check-input" @bind-Value="_model.LanguageSwitcherVisible" />
-                        <label class="form-check-label" for="switcher">@L["Settings_LanguageSwitcherVisible"]</label>
+                <div class="col-span-12 md:col-span-3 flex items-end">
+                    <div class="flex items-center gap-2">
+                        <InputCheckbox id="switcher" class="checkbox checkbox-sm" @bind-Value="_model.LanguageSwitcherVisible" />
+                        <label class="text-sm" for="switcher">@L["Settings_LanguageSwitcherVisible"]</label>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="card mb-3">
-            <div class="card-header fw-semibold">@L["Settings_Section_Booking"]</div>
-            <div class="card-body row g-3">
+        <section class="card mb-4 border border-base-300 bg-base-100 shadow-xs">
+            <div class="border-b border-base-300 px-5 py-3 font-semibold">@L["Settings_Section_Booking"]</div>
+            <div class="card-body grid grid-cols-12 gap-4">
                 <NumberField Label="@L["Settings_MinRentalHours"]" @bind-Value="_model.MinRentalHours" For="() => _model.MinRentalHours" />
                 <NumberField Label="@L["Settings_GraceMinutes"]" @bind-Value="_model.GraceMinutes" For="() => _model.GraceMinutes" />
                 <NumberField Label="@L["Settings_TurnaroundMinutes"]" @bind-Value="_model.TurnaroundMinutes" For="() => _model.TurnaroundMinutes" />
@@ -158,63 +157,63 @@ else
             </div>
         </section>
 
-        <section class="card mb-3">
-            <div class="card-header fw-semibold">@L["Settings_Section_Pricing"]</div>
-            <div class="card-body row g-3">
+        <section class="card mb-4 border border-base-300 bg-base-100 shadow-xs">
+            <div class="border-b border-base-300 px-5 py-3 font-semibold">@L["Settings_Section_Pricing"]</div>
+            <div class="card-body grid grid-cols-12 gap-4">
                 <NumberField Label="@L["Settings_TaxPercent"]" @bind-Value="_model.TaxPercent" For="() => _model.TaxPercent" />
-                <div class="col-sm-6 col-lg-4 d-flex align-items-end">
-                    <div class="form-check">
-                        <InputCheckbox id="driver" class="form-check-input" @bind-Value="_model.DriverEnabled" />
-                        <label class="form-check-label" for="driver">@L["Settings_DriverEnabled"]</label>
+                <div class="col-span-12 sm:col-span-6 lg:col-span-4 flex items-end">
+                    <div class="flex items-center gap-2">
+                        <InputCheckbox id="driver" class="checkbox checkbox-sm" @bind-Value="_model.DriverEnabled" />
+                        <label class="text-sm" for="driver">@L["Settings_DriverEnabled"]</label>
                     </div>
                 </div>
                 <NumberField Label="@L["Settings_DriverDailyFee"]" @bind-Value="_model.DriverDailyFee" For="() => _model.DriverDailyFee" Disabled="!_model.DriverEnabled" />
             </div>
         </section>
 
-        <section class="card mb-3">
-            <div class="card-header fw-semibold">@L["Settings_Section_Cancellation"]</div>
-            <div class="card-body row g-3">
+        <section class="card mb-4 border border-base-300 bg-base-100 shadow-xs">
+            <div class="border-b border-base-300 px-5 py-3 font-semibold">@L["Settings_Section_Cancellation"]</div>
+            <div class="card-body grid grid-cols-12 gap-4">
                 <NumberField Label="@L["Settings_FreeCancellationHours"]" @bind-Value="_model.FreeCancellationHours" For="() => _model.FreeCancellationHours" />
-                <div class="col-sm-6 col-lg-4">
-                    <label class="form-label" for="feeMode">@L["Settings_CancellationFeeMode"]</label>
-                    <InputSelect id="feeMode" class="form-select" @bind-Value="_model.CancellationFeeMode">
+                <div class="col-span-12 sm:col-span-6 lg:col-span-4">
+                    <label class="mb-1.5 block text-sm font-medium" for="feeMode">@L["Settings_CancellationFeeMode"]</label>
+                    <InputSelect id="feeMode" class="select w-full" @bind-Value="_model.CancellationFeeMode">
                         <option value="@CancellationFeeMode.Percent">@L["Settings_FeeMode_Percent"]</option>
                         <option value="@CancellationFeeMode.Fixed">@L["Settings_FeeMode_Fixed"]</option>
                     </InputSelect>
                 </div>
                 <NumberField Label="@L["Settings_CancellationFeeValue"]" @bind-Value="_model.CancellationFeeValue" For="() => _model.CancellationFeeValue" />
-                <div class="col-12">
-                    <div class="form-check">
-                        <InputCheckbox id="feeTax" class="form-check-input" @bind-Value="_model.CancellationFeeTaxable" />
-                        <label class="form-check-label" for="feeTax">@L["Settings_CancellationFeeTaxable"]</label>
+                <div class="col-span-12">
+                    <div class="flex items-center gap-2">
+                        <InputCheckbox id="feeTax" class="checkbox checkbox-sm" @bind-Value="_model.CancellationFeeTaxable" />
+                        <label class="text-sm" for="feeTax">@L["Settings_CancellationFeeTaxable"]</label>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="card mb-3">
-            <div class="card-header fw-semibold">@L["Settings_Section_OnlinePayment"]</div>
-            <div class="card-body row g-3">
-                <div class="col-12"><div class="alert alert-info mb-0">@L["Settings_OnlinePayment_Note"]</div></div>
-                <div class="col-sm-6 col-lg-4">
-                    <label class="form-label" for="confirm">@L["Settings_ConfirmationMode"]</label>
-                    <InputSelect id="confirm" class="form-select" @bind-Value="_model.ConfirmationMode">
+        <section class="card mb-4 border border-base-300 bg-base-100 shadow-xs">
+            <div class="border-b border-base-300 px-5 py-3 font-semibold">@L["Settings_Section_OnlinePayment"]</div>
+            <div class="card-body grid grid-cols-12 gap-4">
+                <div class="col-span-12"><div class="alert alert-soft alert-info mb-0">@L["Settings_OnlinePayment_Note"]</div></div>
+                <div class="col-span-12 sm:col-span-6 lg:col-span-4">
+                    <label class="mb-1.5 block text-sm font-medium" for="confirm">@L["Settings_ConfirmationMode"]</label>
+                    <InputSelect id="confirm" class="select w-full" @bind-Value="_model.ConfirmationMode">
                         <option value="@ConfirmationMode.Manual">@L["Settings_Confirmation_Manual"]</option>
                         <option value="@ConfirmationMode.AutoOnPayment">@L["Settings_Confirmation_AutoOnPayment"]</option>
                     </InputSelect>
                 </div>
-                <div class="col-sm-6 col-lg-4">
-                    <label class="form-label" for="timing">@L["Settings_OnlinePaymentTiming"]</label>
-                    <InputSelect id="timing" class="form-select" @bind-Value="_model.OnlinePaymentTiming">
+                <div class="col-span-12 sm:col-span-6 lg:col-span-4">
+                    <label class="mb-1.5 block text-sm font-medium" for="timing">@L["Settings_OnlinePaymentTiming"]</label>
+                    <InputSelect id="timing" class="select w-full" @bind-Value="_model.OnlinePaymentTiming">
                         <option value="@OnlinePaymentTiming.None">@L["Settings_Timing_None"]</option>
                         <option value="@OnlinePaymentTiming.BeforeConfirmation">@L["Settings_Timing_BeforeConfirmation"]</option>
                         <option value="@OnlinePaymentTiming.AfterConfirmation">@L["Settings_Timing_AfterConfirmation"]</option>
                     </InputSelect>
                 </div>
-                <div class="col-sm-6 col-lg-4">
-                    <label class="form-label" for="amount">@L["Settings_OnlinePaymentAmount"]</label>
-                    <InputSelect id="amount" class="form-select" @bind-Value="_model.OnlinePaymentAmount">
+                <div class="col-span-12 sm:col-span-6 lg:col-span-4">
+                    <label class="mb-1.5 block text-sm font-medium" for="amount">@L["Settings_OnlinePaymentAmount"]</label>
+                    <InputSelect id="amount" class="select w-full" @bind-Value="_model.OnlinePaymentAmount">
                         <option value="@OnlinePaymentAmount.Total">@L["Settings_Amount_Total"]</option>
                         <option value="@OnlinePaymentAmount.Advance">@L["Settings_Amount_Advance"]</option>
                     </InputSelect>
@@ -228,14 +227,23 @@ else
             </div>
         </section>
 
-        <div class="d-flex gap-2 sticky-bottom bg-body py-2">
-            <button type="submit" class="btn btn-primary" disabled="@_saving">@L["Common_Save"]</button>
-            <button type="button" class="btn btn-outline-secondary" @onclick="LoadAsync" disabled="@_saving">@L["Common_Reload"]</button>
+        @* The save bar stays in view at the bottom of this long form. *@
+        <div class="sticky bottom-0 z-10 -mx-4 flex justify-end gap-2 border-t border-base-300 bg-base-200/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+            <button type="button" class="btn btn-ghost gap-2" @onclick="LoadAsync" disabled="@_saving"><Icon Name="rotate-ccw" />@L["Common_Reload"]</button>
+            <button type="submit" class="btn btn-primary" disabled="@_saving">
+                @if (_saving)
+                {
+                    <span class="loading loading-spinner loading-sm"></span>
+                }
+                @L["Common_Save"]
+            </button>
         </div>
     </EditForm>
 }
 
 @code {
+    private bool IsChosen(BrandTheme theme) => _model?.BrandTheme == theme;
+
     private RentalSettingsDto? _model;
     private IReadOnlyList<Error>? _loadErrors;
     private IReadOnlyList<Error>? _errors;

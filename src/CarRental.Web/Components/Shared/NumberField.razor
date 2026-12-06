@@ -44,7 +44,7 @@
     [Parameter]
     public string? Suffix { get; set; }
 
-    /// <summary>Grid placement in the form, for example "sm:col-span-2".</summary>
+    /// <summary>Placement in the form's 12-column grid (the settings and fleet forms); ignored outside a grid.</summary>
     [Parameter]
-    public string? CssClass { get; set; }
+    public string? CssClass { get; set; } = "col-span-12 sm:col-span-6 lg:col-span-4";
 }

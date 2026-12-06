@@ -1,19 +1,19 @@
-<span class="d-inline-flex flex-wrap gap-1">
+<span class="inline-flex flex-wrap gap-1">
     @if (IsActive)
     {
-        <span class="badge text-bg-success">@L["Users_Active"]</span>
+        <StatusBadge Text="@L["Users_Active"]" Tone="StatusTone.Success" Status="Active" />
     }
     else
     {
-        <span class="badge text-bg-secondary">@L["Users_Inactive"]</span>
+        <StatusBadge Text="@L["Users_Inactive"]" Tone="StatusTone.Neutral" Status="Inactive" />
     }
     @if (IsLockedOut)
     {
-        <span class="badge text-bg-warning">@L["Users_LockedOut"]</span>
+        <StatusBadge Text="@L["Users_LockedOut"]" Tone="StatusTone.Warning" Status="LockedOut" />
     }
     @if (!HasPassword)
     {
-        <span class="badge text-bg-info">@L["Users_InvitePending"]</span>
+        <StatusBadge Text="@L["Users_InvitePending"]" Tone="StatusTone.Info" Status="InvitePending" />
     }
 </span>
 

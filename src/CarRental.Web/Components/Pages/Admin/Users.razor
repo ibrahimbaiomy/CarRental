@@ -6,74 +6,73 @@
 
 <PageTitle>@L["Users_Title"]</PageTitle>
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <h1 class="h3 mb-0">@L["Users_Title"]</h1>
-    <button type="button" class="btn btn-primary" @onclick="New">@L["Users_New"]</button>
-</div>
+<PageHeader Title="@L["Users_Title"]">
+    <Actions>
+        <button type="button" class="btn btn-primary gap-2" @onclick="New"><Icon Name="plus" />@L["Users_New"]</button>
+    </Actions>
+</PageHeader>
 
-<div class="row g-2 mb-3">
-    <div class="col-12 col-md-6">
-        <input type="search" class="form-control" placeholder="@L["Users_Search"]" aria-label="@L["Users_Search"]"
+<div class="mb-6 flex flex-wrap items-center gap-3">
+    <label class="input min-w-56 flex-1">
+        <Icon Name="search" Class="opacity-60" />
+        <input type="search" class="grow" placeholder="@L["Users_Search"]" aria-label="@L["Users_Search"]"
                @bind="_filter.Search" @bind:event="oninput" @bind:after="SearchAsync" />
-    </div>
-    <div class="col-12 col-md-6 d-flex align-items-center">
-        <div class="form-check">
-            <input id="inactive" type="checkbox" class="form-check-input" @bind="_filter.IncludeInactive" @bind:after="SearchAsync" />
-            <label class="form-check-label" for="inactive">@L["Users_ShowInactive"]</label>
-        </div>
-    </div>
+    </label>
+    <label class="flex cursor-pointer items-center gap-2 text-sm" for="inactive">
+        <input id="inactive" type="checkbox" class="checkbox checkbox-sm" @bind="_filter.IncludeInactive" @bind:after="SearchAsync" />
+        @L["Users_ShowInactive"]
+    </label>
 </div>
 
-<ResultErrors Errors="_listErrors" />
+<div class="mb-4 empty:hidden"><ResultErrors Errors="_listErrors" /></div>
 
-@if (_page is null)
-{
-    <p>@L["Common_Loading"]</p>
-}
-else if (_page.TotalCount == 0)
-{
-    <p class="text-body-secondary">@L["Common_Empty"]</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead>
-                <tr>
-                    <th>@L["Field_FullName"]</th>
-                    <th class="d-none d-md-table-cell">@L["Field_Email"]</th>
-                    <th>@L["Users_Role"]</th>
-                    <th>@L["Fleet_Status"]</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var u in _page.Items)
-                {
-                    <tr class="@(u.IsActive ? null : "text-body-secondary")">
-                        <td>@u.FullName</td>
-                        <td class="d-none d-md-table-cell" dir="ltr">@u.Email</td>
-                        <td>@L[$"Role_{u.Role}"]</td>
-                        <td><UserStatusBadges IsActive="u.IsActive" IsLockedOut="u.IsLockedOut" HasPassword="u.HasPassword" /></td>
-                        <td class="text-end text-nowrap">
-                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => OpenAsync(u.Id)">@L["Common_Edit"]</button>
-                            @* D8/D14: staff accounts are never deleted; the row action is Deactivate / Reactivate. *@
+<TableCard Loading="_page is null" IsEmpty="_page?.TotalCount == 0">
+    <Empty>
+        <EmptyState Icon="user-cog" Title="@L["Common_Empty"]" />
+    </Empty>
+    <ChildContent>
+        <thead>
+            <tr>
+                <th>@L["Field_FullName"]</th>
+                <th class="hidden md:table-cell">@L["Field_Email"]</th>
+                <th>@L["Users_Role"]</th>
+                <th>@L["Fleet_Status"]</th>
+                <th class="w-px"><span class="sr-only">@L["Common_MoreActions"]</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in _page!.Items)
+            {
+                <tr class="@(u.IsActive ? null : "text-base-content/60")">
+                    <td>
+                        <div class="font-medium">@u.FullName</div>
+                        <div class="text-start text-xs text-base-content/70 md:hidden" dir="ltr">@u.Email</div>
+                    </td>
+                    <td class="hidden text-start md:table-cell" dir="ltr">@u.Email</td>
+                    <td><StatusBadge Text="@L[$"Role_{u.Role}"]" Tone="StatusTone.Ghost" Status="@u.Role" /></td>
+                    <td><UserStatusBadges IsActive="u.IsActive" IsLockedOut="u.IsLockedOut" HasPassword="u.HasPassword" /></td>
+                    <td class="w-px whitespace-nowrap">
+                        @* D8/D14: staff accounts are never deleted; the row action is Deactivate / Reactivate. *@
+                        <RowActions>
+                            <RowAction Icon="pencil" Label="@L["Common_Edit"]" OnClick="() => OpenAsync(u.Id)" />
                             @if (u.IsActive)
                             {
-                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => AskSetActive(u, false)">@L["Users_Deactivate"]</button>
+                                <RowAction Icon="ban" Label="@L["Users_Deactivate"]" Danger="true" OnClick="() => AskSetActive(u, false)" />
                             }
                             else
                             {
-                                <button type="button" class="btn btn-sm btn-outline-success" @onclick="() => AskSetActive(u, true)">@L["Users_Reactivate"]</button>
+                                <RowAction Icon="rotate-ccw" Label="@L["Users_Reactivate"]" OnClick="() => AskSetActive(u, true)" />
                             }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-    <Pager Page="_page" OnPageChanged="GoToPageAsync" />
-}
+                        </RowActions>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </ChildContent>
+    <Footer>
+        <Pager Page="_page!" OnPageChanged="GoToPageAsync" />
+    </Footer>
+</TableCard>
 
 @* Create *@
 <Popup @bind-IsOpen="_creating" Title="@L["Users_New"]" Size="PopupSize.Small" CloseOnBackdropClick="false">
@@ -81,22 +80,22 @@ else
         <EditForm Model="_create" OnValidSubmit="CreateAsync" FormName="create-user" id="create-user-form">
             <DataAnnotationsValidator />
             <ResultErrors Errors="_errors" />
-            <div class="mb-3">
-                <label class="form-label" for="c-name">@L["Field_FullName"]</label>
-                <InputText id="c-name" class="form-control" @bind-Value="_create.FullName" />
-                <ValidationMessage For="() => _create.FullName" class="text-danger" />
+            <div class="mb-4">
+                <label class="mb-1.5 block text-sm font-medium" for="c-name">@L["Field_FullName"]</label>
+                <InputText id="c-name" class="input w-full" @bind-Value="_create.FullName" />
+                <ValidationMessage For="() => _create.FullName" class="text-error" />
             </div>
-            <div class="mb-3">
-                <label class="form-label" for="c-email">@L["Field_Email"]</label>
-                <InputText id="c-email" type="email" class="form-control" dir="ltr" @bind-Value="_create.Email" />
-                <ValidationMessage For="() => _create.Email" class="text-danger" />
+            <div class="mb-4">
+                <label class="mb-1.5 block text-sm font-medium" for="c-email">@L["Field_Email"]</label>
+                <InputText id="c-email" type="email" class="input w-full" dir="ltr" @bind-Value="_create.Email" />
+                <ValidationMessage For="() => _create.Email" class="text-error" />
             </div>
             <RoleSelect Id="c-role" @bind-Value="_create.Role" />
-            <p class="form-text">@L["Users_InviteHint"]</p>
+            <p class="mt-1 text-xs text-base-content/70">@L["Users_InviteHint"]</p>
         </EditForm>
     </ChildContent>
     <Footer>
-        <button type="button" class="btn btn-outline-secondary" @onclick="() => _creating = false">@L["Common_Cancel"]</button>
+        <button type="button" class="btn btn-ghost" @onclick="() => _creating = false">@L["Common_Cancel"]</button>
         <button type="submit" form="create-user-form" class="btn btn-primary" disabled="@_busy">@L["Users_CreateAndInvite"]</button>
     </Footer>
 </Popup>
@@ -109,40 +108,40 @@ else
             <ResultErrors Errors="_errors" />
             @if (_message is not null)
             {
-                <div class="alert alert-success py-2" role="status">@L[_message]</div>
+                <div class="alert alert-soft alert-success py-2" role="status">@L[_message]</div>
             }
             <EditForm Model="_edit" OnValidSubmit="SaveAsync" FormName="edit-user" id="edit-user-form">
                 <DataAnnotationsValidator />
-                <div class="mb-3">
-                    <label class="form-label" for="e-email">@L["Field_Email"]</label>
-                    <input id="e-email" class="form-control" dir="ltr" value="@_edit.Email" readonly />
+                <div class="mb-4">
+                    <label class="mb-1.5 block text-sm font-medium" for="e-email">@L["Field_Email"]</label>
+                    <input id="e-email" class="input w-full" dir="ltr" value="@_edit.Email" readonly />
                 </div>
-                <div class="mb-3">
-                    <label class="form-label" for="e-name">@L["Field_FullName"]</label>
-                    <InputText id="e-name" class="form-control" @bind-Value="_edit.FullName" />
-                    <ValidationMessage For="() => _edit.FullName" class="text-danger" />
+                <div class="mb-4">
+                    <label class="mb-1.5 block text-sm font-medium" for="e-name">@L["Field_FullName"]</label>
+                    <InputText id="e-name" class="input w-full" @bind-Value="_edit.FullName" />
+                    <ValidationMessage For="() => _edit.FullName" class="text-error" />
                 </div>
                 <RoleSelect Id="e-role" @bind-Value="_edit.Role" />
-                <div class="mb-3"><UserStatusBadges IsActive="_edit.IsActive" IsLockedOut="_edit.IsLockedOut" HasPassword="_edit.HasPassword" /></div>
+                <div class="mb-4"><UserStatusBadges IsActive="_edit.IsActive" IsLockedOut="_edit.IsLockedOut" HasPassword="_edit.HasPassword" /></div>
             </EditForm>
 
-            <hr />
-            <div class="d-flex flex-column gap-2">
+            <hr class="my-6 border-base-300" />
+            <div class="flex flex-col gap-2">
                 @if (_edit.IsActive)
                 {
-                    <button type="button" class="btn btn-outline-primary" @onclick="SendPasswordEmailAsync" disabled="@_busy">
+                    <button type="button" class="btn btn-outline btn-primary" @onclick="SendPasswordEmailAsync" disabled="@_busy">
                         @L[_edit.HasPassword ? "Users_SendReset" : "Users_ResendInvite"]
                     </button>
                 }
                 @if (_edit.IsLockedOut)
                 {
-                    <button type="button" class="btn btn-outline-warning" @onclick="UnlockAsync" disabled="@_busy">@L["Users_Unlock"]</button>
+                    <button type="button" class="btn btn-outline btn-warning" @onclick="UnlockAsync" disabled="@_busy">@L["Users_Unlock"]</button>
                 }
             </div>
         }
     </ChildContent>
     <Footer>
-        <button type="button" class="btn btn-outline-secondary" @onclick="() => _editing = false">@L["Common_Close"]</button>
+        <button type="button" class="btn btn-ghost" @onclick="() => _editing = false">@L["Common_Close"]</button>
         <button type="submit" form="edit-user-form" class="btn btn-primary" disabled="@_busy">@L["Common_Save"]</button>
     </Footer>
 </Popup>

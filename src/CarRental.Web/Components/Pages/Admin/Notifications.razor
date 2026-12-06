@@ -9,32 +9,31 @@
    never shown (it may carry confirmation or reset links). Rows are acted on from component state (D48). *@
 <PageTitle>@L["Notifications_Title"]</PageTitle>
 
-<h1 class="h3 mb-3">@L["Notifications_Title"]</h1>
+<PageHeader Title="@L["Notifications_Title"]">
+    <Actions>
+        @if (_counts is not null)
+        {
+            <StatusBadge Text="@L["Notifications_PendingCount", _counts.Pending]" Tone="StatusTone.Info" Status="PendingCount" />
+            <StatusBadge Text="@L["Notifications_FailedCount", _counts.Failed]" Tone="@(_counts.Failed > 0 ? StatusTone.Error : StatusTone.Neutral)" Status="FailedCount" />
+        }
+    </Actions>
+</PageHeader>
 
-@if (_counts is not null)
-{
-    <p class="mb-3">
-        <span class="badge text-bg-secondary me-1">@L["Notifications_PendingCount", _counts.Pending]</span>
-        <span class="badge @(_counts.Failed > 0 ? "text-bg-danger" : "text-bg-secondary")">@L["Notifications_FailedCount", _counts.Failed]</span>
-    </p>
-}
-
-<div class="row g-2 mb-3">
-    <div class="col-12 col-lg-3">
-        <input type="search" class="form-control" placeholder="@L["Notifications_Search"]" aria-label="@L["Notifications_Search"]"
+<div class="mb-6 flex flex-wrap items-end gap-3">
+    <label class="input min-w-56 flex-1">
+        <Icon Name="search" Class="opacity-60" />
+        <input type="search" class="grow" placeholder="@L["Notifications_Search"]" aria-label="@L["Notifications_Search"]"
                @bind="_filter.Search" @bind:event="oninput" @bind:after="SearchAsync" />
-    </div>
-    <div class="col-6 col-sm-3 col-lg-2">
-        <select class="form-select" aria-label="@L["Notifications_Status"]" @bind="StatusFilter" @bind:after="SearchAsync">
+    </label>
+    <div class="flex w-full gap-2 sm:w-auto">
+        <select class="select flex-1 sm:w-auto sm:min-w-40" aria-label="@L["Notifications_Status"]" @bind="StatusFilter" @bind:after="SearchAsync">
             <option value="">@L["Notifications_AllStatuses"]</option>
             @foreach (var status in Enum.GetValues<NotificationStatus>())
             {
                 <option value="@status">@L[$"NotificationStatus_{status}"]</option>
             }
         </select>
-    </div>
-    <div class="col-6 col-sm-3 col-lg-3">
-        <select class="form-select" aria-label="@L["Notifications_Template"]" @bind="_filter.TemplateKey" @bind:after="SearchAsync">
+        <select class="select flex-1 sm:w-auto sm:min-w-48" aria-label="@L["Notifications_Template"]" @bind="_filter.TemplateKey" @bind:after="SearchAsync">
             <option value="">@L["Notifications_AllTemplates"]</option>
             @foreach (var key in NotificationTemplateKeys.All)
             {
@@ -42,85 +41,87 @@
             }
         </select>
     </div>
-    <div class="col-6 col-sm-3 col-lg-2">
-        <label class="visually-hidden" for="ntf-from">@L["Notifications_CreatedFrom"]</label>
-        <input id="ntf-from" type="date" class="form-control" title="@L["Notifications_CreatedFrom"]" @bind="_filter.CreatedFrom" @bind:after="SearchAsync" />
-    </div>
-    <div class="col-6 col-sm-3 col-lg-2">
-        <label class="visually-hidden" for="ntf-to">@L["Notifications_CreatedTo"]</label>
-        <input id="ntf-to" type="date" class="form-control" title="@L["Notifications_CreatedTo"]" @bind="_filter.CreatedTo" @bind:after="SearchAsync" />
+    <div class="flex w-full gap-2 sm:w-auto">
+        <div class="flex-1 sm:w-40">
+            <label class="mb-1.5 block text-xs text-base-content/70" for="ntf-from">@L["Notifications_CreatedFrom"]</label>
+            <input id="ntf-from" type="date" class="input w-full" @bind="_filter.CreatedFrom" @bind:after="SearchAsync" />
+        </div>
+        <div class="flex-1 sm:w-40">
+            <label class="mb-1.5 block text-xs text-base-content/70" for="ntf-to">@L["Notifications_CreatedTo"]</label>
+            <input id="ntf-to" type="date" class="input w-full" @bind="_filter.CreatedTo" @bind:after="SearchAsync" />
+        </div>
     </div>
 </div>
 
-<ResultErrors Errors="_errors" />
+<div class="mb-4 empty:hidden"><ResultErrors Errors="_errors" /></div>
 
-@if (_page is null)
+@if (_errors is null || _page is not null)
 {
-    @if (_errors is null)
-    {
-        <p>@L["Common_Loading"]</p>
-    }
-}
-else if (_page.TotalCount == 0)
-{
-    <p class="text-body-secondary">@L["Common_Empty"]</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
+    <TableCard Loading="_page is null" IsEmpty="_page?.TotalCount == 0">
+        <Empty>
+            <EmptyState Icon="bell" Title="@L["Common_Empty"]" />
+        </Empty>
+        <ChildContent>
             <thead>
                 <tr>
                     <th>@L["Notifications_Created"]</th>
                     <th>@L["Notifications_Template"]</th>
                     <th>@L["Notifications_Recipient"]</th>
-                    <th class="d-none d-lg-table-cell">@L["Notifications_Subject"]</th>
+                    <th class="hidden lg:table-cell">@L["Notifications_Subject"]</th>
                     <th>@L["Notifications_Status"]</th>
-                    <th class="text-end d-none d-sm-table-cell">@L["Notifications_Attempts"]</th>
-                    <th class="d-none d-md-table-cell">@L["Notifications_LastError"]</th>
-                    <th></th>
+                    <th class="hidden text-end sm:table-cell">@L["Notifications_Attempts"]</th>
+                    <th class="hidden md:table-cell">@L["Notifications_LastError"]</th>
+                    <th class="w-px"><span class="sr-only">@L["Common_MoreActions"]</span></th>
                 </tr>
             </thead>
             <tbody>
-                @foreach (var n in _page.Items)
+                @foreach (var n in _page!.Items)
                 {
                     <tr>
-                        <td class="text-nowrap">@Clock.ToLocal(n.CreatedAt).ToString("g")</td>
+                        <td class="whitespace-nowrap">@Clock.ToLocal(n.CreatedAt).ToString("g")</td>
                         <td>
-                            @TemplateName(n.TemplateKey)
-                            <span class="badge text-bg-light ms-1">@n.Language</span>
+                            <span class="inline-flex flex-wrap items-center gap-1.5">
+                                @TemplateName(n.TemplateKey)
+                                <StatusBadge Text="@n.Language" Tone="StatusTone.Ghost" Status="@n.Language" />
+                            </span>
                         </td>
-                        <td dir="ltr" class="text-start text-break">@n.Recipient</td>
-                        <td class="d-none d-lg-table-cell">@n.Subject</td>
+                        <td dir="ltr" class="break-all text-start">@n.Recipient</td>
+                        <td class="hidden lg:table-cell">@n.Subject</td>
                         <td>
-                            <span class="badge @StatusClass(n.Status)">@L[$"NotificationStatus_{n.Status}"]</span>
-                            @if (n.IsDemoSeed)
-                            {
-                                <span class="badge text-bg-warning ms-1" title="@L["Notifications_DemoSeedHint"]">@L["Notifications_DemoSeed"]</span>
-                            }
+                            <span class="inline-flex flex-wrap gap-1">
+                                <StatusBadge Text="@L[$"NotificationStatus_{n.Status}"]" Tone="StatusTones.For(n.Status)" Status="@n.Status.ToString()" />
+                                @if (n.IsDemoSeed)
+                                {
+                                    <span title="@L["Notifications_DemoSeedHint"]"><StatusBadge Text="@L["Notifications_DemoSeed"]" Tone="StatusTone.Neutral" Status="DemoSeed" /></span>
+                                }
+                            </span>
                             @if (n.Status == NotificationStatus.Sent && n.SentAt is { } sent)
                             {
-                                <div class="small text-body-secondary text-nowrap">@Clock.ToLocal(sent).ToString("g")</div>
+                                <div class="whitespace-nowrap text-xs text-base-content/70">@Clock.ToLocal(sent).ToString("g")</div>
                             }
                             else if (n.Status == NotificationStatus.Pending && n.NextAttemptAt is { } next)
                             {
-                                <div class="small text-body-secondary text-nowrap">@L["Notifications_NextAttempt", Clock.ToLocal(next).ToString("g")]</div>
+                                <div class="whitespace-nowrap text-xs text-base-content/70">@L["Notifications_NextAttempt", Clock.ToLocal(next).ToString("g")]</div>
                             }
                         </td>
-                        <td class="text-end d-none d-sm-table-cell">@n.Attempts</td>
-                        <td class="d-none d-md-table-cell small text-break" dir="ltr">@n.Error</td>
-                        <td class="text-end">
+                        <td class="hidden text-end tabular-nums sm:table-cell">@n.Attempts</td>
+                        <td class="hidden break-words text-xs text-base-content/70 md:table-cell" dir="ltr">@n.Error</td>
+                        <td class="w-px whitespace-nowrap">
                             @if (n.Status == NotificationStatus.Failed)
                             {
-                                <button type="button" class="btn btn-sm btn-outline-primary" disabled="@_busy" @onclick="() => RetryAsync(n)">@L["Notifications_Retry"]</button>
+                                <RowActions>
+                                    <RowAction Icon="refresh-cw" Label="@L["Notifications_Retry"]" Disabled="_busy" OnClick="() => RetryAsync(n)" />
+                                </RowActions>
                             }
                         </td>
                     </tr>
                 }
             </tbody>
-        </table>
-    </div>
-    <Pager Page="_page" OnPageChanged="GoToPageAsync" />
+        </ChildContent>
+        <Footer>
+            <Pager Page="_page!" OnPageChanged="GoToPageAsync" />
+        </Footer>
+    </TableCard>
 }
 
 @code {
@@ -139,13 +140,6 @@ else
     protected override Task OnInitializedAsync() => LoadAsync();
 
     private string TemplateName(string key) => L[$"Template_{key.Replace('.', '_')}"];
-
-    private static string StatusClass(NotificationStatus status) => status switch
-    {
-        NotificationStatus.Sent => "text-bg-success",
-        NotificationStatus.Failed => "text-bg-danger",
-        _ => "text-bg-warning",
-    };
 
     private Task SearchAsync()
     {

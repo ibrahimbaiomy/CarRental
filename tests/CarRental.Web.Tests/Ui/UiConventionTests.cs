@@ -12,8 +12,8 @@ public partial class UiConventionTests
     private static readonly string Repo = FindRepo();
     private static readonly string Components = Path.Combine(Repo, "src", "CarRental.Web", "Components");
 
-    /// <summary>Folders already on Tailwind + daisyUI; the whole Components tree once every screen group is done.</summary>
-    private static readonly string[] Converted = ["Layout", "Shared", Path.Combine("Pages", "Public"), Path.Combine("Pages", "Account"), Path.Combine("Pages", "My")];
+    /// <summary>Every screen is on Tailwind + daisyUI (D62): the whole Components tree is checked.</summary>
+    private static readonly string[] Converted = ["."];
 
     [Fact]
     public void Only_logical_direction_utilities_are_used()
@@ -27,7 +27,7 @@ public partial class UiConventionTests
     }
 
     [Fact]
-    public void Converted_folders_have_no_bootstrap_classes()
+    public void No_bootstrap_classes_anywhere()
     {
         var findings = Converted.SelectMany(folder => Sources(Path.Combine(Components, folder)))
             .SelectMany(f => Tokens(f).Where(t => IsBootstrap(Strip(t.Token)))
@@ -138,6 +138,11 @@ public partial class UiConventionTests
         {
             foreach (Match quoted in Quoted().Matches(lines[i]))
             {
+                if (quoted.Groups[1].Value.Contains("=>", StringComparison.Ordinal))
+                {
+                    continue; // a lambda parameter ("row => row.Id"), not a class list
+                }
+
                 foreach (var token in quoted.Groups[1].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
                 {
                     yield return (token, i + 1);
