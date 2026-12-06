@@ -189,7 +189,7 @@ card bg-base-100 border border-base-300 shadow-xs
 
 - Each field: `Field` (any control) or `NumberField` (with an optional `Suffix` such as "EGP" or "%"); label above (`label` text `text-sm font-medium`), control `w-full` (`input`, `select`, `textarea`), helper text below `text-xs text-base-content/70`, validation message below in `text-xs text-error`, invalid control gets `input-error` / `select-error`. No floating labels, no placeholder-only labels.
 - Required fields: no asterisk noise; optional fields say "(optional)" after the label.
-- Layout: `grid gap-4 sm:grid-cols-2`; long text, addresses and file areas span both columns (`sm:col-span-2`). Long forms are split into titled sections (`h3 text-sm font-semibold` + `divider`), e.g. Settings: Company, Branding, Pricing, Booking rules, Payments, Notifications.
+- Layout: `grid gap-4 sm:grid-cols-2`; long text, addresses and file areas span both columns (`sm:col-span-2`). Long forms are split into titled sections (`h3 text-sm font-semibold` + `divider`), e.g. Settings: Company, Branding, Pricing, Booking rules, Payments, Notifications. The staff editors that came from Bootstrap use a 12-column grid (`grid grid-cols-12 gap-4`, fields `col-span-12 md:col-span-6` and so on, `NumberField` defaults to `col-span-12 sm:col-span-6 lg:col-span-4`); new forms use the two-column grid above.
 - On/off settings: `toggle toggle-primary` with the label at the start. Multi-choice lists: `checkbox checkbox-sm`. One of few: `radio` or a `join` of buttons.
 - Numbers and money: `NumberField`, `text-end` only in tables, not inputs; currency shown as a `join` suffix ("EGP").
 - Form-level errors (`ResultErrors`): `alert alert-soft alert-error` with icon, above the form actions.

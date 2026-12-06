@@ -255,6 +255,8 @@ Session 11 notes:
 
 ## UI redesign (before the Session 11 full browser check)
 
+Status: **done**: every screen is on Tailwind CSS + daisyUI and the Bootstrap guard covers the whole app; next is the Session 11 full browser check (`docs/browser-checklist.md`, which now has the UI checks), done by the user.
+
 Plan approved (D62, D63): Tailwind CSS 4.3 + daisyUI 5.8.3 replace Bootstrap; rules in `docs/ui-guidelines.md`. Work on main, one commit per group. Screenshots (headless, not committed) for groups 1–3 only; the user does the full browser check afterwards, so the Session 11 browser check runs on the new UI.
 
 | Group | Status | Notes |
@@ -269,6 +271,13 @@ Plan approved (D62, D63): Tailwind CSS 4.3 + daisyUI 5.8.3 replace Bootstrap; ru
 | 7. Admin: bookings, invoices, customers | done | Bootstrap classes mapped in the 13 files (lists, booking details/create/billing/handover/incident panels, invoice popup, customer editor, blacklist dialog). Lists: `PageHeader` with the primary action, filter row with a search field, `TableCard` (skeleton, empty state) with `RowActions` (View; customers: Edit, Blacklist/Unblacklist, Delete last), pager in the card footer. Payment status, booking source, match field, customer flags and handover labels on `StatusBadge` (shared colour map). Popup section titles in the guideline style |
 | 8. Admin: cars, categories, maintenance, incidents | done | Bootstrap classes mapped in the lists, editors and the incident popup. Lists: `PageHeader`, filter row with search, `TableCard` with `RowActions` (cars: Edit, Delete; categories: Edit, Delete; maintenance: Edit, Close, Delete; incidents: Edit, Start review, Close, Delete; delete always last), car thumbnails with a placeholder, retired/open/repair labels on `StatusBadge`; the old red/amber row backgrounds replaced by the status badges. Car editor photos: primary photo framed, star / move / delete as icon buttons. Separators and popup section titles in the guideline style |
 | 9. Admin: users, settings, templates, notifications; Bootstrap class guard test | done | Bootstrap classes mapped. Users: `PageHeader`, search, `TableCard` with Edit and Deactivate (last) / Reactivate, role and status on `StatusBadge`. Notifications: counts as badges in the header, filter row, statuses from the shared map, "Demo seed, not sent" neutral, Retry as a row action. Templates: intro in the header, audience labels, one edit button per language with an "Edited" mark. Settings: `PageHeader`, logo preview, saved alert, sticky save bar; `NumberField` now defaults to a column of the 12-column form grid. `UiConventionTests` checks the whole Components tree for Bootstrap classes (lambda strings skipped) |
+
+UI redesign notes:
+- Groups 6–9 used a one-off Bootstrap → Tailwind/daisyUI class mapper (kept outside the repo): Bootstrap rows became 12-column CSS grids with the same column spans and spacing kept the Bootstrap scale; page headers, filter rows, lists, row actions and badges were then rewritten by hand to the guidelines. Editors inside popups keep their mapped form grids.
+- Popup fix after group 4: see the row above group 5 (sticky `PopupActions`, Bootstrap `h-100` / `w-100` banned).
+- Guard tests in place: `UiConventionTests` (logical utilities only, no Bootstrap classes anywhere, no class names built from pieces, no Bootstrap sizes that mean something else in Tailwind, every icon exists), `StatusTonesTests`, `PopupTests`, `ThemeTests`, `BrandThemeTests` (WCAG), tooltip text in the i18n scanner.
+- No screenshots since group 4, by agreement: the full browser check by the user covers every screen in both languages and at 390 px.
+- Tests after the docs group: 579 Core and 145 web tests pass after `dotnet build --no-incremental`.
 
 ## Open items
 

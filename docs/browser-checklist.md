@@ -21,9 +21,11 @@ On **every** screen below, check:
 - [ ] Phone width 390 px: nothing cut off or overflowing sideways; tables scroll inside their box.
 - [ ] No hardcoded text in the wrong language; Western digits (0-9) and `.`/`,` in both languages (D21).
 - [ ] Dates and times in company-local time (Africa/Cairo, D52).
-- [ ] No entity id in the address bar; details open in a centered popup that fits the phone width (D48).
+- [ ] No entity id in the address bar; details open in a popup: centred from 640 px, a bottom sheet on phones; its Save/Cancel (or Close) stay visible while a long body scrolls (D48, UI guidelines §6).
 - [ ] Escape closes only the top popup (invoice or incident popup over the booking popup).
 - [ ] Delete/deactivate actions ask for confirmation first; list Delete buttons are on the row, not inside the edit popup.
+- [ ] Look and feel (D62, `docs/ui-guidelines.md`): page header with one primary action; row actions as icon buttons with tooltips, more than two in the "⋯" menu with the destructive one last after a divider, and only the "⋯" menu on phones; status badges in the shared colours (§2); empty lists show an empty state, loading shows skeleton rows; IBM Plex fonts in both scripts; nothing styled like the old Bootstrap screens.
+- [ ] Theme: pick each of the six themes in Settings → Branding; the sidebar, buttons, active item, focus ring and the home hero follow it, and text stays readable (D63).
 
 ## 1. Public pages (Static SSR)
 
