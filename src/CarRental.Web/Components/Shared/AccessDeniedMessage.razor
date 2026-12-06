@@ -1,5 +1,8 @@
-<div class="container py-4">
-    <h1 class="h3">@L["Account_AccessDenied_Title"]</h1>
-    <div class="alert alert-warning" role="alert">@L["Account_AccessDenied_Message"]</div>
-    <a href="">@L["Nav_Home"]</a>
+@* Shown instead of a page the signed-in user's role may not open (UI guidelines §9). *@
+<div class="card border border-base-300 bg-base-100 shadow-xs">
+    <EmptyState Icon="lock" Title="@L["Account_AccessDenied_Title"]" Text="@L["Account_AccessDenied_Message"]">
+        <Action>
+            <a href="" class="btn btn-ghost">@L["Nav_Home"]</a>
+        </Action>
+    </EmptyState>
 </div>

@@ -1,0 +1,19 @@
+@* One status label (UI guidelines §2): text plus the tone's colour, never colour alone. data-status names the
+   value for tests, so they never depend on colours. Typed wrappers: BookingStatusBadge, CarStatusBadge, ... *@
+<span class="badge badge-sm whitespace-nowrap font-medium @StatusTones.BadgeClass(Tone, Outline)" data-status="@Status">@Text</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    [Parameter]
+    public StatusTone Tone { get; set; } = StatusTone.Neutral;
+
+    /// <summary>The enum value (or another stable name) behind the label.</summary>
+    [Parameter]
+    public string? Status { get; set; }
+
+    /// <summary>Outline instead of soft fill, for a second flag next to a status ("Lapsed").</summary>
+    [Parameter]
+    public bool Outline { get; set; }
+}

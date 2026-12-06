@@ -108,7 +108,7 @@ else
 
 <ConfirmDialog @bind-IsOpen="_confirmClose" Title="@L["Maintenance_Close"]"
                Message="@string.Format(L["Maintenance_Close_Confirm"], _target?.CarName)"
-               ConfirmText="@L["Maintenance_Close"]" ConfirmCss="btn-success" Busy="_busy" Errors="_actionErrors" OnConfirm="CloseAsync" />
+               ConfirmText="@L["Maintenance_Close"]" Tone="ConfirmTone.Primary" Busy="_busy" Errors="_actionErrors" OnConfirm="CloseAsync" />
 
 <ConfirmDialog @bind-IsOpen="_confirmDelete" Title="@L["Common_Delete"]"
                Message="@string.Format(L["Maintenance_Delete_Confirm"], _target?.CarName)"

@@ -3,25 +3,27 @@
 @* License data status (D16): complete / missing fields, plus expired and under-age warnings. *@
 @if (Status is not null)
 {
-    @if (Status.IsComplete)
-    {
-        <div class="alert alert-success py-2 mb-2" role="status">@L["License_Complete"]</div>
-    }
-    else
-    {
-        <div class="alert alert-warning py-2 mb-2" role="status">
-            @L["License_Incomplete"]
-            <span>@string.Join(L["List_Separator"].Value, Status.Missing.Select(f => L[$"License_Field_{f}"].Value))</span>
-        </div>
-    }
-    @if (Status.IsExpired)
-    {
-        <div class="alert alert-danger py-2 mb-2" role="alert">@L["License_Expired"]</div>
-    }
-    @if (Status.IsUnderMinimumAge)
-    {
-        <div class="alert alert-danger py-2 mb-2" role="alert">@string.Format(L["License_UnderAge"], Status.MinimumAge)</div>
-    }
+    <div class="space-y-2">
+        @if (Status.IsComplete)
+        {
+            <div class="alert alert-soft alert-success py-2.5 text-sm" role="status"><Icon Name="circle-check" Size="18" />@L["License_Complete"]</div>
+        }
+        else
+        {
+            <div class="alert alert-soft alert-warning items-start py-2.5 text-sm" role="status">
+                <Icon Name="circle-alert" Size="18" />
+                <span>@L["License_Incomplete"] @string.Join(L["List_Separator"].Value, Status.Missing.Select(f => L[$"License_Field_{f}"].Value))</span>
+            </div>
+        }
+        @if (Status.IsExpired)
+        {
+            <div class="alert alert-soft alert-error py-2.5 text-sm" role="alert"><Icon Name="triangle-alert" Size="18" />@L["License_Expired"]</div>
+        }
+        @if (Status.IsUnderMinimumAge)
+        {
+            <div class="alert alert-soft alert-error py-2.5 text-sm" role="alert"><Icon Name="triangle-alert" Size="18" />@string.Format(L["License_UnderAge"], Status.MinimumAge)</div>
+        }
+    </div>
 }
 
 @code {

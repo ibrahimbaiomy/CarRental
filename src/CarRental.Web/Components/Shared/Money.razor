@@ -1,7 +1,7 @@
 @using System.Globalization
 
-@* Money in EGP (D10), formatted for the current culture. *@
-<span class="text-nowrap">@Value.ToString("N2", CultureInfo.CurrentCulture) @L["Currency_EGP"]</span>
+@* Money in EGP (D10), formatted for the current culture; figures line up in tables (tabular-nums). *@
+<span class="whitespace-nowrap tabular-nums">@Value.ToString("N2", CultureInfo.CurrentCulture) @L["Currency_EGP"]</span>
 
 @code {
     [Parameter]

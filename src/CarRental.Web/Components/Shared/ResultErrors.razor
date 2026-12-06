@@ -1,16 +1,17 @@
 @using CarRental.Core.Common
 
-@* Shows the localized errors of a failed service Result. *@
+@* Shows the localized errors of a failed service Result (UI guidelines §7, §9). *@
 @if (Errors is { Count: > 0 })
 {
-    <div class="alert alert-danger" role="alert">
+    <div class="alert alert-soft alert-error items-start text-sm" role="alert">
+        <Icon Name="circle-alert" Size="20" />
         @if (Errors.Count == 1)
         {
-            @L.ErrorText(Errors[0])
+            <span>@L.ErrorText(Errors[0])</span>
         }
         else
         {
-            <ul class="mb-0">
+            <ul class="list-disc space-y-1 ps-4">
                 @foreach (var error in Errors.DistinctBy(e => L.ErrorText(e)))
                 {
                     <li>@L.ErrorText(error)</li>

@@ -6,9 +6,9 @@
    screen readers. Amounts are money paid toward invoices; the deposit is never in them (D40). *@
 
 <div class="revenue-chart">
-    <div class="d-flex flex-wrap gap-3 small mb-1" aria-hidden="true">
-        <span><span class="revenue-chart-key revenue-chart-invoiced"></span> @L["Revenue_Invoiced"]</span>
-        <span><span class="revenue-chart-key revenue-chart-collected"></span> @L["Revenue_Collected"]</span>
+    <div class="mb-2 flex flex-wrap gap-4 text-xs text-base-content/70" aria-hidden="true">
+        <span class="inline-flex items-center gap-1.5"><span class="revenue-chart-key revenue-chart-invoiced"></span>@L["Revenue_Invoiced"]</span>
+        <span class="inline-flex items-center gap-1.5"><span class="revenue-chart-key revenue-chart-collected"></span>@L["Revenue_Collected"]</span>
     </div>
     <svg viewBox="0 0 @Width @Height" role="img" aria-label="@Label" class="revenue-chart-svg">
         <title>@Label</title>
@@ -35,7 +35,7 @@
             <g><text x="@F(DayLabelX(i))" y="@F(Height - 4)" text-anchor="@DayLabelAnchor(i)" class="revenue-chart-label">@Days[i].Day.ToString("d MMM", CultureInfo.CurrentCulture)</text></g>
         }
     </svg>
-    <table class="visually-hidden">
+    <table class="sr-only">
         <caption>@Label</caption>
         <thead><tr><th>@L["Reports_Day"]</th><th>@L["Revenue_Invoiced"]</th><th>@L["Revenue_Collected"]</th></tr></thead>
         <tbody>

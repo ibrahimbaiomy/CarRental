@@ -1,0 +1,68 @@
+@implements IDisposable
+
+@* One action inside <RowActions>; renders nothing itself (UI guidelines §5.1). *@
+
+@code {
+    [CascadingParameter]
+    private RowActions Parent { get; set; } = default!;
+
+    /// <summary>Lucide icon name (IconPaths).</summary>
+    [Parameter, EditorRequired]
+    public string Icon { get; set; } = string.Empty;
+
+    /// <summary>Button label: aria-label and tooltip from md, menu text below md.</summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    /// <summary>Destructive: red, last, after a divider in the menu.</summary>
+    [Parameter]
+    public bool Danger { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>For directional icons.</summary>
+    [Parameter]
+    public bool Mirror { get; set; }
+
+    private bool _registered;
+
+    protected override void OnInitialized()
+    {
+        if (Parent is null)
+        {
+            throw new InvalidOperationException("RowAction must be placed inside RowActions.");
+        }
+
+        Parent.Add(this);
+        _registered = true;
+    }
+
+    private (string, string, bool, bool, bool) _shown;
+
+    // Labels and disabled states change with the row: let the parent render them again, but only when a
+    // visible value changed (the parent re-rendering sets these parameters again, so always notifying would loop).
+    protected override void OnParametersSet()
+    {
+        var now = (Icon, Label, Danger, Disabled, Mirror);
+        if (_registered && now != _shown)
+        {
+            Parent.Changed();
+        }
+
+        _shown = now;
+    }
+
+    internal Task ClickAsync() => OnClick.InvokeAsync();
+
+    public void Dispose()
+    {
+        if (_registered)
+        {
+            Parent.Remove(this);
+        }
+    }
+}

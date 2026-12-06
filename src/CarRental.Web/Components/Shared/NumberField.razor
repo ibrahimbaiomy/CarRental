@@ -1,16 +1,23 @@
 @using System.Linq.Expressions
 @typeparam TValue
 
-@* Labelled number input with validation, laid out for the admin forms' grid. *@
+@* Labelled number input with validation (UI guidelines §7). Numbers are typed left to right in both
+   languages; Suffix shows a unit after the field ("EGP", "%"). *@
 <div class="@CssClass">
-    <label class="form-label" for="@_id">@Label</label>
-    <InputNumber id="@_id" class="form-control" dir="ltr" TValue="TValue" Value="Value" ValueChanged="ValueChanged"
-                 ValueExpression="For" disabled="@Disabled" />
+    <label class="mb-1.5 block text-sm font-medium" for="@_id">@Label</label>
+    <label class="input w-full">
+        <InputNumber id="@_id" class="grow" dir="ltr" TValue="TValue" Value="Value" ValueChanged="ValueChanged"
+                     ValueExpression="For" disabled="@Disabled" />
+        @if (Suffix is not null)
+        {
+            <span class="text-sm text-base-content/70">@Suffix</span>
+        }
+    </label>
     @if (!string.IsNullOrEmpty(Hint))
     {
-        <div class="form-text">@Hint</div>
+        <p class="mt-1 text-xs text-base-content/70">@Hint</p>
     }
-    <ValidationMessage For="For" class="text-danger" />
+    <ValidationMessage For="For" />
 </div>
 
 @code {
@@ -35,5 +42,9 @@
     public string? Hint { get; set; }
 
     [Parameter]
-    public string CssClass { get; set; } = "col-sm-6 col-lg-4";
+    public string? Suffix { get; set; }
+
+    /// <summary>Grid placement in the form, for example "sm:col-span-2".</summary>
+    [Parameter]
+    public string? CssClass { get; set; }
 }

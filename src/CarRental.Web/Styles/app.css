@@ -83,16 +83,31 @@
   }
 }
 
-/* Blazor form validation (EditForm): the field gets "invalid", the message "validation-message". */
-@layer components {
-  :is(.input, .select, .textarea).invalid {
-    --input-color: var(--color-error);
-    border-color: var(--color-error);
-  }
+/* Unlayered on purpose: daisyUI lives in a sub-layer of "utilities", so a rule meant to adjust a daisyUI
+   component must sit outside every layer to win. Keep this list short. */
 
-  .validation-message {
-    @apply mt-1 text-xs text-error;
-  }
+/* Blazor form validation (EditForm): the field gets "invalid", the message "validation-message". */
+:is(.input, .select, .textarea).invalid,
+:is(.input, .select, .textarea):has(.invalid) {
+  --input-color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+.validation-message {
+  @apply mt-1 text-xs text-error;
+}
+
+/* Lists in a TableCard (UI guidelines §5). */
+.data-table thead th {
+  @apply whitespace-nowrap bg-base-200 text-xs font-semibold text-base-content/70;
+}
+
+.data-table tbody tr {
+  @apply transition-colors hover:bg-base-200/60;
+}
+
+.data-table :where(th, td) {
+  vertical-align: middle;
 }
 
 /* Blazor's unhandled-error bar: hidden until blazor.web.js sets display:block on a real circuit error.

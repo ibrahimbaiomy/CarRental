@@ -1,17 +1,8 @@
 @using CarRental.Core.Fleet
 
-<span class="badge @Css">@L[$"CarStatus_{Status}"]</span>
+<StatusBadge Text="@L[$"CarStatus_{Status}"]" Tone="StatusTones.For(Status)" Status="@Status.ToString()" />
 
 @code {
     [Parameter]
     public CarStatus Status { get; set; }
-
-    private string Css => Status switch
-    {
-        CarStatus.Available => "text-bg-success",
-        CarStatus.Booked => "text-bg-info",
-        CarStatus.Rented => "text-bg-primary",
-        CarStatus.Maintenance => "text-bg-warning",
-        _ => "text-bg-danger",
-    };
 }

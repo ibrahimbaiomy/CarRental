@@ -5,7 +5,7 @@
 <AuthorizeView>
     @{
         var name = context.User.FindFirst(AppClaimTypes.FullName)?.Value ?? context.User.Identity?.Name ?? string.Empty;
-        var roles = string.Join(L["Common_ListSeparator"].Value,
+        var roles = string.Join(L["List_Separator"].Value,
             StaffRoles.Where(context.User.IsInRole).Select(r => L[$"Role_{r}"].Value));
     }
     <button type="button" class="btn btn-ghost btn-sm h-10 gap-2 px-1.5 sm:px-2" popovertarget="user-menu"

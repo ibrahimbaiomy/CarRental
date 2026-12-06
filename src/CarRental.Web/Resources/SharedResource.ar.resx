@@ -487,14 +487,17 @@
   <data name="Common_Empty" xml:space="preserve">
     <value>لا توجد بيانات.</value>
   </data>
-  <data name="Common_ListSeparator" xml:space="preserve">
-    <value>، </value>
-  </data>
   <data name="Common_Loading" xml:space="preserve">
     <value>جارٍ التحميل…</value>
   </data>
+  <data name="Common_MoreActions" xml:space="preserve">
+    <value>إجراءات أخرى</value>
+  </data>
   <data name="Common_No" xml:space="preserve">
     <value>لا</value>
+  </data>
+  <data name="Common_Optional" xml:space="preserve">
+    <value>اختياري</value>
   </data>
   <data name="Common_Reload" xml:space="preserve">
     <value>إعادة التحميل</value>

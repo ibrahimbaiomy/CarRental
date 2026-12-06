@@ -8,31 +8,34 @@
    the uploads (immediately, or after the first save for a new customer) and the deletes. *@
 @if (UploadErrors.Count > 0)
 {
-    <div class="alert alert-warning" role="alert">
-        <p class="mb-1">@L[SavedWithErrors ? "Documents_SavedWithErrors" : "Documents_Errors"]</p>
-        <ul class="mb-0">
-            @foreach (var (file, error) in UploadErrors)
-            {
-                <li>
-                    @if (!string.IsNullOrEmpty(file))
-                    {
-                        <span dir="ltr">@file</span><text>: </text>
-                    }
-                    @L.ErrorText(error)
-                </li>
-            }
-        </ul>
+    <div class="alert alert-soft alert-warning mb-4 items-start text-sm" role="alert">
+        <Icon Name="circle-alert" Size="20" />
+        <div>
+            <p class="mb-1 font-medium">@L[SavedWithErrors ? "Documents_SavedWithErrors" : "Documents_Errors"]</p>
+            <ul class="list-disc space-y-1 ps-4">
+                @foreach (var (file, error) in UploadErrors)
+                {
+                    <li>
+                        @if (!string.IsNullOrEmpty(file))
+                        {
+                            <span dir="ltr">@file</span><text>: </text>
+                        }
+                        @L.ErrorText(error)
+                    </li>
+                }
+            </ul>
+        </div>
     </div>
 }
 
 @if (CanEdit)
 {
-    <div class="row g-2 align-items-end mb-3">
+    <div class="mb-4 grid gap-3 @(ShowKind ? "sm:grid-cols-3" : null)">
         @if (ShowKind)
         {
-            <div class="col-sm-4">
-                <label class="form-label" for="@($"{_id}-kind")">@L["Documents_Kind"]</label>
-                <select id="@($"{_id}-kind")" class="form-select" @bind="_kind">
+            <div>
+                <label class="mb-1.5 block text-sm font-medium" for="@($"{_id}-kind")">@L["Documents_Kind"]</label>
+                <select id="@($"{_id}-kind")" class="select w-full" @bind="_kind">
                     @foreach (var kind in Enum.GetValues<AttachmentKind>())
                     {
                         <option value="@kind">@L[$"Documents_Kind_{kind}"]</option>
@@ -40,51 +43,59 @@
                 </select>
             </div>
         }
-        <div class="@(ShowKind ? "col-sm-8" : "col-12")">
-            <label class="form-label" for="@($"{_id}-file")">@L["Documents_Add"]</label>
-            <InputFile id="@($"{_id}-file")" class="form-control" multiple accept="image/jpeg,image/png,image/webp,application/pdf"
+        <div class="@(ShowKind ? "sm:col-span-2" : null)">
+            <label class="mb-1.5 block text-sm font-medium" for="@($"{_id}-file")">@L["Documents_Add"]</label>
+            <InputFile id="@($"{_id}-file")" class="file-input w-full" multiple accept="image/jpeg,image/png,image/webp,application/pdf"
                        OnChange="OnChangeAsync" disabled="@Busy" />
         </div>
-        <div class="col-12 form-text mt-1">@(Hint ?? L["Documents_Hint"])</div>
+        <p class="text-xs text-base-content/70 @(ShowKind ? "sm:col-span-3" : null)">@(Hint ?? L["Documents_Hint"])</p>
     </div>
 }
 
 @if (Pending.Count > 0)
 {
-    <p class="small mb-1">@string.Format(L["Documents_Pending"], Pending.Count)</p>
-    <ul class="small text-body-secondary">
-        @foreach (var (kind, file) in Pending)
-        {
-            <li>
-                @if (ShowKind)
-                {
-                    <span>@L[$"Documents_Kind_{kind}"]</span><text>: </text>
-                }
-                <span dir="ltr">@file.Name</span>
-            </li>
-        }
-    </ul>
+    <div class="mb-3 rounded-field bg-base-200 px-3 py-2 text-sm">
+        <p class="mb-1 font-medium">@string.Format(L["Documents_Pending"], Pending.Count)</p>
+        <ul class="space-y-0.5 text-base-content/70">
+            @foreach (var (kind, file) in Pending)
+            {
+                <li>
+                    @if (ShowKind)
+                    {
+                        <span>@L[$"Documents_Kind_{kind}"]</span><text>: </text>
+                    }
+                    <span dir="ltr">@file.Name</span>
+                </li>
+            }
+        </ul>
+    </div>
 }
 
 @if (Documents.Count == 0 && Pending.Count == 0)
 {
-    <p class="text-body-secondary small">@L["Documents_None"]</p>
+    <p class="text-sm text-base-content/70">@L["Documents_None"]</p>
 }
 else if (Documents.Count > 0)
 {
-    <ul class="list-group mb-2">
+    <ul class="divide-y divide-base-300 rounded-box border border-base-300">
         @foreach (var doc in Documents)
         {
-            <li class="list-group-item d-flex flex-wrap align-items-center gap-2">
+            <li class="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-sm">
+                <Icon Name="file-text" Class="text-base-content/70" />
                 @if (ShowKind)
                 {
-                    <span class="badge text-bg-secondary">@L[$"Documents_Kind_{doc.Kind}"]</span>
+                    <StatusBadge Text="@L[$"Documents_Kind_{doc.Kind}"]" Tone="StatusTone.Ghost" Status="@doc.Kind.ToString()" />
                 }
-                <a href="@Tokens.CreateUrl(doc.Id)" target="_blank" rel="noopener" dir="ltr" class="text-break">@doc.FileName</a>
-                <span class="small text-body-secondary">@BrowserFiles.FormatSize(doc.Size) · @Clock.ToLocal(doc.UploadedAt).ToString("g")</span>
+                <a href="@Tokens.CreateUrl(doc.Id)" target="_blank" rel="noopener" dir="ltr" class="link min-w-0 break-all">@doc.FileName</a>
+                <span class="text-xs text-base-content/70">@BrowserFiles.FormatSize(doc.Size) · @Clock.ToLocal(doc.UploadedAt).ToString("g")</span>
                 @if (CanDelete ?? CanEdit)
                 {
-                    <button type="button" class="btn btn-sm btn-outline-danger ms-auto" @onclick="() => AskDelete(doc)" disabled="@Busy">@L["Common_Delete"]</button>
+                    <div class="tooltip tooltip-end ms-auto" data-tip="@L["Common_Delete"]">
+                        <button type="button" class="btn btn-ghost btn-sm btn-square text-error" aria-label="@L["Common_Delete"]"
+                                @onclick="() => AskDelete(doc)" disabled="@Busy">
+                            <Icon Name="trash-2" />
+                        </button>
+                    </div>
                 }
             </li>
         }

@@ -12,11 +12,14 @@ window.invoicePrint = function (elementId, title) {
     document.body.appendChild(frame);
 
     const root = document.documentElement;
+    // The stylesheets and the theme's colour variables (an inline <style> in the head, D63).
     const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
-        .map(l => '<link rel="stylesheet" href="' + l.href + '">').join('');
+        .map(l => '<link rel="stylesheet" href="' + l.href + '">').join('')
+        + Array.from(document.head.querySelectorAll('style'))
+            .map(s => '<style>' + s.textContent + '</style>').join('');
     const doc = frame.contentDocument;
     doc.open();
-    doc.write('<!doctype html><html lang="' + root.lang + '" dir="' + root.dir + '"><head><meta charset="utf-8"><title></title>'
+    doc.write('<!doctype html><html lang="' + root.lang + '" dir="' + root.dir + '" data-theme="' + (root.dataset.theme || '') + '"><head><meta charset="utf-8"><title></title>'
         + links + '</head><body class="invoice-print">' + sheet.outerHTML + '</body></html>');
     doc.close();
     doc.title = title || document.title; // the browser's suggested PDF file name

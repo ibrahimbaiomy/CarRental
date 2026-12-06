@@ -16,6 +16,7 @@ public static partial class RazorTextScanner
     {
         "title", "placeholder", "alt", "aria-label", "aria-description", "aria-placeholder", "label",
         "Title", "Text", "Label", "Placeholder", "Message", "ConfirmText", "CancelText", "Heading", "ButtonText", "EmptyText",
+        "data-tip", "Description", "Hint",
     };
 
     /// <summary>C# words that can stand between markup inside Razor control blocks.</summary>

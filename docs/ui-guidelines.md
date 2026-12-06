@@ -120,7 +120,7 @@ Centred card `max-w-md` under the public header (the header already shows the lo
 
 ## 4. Page header
 
-Every staff and account page starts with `PageHeader`:
+Every staff and account page starts with `PageHeader` (`Title`, optional `Description`, `Actions`):
 
 ```
 [Title (h1, text-2xl)                    ] [secondary actions] [Primary action]
@@ -138,6 +138,8 @@ Filters come right under the header: a `flex flex-wrap items-end gap-3` row. Sea
 
 ## 5. Tables
 
+Use `TableCard` (`Loading`, `IsEmpty` + `Empty`, `Footer` for the `Pager`); it renders:
+
 ```
 card bg-base-100 border border-base-300 shadow-xs
 └ overflow-x-auto
@@ -154,10 +156,10 @@ card bg-base-100 border border-base-300 shadow-xs
 
 ### 5.1 Row actions
 
-- Last column, header empty but with a visually hidden "Actions" label, cell `w-px whitespace-nowrap text-end`, content `flex justify-end gap-1`.
+- Use `RowActions` with one `RowAction` per action (`Icon`, `Label`, `OnClick`, `Danger`, `Disabled`); it applies every rule below. Last column, header empty but with a visually hidden label, cell `w-px whitespace-nowrap text-end`, content `flex justify-end gap-1`.
 - Each action is an **icon button**: `btn btn-ghost btn-sm btn-square`, with `aria-label` and a daisyUI tooltip with the same text (`tooltip` + `data-tip`, placed `tooltip-top`; `tooltip-start` on the last column so it does not run off the edge).
 - **At most 2 icon buttons.** With 3 or more actions: the first (the row's main action, usually View/Edit) stays an icon button, everything else goes into a "⋯" button (`ellipsis` icon) opening a `menu` dropdown (`dropdown-end`), each item icon + label.
-- Order: open/view/edit first, frequent actions next, destructive last. In the dropdown the destructive item sits after a divider, in `text-error`.
+- Order: open/view/edit first, frequent actions next, destructive last (`RowActions` moves `Danger` actions to the end whatever the declaration order). In the dropdown the destructive item sits after a divider, in `text-error`.
 - Destructive icon buttons use `text-error` (ghost, not filled).
 - **Below `md`** (no hover, so no tooltips): any row with more than one action shows only the "⋯" button (`btn btn-ghost btn-square`, 40 px touch target) with labelled items.
 - The dropdown must not be clipped by the table's horizontal scroll (popover/top layer; checked in the screenshots).
@@ -178,13 +180,13 @@ card bg-base-100 border border-base-300 shadow-xs
 - Sizes: Small `max-w-md`, Medium `max-w-2xl`, Large `max-w-5xl`.
 - Below `sm`: bottom sheet (`modal-bottom sm:modal-middle`), full width, rounded top corners only.
 - Sections inside a large popup (booking details): `h3 text-sm font-semibold` + content, separated by `divider` or `bg-base-200 rounded-box p-4` panels. No cards inside popups.
-- **Confirm dialog**: Small popup with a 40 px tinted circle icon at the start (`bg-error/10 text-error` + `triangle-alert` for destructive, `bg-warning/10 text-warning` otherwise), title, one or two sentences saying what happens, errors inside the dialog. The confirm button names the action ("Delete car", "Deactivate user"), never "OK" or "Yes". Busy: button shows `loading loading-spinner loading-sm` and is disabled.
+- **Confirm dialog** (`ConfirmDialog`, `Tone` = `Danger` or `Primary`): Small popup with a 40 px tinted circle icon at the start (`bg-error/10 text-error` + `triangle-alert` for destructive, `bg-warning/10 text-warning` otherwise), title, one or two sentences saying what happens, errors inside the dialog. The confirm button names the action ("Delete car", "Deactivate user"), never "OK" or "Yes". Busy: button shows `loading loading-spinner loading-sm` and is disabled.
 
 ---
 
 ## 7. Forms
 
-- Each field: label above (`label` text `text-sm font-medium`), control `w-full` (`input`, `select`, `textarea`), helper text below `text-xs text-base-content/70`, validation message below in `text-xs text-error`, invalid control gets `input-error` / `select-error`. No floating labels, no placeholder-only labels.
+- Each field: `Field` (any control) or `NumberField` (with an optional `Suffix` such as "EGP" or "%"); label above (`label` text `text-sm font-medium`), control `w-full` (`input`, `select`, `textarea`), helper text below `text-xs text-base-content/70`, validation message below in `text-xs text-error`, invalid control gets `input-error` / `select-error`. No floating labels, no placeholder-only labels.
 - Required fields: no asterisk noise; optional fields say "(optional)" after the label.
 - Layout: `grid gap-4 sm:grid-cols-2`; long text, addresses and file areas span both columns (`sm:col-span-2`). Long forms are split into titled sections (`h3 text-sm font-semibold` + `divider`), e.g. Settings: Company, Branding, Pricing, Booking rules, Payments, Notifications.
 - On/off settings: `toggle toggle-primary` with the label at the start. Multi-choice lists: `checkbox checkbox-sm`. One of few: `radio` or a `join` of buttons.
@@ -204,7 +206,7 @@ card bg-base-100 border border-base-300 shadow-xs
 
 ## 9. Empty states, alerts, feedback
 
-- **Empty list** (nothing exists yet): centred in the table card, `py-12`: 48 px circle `bg-base-200` with a 24 px icon, title `font-semibold` ("No cars yet"), one sentence, and the page's primary action if the role can create.
+- **Empty list** (`EmptyState`; nothing exists yet): centred in the table card, `py-12`: 48 px circle `bg-base-200` with a 24 px icon, title `font-semibold` ("No cars yet"), one sentence, and the page's primary action if the role can create.
 - **No results** (filters active): same shape with `search-x` icon, "No results match your filters", and "Clear filters".
 - **Alerts**: `alert alert-soft alert-{info|success|warning|error}` with a 20 px icon at the start; used for page messages and form errors. Not for status labels.
 - **Access denied**: an empty state with `lock` icon.

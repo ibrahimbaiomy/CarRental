@@ -142,7 +142,7 @@ else
                    Title="@L[_details?.AccountActive == true ? "Users_Deactivate" : "Users_Reactivate"]"
                    Message="@string.Format(L[_details?.AccountActive == true ? "Users_Deactivate_Confirm" : "Users_Reactivate_Confirm"], _form.FullName)"
                    ConfirmText="@L[_details?.AccountActive == true ? "Users_Deactivate" : "Users_Reactivate"]"
-                   ConfirmCss="@(_details?.AccountActive == true ? "btn-danger" : "btn-success")"
+                   Tone="@(_details?.AccountActive == true ? ConfirmTone.Danger : ConfirmTone.Primary)"
                    Busy="_busy" Errors="_accountErrors" OnConfirm="SetAccountActiveAsync" />
 }
 

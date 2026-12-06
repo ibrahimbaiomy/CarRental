@@ -113,7 +113,7 @@ else
 <ConfirmDialog @bind-IsOpen="_confirmStatus" Title="@(_newStatus == IncidentStatus.Closed ? L["Incidents_Close"] : L["Incidents_StartReview"])"
                Message="@string.Format(L[_newStatus == IncidentStatus.Closed ? "Incidents_Close_Confirm" : "Incidents_Review_Confirm"], _target?.Number)"
                ConfirmText="@(_newStatus == IncidentStatus.Closed ? L["Incidents_Close"] : L["Incidents_StartReview"])"
-               ConfirmCss="btn-primary" Busy="_busy" Errors="_actionErrors" OnConfirm="SetStatusAsync" />
+               Tone="ConfirmTone.Primary" Busy="_busy" Errors="_actionErrors" OnConfirm="SetStatusAsync" />
 
 <ConfirmDialog @bind-IsOpen="_confirmDelete" Title="@L["Common_Delete"]"
                Message="@string.Format(L["Incidents_Delete_Confirm"], _target?.Number)"

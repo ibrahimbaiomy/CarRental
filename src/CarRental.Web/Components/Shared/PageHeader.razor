@@ -1,0 +1,28 @@
+@* Top of every staff and account page (UI guidelines §4): title and optional description at the start, the
+   page actions at the end (at most one btn-primary). Below sm the actions wrap under the title. *@
+<div class="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+    <div class="min-w-0">
+        <h1 class="text-2xl font-semibold leading-snug" tabindex="-1">@Title</h1>
+        @if (Description is not null)
+        {
+            <p class="mt-1 text-sm text-base-content/70">@Description</p>
+        }
+    </div>
+    @if (Actions is not null)
+    {
+        <div class="flex flex-wrap items-center gap-2">
+            @Actions
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Description { get; set; }
+
+    [Parameter]
+    public RenderFragment? Actions { get; set; }
+}

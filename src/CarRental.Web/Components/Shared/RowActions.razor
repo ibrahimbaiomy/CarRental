@@ -1,0 +1,102 @@
+@implements IDisposable
+
+@* Row actions in the last table column (UI guidelines §5.1). Declare them as <RowAction> children, main action
+   first, destructive last. From md: up to two icon buttons with tooltips; with three or more, the first stays
+   an icon button and the rest go into the "⋯" menu. Below md (touch, no tooltips) more than one action is
+   always the "⋯" menu with labels. The menu is a popover in the top layer, so the table's scroll never clips it.
+   Interactive pages only. A click always calls the RowAction's current OnClick. *@
+<CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+
+@if (_items.Count > 0)
+{
+    <div class="flex items-center justify-end gap-1">
+        @for (var i = 0; i < InlineCount; i++)
+        {
+            var item = _items[i];
+            <div class="tooltip tooltip-end @(_items.Count > 1 ? "hidden md:inline-block" : null)" data-tip="@item.Label">
+                <button type="button" class="btn btn-ghost btn-sm btn-square @(item.Danger ? "text-error" : null)"
+                        aria-label="@item.Label" disabled="@item.Disabled" @onclick="item.ClickAsync">
+                    <Icon Name="@item.Icon" Mirror="item.Mirror" />
+                </button>
+            </div>
+        }
+        @if (_items.Count > 1)
+        {
+            <button type="button" class="btn btn-ghost btn-square md:btn-sm @(_items.Count == 2 ? "md:hidden" : null)"
+                    popovertarget="@_menuId" style="anchor-name:--@_menuId" aria-label="@L["Common_MoreActions"]">
+                <Icon Name="ellipsis" Size="18" />
+            </button>
+            <ul popover id="@_menuId" class="dropdown dropdown-end menu z-50 mt-1 w-56 rounded-box border border-base-300 bg-base-100 p-2 text-sm shadow-sm"
+                style="position-anchor:--@_menuId">
+                @for (var i = 0; i < _items.Count; i++)
+                {
+                    var item = _items[i];
+                    @if (StartsDangerGroup(i))
+                    {
+                        <li class="@(IsInline(i) ? "md:hidden" : null) my-1 h-px bg-base-300" role="separator"></li>
+                    }
+                    <li class="@(IsInline(i) ? "md:hidden" : null)">
+                        <button type="button" class="@(item.Danger ? "text-error" : null)" disabled="@item.Disabled"
+                                popovertarget="@_menuId" popovertargetaction="hide" @onclick="item.ClickAsync">
+                            <Icon Name="@item.Icon" Mirror="item.Mirror" />@item.Label
+                        </button>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+}
+
+@code {
+    private readonly List<RowAction> _items = [];
+    private readonly string _menuId = $"ra-{Guid.NewGuid():N}";
+    private bool _disposed;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Icon buttons shown from md: all of one or two actions, else only the first.</summary>
+    private int InlineCount => _items.Count > 2 ? 1 : _items.Count;
+
+    private bool IsInline(int index) => index < InlineCount;
+
+    private bool StartsDangerGroup(int index) => _items[index].Danger && index > 0 && !_items[index - 1].Danger;
+
+    // Destructive actions always come last, whatever order they were declared in (UI guidelines §5.1).
+    internal void Add(RowAction item)
+    {
+        _items.Add(item);
+        Order();
+        StateHasChanged();
+    }
+
+    private void Order()
+    {
+        var ordered = _items.Where(i => !i.Danger).Concat(_items.Where(i => i.Danger)).ToList();
+        _items.Clear();
+        _items.AddRange(ordered);
+    }
+
+    internal void Remove(RowAction item)
+    {
+        if (!_disposed && _items.Remove(item))
+        {
+            StateHasChanged();
+        }
+    }
+
+    internal void Changed()
+    {
+        if (!_disposed)
+        {
+            Order();
+            StateHasChanged();
+        }
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _items.Clear();
+    }
+}

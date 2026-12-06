@@ -29,7 +29,7 @@ public class DashboardPageTests : IClassFixture<CarRentalWebFactory>
         var html = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(chart, html.Contains("class=\"revenue-chart-svg\"", StringComparison.Ordinal));
-        Assert.Equal(fleet, html.Contains("badge text-bg-danger", StringComparison.Ordinal)); // the fleet card lists every status, OutOfService included
+        Assert.Equal(fleet, html.Contains("data-status=\"OutOfService\"", StringComparison.Ordinal)); // the fleet card lists every status, OutOfService included
         Assert.DoesNotContain("Admin_Placeholder", html);
     }
 }

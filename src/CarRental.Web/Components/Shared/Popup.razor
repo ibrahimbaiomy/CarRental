@@ -1,25 +1,31 @@
-@* Shared popup for detail and edit screens (D48): always a centered modal that fits phone width; the entity
-   stays in component state, never in the URL. Usage (interactive components only):
-   <Popup @bind-IsOpen="editing" Title="@L["Car_Edit"]" Size="PopupSize.Large"> ... <Footer>...</Footer></Popup> *@
+@* Shared popup for detail and edit screens (D48), on daisyUI's modal (UI guidelines §6): centred from sm,
+   a bottom sheet on phones; header and footer stay visible while the body scrolls. The entity stays in
+   component state, never in the URL. Usage (interactive components only):
+   <Popup @bind-IsOpen="editing" Title="@L["Car_Edit"]" Size="PopupSize.Large"> ... <Footer>...</Footer></Popup>
+   Popups opened from a popup are rendered outside it, later in the page, so they stack on top. *@
 
 @if (IsOpen)
 {
-    <div class="popup-backdrop" @onclick="OnBackdropClick"></div>
-    <div class="popup @SizeClass" role="dialog" aria-modal="true" aria-labelledby="@_titleId"
-         tabindex="-1" @ref="_dialog" @onkeydown="OnKeyDown">
-        <header class="popup-header">
-            <h2 class="popup-title" id="@_titleId">@Title</h2>
-            <button type="button" class="btn-close" aria-label="@L["Common_Close"]" @onclick="CloseAsync"></button>
-        </header>
-        <div class="popup-body">
-            @ChildContent
+    <div class="modal modal-open modal-bottom sm:modal-middle" role="presentation">
+        <div class="modal-box flex max-h-[calc(100dvh-1rem)] w-full flex-col overflow-hidden p-0 shadow-xl outline-none sm:max-h-[calc(100dvh-4rem)] @SizeClass"
+             role="dialog" aria-modal="true" aria-labelledby="@_titleId" tabindex="-1" @ref="_dialog" @onkeydown="OnKeyDown">
+            <header class="flex shrink-0 items-center justify-between gap-3 border-b border-base-300 px-5 py-4">
+                <h2 class="text-lg font-semibold leading-snug" id="@_titleId">@Title</h2>
+                <button type="button" class="btn btn-ghost btn-sm btn-square -me-2" aria-label="@L["Common_Close"]" @onclick="CloseAsync">
+                    <Icon Name="x" Size="18" />
+                </button>
+            </header>
+            <div class="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+                @ChildContent
+            </div>
+            @if (Footer is not null)
+            {
+                <footer class="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-base-300 bg-base-100 px-5 py-3">
+                    @Footer
+                </footer>
+            }
         </div>
-        @if (Footer is not null)
-        {
-            <footer class="popup-footer">
-                @Footer
-            </footer>
-        }
+        <div class="modal-backdrop" @onclick="OnBackdropClick"></div>
     </div>
 }
 
@@ -54,11 +60,12 @@
     [Parameter]
     public EventCallback OnClosed { get; set; }
 
+    // Phones: always the full width (bottom sheet). From sm: the chosen width.
     private string SizeClass => Size switch
     {
-        PopupSize.Small => "popup-sm",
-        PopupSize.Large => "popup-lg",
-        _ => "popup-md",
+        PopupSize.Small => "sm:max-w-md",
+        PopupSize.Large => "sm:max-w-5xl",
+        _ => "sm:max-w-2xl",
     };
 
     private bool _wasOpen;

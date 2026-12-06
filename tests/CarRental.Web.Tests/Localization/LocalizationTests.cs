@@ -33,6 +33,7 @@ public partial class LocalizationTests
     [InlineData("<span>مرحبا</span>", "مرحبا")]
     [InlineData("@code { private string X = \"مرحبا\"; }", "مرحبا")]
     [InlineData("<MyDialog Title=\"Confirm delete\" />", "Title=\"Confirm delete\"")]
+    [InlineData("<div class=\"tooltip\" data-tip=\"Edit\"></div>", "data-tip=\"Edit\"")]
     public void Scanner_reports_hardcoded_text(string razor, string expected)
     {
         Assert.Contains(RazorTextScanner.Scan(razor), f => f.Text.Contains(expected, StringComparison.Ordinal));

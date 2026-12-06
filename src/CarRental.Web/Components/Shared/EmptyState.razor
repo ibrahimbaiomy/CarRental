@@ -1,0 +1,30 @@
+@* Nothing to show (UI guidelines §9): an icon in a soft circle, a title, one sentence and, when the role may
+   create, the page's primary action. Filters active: icon "search-x" and a "Clear filters" action. *@
+<div class="flex flex-col items-center px-4 py-12 text-center">
+    <span class="mb-4 grid size-12 place-items-center rounded-full bg-base-200 text-base-content/70">
+        <Icon Name="@Icon" Size="24" />
+    </span>
+    <p class="font-semibold">@Title</p>
+    @if (Text is not null)
+    {
+        <p class="mt-1 max-w-sm text-sm text-base-content/70">@Text</p>
+    }
+    @if (Action is not null)
+    {
+        <div class="mt-5">@Action</div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string Icon { get; set; } = "inbox";
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Text { get; set; }
+
+    [Parameter]
+    public RenderFragment? Action { get; set; }
+}

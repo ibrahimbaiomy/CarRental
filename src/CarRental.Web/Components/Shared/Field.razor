@@ -1,0 +1,48 @@
+@using System.Linq.Expressions
+@typeparam TValue
+
+@* One form field (UI guidelines §7): label above, the control (ChildContent, with class "w-full" and the
+   given Id), hint and validation message below. Optional fields say so after the label. *@
+<div class="@CssClass">
+    <label class="mb-1.5 block text-sm font-medium" for="@Id">
+        @Label
+        @if (Optional)
+        {
+            <span class="ms-1 font-normal text-base-content/70">(@L["Common_Optional"])</span>
+        }
+    </label>
+    @ChildContent
+    @if (!string.IsNullOrEmpty(Hint))
+    {
+        <p class="mt-1 text-xs text-base-content/70">@Hint</p>
+    }
+    @if (For is not null)
+    {
+        <ValidationMessage For="For" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>The id of the control inside, for the label.</summary>
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = string.Empty;
+
+    [Parameter]
+    public Expression<Func<TValue>>? For { get; set; }
+
+    [Parameter]
+    public string? Hint { get; set; }
+
+    [Parameter]
+    public bool Optional { get; set; }
+
+    /// <summary>Grid placement, for example "sm:col-span-2".</summary>
+    [Parameter]
+    public string? CssClass { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

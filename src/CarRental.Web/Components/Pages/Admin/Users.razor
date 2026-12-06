@@ -150,7 +150,7 @@ else
 <ConfirmDialog @bind-IsOpen="_confirmActive" Title="@L[_activeTarget?.Activate == true ? "Users_Reactivate" : "Users_Deactivate"]"
                Message="@string.Format(L[_activeTarget?.Activate == true ? "Users_Reactivate_Confirm" : "Users_Deactivate_Confirm"], _activeTarget?.User.FullName)"
                ConfirmText="@L[_activeTarget?.Activate == true ? "Users_Reactivate" : "Users_Deactivate"]"
-               ConfirmCss="@(_activeTarget?.Activate == true ? "btn-success" : "btn-danger")"
+               Tone="@(_activeTarget?.Activate == true ? ConfirmTone.Primary : ConfirmTone.Danger)"
                Busy="_busy" Errors="_activeErrors" OnConfirm="SetActiveAsync" />
 
 @code {
