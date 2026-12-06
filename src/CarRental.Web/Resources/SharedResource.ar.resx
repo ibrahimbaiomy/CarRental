@@ -406,6 +406,24 @@
   <data name="BookingStatus_PickedUp" xml:space="preserve">
     <value>تم الاستلام</value>
   </data>
+  <data name="BrandTheme_Burgundy" xml:space="preserve">
+    <value>عنابي</value>
+  </data>
+  <data name="BrandTheme_CharcoalAmber" xml:space="preserve">
+    <value>فحمي وكهرماني</value>
+  </data>
+  <data name="BrandTheme_Emerald" xml:space="preserve">
+    <value>زمردي</value>
+  </data>
+  <data name="BrandTheme_Navy" xml:space="preserve">
+    <value>كحلي</value>
+  </data>
+  <data name="BrandTheme_RoyalBlue" xml:space="preserve">
+    <value>أزرق ملكي</value>
+  </data>
+  <data name="BrandTheme_Teal" xml:space="preserve">
+    <value>فيروزي</value>
+  </data>
   <data name="CarColor_Beige" xml:space="preserve">
     <value>بيج</value>
   </data>
@@ -1068,6 +1086,9 @@
   </data>
   <data name="Error.Settings.TimeZoneLockedByBookings" xml:space="preserve">
     <value>لا يمكن تغيير المنطقة الزمنية بعد وجود حجوزات.</value>
+  </data>
+  <data name="Error.Settings.UnknownBrandTheme" xml:space="preserve">
+    <value>اختر إحدى سمات الألوان المتاحة.</value>
   </data>
   <data name="Error.Settings.UnknownTimeZone" xml:space="preserve">
     <value>المنطقة الزمنية غير معروفة على الخادم.</value>
@@ -2320,6 +2341,12 @@
   <data name="Settings_Amount_Total" xml:space="preserve">
     <value>كامل قيمة الحجز</value>
   </data>
+  <data name="Settings_BrandTheme" xml:space="preserve">
+    <value>سمة الألوان</value>
+  </data>
+  <data name="Settings_BrandTheme_Hint" xml:space="preserve">
+    <value>تُطبَّق على الموقع العام ولوحة الموظفين بعد الحفظ. رسائل البريد تحتفظ بألوانها.</value>
+  </data>
   <data name="Settings_CancellationFeeMode" xml:space="preserve">
     <value>نوع رسوم الإلغاء</value>
   </data>
@@ -2421,6 +2448,9 @@
   </data>
   <data name="Settings_Section_Booking" xml:space="preserve">
     <value>الحجز والإرجاع</value>
+  </data>
+  <data name="Settings_Section_Branding" xml:space="preserve">
+    <value>الهوية والألوان</value>
   </data>
   <data name="Settings_Section_Cancellation" xml:space="preserve">
     <value>الإلغاء</value>

@@ -406,6 +406,24 @@
   <data name="BookingStatus_PickedUp" xml:space="preserve">
     <value>Picked up</value>
   </data>
+  <data name="BrandTheme_Burgundy" xml:space="preserve">
+    <value>Burgundy</value>
+  </data>
+  <data name="BrandTheme_CharcoalAmber" xml:space="preserve">
+    <value>Charcoal &amp; amber</value>
+  </data>
+  <data name="BrandTheme_Emerald" xml:space="preserve">
+    <value>Emerald</value>
+  </data>
+  <data name="BrandTheme_Navy" xml:space="preserve">
+    <value>Navy</value>
+  </data>
+  <data name="BrandTheme_RoyalBlue" xml:space="preserve">
+    <value>Royal blue</value>
+  </data>
+  <data name="BrandTheme_Teal" xml:space="preserve">
+    <value>Teal</value>
+  </data>
   <data name="CarColor_Beige" xml:space="preserve">
     <value>Beige</value>
   </data>
@@ -1068,6 +1086,9 @@
   </data>
   <data name="Error.Settings.TimeZoneLockedByBookings" xml:space="preserve">
     <value>The time zone cannot be changed once bookings exist.</value>
+  </data>
+  <data name="Error.Settings.UnknownBrandTheme" xml:space="preserve">
+    <value>Choose one of the available colour themes.</value>
   </data>
   <data name="Error.Settings.UnknownTimeZone" xml:space="preserve">
     <value>The time zone is not known on this server.</value>
@@ -2320,6 +2341,12 @@
   <data name="Settings_Amount_Total" xml:space="preserve">
     <value>Booking total</value>
   </data>
+  <data name="Settings_BrandTheme" xml:space="preserve">
+    <value>Colour theme</value>
+  </data>
+  <data name="Settings_BrandTheme_Hint" xml:space="preserve">
+    <value>Applies to the public site and the staff area after saving. Emails keep their own colours.</value>
+  </data>
   <data name="Settings_CancellationFeeMode" xml:space="preserve">
     <value>Cancellation fee type</value>
   </data>
@@ -2421,6 +2448,9 @@
   </data>
   <data name="Settings_Section_Booking" xml:space="preserve">
     <value>Booking and return</value>
+  </data>
+  <data name="Settings_Section_Branding" xml:space="preserve">
+    <value>Branding</value>
   </data>
   <data name="Settings_Section_Cancellation" xml:space="preserve">
     <value>Cancellation</value>

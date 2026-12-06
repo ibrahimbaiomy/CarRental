@@ -1,0 +1,26 @@
+@using CarRental.Core.Settings
+
+@* Small picture of a BrandTheme (D63) for Settings → Branding: the sidebar layers, a primary button,
+   an accent ("in use") badge and a status badge, drawn with the theme's own variables. *@
+<span class="flex h-20 w-full overflow-hidden rounded-box border border-base-300 bg-base-200 text-start"
+      style="@ThemeCss.Declarations(Theme)" aria-hidden="true">
+    <span class="flex w-1/3 shrink-0 flex-col bg-sidebar">
+        <span class="h-4 bg-sidebar-band"></span>
+        <span class="mx-1.5 mt-1.5 h-2 rounded-sm bg-sidebar-muted/60"></span>
+        <span class="mx-1.5 mt-1.5 h-3 rounded-sm bg-sidebar-active"></span>
+        <span class="mx-1.5 mt-1.5 h-2 rounded-sm bg-sidebar-content/40"></span>
+    </span>
+    <span class="flex min-w-0 flex-1 flex-col justify-center gap-2 p-2">
+        <span class="h-2 w-3/4 rounded-sm bg-base-content/20"></span>
+        <span class="flex items-center gap-1.5">
+            <span class="h-4 w-8 shrink rounded-field bg-primary"></span>
+            <span class="h-3 w-5 shrink rounded-full bg-accent/15 ring-1 ring-accent/60"></span>
+            <span class="h-3 w-5 shrink rounded-full bg-success/15 ring-1 ring-success/60"></span>
+        </span>
+    </span>
+</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public BrandTheme Theme { get; set; }
+}

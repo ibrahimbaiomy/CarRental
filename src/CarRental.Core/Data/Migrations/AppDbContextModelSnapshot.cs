@@ -1496,6 +1496,12 @@ namespace CarRental.Core.Data.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("BrandTheme")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
                     b.Property<string>("CancellationFeeMode")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -1648,6 +1654,7 @@ namespace CarRental.Core.Data.Migrations
                         {
                             Id = 1,
                             AdvancePercent = 0m,
+                            BrandTheme = "Teal",
                             CancellationFeeMode = "Percent",
                             CancellationFeeTaxable = true,
                             CancellationFeeValue = 0m,

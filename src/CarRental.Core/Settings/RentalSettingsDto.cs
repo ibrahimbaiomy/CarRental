@@ -68,6 +68,8 @@ public class RentalSettingsDto
 
     public bool LanguageSwitcherVisible { get; set; }
 
+    public BrandTheme BrandTheme { get; set; } = BrandThemes.Default;
+
     [TextLength(200)]
     public string? CompanyNameAr { get; set; }
 

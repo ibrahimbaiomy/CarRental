@@ -20,6 +20,9 @@ public interface IRuntimeSettings
     /// <summary>"ar" or "en"; used without a culture cookie and always when the switcher is hidden (D21).</summary>
     string DefaultLanguage { get; }
 
+    /// <summary>Designed colour theme (D63).</summary>
+    BrandTheme BrandTheme { get; }
+
     /// <summary>Public storage path of the company logo, or null.</summary>
     string? LogoPath { get; }
 
@@ -34,8 +37,9 @@ public sealed record RuntimeSettingsSnapshot(
     string DefaultLanguage,
     string? CompanyNameAr,
     string? CompanyNameEn,
-    string? LogoPath)
+    string? LogoPath,
+    BrandTheme BrandTheme = BrandThemes.Default)
 {
     public static RuntimeSettingsSnapshot From(RentalSettings s) =>
-        new(s.TimeZoneId, s.LanguageSwitcherVisible, Languages.OrDefault(s.DefaultLanguage), s.CompanyNameAr, s.CompanyNameEn, s.LogoPath);
+        new(s.TimeZoneId, s.LanguageSwitcherVisible, Languages.OrDefault(s.DefaultLanguage), s.CompanyNameAr, s.CompanyNameEn, s.LogoPath, s.BrandTheme);
 }

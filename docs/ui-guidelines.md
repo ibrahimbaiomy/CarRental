@@ -1,0 +1,247 @@
+# UI guidelines
+
+Every screen follows this file (D62). When a screen needs something this file does not cover, add the rule here first, then build it.
+
+Stack: Tailwind CSS 4.3 + daisyUI 5.8.3, no Bootstrap, no Node at build time. Arabic (RTL) is the default language; English is LTR. Light theme only.
+
+---
+
+## 1. Foundations
+
+### 1.1 Theme `carrental` and the six brand themes (D63)
+
+One daisyUI theme, `carrental`, holds the shape tokens; its colours come from the brand theme chosen in Settings → Branding (Teal, Navy, Royal blue, Emerald, Burgundy, Charcoal & amber; default Teal). The palettes live in Core (`BrandThemes`); `ThemeCss` writes the chosen one as CSS variables on `:root`. Never write a theme colour as a hex value in markup or CSS.
+
+| Token | Per theme or shared | Use |
+|---|---|---|
+| `primary` / `primary-content` | per theme | filled main action (one per view), focus ring, selected state; **never as text colour on the page** (`text-primary` is not allowed; icons and borders may use it, they need only 3:1) |
+| `secondary` / `-content` | per theme (dark slate family) | rarely: a second filled weight |
+| `accent` / `-content` | per theme | the "in use" status tone only (§2) and small decorative highlights |
+| `neutral` / `-content` | per theme = sidebar body | tooltips, public footer, hero |
+| `sidebar`, `sidebar-band`, `sidebar-content`, `sidebar-muted`, `sidebar-active`, `sidebar-active-content` | per theme | staff sidebar layers (§3.1), Tailwind colours (`bg-sidebar`, `text-sidebar-muted`, …) |
+| `base-100` `#FFFFFF` / `base-200` `#F4F6F8` / `base-300` `#E3E7EC` / `base-content` `#1B2430` | shared | cards and inputs / page background, table header, hover / borders / text |
+| `info` `#1D4ED8` / `success` `#166534` / `warning` `#A04A0C` / `error` `#B91C1C` (white content) | shared | statuses and alerts only |
+| radius selector / field / box | `0.5rem` / `0.5rem` / `1rem` | |
+| size selector / field, border, depth, noise | `0.25rem`, `1px`, `0`, `0` | flat controls; depth comes from our shadows below |
+
+Every theme passes the Core contrast test (`BrandThemeTests`): 4.5:1 for text (content on fills, soft badge text on its tint, sidebar text and titles, hero text), 3:1 for controls (primary, secondary and accent against the page and cards, the active sidebar item against the sidebar). A new or changed theme must pass it.
+
+Shadows: cards `shadow-xs`, dropdowns and the sticky top bar `shadow-sm`, popups `shadow-xl`. Nothing else has a shadow.
+
+Never use raw Tailwind palette colours (`bg-blue-500`, `text-gray-600`); use theme colours (`bg-base-200`, `text-base-content/70`). Links in text are `link` (underlined, text colour), not primary.
+
+### 1.2 Typography
+
+- Fonts, self-hosted woff2 (OFL, `wwwroot/fonts`): **IBM Plex Sans Arabic** for Arabic script and **IBM Plex Sans** for Latin, weights 400–700, as one family `App Sans` split by `unicode-range` (`font-sans`), so mixed text (an English customer name on an Arabic page) uses the right face and a page downloads only the scripts it shows. Digits are Western in both languages (D21).
+- Scale: page title `text-2xl font-semibold`; section / card title `text-base font-semibold` (`text-lg` on public pages); body `text-sm` in the staff and account areas, `text-base` on public pages; helper text `text-xs`.
+- Muted text: `text-base-content/70` (never lower for text smaller than 16 px). `/50` only for placeholders and disabled.
+- Arabic body text uses `leading-relaxed`; headings `leading-snug`. No `uppercase` or letter-spacing (meaningless in Arabic, inconsistent between the languages).
+- Numbers that line up (money, counts, dates in tables) use `tabular-nums`. Plate numbers, phones, emails, booking and invoice numbers keep `dir="ltr"` as today.
+
+### 1.3 Spacing (4 px grid)
+
+| Where | Value |
+|---|---|
+| Page padding | `px-4 py-5 sm:px-6 lg:px-8 lg:py-8` |
+| Between page sections (header, filters, content) | `gap-6` / `space-y-6` |
+| Inside a card | `card-body` with `p-5 gap-4` (`p-4` below `sm`) |
+| Between form fields | `gap-4` (grid) |
+| Between buttons in a group | `gap-2` |
+| Between icon buttons in a table row | `gap-1` |
+| Max content width | public pages `max-w-7xl mx-auto`; staff forms and settings `max-w-3xl`; staff lists full width |
+
+### 1.4 Direction (RTL / LTR)
+
+- **Only logical utilities**: `ms-* me-* ps-* pe-* start-* end-* text-start text-end border-s border-e rounded-s rounded-e float-start float-end`, `justify-start/end`, `space-x-*` is replaced by `gap-*`.
+- **Banned** (a web test fails on them in `.razor`/`.cs` class strings): `ml-* mr-* pl-* pr-* left-* right-* text-left text-right border-l border-r rounded-l rounded-r float-left float-right`, inline `style` with `left`, `right`, `margin-left` etc., and every Bootstrap class or `data-bs-*` attribute.
+- Directional icons (arrows, chevrons, "back", "next page", "log out") get `rtl:-scale-x-100`. Non-directional icons (plus, search, check, clock, car) never mirror.
+- Charts already mirror (D60); keep it.
+
+### 1.5 Icons
+
+One `Icon` component with a self-hosted subset of **Lucide** (ISC licence) as inline SVG, `stroke-width 1.75`, `aria-hidden="true"`. Sizes: 16 px in buttons and tables, 18 px in the sidebar, 20 px in alerts and stat cards, 24 px in empty states. An icon never carries meaning alone: the button has an `aria-label`, the badge has text.
+
+### 1.6 Class strings in C#
+
+Tailwind finds classes by scanning `.razor` and `.cs` files, so a class must appear **whole** in the source: write `"badge-success"`, never `$"badge-{tone}"`. Maps from a value to classes are `switch` expressions with full class names.
+
+---
+
+## 2. Status colours (one map for the whole app)
+
+Rendered by one `StatusBadge` component: `badge badge-soft badge-sm` + tone, with the status text (never colour alone). Badges also render `data-status="<EnumValue>"` so tests do not depend on colours.
+
+| Tone | Meaning | Values |
+|---|---|---|
+| `badge-warning` | waiting for someone to act | Booking **Pending**; Invoice **PartiallyPaid**; Car **Maintenance**; Incident **Open**; Payment **Pending**; Customer email not confirmed; License expiring soon |
+| `badge-info` | agreed / scheduled, not started | Booking **Confirmed**; Car **Booked**; Invoice **Issued**; Incident **UnderReview**; Notification **Pending**; Maintenance record scheduled |
+| `badge-accent` | in progress, car with the customer | Booking **PickedUp**; Car **Rented** |
+| `badge-success` | done or ready | Booking **Completed**; Car **Available**; Invoice **Paid**; Payment **Succeeded**; Notification **Sent**; License valid |
+| `badge-error` | problem, needs attention | Booking **NoShow**; "Lapsed" (outline style: `badge-outline badge-error`); Car **OutOfService**; Payment **Failed** and **NeedsRefund**; Notification **Failed**; Customer **Blacklisted**; Incident severity **High**; License expired or missing |
+| `badge-neutral` (soft) | ended, no effect, archived | Booking **Cancelled**, **Expired**; Invoice **Void**; Payment **Refunded**; Incident **Closed**; Car retired; User or customer inactive; Notification "Demo seed, not sent"; severity **Low** |
+
+Severity **Medium** is `badge-warning`. Labels that are not a status (category name, "Edited" on a template, payment method) use `badge-ghost`. Dashboard and chart colours use the same tones (overdue = error, at-risk = warning).
+
+---
+
+## 3. Layouts
+
+### 3.1 Staff area (`AdminLayout`)
+
+daisyUI `drawer lg:drawer-open`. The sidebar is on the start side (right in Arabic), `w-64`, always open from `lg`; below `lg` it is an overlay opened by the menu button in the top bar and closed by the overlay, Escape, or choosing an item.
+
+Sidebar, top to bottom, in layered colours:
+1. **Brand band** (`bg-sidebar-band text-sidebar-content`, `h-16`): company logo (32 px, rounded) + company name, links to `/admin`.
+2. **Menu** (`bg-sidebar text-sidebar-content`, `menu w-full`): grouped sections, each with a `menu-title` (`text-xs font-semibold text-sidebar-muted`, no uppercase):
+   - *(no title)* Dashboard
+   - **Operations**: Bookings, Customers, Incidents
+   - **Fleet**: Cars, Categories, Maintenance
+   - **Finance**: Invoices, Reports
+   - **Administration** (Admin): Users, Settings, Email templates, Notifications
+   Visibility per role stays exactly as today; a section with no visible item is not rendered.
+3. **Footer** (`border-t border-sidebar-content/10`): "Public site" link.
+
+Items: 18 px icon + label, `rounded-field`, `py-2`. Hover: `bg-sidebar-content/10`. Active (`NavLink` active class mapped to `menu-active`): `bg-sidebar-active text-sidebar-active-content font-medium`, icon at full opacity; inactive icons at `/70`.
+
+Top bar (`navbar bg-base-100 border-b border-base-300 sticky top-0 z-30 h-16`): menu button (below `lg`), then at the end the language switcher (`btn btn-ghost btn-sm`) and the user menu (initials avatar + name; dropdown with role, "My account" where relevant, log out). Content area `bg-base-200`.
+
+### 3.2 Public area (`PublicLayout`)
+
+- Header `navbar bg-base-100 border-b border-base-300`, inside `max-w-7xl`: logo + company name at the start; links (Home, Cars) next to it from `md`; at the end the account links (Login as `btn btn-ghost`, Register as `btn btn-primary btn-sm`; signed in: account dropdown) and the language switcher. Below `md` the links and account items move into a dropdown menu behind a menu button (pure CSS, works without JavaScript on Static SSR pages).
+- Footer `bg-neutral text-neutral-content`: company name, phone, email, address from settings (only the ones set), links (Cars, Login/Register), language switcher. `© year company`.
+- Page background `bg-base-200`; sections sit in `max-w-7xl mx-auto px-4 sm:px-6`.
+
+### 3.3 Auth pages (`AuthLayout`)
+
+Centered card `max-w-md` on `bg-base-200`, logo above the card, title `text-2xl`, fields full width, primary button `btn-block`, secondary links (forgot password, register) as `link link-primary text-sm` under the button.
+
+---
+
+## 4. Page header
+
+Every staff and account page starts with `PageHeader`:
+
+```
+[Title (h1, text-2xl)                    ] [secondary actions] [Primary action]
+[optional one-line description, muted   ]
+```
+
+- `flex flex-wrap items-center justify-between gap-3 mb-6`. Below `sm` the actions move under the title, start-aligned.
+- **At most one primary action** (`btn btn-primary`, with an icon, e.g. `plus` + "New car"). Other page actions are `btn btn-ghost` or `btn btn-outline`; more than two of them go into a "⋯" dropdown.
+- Actions the role cannot use are not rendered (the service still checks).
+- Popups do not use `PageHeader`; they have their own header (§6).
+
+Filters come right under the header: a `flex flex-wrap items-end gap-3` row. Search first (`input` with a search icon, grows: `flex-1 min-w-56`), then selects (`select w-auto min-w-40`), then toggles. Below `sm`: search full width, selects two per row. Filters that are active show a "Clear filters" `btn btn-ghost btn-sm`.
+
+---
+
+## 5. Tables
+
+```
+card bg-base-100 border border-base-300 shadow-xs
+└ overflow-x-auto
+  └ table table-sm md:table-md
+     thead: bg-base-200, text-xs font-semibold text-base-content/70
+     rows: hover:bg-base-200/60, no zebra
+└ card footer: pager (start: "1–20 of 134", end: previous / next)
+```
+
+- First data column is the row's identifier (`font-medium`); secondary facts sit under it in `text-xs text-base-content/70`, so phones still see them when other columns are hidden.
+- Money and counts: `text-end tabular-nums`. Dates: `whitespace-nowrap`.
+- Columns hide by priority with `hidden md:table-cell` / `lg:table-cell`. At 390 px a table shows at most the identifier, one or two key columns, the status, and the actions.
+- Inactive / retired rows: `text-base-content/60` plus a neutral badge, never strikethrough.
+
+### 5.1 Row actions
+
+- Last column, header empty but with a visually hidden "Actions" label, cell `w-px whitespace-nowrap text-end`, content `flex justify-end gap-1`.
+- Each action is an **icon button**: `btn btn-ghost btn-sm btn-square`, with `aria-label` and a daisyUI tooltip with the same text (`tooltip` + `data-tip`, placed `tooltip-top`; `tooltip-start` on the last column so it does not run off the edge).
+- **At most 2 icon buttons.** With 3 or more actions: the first (the row's main action, usually View/Edit) stays an icon button, everything else goes into a "⋯" button (`ellipsis` icon) opening a `menu` dropdown (`dropdown-end`), each item icon + label.
+- Order: open/view/edit first, frequent actions next, destructive last. In the dropdown the destructive item sits after a divider, in `text-error`.
+- Destructive icon buttons use `text-error` (ghost, not filled).
+- **Below `md`** (no hover, so no tooltips): any row with more than one action shows only the "⋯" button (`btn btn-ghost btn-square`, 40 px touch target) with labelled items.
+- The dropdown must not be clipped by the table's horizontal scroll (popover/top layer; checked in the screenshots).
+
+### 5.2 Loading and empty
+
+- Loading: 3 skeleton rows (`skeleton h-4`), not "Loading…" text.
+- Empty: see §9, inside the table card.
+
+---
+
+## 6. Popups and confirm dialog
+
+- One `Popup` component (D48) on daisyUI `modal` (`modal-open` while open; focus, Escape and nested popups keep working as today). `modal-box p-0` with three parts:
+  - header: title `text-lg font-semibold` at the start, close `btn btn-ghost btn-sm btn-square` (`x` icon) at the end, `border-b border-base-300 px-5 py-4`;
+  - body: `px-5 py-5`, scrolls inside the popup (`max-h-[calc(100dvh-10rem)] overflow-y-auto`);
+  - footer: `border-t border-base-300 px-5 py-3 flex justify-end gap-2`: Cancel (`btn btn-ghost`) then the primary action (`btn btn-primary`, or `btn btn-error` for destructive).
+- Sizes: Small `max-w-md`, Medium `max-w-2xl`, Large `max-w-5xl`.
+- Below `sm`: bottom sheet (`modal-bottom sm:modal-middle`), full width, rounded top corners only.
+- Sections inside a large popup (booking details): `h3 text-sm font-semibold` + content, separated by `divider` or `bg-base-200 rounded-box p-4` panels. No cards inside popups.
+- **Confirm dialog**: Small popup with a 40 px tinted circle icon at the start (`bg-error/10 text-error` + `triangle-alert` for destructive, `bg-warning/10 text-warning` otherwise), title, one or two sentences saying what happens, errors inside the dialog. The confirm button names the action ("Delete car", "Deactivate user"), never "OK" or "Yes". Busy: button shows `loading loading-spinner loading-sm` and is disabled.
+
+---
+
+## 7. Forms
+
+- Each field: label above (`label` text `text-sm font-medium`), control `w-full` (`input`, `select`, `textarea`), helper text below `text-xs text-base-content/70`, validation message below in `text-xs text-error`, invalid control gets `input-error` / `select-error`. No floating labels, no placeholder-only labels.
+- Required fields: no asterisk noise; optional fields say "(optional)" after the label.
+- Layout: `grid gap-4 sm:grid-cols-2`; long text, addresses and file areas span both columns (`sm:col-span-2`). Long forms are split into titled sections (`h3 text-sm font-semibold` + `divider`), e.g. Settings: Company, Branding, Pricing, Booking rules, Payments, Notifications.
+- On/off settings: `toggle toggle-primary` with the label at the start. Multi-choice lists: `checkbox checkbox-sm`. One of few: `radio` or a `join` of buttons.
+- Numbers and money: `NumberField`, `text-end` only in tables, not inputs; currency shown as a `join` suffix ("EGP").
+- Form-level errors (`ResultErrors`): `alert alert-soft alert-error` with icon, above the form actions.
+- Buttons: the submit button is the only `btn-primary`; while saving it is disabled with a spinner.
+
+---
+
+## 8. Cards and stats
+
+- Card: `card bg-base-100 border border-base-300 shadow-xs`, `card-body p-5 gap-4`. Header row: title at the start, small actions (`btn btn-ghost btn-sm`) at the end. No cards inside cards; inside a card use `divider` or a `bg-base-200 rounded-box p-4` panel.
+- Stat card (dashboard): 40 px icon tile (`rounded-box bg-primary/10 text-primary` (an icon, so 3:1 is enough), or the status tone for warning/error figures) at the start; label `text-sm text-base-content/70`; value `text-2xl font-semibold tabular-nums`; optional delta/description `text-xs`. Grid `grid gap-4 sm:grid-cols-2 xl:grid-cols-4`.
+- Public car card: photo `aspect-[4/3] object-cover rounded-t-box` (placeholder illustration when none), body: make model + year (`text-lg font-semibold`), category `badge badge-ghost`, key specs row (seats, transmission if available) in `text-sm text-base-content/70`, price per day (`text-xl font-semibold` + "/ day"), total for the chosen period when dates are set, `btn btn-primary btn-block` "Book".
+
+---
+
+## 9. Empty states, alerts, feedback
+
+- **Empty list** (nothing exists yet): centred in the table card, `py-12`: 48 px circle `bg-base-200` with a 24 px icon, title `font-semibold` ("No cars yet"), one sentence, and the page's primary action if the role can create.
+- **No results** (filters active): same shape with `search-x` icon, "No results match your filters", and "Clear filters".
+- **Alerts**: `alert alert-soft alert-{info|success|warning|error}` with a 20 px icon at the start; used for page messages and form errors. Not for status labels.
+- **Access denied**: an empty state with `lock` icon.
+- Errors from Blazor (`BlazorErrorUi`, error boundary) and the reconnect dialog are restyled with the same tokens.
+
+---
+
+## 10. Public home page
+
+Sections, top to bottom:
+
+1. **Hero**: `bg-neutral text-neutral-content` with a soft primary glow (a radial gradient of `primary` at no more than 30%, so the text contrast holds in every theme; tested in `BrandThemeTests`). Start column: company name as a small label, h1 (`text-3xl md:text-5xl font-bold`), one-line intro. End column (below the text on phones): **date search card** (`card bg-base-100 text-base-content shadow-xl`): pickup date-time, return date-time, optional category select, `btn btn-primary btn-block` "Search cars". It is a plain GET form to `/cars` with the same query names as the cars page (D1, D48), so it works without JavaScript; the online limits are applied on `/cars` (D42).
+2. **Car sections**, each a title + "All cars" link at the end and up to 6 car cards (§8) in `grid gap-6 sm:grid-cols-2 lg:grid-cols-3`, each hidden when empty. All three take only active cars that are not OutOfService and have a photo; a car may appear in more than one:
+   - **Featured**: cars with the "Featured" toggle on (car editor), up to 6;
+   - **Lowest price**: the 6 cheapest by daily price;
+   - **Most requested**: the 6 with the most bookings that reached Confirmed or later in the last 90 days.
+3. **How it works**: three steps in a row (`grid md:grid-cols-3 gap-6`), each a 48 px numbered circle in `bg-primary text-primary-content`, title and one sentence: choose dates and a car → book (and pay online when enabled) → pick up the car.
+4. **Call to action** (anonymous visitors only): card with "Create an account" (`btn-primary`) and "Log in" (`btn-ghost`).
+5. Footer (§3.2).
+
+---
+
+## 11. Phones (390 px) checklist
+
+- Nothing scrolls sideways except the inside of a table card.
+- Touch targets at least 40 px (`btn`, not `btn-sm`, for standalone buttons and the row "⋯").
+- Popups are bottom sheets; their footer buttons stay visible.
+- The cars filter is a drawer from the start side behind a "Filter (n)" button (D1).
+- Text never smaller than `text-xs` (12 px); body in staff tables `text-sm`.
+
+## 12. Accessibility
+
+- WCAG AA contrast for text; every brand theme is checked by `BrandThemeTests` (D63).
+- Visible focus on every control (`focus-visible:outline-2 outline-primary outline-offset-2`).
+- Every icon-only control has an `aria-label`; tooltips repeat it, never replace it.
+- Status is always text + colour.
+- Popups keep `role="dialog"`, `aria-modal`, the labelled title and focus on open (as today).
+
+## 13. Print
+
+The invoice sheet prints black on white with no shadows or backgrounds; layout chrome (sidebar, top bar, header, footer, buttons) gets `print:hidden`.

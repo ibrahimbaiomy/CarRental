@@ -1,20 +1,16 @@
-﻿<!DOCTYPE html>
-<html lang="@AppCultures.CurrentLanguage" dir="@(AppCultures.IsRightToLeft ? "rtl" : "ltr")">
+﻿@inject CarRental.Core.Settings.IRuntimeSettings Settings
+<!DOCTYPE html>
+<html lang="@AppCultures.CurrentLanguage" data-theme="carrental" dir="@(AppCultures.IsRightToLeft ? "rtl" : "ltr")">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
     <ResourcePreloader />
-    @if (AppCultures.IsRightToLeft)
-    {
-        <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.rtl.min.css"]" />
-    }
-    else
-    {
-        <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
-    }
-    <link rel="stylesheet" href="@Assets["app.css"]" />
+    @* Tailwind + daisyUI (D62); the chosen theme's colours as CSS variables (D63). *@
+    <link rel="preload" href="@(AppCultures.IsRightToLeft ? "fonts/plex-arabic-400.woff2" : "fonts/plex-latin-400.woff2")" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="@Assets["css/app.css"]" />
+    <style>@((MarkupString)ThemeCss.RootRule(Settings.BrandTheme))</style>
     <link rel="stylesheet" href="@Assets["CarRental.Web.styles.css"]" />
     <ImportMap />
     <link rel="icon" type="image/png" href="favicon.png" />
@@ -24,7 +20,6 @@
 <body>
     <Routes @rendermode="PageRenderMode" />
     <ReconnectModal />
-    <script src="@Assets["lib/bootstrap/dist/js/bootstrap.bundle.min.js"]"></script>
     <script src="@Assets["js/autosubmit.js"]"></script>
     <script src="@Assets["js/car-filters.js"]"></script>
     <script src="@Assets["js/invoice-print.js"]"></script>

@@ -19,4 +19,7 @@
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
   </ItemGroup>
 
+  <!-- D62: Tailwind CSS + daisyUI build (no Node). -->
+  <Import Project="Tailwind.targets" />
+
 </Project>

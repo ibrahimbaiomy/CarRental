@@ -42,6 +42,7 @@ public class SettingsServiceTests : IClassFixture<CoreServicesFixture>
         Assert.Equal(21, s.MinRenterAge);
         Assert.Equal("ar", s.DefaultLanguage);
         Assert.True(s.LanguageSwitcherVisible);
+        Assert.Equal(BrandTheme.Teal, s.BrandTheme);
     }
 
     [Fact]
@@ -51,6 +52,7 @@ public class SettingsServiceTests : IClassFixture<CoreServicesFixture>
         dto.TimeZoneId = "Europe/Berlin";
         dto.DefaultLanguage = "en";
         dto.LanguageSwitcherVisible = false;
+        dto.BrandTheme = BrandTheme.Burgundy;
         dto.CompanyNameAr = " شركة النيل ";
         dto.CompanyNameEn = null;
         dto.TaxPercent = 14;
@@ -66,6 +68,7 @@ public class SettingsServiceTests : IClassFixture<CoreServicesFixture>
         Assert.Equal("Europe/Berlin", runtime.TimeZoneId);
         Assert.Equal("en", runtime.DefaultLanguage);
         Assert.False(runtime.LanguageSwitcherVisible);
+        Assert.Equal(BrandTheme.Burgundy, runtime.BrandTheme);
         Assert.Equal("شركة النيل", runtime.CompanyName("en")); // falls back to the other language
         Assert.Equal("Europe/Berlin", _core.Services.GetRequiredService<IClock>().TimeZone.Id);
 
@@ -123,6 +126,7 @@ public class SettingsServiceTests : IClassFixture<CoreServicesFixture>
         dto.TimeZoneId = d.TimeZoneId;
         dto.DefaultLanguage = d.DefaultLanguage;
         dto.LanguageSwitcherVisible = d.LanguageSwitcherVisible;
+        dto.BrandTheme = d.BrandTheme;
         dto.GraceMinutes = d.GraceMinutes;
         dto.TaxPercent = d.TaxPercent;
         dto.CompanyNameAr = null;

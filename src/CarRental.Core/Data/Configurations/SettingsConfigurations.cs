@@ -14,6 +14,7 @@ public class RentalSettingsConfiguration : IEntityTypeConfiguration<RentalSettin
         builder.Property(x => x.ConfirmationMode).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
         builder.Property(x => x.OnlinePaymentTiming).HasConversion<string>().HasMaxLength(30).IsUnicode(false);
         builder.Property(x => x.OnlinePaymentAmount).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
+        builder.Property(x => x.BrandTheme).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
         builder.Property(x => x.DefaultLanguage).HasMaxLength(2).IsUnicode(false).IsRequired();
         builder.Property(x => x.CompanyNameAr).HasMaxLength(200);
         builder.Property(x => x.CompanyNameEn).HasMaxLength(200);

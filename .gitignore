@@ -485,3 +485,7 @@ logs/
 # Local data directory (uploads, Data Protection keys)
 **/App_Data/
 **/App_Data_E2E/
+
+# Tailwind standalone CLI cache and the generated CSS (D62, Tailwind.targets)
+.tools/
+src/CarRental.Web/wwwroot/css/

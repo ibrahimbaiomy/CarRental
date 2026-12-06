@@ -27,6 +27,8 @@ public sealed class CachedRuntimeSettings : IRuntimeSettings
 
     public string? LogoPath => Current.LogoPath;
 
+    public BrandTheme BrandTheme => Current.BrandTheme;
+
     private RuntimeSettingsSnapshot Current =>
         _current ?? throw new InvalidOperationException("Runtime settings are not loaded. Call ReloadAsync at startup.");
 

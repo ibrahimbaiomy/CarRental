@@ -184,6 +184,7 @@ Single row, created by the migration with the defaults below. The deposit amount
 | `MinRenterAge` (D16) | 21 | 18 – 99 |
 | `DefaultLanguage` (D21) | ar | ar \| en |
 | `LanguageSwitcherVisible` (D21) | true | |
+| `BrandTheme` (D63) | Teal | one of the six designed themes |
 | Company: `CompanyNameAr`, `CompanyNameEn`, `CompanyPhone`, `CompanyEmail`, `CompanyAddress`, `TaxRegistrationNumber`, `LogoPath` | empty | email format; logo is a public image (D17) |
 
 Ops notification recipients: `AppSetting` key `Notifications.OpsEmails` (comma-separated, each a valid email). Validation runs in the settings service (`Result` errors) and the screen shows them.
@@ -217,6 +218,7 @@ Events (template key): new booking to operations (`Booking.Created`); booking co
 - Row lock for booking: one helper method using `FromSqlInterpolated` with `UPDLOCK, ROWLOCK` (see D31); no other code issues raw locking SQL.
 - Entity configuration in `Data/Configurations` (`IEntityTypeConfiguration<T>`), not data annotations on entities.
 - Blazor: shared components in `Components/Shared`; forms use `EditForm` with validation; no business logic in `.razor` files.
+- UI (D62): Tailwind CSS + daisyUI, built inside `dotnet build`; every screen follows `docs/ui-guidelines.md`.
 - Naming: PascalCase, English identifiers; user-facing text only via resources.
 - Never log secrets or personal documents.
 

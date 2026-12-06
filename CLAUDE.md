@@ -22,6 +22,7 @@ Car rental management web app (MVP). Arabic (default, RTL) + English. One deploy
 - Expected failures return `Result` / `Result<T>`; exceptions are for real errors.
 - Validation: DataAnnotations on Dtos for shape; business rules inside services.
 - Every user-visible string goes through `IStringLocalizer` (ar + en). No hardcoded Arabic or English in `.razor` files.
+- All UI follows `docs/ui-guidelines.md` (Tailwind CSS + daisyUI, logical utilities only, one status-colour map).
 - Date-times are `DateTimeOffset` stored as UTC (offset 0); convert only through the `IClock` helper using the `TimeZoneId` setting (default Africa/Cairo); never use `DateTime.Now` or `ToLocalTime` (D52). Money is `decimal(18,2)`, currency EGP.
 - Anything configurable per client (prices, fees, deposit, tax, driver fee, confirmation mode, language switcher) is read from settings, never hardcoded.
 - Booking overlap protection: transaction + row lock (single helper, see D31) + overlap check that includes the turnaround buffer, covered by a concurrency test. Extension and reassign use the same check. A car must also be active and not OutOfService; an overdue PickedUp booking occupies the car until now; damage at return opens a maintenance record (D31).

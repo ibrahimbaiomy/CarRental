@@ -20,6 +20,10 @@ scripts\run.bat
   cleared when you close that window.
 - **The web app** with the `https` launch profile: <https://localhost:7059>.
 
+The first build downloads the pinned Tailwind CSS standalone CLI (about 110 MB, checked against its SHA-256)
+into `.tools/` and builds the stylesheet; later builds reuse it and rebuild the CSS only when markup or
+styles change (D62). No Node is needed.
+
 `dotnet tool restore` installs smtp4dev and `dotnet-ef` from the repo's tool manifest
 (`.config/dotnet-tools.json`); it only needs to run once.
 

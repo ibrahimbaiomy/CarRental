@@ -253,6 +253,22 @@ Session 11 notes:
 - The stray empty `&1` file at the repository root was removed (own commit).
 - Settings shape rules (for example tax 0–100) are DataAnnotations checked by the form, as for every Dto (D35); the service checks the combination rules.
 
+## UI redesign (before the Session 11 full browser check)
+
+Plan approved (D62, D63): Tailwind CSS 4.3 + daisyUI 5.8.3 replace Bootstrap; rules in `docs/ui-guidelines.md`. Work on main, one commit per group. Screenshots (headless, not committed) for groups 1–3 only; the user does the full browser check afterwards, so the Session 11 browser check runs on the new UI.
+
+| Group | Status | Notes |
+|---|---|---|
+| 1. Toolchain, theme, fonts, brand theme setting; Bootstrap removed | done | D62, D63. `Tailwind.targets`: pinned standalone CLI v4.3.5 per platform, SHA-256 checked, cached in `.tools/`; CSS built before the build when a source changed, rebuilt when the minify mode changes (Release minifies); output added to the static assets on a clean clone (checked: clean build, Release publish, Docker image). daisyUI 5.8.3 bundles vendored. Fonts: IBM Plex Sans Arabic + IBM Plex Sans (one family by unicode-range). `RentalSettings.BrandTheme` (migration `BrandTheme`, default Teal), six palettes in Core `BrandThemes` with `BrandThemeTests` (WCAG 4.5:1 text, 3:1 controls); `ThemeCss` writes the palette as CSS variables in the page head; Settings → Branding: select + preview of each theme. Web test `ThemeTests`. Screens still carry Bootstrap class names until their group is done |
+| 2. Layouts (public, auth, staff sidebar and top bar, reconnect and error UI) | pending | |
+| 3. Shared components (icons, page header, popup, confirm dialog, status badge map, row actions, tables, empty states, forms) | pending | |
+| 4. Public screens (home with Featured / Lowest price / Most requested, `IsFeatured` toggle, cars list with drawer filter, book, checkout, errors) | pending | |
+| 5. Account and My pages | pending | |
+| 6. Admin: dashboard and reports | pending | |
+| 7. Admin: bookings, invoices, customers | pending | |
+| 8. Admin: cars, categories, maintenance, incidents | pending | |
+| 9. Admin: users, settings, templates, notifications; Bootstrap class guard test | pending | |
+
 ## Open items
 
 Product build (no client yet): Paymob in test mode, email to a test SMTP inbox, no SMS/WhatsApp provider, role matrix as written (D53).

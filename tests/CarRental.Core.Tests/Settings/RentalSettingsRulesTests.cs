@@ -76,6 +76,18 @@ public class RentalSettingsRulesTests
     }
 
     [Theory]
+    [InlineData(BrandTheme.Teal, true)]
+    [InlineData(BrandTheme.CharcoalAmber, true)]
+    [InlineData((BrandTheme)99, false)]
+    public void Brand_theme_must_be_one_of_the_designed_themes(BrandTheme theme, bool valid)
+    {
+        var dto = Valid();
+        dto.BrandTheme = theme;
+
+        AssertRule(dto, SettingsErrors.UnknownBrandTheme, valid);
+    }
+
+    [Theory]
     [InlineData(null, true)]
     [InlineData("ops@test.local, Boss@Test.Local;ops@test.local", true)]
     [InlineData("ops@test.local, not-an-email", false)]

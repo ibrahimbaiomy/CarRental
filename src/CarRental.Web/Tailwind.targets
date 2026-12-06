@@ -1,0 +1,97 @@
+<Project>
+  <!--
+    D62: the CSS is built by the Tailwind standalone CLI inside dotnet build and dotnet publish (also in the
+    Dockerfile); no Node. The CLI is downloaded once per version into <repo>/.tools (git-ignored), checked
+    against the SHA-256 published with the GitHub release, and never run unchecked. daisyUI is vendored in
+    Styles/vendor (MIT). Input Styles/app.css, output wwwroot/css/app.css (generated, git-ignored).
+    To update Tailwind: change TailwindVersion and every hash below from the release's asset digests.
+  -->
+  <PropertyGroup>
+    <TailwindVersion>4.3.5</TailwindVersion>
+    <TailwindToolsDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', '.tools', 'tailwindcss', '$(TailwindVersion)'))</TailwindToolsDir>
+    <TailwindInput>$(MSBuildThisFileDirectory)Styles/app.css</TailwindInput>
+    <TailwindOutputRelative>wwwroot/css/app.css</TailwindOutputRelative>
+    <TailwindOutput>$(MSBuildThisFileDirectory)$(TailwindOutputRelative)</TailwindOutput>
+    <TailwindMinify Condition="'$(TailwindMinify)' == '' and '$(Configuration)' == 'Release'">true</TailwindMinify>
+    <_TailwindArch>$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant())</_TailwindArch>
+    <_TailwindMusl Condition="Exists('/etc/alpine-release')">-musl</_TailwindMusl>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <TailwindAsset>tailwindcss-windows-x64.exe</TailwindAsset>
+    <TailwindSha256>2803583268c53f4713e89943e211081fddb186c0a4a7d07b5c342c6ae853ec95</TailwindSha256>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+    <TailwindAsset>tailwindcss-linux-$(_TailwindArch)$(_TailwindMusl)</TailwindAsset>
+    <TailwindSha256 Condition="'$(TailwindAsset)' == 'tailwindcss-linux-x64'">e47695cee3f0d90623a91f3939b08bdee610eb5ad99340adff9d4145b284d6cc</TailwindSha256>
+    <TailwindSha256 Condition="'$(TailwindAsset)' == 'tailwindcss-linux-x64-musl'">bb050edd13f15006d872a9bb1772b908618a8df6806d30bf095cba26a09e640b</TailwindSha256>
+    <TailwindSha256 Condition="'$(TailwindAsset)' == 'tailwindcss-linux-arm64'">ffcd0d21dbd7c605dc12743ff0c0b47debc963c86b399674084c1c8f2c96ecad</TailwindSha256>
+    <TailwindSha256 Condition="'$(TailwindAsset)' == 'tailwindcss-linux-arm64-musl'">564dad3028c029b0c69042c66a7a79873ed7289b73fcb7b37973fbf79cb9a32f</TailwindSha256>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <TailwindAsset>tailwindcss-macos-$(_TailwindArch)</TailwindAsset>
+    <TailwindSha256 Condition="'$(TailwindAsset)' == 'tailwindcss-macos-arm64'">f3f4f5d1727e2b693b8f1c9a1492b5dd87008c86ea286bee1589cb458e6235fc</TailwindSha256>
+    <TailwindSha256 Condition="'$(TailwindAsset)' == 'tailwindcss-macos-x64'">a63702686a3ed048b3135d84a73be49ea9d47f880c9b20e54b3ef60934ad8cdf</TailwindSha256>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TailwindExe>$(TailwindToolsDir)$(TailwindAsset)</TailwindExe>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <TailwindSource Include="$(MSBuildThisFileDirectory)Styles/**/*.css;$(MSBuildThisFileDirectory)Styles/**/*.mjs" />
+    <TailwindSource Include="$(MSBuildThisFileDirectory)Components/**/*.razor;$(MSBuildThisFileDirectory)Components/**/*.cs" />
+    <TailwindSource Include="$(MSBuildThisFileDirectory)wwwroot/js/**/*.js" />
+    <TailwindSource Include="$(MSBuildThisFileFullPath)" />
+  </ItemGroup>
+
+  <!-- Downloads and verifies the CLI. Also run on its own in the Dockerfile, so the download is a cached layer. -->
+  <Target Name="TailwindInstall" Condition="!Exists('$(TailwindExe)')">
+    <Error Condition="'$(TailwindSha256)' == ''"
+           Text="Tailwind: no pinned standalone CLI for this platform ($(TailwindAsset)). Add its SHA-256 to Tailwind.targets." />
+    <DownloadFile SourceUrl="https://github.com/tailwindlabs/tailwindcss/releases/download/v$(TailwindVersion)/$(TailwindAsset)"
+                  DestinationFolder="$(TailwindToolsDir)" DestinationFileName="$(TailwindAsset).download" Retries="3" />
+    <GetFileHash Files="$(TailwindToolsDir)$(TailwindAsset).download" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="_TailwindDownloadedHash" />
+    </GetFileHash>
+    <Delete Files="$(TailwindToolsDir)$(TailwindAsset).download"
+            Condition="'$(_TailwindDownloadedHash.ToLowerInvariant())' != '$(TailwindSha256)'" />
+    <Error Condition="'$(_TailwindDownloadedHash.ToLowerInvariant())' != '$(TailwindSha256)'"
+           Text="Tailwind: $(TailwindAsset) v$(TailwindVersion) has SHA-256 $(_TailwindDownloadedHash), expected $(TailwindSha256). The download was deleted." />
+    <Move SourceFiles="$(TailwindToolsDir)$(TailwindAsset).download" DestinationFiles="$(TailwindExe)" />
+    <Exec Condition="!$([MSBuild]::IsOSPlatform('Windows'))" Command="chmod +x &quot;$(TailwindExe)&quot;" />
+  </Target>
+
+  <!-- Debug and Release share the output file: a change of minify mode forces a rebuild. -->
+  <PropertyGroup>
+    <_TailwindModeFile>$(MSBuildThisFileDirectory)obj/tailwind.mode</_TailwindModeFile>
+    <_TailwindMode>minify=$(TailwindMinify)</_TailwindMode>
+  </PropertyGroup>
+
+  <Target Name="TailwindCheckMode" Condition="&apos;$(DesignTimeBuild)&apos; != &apos;true&apos;">
+    <PropertyGroup>
+      <_TailwindLastMode Condition="Exists(&apos;$(_TailwindModeFile)&apos;)">$([System.IO.File]::ReadAllText(&apos;$(_TailwindModeFile)&apos;).Trim())</_TailwindLastMode>
+    </PropertyGroup>
+    <Delete Files="$(TailwindOutput)" Condition="&apos;$(_TailwindLastMode)&apos; != &apos;$(_TailwindMode)&apos;" />
+    <WriteLinesToFile File="$(_TailwindModeFile)" Lines="$(_TailwindMode)" Overwrite="true" Condition="&apos;$(_TailwindLastMode)&apos; != &apos;$(_TailwindMode)&apos;" />
+  </Target>
+
+  <!-- Builds the CSS when a source changed; adds the output to the static assets on a clean clone. -->
+  <Target Name="TailwindBuild" BeforeTargets="BeforeBuild" DependsOnTargets="TailwindInstall;TailwindCheckMode"
+          Condition="'$(DesignTimeBuild)' != 'true'"
+          Inputs="@(TailwindSource)" Outputs="$(TailwindOutput)">
+    <Exec Command="&quot;$(TailwindExe)&quot; --input &quot;$(TailwindInput)&quot; --output &quot;$(TailwindOutput)&quot;$(_TailwindMinifyArg)"
+          WorkingDirectory="$(MSBuildThisFileDirectory)" EnvironmentVariables="NO_COLOR=1" />
+  </Target>
+
+  <PropertyGroup>
+    <_TailwindMinifyArg Condition="'$(TailwindMinify)' == 'true'"> --minify</_TailwindMinifyArg>
+  </PropertyGroup>
+
+  <Target Name="TailwindIncludeOutput" AfterTargets="TailwindBuild" BeforeTargets="BeforeBuild"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <Content Include="$(TailwindOutputRelative)" Exclude="@(Content)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

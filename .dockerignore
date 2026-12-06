@@ -11,3 +11,5 @@ tests/
 scripts/
 deploy/
 **/.env
+**/.tools/
+src/CarRental.Web/wwwroot/css/

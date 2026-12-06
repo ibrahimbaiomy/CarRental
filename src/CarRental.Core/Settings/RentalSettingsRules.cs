@@ -11,6 +11,7 @@ public static class SettingsErrors
     public const string PercentFeeOver100 = "Settings.PercentFeeOver100";
     public const string UnknownTimeZone = "Settings.UnknownTimeZone";
     public const string InvalidLanguage = "Settings.InvalidLanguage";
+    public const string UnknownBrandTheme = "Settings.UnknownBrandTheme";
     public const string InvalidOpsEmail = "Settings.InvalidOpsEmail";
     public const string TimeZoneLockedByBookings = "Settings.TimeZoneLockedByBookings";
     public const string NoPaymentGateway = "Settings.NoPaymentGateway";
@@ -47,6 +48,11 @@ public static class RentalSettingsRules
         if (dto.DefaultLanguage is not (Languages.Arabic or Languages.English))
         {
             errors.Add(new Error(SettingsErrors.InvalidLanguage, nameof(dto.DefaultLanguage)));
+        }
+
+        if (!Enum.IsDefined(dto.BrandTheme))
+        {
+            errors.Add(new Error(SettingsErrors.UnknownBrandTheme, nameof(dto.BrandTheme)));
         }
 
         var emailCheck = new EmailAddressAttribute();

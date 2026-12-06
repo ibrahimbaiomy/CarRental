@@ -147,6 +147,8 @@ public class ClockTests
 
         public string? LogoPath => null;
 
+        public BrandTheme BrandTheme => BrandTheme.Teal;
+
         public string? CompanyName(string language) => null;
     }
 }
