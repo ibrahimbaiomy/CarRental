@@ -67,6 +67,20 @@ public class FleetServiceTests : IClassFixture<FleetFixture>
     }
 
     [Fact]
+    public async Task Featured_toggle_is_saved_and_loaded()
+    {
+        var category = await NewCategoryAsync();
+        var carId = (await Service().SaveCarAsync(Car(category, "FEAT 1"))).Value;
+        Assert.False((await Service().GetCarAsync(carId)).Value.IsFeatured);
+
+        var car = (await Service().GetCarAsync(carId)).Value;
+        car.IsFeatured = true;
+        Assert.True((await Service().SaveCarAsync(car)).IsSuccess);
+
+        Assert.True((await Service().GetCarAsync(carId)).Value.IsFeatured);
+    }
+
+    [Fact]
     public async Task Plate_is_unique_after_normalization_and_reusable_after_soft_delete()
     {
         var category = await NewCategoryAsync();

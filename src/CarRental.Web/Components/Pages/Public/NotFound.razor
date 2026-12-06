@@ -1,7 +1,16 @@
-﻿@page "/not-found"
+@page "/not-found"
 
 <PageTitle>@L["NotFound_Title"]</PageTitle>
 
-<h1>@L["NotFound_Title"]</h1>
-<p>@L["NotFound_Message"]</p>
-<a href="">@L["Nav_Home"]</a>
+<div class="mx-auto max-w-xl sm:py-10">
+    <div class="card border border-base-300 bg-base-100 shadow-xs">
+        <EmptyState Icon="search-x" Title="@L["NotFound_Title"]" Text="@L["NotFound_Message"]">
+            <Action>
+                <div class="flex flex-wrap justify-center gap-2">
+                    <a href="" class="btn btn-primary">@L["Nav_Home"]</a>
+                    <a href="cars" class="btn btn-ghost">@L["Public_Cars_Title"]</a>
+                </div>
+            </Action>
+        </EmptyState>
+    </div>
+</div>

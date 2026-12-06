@@ -1,0 +1,47 @@
+@using CarRental.Core.Users
+
+@* The "Book" action of a car card (D48): renters post the car id in the body to /book, with the searched dates
+   when set; staff see a hint; visitors sign in first and come back to ReturnUrl. *@
+<AuthorizeView Roles="@AppRoles.Customer">
+    <Authorized>
+        <form method="post" action="book">
+            <AntiforgeryToken />
+            <input type="hidden" name="_handler" value="book" />
+            <input type="hidden" name="b.CarId" value="@CarId" />
+            @if (Pickup is not null && Return is not null)
+            {
+                <input type="hidden" name="b.Pickup" value="@Pickup" />
+                <input type="hidden" name="b.Return" value="@Return" />
+            }
+            <button type="submit" class="btn btn-primary btn-block">@L["Public_Book"]</button>
+        </form>
+    </Authorized>
+    <NotAuthorized>
+        <AuthorizeView Context="other">
+            <Authorized>
+                <p class="text-xs text-base-content/70">@L["Public_Book_StaffHint"]</p>
+            </Authorized>
+            <NotAuthorized>
+                <a class="btn btn-outline btn-primary btn-block" href="@LoginLink">@L["Public_Book_SignIn"]</a>
+            </NotAuthorized>
+        </AuthorizeView>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    [Parameter, EditorRequired]
+    public int CarId { get; set; }
+
+    /// <summary>Searched pickup and return as sent in the query string (both or neither).</summary>
+    [Parameter]
+    public string? Pickup { get; set; }
+
+    [Parameter]
+    public string? Return { get; set; }
+
+    /// <summary>Local page to come back to after signing in.</summary>
+    [Parameter, EditorRequired]
+    public string ReturnUrl { get; set; } = "/cars";
+
+    private string LoginLink => "Account/Login?ReturnUrl=" + Uri.EscapeDataString(ReturnUrl);
+}

@@ -73,6 +73,9 @@ public class Car : BaseEntity<int>
 
     public bool IsActive { get; set; } = true;
 
+    /// <summary>Shown in the "Featured" section of the public home page (D64).</summary>
+    public bool IsFeatured { get; set; }
+
     public List<CarImage> Images { get; set; } = [];
 
     public void SetPlate(string plate)

@@ -70,6 +70,16 @@
                 <div class="form-text">@L["Fleet_Active_Hint"]</div>
             </div>
         </div>
+        @* D64: shown in the "Featured" section of the home page (with a photo, while visible). *@
+        <div class="col-sm-8 d-flex align-items-center">
+            <label class="flex cursor-pointer items-start gap-3" for="featured">
+                <InputCheckbox id="featured" class="toggle toggle-primary mt-0.5" @bind-Value="Model.IsFeatured" />
+                <span>
+                    <span class="block text-sm font-medium">@L["Fleet_Featured"]</span>
+                    <span class="block text-xs text-base-content/70">@L["Fleet_Featured_Hint"]</span>
+                </span>
+            </label>
+        </div>
     </fieldset>
 
     <hr class="my-4" />

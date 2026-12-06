@@ -13,7 +13,7 @@ public partial class UiConventionTests
     private static readonly string Components = Path.Combine(Repo, "src", "CarRental.Web", "Components");
 
     /// <summary>Folders already on Tailwind + daisyUI; the whole Components tree once every screen group is done.</summary>
-    private static readonly string[] Converted = ["Layout", "Shared"];
+    private static readonly string[] Converted = ["Layout", "Shared", Path.Combine("Pages", "Public")];
 
     [Fact]
     public void Only_logical_direction_utilities_are_used()
@@ -88,6 +88,7 @@ public partial class UiConventionTests
     [InlineData("d-flex", true)]
     [InlineData("btn-outline-secondary", true)]
     [InlineData("btn-error", false)]
+    [InlineData("btn-success", false)]
     [InlineData("sm:col-span-2", false)]
     [InlineData("badge-soft", false)]
     public void Bootstrap_rule(string token, bool bootstrap)
@@ -102,7 +103,7 @@ public partial class UiConventionTests
         "text-danger", "text-success", "text-break", "fw-semibold", "fw-bold", "fs-5", "fs-6", "small",
         "visually-hidden", "table-responsive", "table-hover", "list-group", "list-group-item",
         "list-unstyled", "card-header", "navbar-nav", "nav-link", "nav-item", "btn-close", "alert-danger",
-        "btn-danger", "btn-success", "btn-outline-primary", "btn-outline-secondary", "btn-outline-danger", "w-100",
+        "btn-danger", "btn-outline-primary", "btn-outline-secondary", "btn-outline-danger", "w-100",
         "offcanvas", "modal-dialog", "badge-pill",
     };
 

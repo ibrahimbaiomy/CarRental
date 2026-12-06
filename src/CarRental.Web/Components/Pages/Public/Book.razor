@@ -17,41 +17,57 @@
    with nothing in the URL (the "request sent" message is one-time, SentBookingNotice). A plain GET has nothing to show and goes back to /cars. *@
 <PageTitle>@L["Public_Book_Title"] - <CompanyName ShowLogo="false" /></PageTitle>
 
-<h1 class="h3 mb-3">@L["Public_Book_Title"]</h1>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-semibold leading-snug sm:text-3xl" tabindex="-1">@L["Public_Book_Title"]</h1>
+    <a class="btn btn-ghost btn-sm gap-1" href="@BackLink"><Icon Name="arrow-left" Mirror="true" />@L["Public_Book_Back"]</a>
+</div>
 
 <form method="post" @formname="book" @onsubmit="SubmitAsync">
     <AntiforgeryToken />
     <input type="hidden" name="b.CarId" value="@Form!.CarId" />
 
-    <ResultErrors Errors="_errors" />
+    <div class="mb-6 empty:hidden"><ResultErrors Errors="_errors" /></div>
 
     @if (_review is { } r)
     {
-        <div class="row g-3">
-            <div class="col-12 col-lg-7">
-                <section class="card mb-3">
-                    <div class="card-body">
-                        <h2 class="h5 mb-1">@r.Car.Make @r.Car.Model <span class="text-body-secondary fw-normal">@r.Car.Year</span></h2>
-                        <p class="text-body-secondary small">@(AppCultures.CurrentLanguage == "en" ? r.Car.CategoryNameEn : r.Car.CategoryNameAr)</p>
+        <div class="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
+            <div class="space-y-6">
+                <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-xs sm:card-side">
+                    <figure class="aspect-[4/3] bg-base-200 sm:aspect-auto sm:w-56 sm:shrink-0">
+                        @if (r.Car.ThumbnailPath is not null)
+                        {
+                            <img src="@MediaUrl.For(r.Car.ThumbnailPath)" alt="@($"{r.Car.Make} {r.Car.Model}")" class="size-full object-cover" width="400" height="300" />
+                        }
+                        else
+                        {
+                            <span class="flex size-full min-h-32 items-center justify-center text-base-content/70"><Icon Name="car" Size="32" /></span>
+                        }
+                    </figure>
+                    <div class="card-body gap-4 p-5">
+                        <div>
+                            <h2 class="text-xl font-semibold">@r.Car.Make @r.Car.Model <span class="font-normal text-base-content/70">@r.Car.Year</span></h2>
+                            <p class="text-sm text-base-content/70">@(AppCultures.CurrentLanguage == "en" ? r.Car.CategoryNameEn : r.Car.CategoryNameAr)</p>
+                        </div>
 
-                        <div class="row g-2">
-                            <div class="col-12 col-sm-6">
-                                <label class="form-label" for="b-pickup">@L["Bookings_Pickup"]</label>
-                                <input id="b-pickup" name="b.Pickup" type="datetime-local" class="form-control" step="1800"
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label class="mb-1.5 block text-sm font-medium" for="b-pickup">@L["Bookings_Pickup"]</label>
+                                <input id="b-pickup" name="b.Pickup" type="datetime-local" class="input w-full" step="1800"
                                        value="@Form!.Pickup" data-autosubmit="blur" />
                             </div>
-                            <div class="col-12 col-sm-6">
-                                <label class="form-label" for="b-return">@L["Bookings_Return"]</label>
-                                <input id="b-return" name="b.Return" type="datetime-local" class="form-control" step="1800"
+                            <div>
+                                <label class="mb-1.5 block text-sm font-medium" for="b-return">@L["Bookings_Return"]</label>
+                                <input id="b-return" name="b.Return" type="datetime-local" class="input w-full" step="1800"
                                        value="@Form!.Return" data-autosubmit="blur" />
                             </div>
                         </div>
-                        <div class="form-text mb-2">@L["Bookings_TimeStepHint"]</div>
+                        <p class="-mt-2 text-xs text-base-content/70">@L["Bookings_TimeStepHint"]</p>
 
                         @if (r.DateErrors.Count > 0)
                         {
-                            <div class="alert alert-warning small mb-2" role="status">
-                                <ul class="mb-0 ps-3">
+                            <div class="alert alert-soft alert-warning items-start text-sm" role="status">
+                                <Icon Name="circle-alert" Size="20" />
+                                <ul class="list-disc space-y-1 ps-4">
                                     @foreach (var error in r.DateErrors.DistinctBy(e => e.Code))
                                     {
                                         <li>@L.ErrorText(error)</li>
@@ -62,80 +78,77 @@
 
                         @if (r.DriverOffered)
                         {
-                            <div class="form-check mb-2">
-                                <input id="b-driver" name="b.WithDriver" type="checkbox" class="form-check-input" value="true"
+                            <label class="flex cursor-pointer items-center gap-3 rounded-field border border-base-300 px-4 py-3" for="b-driver">
+                                <input id="b-driver" name="b.WithDriver" type="checkbox" class="toggle toggle-primary" value="true"
                                        checked="@Form!.WithDriver" data-autosubmit="change" />
-                                <label class="form-check-label" for="b-driver">
-                                    @L["Bookings_WithDriver"] (<Money Value="r.DriverDailyFee" /> @L["Bookings_PerDay"])
-                                </label>
-                            </div>
+                                <span class="text-sm">@L["Bookings_WithDriver"] (<Money Value="r.DriverDailyFee" /> @L["Bookings_PerDay"])</span>
+                            </label>
                         }
 
-                        <button type="submit" name="b.Step" value="review" class="btn btn-sm btn-outline-secondary" data-autosubmit-button>
-                            @L["Public_Book_UpdatePrice"]
-                        </button>
+                        <div>
+                            <button type="submit" name="b.Step" value="review" class="btn btn-sm btn-outline gap-1" data-autosubmit-button>
+                                <Icon Name="refresh-cw" />@L["Public_Book_UpdatePrice"]
+                            </button>
+                        </div>
                     </div>
                 </section>
 
-                <section class="card mb-3" aria-labelledby="busy-title">
-                    <div class="card-body">
-                        <h2 id="busy-title" class="h6">@string.Format(L["Public_Book_Busy_Title"], BookingService.BusyPeriodDays)</h2>
+                <section class="card border border-base-300 bg-base-100 shadow-xs" aria-labelledby="busy-title">
+                    <div class="card-body gap-3 p-5">
+                        <h2 id="busy-title" class="flex items-center gap-2 font-semibold"><Icon Name="calendar-days" />@string.Format(L["Public_Book_Busy_Title"], BookingService.BusyPeriodDays)</h2>
                         @if (r.BusyPeriods.Count == 0)
                         {
-                            <p class="small text-body-secondary mb-0">@L["Public_Book_Busy_None"]</p>
+                            <p class="text-sm text-base-content/70">@L["Public_Book_Busy_None"]</p>
                         }
                         else
                         {
-                            <ul class="small mb-2">
+                            <ul class="space-y-1.5 text-sm">
                                 @foreach (var period in r.BusyPeriods)
                                 {
-                                    <li>@string.Format(L["Public_Book_Busy_Range"], Local(period.FromLocal), Local(period.ToLocal))</li>
+                                    <li class="flex items-start gap-2"><span class="mt-1.5 size-2 shrink-0 rounded-full bg-warning" aria-hidden="true"></span>@string.Format(L["Public_Book_Busy_Range"], Local(period.FromLocal), Local(period.ToLocal))</li>
                                 }
                             </ul>
-                            <p class="small text-body-secondary mb-0">@L["Public_Book_Busy_Hint"]</p>
+                            <p class="text-xs text-base-content/70">@L["Public_Book_Busy_Hint"]</p>
                         }
                     </div>
                 </section>
 
-                <div class="mb-3">
-                    <label class="form-label" for="b-notes">@L["Bookings_Notes"]</label>
-                    <textarea id="b-notes" name="b.Notes" class="form-control" rows="2" maxlength="2000">@Form!.Notes</textarea>
-                </div>
+                <section class="card border border-base-300 bg-base-100 shadow-xs">
+                    <div class="card-body gap-3 p-5">
+                        <label class="block text-sm font-medium" for="b-notes">@L["Bookings_Notes"] <span class="ms-1 font-normal text-base-content/70">(@L["Common_Optional"])</span></label>
+                        <textarea id="b-notes" name="b.Notes" class="textarea w-full" rows="3" maxlength="2000">@Form!.Notes</textarea>
+                    </div>
+                </section>
 
                 @if (!r.License.IsComplete || r.License.IsExpired || r.License.IsUnderMinimumAge)
                 {
-                    <div class="alert alert-warning small" role="status">
-                        @L["Public_Book_LicenseWarning"]
-                        <a href="my/profile">@L["Profile_Complete"]</a>
+                    <div class="alert alert-soft alert-warning items-start text-sm" role="status">
+                        <Icon Name="triangle-alert" Size="20" />
+                        <span>@L["Public_Book_LicenseWarning"] <a class="link font-medium" href="my/profile">@L["Profile_Complete"]</a></span>
                     </div>
                 }
             </div>
 
-            <div class="col-12 col-lg-5">
-                <section class="card mb-3">
-                    <div class="card-body">
+            <aside class="space-y-4 lg:sticky lg:top-24">
+                <section class="card border border-base-300 bg-base-100 shadow-xs">
+                    <div class="card-body gap-4 p-5">
                         @if (r.Quote is { } quote)
                         {
                             <QuoteSummary Quote="quote" />
                         }
                         else
                         {
-                            <p class="mb-2">@L["Public_Book_PickDates"]</p>
+                            <p class="flex items-center gap-2 text-sm"><Icon Name="calendar" Class="text-base-content/70" />@L["Public_Book_PickDates"]</p>
                         }
-                        <p class="small text-body-secondary mb-0">@L.Policy(r.Policy.Mode, r.Policy.Value, r.Policy.FreeHours, r.Policy.Taxable && r.Policy.TaxPercent > 0)</p>
+                        <p class="text-xs text-base-content/70">@L.Policy(r.Policy.Mode, r.Policy.Value, r.Policy.FreeHours, r.Policy.Taxable && r.Policy.TaxPercent > 0)</p>
+                        <div class="border-t border-base-300 pt-4">
+                            <p class="mb-3 text-sm">@L[r.PaysOnlineBeforeConfirmation ? "Public_Book_NextPay" : "Public_Book_NextConfirm"]</p>
+                            <button type="submit" name="b.Step" value="send" class="btn btn-primary btn-lg btn-block" disabled="@(r.Quote is null)">@L["Public_Book_Send"]</button>
+                        </div>
                     </div>
                 </section>
-                <p class="small">@L[r.PaysOnlineBeforeConfirmation ? "Public_Book_NextPay" : "Public_Book_NextConfirm"]</p>
-                <div class="d-grid gap-2">
-                    <button type="submit" name="b.Step" value="send" class="btn btn-primary btn-lg" disabled="@(r.Quote is null)">@L["Public_Book_Send"]</button>
-                    <a class="btn btn-outline-secondary" href="@BackLink">@L["Public_Book_Back"]</a>
-                </div>
-            </div>
+            </aside>
         </div>
-    }
-    else
-    {
-        <a class="btn btn-outline-secondary" href="@BackLink">@L["Public_Book_Back"]</a>
     }
 </form>
 

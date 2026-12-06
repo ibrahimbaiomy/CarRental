@@ -28,7 +28,7 @@ Every theme passes the Core contrast test (`BrandThemeTests`): 4.5:1 for text (c
 
 Shadows: cards `shadow-xs`, dropdowns and the sticky top bar `shadow-sm`, popups `shadow-xl`. Nothing else has a shadow.
 
-Never use raw Tailwind palette colours (`bg-blue-500`, `text-gray-600`); use theme colours (`bg-base-200`, `text-base-content/70`). Links in text are `link` (underlined, text colour), not primary.
+Never use raw Tailwind palette colours (`bg-blue-500`, `text-gray-600`); use theme colours (`bg-base-200`, `text-base-content/70`). The one exception is the small paint-colour dot next to a car's colour name (`CarCard`), which shows a real colour, not a theme role. Links in text are `link` (underlined, text colour), not primary.
 
 ### 1.2 Typography
 
@@ -200,7 +200,7 @@ card bg-base-100 border border-base-300 shadow-xs
 
 - Card: `card bg-base-100 border border-base-300 shadow-xs`, `card-body p-5 gap-4`. Header row: title at the start, small actions (`btn btn-ghost btn-sm`) at the end. No cards inside cards; inside a card use `divider` or a `bg-base-200 rounded-box p-4` panel.
 - Stat card (dashboard): 40 px icon tile (`rounded-box bg-primary/10 text-primary` (an icon, so 3:1 is enough), or the status tone for warning/error figures) at the start; label `text-sm text-base-content/70`; value `text-2xl font-semibold tabular-nums`; optional delta/description `text-xs`. Grid `grid gap-4 sm:grid-cols-2 xl:grid-cols-4`.
-- Public car card: photo `aspect-[4/3] object-cover rounded-t-box` (placeholder illustration when none), body: make model + year (`text-lg font-semibold`), category `badge badge-ghost`, key specs row (seats, transmission if available) in `text-sm text-base-content/70`, price per day (`text-xl font-semibold` + "/ day"), total for the chosen period when dates are set, `btn btn-primary btn-block` "Book".
+- Public car card (`CarCard` + `BookCarAction`, shared by `/cars` and the home page): photo `aspect-[4/3] object-cover rounded-t-box` (placeholder illustration when none), body: make model + year (`text-lg font-semibold`), category `badge badge-ghost`, key specs row (seats, transmission if available) in `text-sm text-base-content/70`, price per day (`text-xl font-semibold` + "/ day"), total for the chosen period when dates are set, `btn btn-primary btn-block` "Book".
 
 ---
 

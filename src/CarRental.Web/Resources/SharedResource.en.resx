@@ -1264,6 +1264,12 @@
   <data name="Fleet_EditCategory" xml:space="preserve">
     <value>Edit category</value>
   </data>
+  <data name="Fleet_Featured" xml:space="preserve">
+    <value>Featured on the home page</value>
+  </data>
+  <data name="Fleet_Featured_Hint" xml:space="preserve">
+    <value>Shown in the "Featured" section while the car is visible and has a photo.</value>
+  </data>
   <data name="Fleet_Images" xml:space="preserve">
     <value>Photos</value>
   </data>
@@ -1441,11 +1447,65 @@
   <data name="Handovers_Type_Return" xml:space="preserve">
     <value>Return</value>
   </data>
+  <data name="Home_AllCars" xml:space="preserve">
+    <value>All cars</value>
+  </data>
+  <data name="Home_Featured_Text" xml:space="preserve">
+    <value>Cars we picked for you.</value>
+  </data>
+  <data name="Home_Featured_Title" xml:space="preserve">
+    <value>Featured cars</value>
+  </data>
+  <data name="Home_Hero_Text" xml:space="preserve">
+    <value>Pick your dates, compare the cars that are free, and see the full price before you book.</value>
+  </data>
+  <data name="Home_Hero_Title" xml:space="preserve">
+    <value>Your car, ready when you are</value>
+  </data>
   <data name="Home_Intro" xml:space="preserve">
     <value>Book your car with ease.</value>
   </data>
-  <data name="Home_Welcome" xml:space="preserve">
-    <value>Welcome</value>
+  <data name="Home_Join_Text" xml:space="preserve">
+    <value>Keep your details and follow your bookings in one place.</value>
+  </data>
+  <data name="Home_Join_Title" xml:space="preserve">
+    <value>Create an account and book in minutes</value>
+  </data>
+  <data name="Home_Lowest_Text" xml:space="preserve">
+    <value>The lowest daily prices right now.</value>
+  </data>
+  <data name="Home_Lowest_Title" xml:space="preserve">
+    <value>Lowest prices</value>
+  </data>
+  <data name="Home_Popular_Text" xml:space="preserve">
+    <value>Booked most in the last {0} days.</value>
+  </data>
+  <data name="Home_Popular_Title" xml:space="preserve">
+    <value>Most requested</value>
+  </data>
+  <data name="Home_Search_Title" xml:space="preserve">
+    <value>Find a car</value>
+  </data>
+  <data name="Home_Step1_Text" xml:space="preserve">
+    <value>Set pickup and return, then pick from the cars that are free for those dates.</value>
+  </data>
+  <data name="Home_Step1_Title" xml:space="preserve">
+    <value>Choose dates and a car</value>
+  </data>
+  <data name="Home_Step2_Text" xml:space="preserve">
+    <value>Check the full price and send the request; pay online when it is offered.</value>
+  </data>
+  <data name="Home_Step2_Title" xml:space="preserve">
+    <value>Send your request</value>
+  </data>
+  <data name="Home_Step3_Text" xml:space="preserve">
+    <value>Once the booking is confirmed, collect the car on time with your driving license and ID.</value>
+  </data>
+  <data name="Home_Step3_Title" xml:space="preserve">
+    <value>Pick up the car</value>
+  </data>
+  <data name="Home_Steps_Title" xml:space="preserve">
+    <value>How it works</value>
   </data>
   <data name="Incidents_AllSeverities" xml:space="preserve">
     <value>All severities</value>

@@ -292,6 +292,7 @@ public class FleetService
                 Mileage = c.Mileage,
                 Status = c.Status,
                 IsActive = c.IsActive,
+                IsFeatured = c.IsFeatured,
                 RowVersion = c.RowVersion,
                 Images = c.Images
                     .OrderBy(i => i.SortOrder).ThenBy(i => i.Id)
@@ -370,6 +371,7 @@ public class FleetService
         car.Mileage = dto.Mileage;
         car.Status = dto.Status;
         car.IsActive = dto.IsActive;
+        car.IsFeatured = dto.IsFeatured;
 
         var saved = await SaveAsync(db, () => car.Id, onUniqueViolation: FleetErrors.DuplicatePlate);
         if (saved.IsSuccess && statusChanged && dto.Status == CarStatus.Available)

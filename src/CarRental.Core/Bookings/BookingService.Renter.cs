@@ -331,16 +331,5 @@ public partial class BookingService
         return due;
     }
 
-    private static readonly System.Linq.Expressions.Expression<Func<Car, PublicCarDto>> PublicCar = c => new PublicCarDto(
-        c.Id,
-        c.Make,
-        c.Model,
-        c.Year,
-        c.Category!.NameAr,
-        c.Category.NameEn,
-        c.DailyPrice,
-        c.Category.DepositAmount,
-        c.Images.Where(i => i.IsPrimary).Select(i => i.ThumbnailPath).FirstOrDefault(),
-        c.Color,
-        c.Mileage);
+    private static readonly System.Linq.Expressions.Expression<Func<Car, PublicCarDto>> PublicCar = CarCatalogService.PublicCar;
 }

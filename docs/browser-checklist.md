@@ -30,10 +30,15 @@ On **every** screen below, check:
 ### `/` and layout
 - [ ] Public layout, header, language switcher; hidden when `LanguageSwitcherVisible` is off, and the site then shows `DefaultLanguage` (D21).
 - [ ] `/not-found` for an unknown address, in both languages.
+- [ ] Home (D64): hero with the date search; "Search" opens `/cars` with the dates (and category) in the query string.
+- [ ] Featured, Lowest price and Most requested sections: only visible cars with a photo, up to 6 each, each section hidden when empty; a car ticked "Featured on the home page" in the car editor appears in Featured.
+- [ ] "Book" on a home card: renters go to `/book`; visitors sign in and come back to the home page; staff see the hint.
+- [ ] Footer: company phone, email and address from Settings (only those set), links, language switcher.
+- [ ] Theme: each of the six themes in Settings → Branding (header, buttons, hero, sidebar) in both languages.
 
 ### `/cars` (D1)
 - [ ] Every active, not OutOfService car is listed with its photo (primary first) and daily price; retired cars are not.
-- [ ] Filter panel on the start side (right in Arabic, left in English); below `lg` it becomes a "Filter" button with the number of filters in use, opening an offcanvas from the start side.
+- [ ] Filter panel on the start side (right in Arabic, left in English); below `lg` it becomes a "Filter" button with the number of filters in use, opening a drawer from the start side (also without JavaScript); from `lg` the panel is a sticky column.
 - [ ] Category, make and model are checkbox lists; ticking makes narrows the model list at once (script); without JavaScript it narrows after "Search".
 - [ ] A ticked model that no longer matches the ticked makes is dropped after "Search".
 - [ ] Color dropdown (the fixed list, ar/en); year, mileage and daily price from/to.

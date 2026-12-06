@@ -13,35 +13,30 @@
    server to server, then the renter goes back to /my/bookings with a one-time message. No real money. *@
 <PageTitle>@L["FakeGateway_Title"]</PageTitle>
 
-<div class="row justify-content-center">
-    <div class="col-12 col-md-8 col-lg-6">
-        <div class="card border-warning">
-            <div class="card-body">
-                <h1 class="h4">@L["FakeGateway_Title"]</h1>
-                <div class="alert alert-warning small">@L["FakeGateway_Note"]</div>
+<div class="mx-auto w-full max-w-lg sm:py-6">
+    <div class="card border border-warning/40 bg-base-100 shadow-xs">
+        <div class="card-body gap-5 p-6 sm:p-8">
+            <h1 class="flex items-center gap-2 text-xl font-semibold" tabindex="-1"><Icon Name="credit-card" Size="20" />@L["FakeGateway_Title"]</h1>
+            <div class="alert alert-soft alert-warning items-start text-sm"><Icon Name="triangle-alert" Size="20" /><span>@L["FakeGateway_Note"]</span></div>
 
-                @if (_session is null)
-                {
-                    <p class="text-danger">@L[_failed ? "FakeGateway_WebhookFailed" : "FakeGateway_Unavailable"]</p>
-                    <a class="btn btn-outline-secondary" href="my/bookings">@L["FakeGateway_Back"]</a>
-                }
-                else
-                {
-                    <dl class="row mb-3">
-                        <dt class="col-5">@L["FakeGateway_For"]</dt>
-                        <dd class="col-7" dir="ltr">@_session.Description</dd>
-                        <dt class="col-5">@L["FakeGateway_Amount"]</dt>
-                        <dd class="col-7"><Money Value="_session.Amount" /></dd>
-                        <dt class="col-5">@L["FakeGateway_Until"]</dt>
-                        <dd class="col-7">@Clock.ToLocal(_session.ExpiresAt).ToString("g", CultureInfo.CurrentCulture)</dd>
-                    </dl>
-                    <form method="post" @formname="fake-pay" @onsubmit="PayAsync" class="d-flex flex-wrap gap-2">
-                        <AntiforgeryToken />
-                        <button type="submit" name="Outcome" value="pay" class="btn btn-success">@L["FakeGateway_PaySucceeds"]</button>
-                        <button type="submit" name="Outcome" value="fail" class="btn btn-outline-danger">@L["FakeGateway_PayFails"]</button>
-                    </form>
-                }
-            </div>
+            @if (_session is null)
+            {
+                <p class="text-error">@L[_failed ? "FakeGateway_WebhookFailed" : "FakeGateway_Unavailable"]</p>
+                <a class="btn btn-ghost self-start" href="my/bookings">@L["FakeGateway_Back"]</a>
+            }
+            else
+            {
+                <dl class="space-y-2 text-sm">
+                    <div class="flex justify-between gap-4"><dt class="text-base-content/70">@L["FakeGateway_For"]</dt><dd dir="ltr">@_session.Description</dd></div>
+                    <div class="flex justify-between gap-4"><dt class="text-base-content/70">@L["FakeGateway_Amount"]</dt><dd class="text-lg font-semibold"><Money Value="_session.Amount" /></dd></div>
+                    <div class="flex justify-between gap-4"><dt class="text-base-content/70">@L["FakeGateway_Until"]</dt><dd>@Clock.ToLocal(_session.ExpiresAt).ToString("g", CultureInfo.CurrentCulture)</dd></div>
+                </dl>
+                <form method="post" @formname="fake-pay" @onsubmit="PayAsync" class="flex flex-wrap gap-2">
+                    <AntiforgeryToken />
+                    <button type="submit" name="Outcome" value="pay" class="btn btn-success">@L["FakeGateway_PaySucceeds"]</button>
+                    <button type="submit" name="Outcome" value="fail" class="btn btn-outline btn-error">@L["FakeGateway_PayFails"]</button>
+                </form>
+            }
         </div>
     </div>
 </div>

@@ -39,13 +39,13 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
         var all = await browser.GetStringAsync($"cars?make={make}");
         Assert.Equal(["Alpha", "Beta"], Models(all));
         Assert.True(IsChecked(all, "make", make)); // make checkboxes built from the cars
-        Assert.Contains("offcanvas-lg offcanvas-start", all); // side panel, offcanvas on phones
+        Assert.Contains("id=\"car-filters-toggle\" type=\"checkbox\" class=\"drawer-toggle\"", all); // side panel, a drawer on phones (no JavaScript)
         Assert.Contains("Account/Login?ReturnUrl=", all); // visitors sign in to book
         Assert.DoesNotContain("name=\"b.CarId\"", all);
 
         // Colors: the fixed list in the page language, matched by name in any case; unknown names and numbers are ignored.
         Assert.Equal(Enum.GetNames<CarColor>(), ColorOptions(all));
-        Assert.Contains($"<span> · {Text("CarColor_White")}</span>", all);
+        Assert.Contains($"<span data-car-color>{Text("CarColor_White")}</span>", all);
         Assert.Equal(["Alpha"], Models(await browser.GetStringAsync($"cars?make={make}&color=White")));
         Assert.Equal(["Alpha"], Models(await browser.GetStringAsync($"cars?make={make}&color=white")));
         Assert.Empty(Models(await browser.GetStringAsync($"cars?make={make}&color=Silver")));
@@ -335,7 +335,7 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
 
     /// <summary>Model names of the listed car cards (card titles are "Make Model Year").</summary>
     private static List<string> Models(string html) =>
-        System.Text.RegularExpressions.Regex.Matches(html, @"<h2 class=""h5 card-title mb-1"">Mk\w+ (\w+) ")
+        System.Text.RegularExpressions.Regex.Matches(html, @"data-car-title>Mk\w+ (\w+) ")
             .Select(m => m.Groups[1].Value)
             .ToList();
 
@@ -345,7 +345,7 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
     private static List<string> HiddenModels(string html) => ModelOptions(html).Where(o => o.Hidden).Select(o => o.Name).ToList();
 
     private static IEnumerable<(string Name, bool Hidden)> ModelOptions(string html) =>
-        System.Text.RegularExpressions.Regex.Matches(html, @"<div class=""form-check"" data-model-option([^>]*)>\s*<input[^>]*value=""([^""]*)""")
+        System.Text.RegularExpressions.Regex.Matches(html, @"\sdata-model-option([^>]*)>\s*<input[^>]*value=""([^""]*)""")
             .Select(m => (System.Net.WebUtility.HtmlDecode(m.Groups[2].Value), System.Text.RegularExpressions.Regex.IsMatch(m.Groups[1].Value, @"\shidden\b")));
 
     /// <summary>The /book form fields (token, car) with new dates and the button pressed.</summary>

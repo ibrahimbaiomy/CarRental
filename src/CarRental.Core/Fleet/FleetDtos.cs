@@ -93,6 +93,9 @@ public class CarEditDto
 
     public bool IsActive { get; set; } = true;
 
+    /// <summary>On the public home page (D64).</summary>
+    public bool IsFeatured { get; set; }
+
     public byte[] RowVersion { get; set; } = [];
 
     /// <summary>Read only on the form; managed by the image actions.</summary>

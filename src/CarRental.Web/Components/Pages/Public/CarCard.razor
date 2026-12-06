@@ -1,0 +1,95 @@
+@using System.Globalization
+@using CarRental.Core.Fleet
+
+@* One car on the public pages (UI guidelines §8): photo, title, category, colour and mileage, the daily price
+   (and the total for the searched dates), the deposit, then the Action (usually BookCarAction).
+   HeadingLevel 2 under the page title (/cars), 3 under a section title (home). data-car-title is for tests. *@
+<article class="card h-full overflow-hidden border border-base-300 bg-base-100 shadow-xs transition-shadow hover:shadow-md">
+    <figure class="relative aspect-[4/3] bg-base-200">
+        @if (Car.ThumbnailPath is not null)
+        {
+            <img src="@MediaUrl.For(Car.ThumbnailPath)" alt="@($"{Car.Make} {Car.Model}")" class="size-full object-cover"
+                 loading="lazy" width="400" height="300" />
+        }
+        else
+        {
+            <span class="flex size-full flex-col items-center justify-center gap-2 text-sm text-base-content/70">
+                <Icon Name="car" Size="32" />@L["Public_Cars_NoPhoto"]
+            </span>
+        }
+        <span class="badge badge-sm absolute top-3 start-3 border-0 bg-base-100/90 font-medium shadow-xs">@CategoryName</span>
+    </figure>
+    <div class="card-body gap-3 p-5">
+        @if (HeadingLevel == 3)
+        {
+            <h3 class="text-lg font-semibold leading-snug" data-car-title>@Car.Make @Car.Model <span class="font-normal text-base-content/70">@Car.Year</span></h3>
+        }
+        else
+        {
+            <h2 class="text-lg font-semibold leading-snug" data-car-title>@Car.Make @Car.Model <span class="font-normal text-base-content/70">@Car.Year</span></h2>
+        }
+        <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-base-content/70">
+            @if (Car.Color is CarColor color)
+            {
+                <span class="inline-flex items-center gap-1.5"><span class="size-2.5 rounded-full border border-base-content/20 @Swatch(color)" aria-hidden="true"></span><span data-car-color>@L[$"CarColor_{color}"]</span></span>
+            }
+            <span class="inline-flex items-center gap-1.5"><Icon Name="gauge" />@string.Format(L["Public_Cars_Mileage"], Car.Mileage.ToString("N0", CultureInfo.CurrentCulture))</span>
+        </p>
+
+        <div class="mt-auto space-y-1 border-t border-base-300 pt-3">
+            @if (TotalAmount is decimal total)
+            {
+                <p><span class="text-xl font-semibold"><Money Value="total" /></span> <span class="text-sm text-base-content/70">@string.Format(L["Public_Search_TotalFor"], RentalDays)</span></p>
+                <p class="text-sm text-base-content/70"><Money Value="Car.DailyPrice" /> @L["Public_Cars_PerDay"]</p>
+            }
+            else
+            {
+                <p><span class="text-xl font-semibold"><Money Value="Car.DailyPrice" /></span> <span class="text-sm text-base-content/70">@L["Public_Cars_PerDay"]</span></p>
+            }
+            @if (Car.DepositAmount > 0)
+            {
+                <p class="text-xs text-base-content/70">@L["Public_Cars_Deposit"] <Money Value="Car.DepositAmount" /></p>
+            }
+        </div>
+        @if (Action is not null)
+        {
+            <div class="pt-1">@Action</div>
+        }
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public PublicCarDto Car { get; set; } = default!;
+
+    /// <summary>Total for the searched dates, when both were set.</summary>
+    [Parameter]
+    public decimal? TotalAmount { get; set; }
+
+    [Parameter]
+    public int? RentalDays { get; set; }
+
+    [Parameter]
+    public int HeadingLevel { get; set; } = 2;
+
+    [Parameter]
+    public RenderFragment? Action { get; set; }
+
+    private string CategoryName => AppCultures.CurrentLanguage == "en" ? Car.CategoryNameEn : Car.CategoryNameAr;
+
+    // A small dot in the car's real colour next to its name (decorative; the name is the information). The only
+    // place raw palette colours are allowed (UI guidelines §1.1): they show a paint colour, not a theme role.
+    private static string Swatch(CarColor color) => color switch
+    {
+        CarColor.White => "bg-white",
+        CarColor.Black => "bg-black",
+        CarColor.Silver => "bg-zinc-300",
+        CarColor.Gray => "bg-zinc-500",
+        CarColor.Red => "bg-red-600",
+        CarColor.Blue => "bg-blue-700",
+        CarColor.Green => "bg-green-700",
+        CarColor.Beige => "bg-amber-100",
+        CarColor.Brown => "bg-amber-800",
+        _ => "bg-base-300",
+    };
+}

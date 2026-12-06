@@ -1,7 +1,15 @@
+using System.Linq.Expressions;
+using CarRental.Core.Common;
 using CarRental.Core.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Core.Fleet;
+
+/// <summary>The three car sections of the public home page (D64); each may be empty and may share cars.</summary>
+public sealed record HomeCarsDto(
+    IReadOnlyList<PublicCarDto> Featured,
+    IReadOnlyList<PublicCarDto> LowestPrice,
+    IReadOnlyList<PublicCarDto> MostRequested);
 
 public sealed record PublicCategoryDto(string Slug, string NameAr, string NameEn, int CarCount);
 
@@ -31,12 +39,68 @@ public sealed record PublicCarFilterOptionsDto(
 /// </summary>
 public class CarCatalogService
 {
-    private readonly IDbContextFactory<AppDbContext> _contextFactory;
+    /// <summary>Cars per home section (D64).</summary>
+    public const int HomeSectionSize = 6;
 
-    public CarCatalogService(IDbContextFactory<AppDbContext> contextFactory)
+    /// <summary>"Most requested" counts bookings confirmed in this many days (D64).</summary>
+    public const int MostRequestedDays = 90;
+
+    private readonly IDbContextFactory<AppDbContext> _contextFactory;
+    private readonly IClock _clock;
+
+    public CarCatalogService(IDbContextFactory<AppDbContext> contextFactory, IClock clock)
     {
         _contextFactory = contextFactory;
+        _clock = clock;
     }
+
+    /// <summary>
+    /// The home page sections (D64), all from visible cars (active, not OutOfService) that have a photo:
+    /// Featured (the car's toggle), Lowest price (by daily price) and Most requested (the most bookings that
+    /// reached Confirmed, by the time they were confirmed, in the last <see cref="MostRequestedDays"/> days;
+    /// a booking cancelled after confirmation still counts). Up to <see cref="HomeSectionSize"/> each.
+    /// </summary>
+    public async Task<HomeCarsDto> HomeCarsAsync()
+    {
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var shown = Visible(db).Where(c => c.Images.Any(i => i.IsPrimary));
+
+        var featured = await shown.Where(c => c.IsFeatured)
+            .OrderBy(c => c.DailyPrice).ThenBy(c => c.Id)
+            .Take(HomeSectionSize).Select(PublicCar).ToListAsync();
+
+        var lowest = await shown
+            .OrderBy(c => c.DailyPrice).ThenBy(c => c.Id)
+            .Take(HomeSectionSize).Select(PublicCar).ToListAsync();
+
+        var since = _clock.UtcNow.AddDays(-MostRequestedDays);
+        var requests = db.Bookings.AsNoTracking()
+            .Where(b => b.ConfirmedAt != null && b.ConfirmedAt >= since)
+            .GroupBy(b => b.CarId)
+            .Select(g => new { CarId = g.Key, Count = g.Count() });
+        var mostIds = await shown
+            .Join(requests, c => c.Id, r => r.CarId, (c, r) => new { c.Id, c.DailyPrice, r.Count })
+            .OrderByDescending(x => x.Count).ThenBy(x => x.DailyPrice).ThenBy(x => x.Id)
+            .Take(HomeSectionSize).Select(x => x.Id).ToListAsync();
+        var mostCars = await shown.Where(c => mostIds.Contains(c.Id)).Select(PublicCar).ToListAsync();
+        var most = mostIds.Select(id => mostCars.Single(c => c.Id == id)).ToList();
+
+        return new HomeCarsDto(featured, lowest, most);
+    }
+
+    /// <summary>The public card of a car (D1); shared with the car search.</summary>
+    internal static readonly Expression<Func<Car, PublicCarDto>> PublicCar = c => new PublicCarDto(
+        c.Id,
+        c.Make,
+        c.Model,
+        c.Year,
+        c.Category!.NameAr,
+        c.Category.NameEn,
+        c.DailyPrice,
+        c.Category.DepositAmount,
+        c.Images.Where(i => i.IsPrimary).Select(i => i.ThumbnailPath).FirstOrDefault(),
+        c.Color,
+        c.Mileage);
 
     /// <summary>Categories that have at least one visible car.</summary>
     public async Task<IReadOnlyList<PublicCategoryDto>> CategoriesAsync()

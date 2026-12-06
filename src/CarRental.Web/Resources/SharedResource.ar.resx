@@ -1264,6 +1264,12 @@
   <data name="Fleet_EditCategory" xml:space="preserve">
     <value>تعديل الفئة</value>
   </data>
+  <data name="Fleet_Featured" xml:space="preserve">
+    <value>مميزة في الصفحة الرئيسية</value>
+  </data>
+  <data name="Fleet_Featured_Hint" xml:space="preserve">
+    <value>تظهر في قسم «سيارات مميزة» ما دامت ظاهرة ولها صورة.</value>
+  </data>
   <data name="Fleet_Images" xml:space="preserve">
     <value>الصور</value>
   </data>
@@ -1441,11 +1447,65 @@
   <data name="Handovers_Type_Return" xml:space="preserve">
     <value>استلام من العميل</value>
   </data>
+  <data name="Home_AllCars" xml:space="preserve">
+    <value>كل السيارات</value>
+  </data>
+  <data name="Home_Featured_Text" xml:space="preserve">
+    <value>سيارات اخترناها لك.</value>
+  </data>
+  <data name="Home_Featured_Title" xml:space="preserve">
+    <value>سيارات مميزة</value>
+  </data>
+  <data name="Home_Hero_Text" xml:space="preserve">
+    <value>اختر موعد الاستلام والإرجاع، وقارن السيارات المتاحة، واعرف السعر الكامل قبل أن تحجز.</value>
+  </data>
+  <data name="Home_Hero_Title" xml:space="preserve">
+    <value>سيارتك جاهزة في الموعد الذي يناسبك</value>
+  </data>
   <data name="Home_Intro" xml:space="preserve">
     <value>احجز سيارتك بسهولة.</value>
   </data>
-  <data name="Home_Welcome" xml:space="preserve">
-    <value>مرحباً بك</value>
+  <data name="Home_Join_Text" xml:space="preserve">
+    <value>احفظ بياناتك وتابع حجوزاتك من مكان واحد.</value>
+  </data>
+  <data name="Home_Join_Title" xml:space="preserve">
+    <value>أنشئ حسابك واحجز في دقائق</value>
+  </data>
+  <data name="Home_Lowest_Text" xml:space="preserve">
+    <value>أقل الأسعار اليومية الآن.</value>
+  </data>
+  <data name="Home_Lowest_Title" xml:space="preserve">
+    <value>الأقل سعرًا</value>
+  </data>
+  <data name="Home_Popular_Text" xml:space="preserve">
+    <value>الأكثر حجزًا خلال آخر {0} يومًا.</value>
+  </data>
+  <data name="Home_Popular_Title" xml:space="preserve">
+    <value>الأكثر طلبًا</value>
+  </data>
+  <data name="Home_Search_Title" xml:space="preserve">
+    <value>ابحث عن سيارة</value>
+  </data>
+  <data name="Home_Step1_Text" xml:space="preserve">
+    <value>حدد موعد الاستلام والإرجاع، ثم اختر من السيارات المتاحة في هذه الفترة.</value>
+  </data>
+  <data name="Home_Step1_Title" xml:space="preserve">
+    <value>اختر الموعد والسيارة</value>
+  </data>
+  <data name="Home_Step2_Text" xml:space="preserve">
+    <value>راجع السعر الكامل وأرسل الطلب، وادفع أونلاين إن كان الدفع متاحًا.</value>
+  </data>
+  <data name="Home_Step2_Title" xml:space="preserve">
+    <value>أرسل طلب الحجز</value>
+  </data>
+  <data name="Home_Step3_Text" xml:space="preserve">
+    <value>بعد تأكيد الحجز، استلم سيارتك في موعدها ومعك رخصة القيادة والبطاقة.</value>
+  </data>
+  <data name="Home_Step3_Title" xml:space="preserve">
+    <value>استلم السيارة</value>
+  </data>
+  <data name="Home_Steps_Title" xml:space="preserve">
+    <value>كيف تحجز</value>
   </data>
   <data name="Incidents_AllSeverities" xml:space="preserve">
     <value>كل درجات الخطورة</value>
