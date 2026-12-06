@@ -9,7 +9,7 @@
 @* The renter completes license data and uploads documents (D15, D16). Their own record only (D14). *@
 <PageTitle>@L["Profile_Title"]</PageTitle>
 
-<h1 class="h3 mb-3">@L["Profile_Title"]</h1>
+<PageHeader Title="@L["Profile_Title"]" />
 
 @if (_loadErrors is not null)
 {
@@ -17,74 +17,80 @@
 }
 else if (_view is null)
 {
-    <p>@L["Common_Loading"]</p>
+    <div class="max-w-3xl space-y-4" aria-busy="true">
+        <span class="sr-only">@L["Common_Loading"]</span>
+        <div class="skeleton h-12 w-full"></div>
+        <div class="skeleton h-64 w-full"></div>
+    </div>
 }
 else
 {
-    <LicenseStatusPanel Status="_view.License" />
-    <p class="text-body-secondary small">@L["Profile_LicenseHint"]</p>
+    <div class="max-w-3xl space-y-6">
+        <section class="card border border-base-300 bg-base-100 shadow-xs" aria-labelledby="profile-license">
+            <div class="card-body gap-4 p-5">
+                <h2 id="profile-license" class="text-base font-semibold">@L["Profile_LicenseSection"]</h2>
+                <LicenseStatusPanel Status="_view.License" />
+                <p class="text-xs text-base-content/70">@L["Profile_LicenseHint"]</p>
 
-    <EditForm Model="_view.Form" OnValidSubmit="SaveAsync" FormName="profile">
-        <DataAnnotationsValidator />
-        <ResultErrors Errors="_errors" />
-        @if (_saved)
-        {
-            <div class="alert alert-success py-2" role="status">@L["Common_Saved"]</div>
-        }
+                <EditForm Model="_view.Form" OnValidSubmit="SaveAsync" FormName="profile" class="space-y-4">
+                    <DataAnnotationsValidator />
+                    <ResultErrors Errors="_errors" />
+                    @if (_saved)
+                    {
+                        <div class="alert alert-soft alert-success text-sm" role="status"><Icon Name="circle-check" Size="20" />@L["Common_Saved"]</div>
+                    }
 
-        <div class="row g-3">
-            <div class="col-sm-6">
-                <label class="form-label" for="p-name">@L["Field_FullName"]</label>
-                <InputText id="p-name" class="form-control" @bind-Value="_view.Form.FullName" autocomplete="name" />
-                <ValidationMessage For="() => _view.Form.FullName" class="text-danger" />
-            </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="p-email">@L["Field_Email"]</label>
-                <input id="p-email" class="form-control" dir="ltr" value="@_view.Email" readonly />
-            </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="p-phone">@L["Field_Phone"]</label>
-                <InputText id="p-phone" type="tel" class="form-control" dir="ltr" @bind-Value="_view.Form.Phone" autocomplete="tel" />
-                <ValidationMessage For="() => _view.Form.Phone" class="text-danger" />
-            </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="p-lang">@L["Customers_PreferredLanguage"]</label>
-                <InputSelect id="p-lang" class="form-select" @bind-Value="_view.Form.PreferredLanguage">
-                    <option value="ar">@L["Language_Arabic"]</option>
-                    <option value="en">@L["Language_English"]</option>
-                </InputSelect>
-            </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="p-nid">@L["Customers_NationalId"]</label>
-                <InputText id="p-nid" class="form-control" dir="ltr" @bind-Value="_view.Form.NationalId" @bind-Value:after="FillDateOfBirthFromId" />
-                <div class="form-text">@L["Customers_NumberHint"]</div>
-                <ValidationMessage For="() => _view.Form.NationalId" class="text-danger" />
-            </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="p-dob">@L["Customers_DateOfBirth"]</label>
-                <InputDate id="p-dob" class="form-control" @bind-Value="_view.Form.DateOfBirth" />
-                <div class="form-text">@L["Customers_DobFromIdHint"]</div>
-            </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="p-lic">@L["Customers_LicenseNumber"]</label>
-                <InputText id="p-lic" class="form-control" dir="ltr" @bind-Value="_view.Form.LicenseNumber" />
-                <ValidationMessage For="() => _view.Form.LicenseNumber" class="text-danger" />
-            </div>
-            <div class="col-sm-6">
-                <label class="form-label" for="p-exp">@L["Customers_LicenseExpiry"]</label>
-                <InputDate id="p-exp" class="form-control" @bind-Value="_view.Form.LicenseExpiry" />
-            </div>
-        </div>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <Field Label="@L["Field_FullName"]" Id="p-name" For="() => _view.Form.FullName">
+                            <InputText id="p-name" class="input w-full" @bind-Value="_view.Form.FullName" autocomplete="name" />
+                        </Field>
+                        <Field TValue="string" Label="@L["Field_Email"]" Id="p-email">
+                            <input id="p-email" class="input w-full" dir="ltr" value="@_view.Email" readonly />
+                        </Field>
+                        <Field Label="@L["Field_Phone"]" Id="p-phone" For="() => _view.Form.Phone">
+                            <InputText id="p-phone" type="tel" class="input w-full" dir="ltr" @bind-Value="_view.Form.Phone" autocomplete="tel" />
+                        </Field>
+                        <Field TValue="string" Label="@L["Customers_PreferredLanguage"]" Id="p-lang">
+                            <InputSelect id="p-lang" class="select w-full" @bind-Value="_view.Form.PreferredLanguage">
+                                <option value="ar">@L["Language_Arabic"]</option>
+                                <option value="en">@L["Language_English"]</option>
+                            </InputSelect>
+                        </Field>
+                        <Field Label="@L["Customers_NationalId"]" Id="p-nid" Hint="@L["Customers_NumberHint"]" For="() => _view.Form.NationalId">
+                            <InputText id="p-nid" class="input w-full" dir="ltr" @bind-Value="_view.Form.NationalId" @bind-Value:after="FillDateOfBirthFromId" />
+                        </Field>
+                        <Field TValue="DateOnly?" Label="@L["Customers_DateOfBirth"]" Id="p-dob" Hint="@L["Customers_DobFromIdHint"]">
+                            <InputDate id="p-dob" class="input w-full" @bind-Value="_view.Form.DateOfBirth" />
+                        </Field>
+                        <Field Label="@L["Customers_LicenseNumber"]" Id="p-lic" For="() => _view.Form.LicenseNumber">
+                            <InputText id="p-lic" class="input w-full" dir="ltr" @bind-Value="_view.Form.LicenseNumber" />
+                        </Field>
+                        <Field TValue="DateOnly?" Label="@L["Customers_LicenseExpiry"]" Id="p-exp">
+                            <InputDate id="p-exp" class="input w-full" @bind-Value="_view.Form.LicenseExpiry" />
+                        </Field>
+                    </div>
 
-        <div class="d-flex justify-content-end mt-3">
-            <button type="submit" class="btn btn-primary" disabled="@_busy">@L["Common_Save"]</button>
-        </div>
-    </EditForm>
+                    <div class="flex justify-end border-t border-base-300 pt-4">
+                        <button type="submit" class="btn btn-primary" disabled="@_busy">
+                            @if (_busy)
+                            {
+                                <span class="loading loading-spinner loading-sm"></span>
+                            }
+                            @L["Common_Save"]
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </section>
 
-    <hr class="my-4" />
-    <h2 class="h5">@L["Documents_Title"]</h2>
-    <DocumentsPanel Documents="_view.Documents" UploadErrors="_uploadErrors" DeleteErrors="_deleteErrors" CanEdit="true" Busy="_busy"
-                    OnFilesPicked="UploadAsync" OnDelete="DeleteDocumentAsync" />
+        <section class="card border border-base-300 bg-base-100 shadow-xs" aria-labelledby="profile-docs">
+            <div class="card-body gap-4 p-5">
+                <h2 id="profile-docs" class="text-base font-semibold">@L["Documents_Title"]</h2>
+                <DocumentsPanel Documents="_view.Documents" UploadErrors="_uploadErrors" DeleteErrors="_deleteErrors" CanEdit="true" Busy="_busy"
+                                OnFilesPicked="UploadAsync" OnDelete="DeleteDocumentAsync" />
+            </div>
+        </section>
+    </div>
 }
 
 @code {

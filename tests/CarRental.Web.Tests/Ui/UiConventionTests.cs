@@ -13,7 +13,7 @@ public partial class UiConventionTests
     private static readonly string Components = Path.Combine(Repo, "src", "CarRental.Web", "Components");
 
     /// <summary>Folders already on Tailwind + daisyUI; the whole Components tree once every screen group is done.</summary>
-    private static readonly string[] Converted = ["Layout", "Shared", Path.Combine("Pages", "Public")];
+    private static readonly string[] Converted = ["Layout", "Shared", Path.Combine("Pages", "Public"), Path.Combine("Pages", "Account"), Path.Combine("Pages", "My")];
 
     [Fact]
     public void Only_logical_direction_utilities_are_used()

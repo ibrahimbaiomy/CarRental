@@ -4,24 +4,24 @@
 
 <PageTitle>@L["Account_Resend_Title"]</PageTitle>
 
-<h1 class="h3 mb-3">@L["Account_Resend_Title"]</h1>
+<h1 class="text-2xl font-semibold" tabindex="-1">@L["Account_Resend_Title"]</h1>
 
 @if (_sent)
 {
-    <div class="alert alert-info" role="status">@L["Account_Resend_Sent"]</div>
-    <a href="Account/Login">@L["Account_Login_Submit"]</a>
+    <div class="alert alert-soft alert-info items-start text-sm" role="status"><Icon Name="mail" Size="20" /><div>@L["Account_Resend_Sent"]</div></div>
+    <a class="btn btn-primary btn-block" href="Account/Login">@L["Account_Login_Submit"]</a>
 }
 else
 {
-    <p class="text-body-secondary">@L["Account_Resend_Intro"]</p>
-    <EditForm Model="Input" FormName="resend-confirmation" OnValidSubmit="SubmitAsync" method="post">
+    <p class="text-sm text-base-content/70">@L["Account_Resend_Intro"]</p>
+    <EditForm Model="Input" FormName="resend-confirmation" OnValidSubmit="SubmitAsync" method="post" class="space-y-4">
         <DataAnnotationsValidator />
-        <div class="mb-3">
-            <label for="email" class="form-label">@L["Field_Email"]</label>
-            <InputText id="email" type="email" @bind-Value="Input.Email" class="form-control" autocomplete="email" dir="ltr" />
-            <ValidationMessage For="() => Input.Email" class="text-danger" />
+        <div>
+            <label for="email" class="mb-1.5 block text-sm font-medium">@L["Field_Email"]</label>
+            <InputText id="email" type="email" @bind-Value="Input.Email" class="input w-full" autocomplete="email" dir="ltr" />
+            <ValidationMessage For="() => Input.Email" />
         </div>
-        <button type="submit" class="btn btn-primary w-full">@L["Account_Resend_Submit"]</button>
+        <button type="submit" class="btn btn-primary btn-block">@L["Account_Resend_Submit"]</button>
     </EditForm>
 }
 

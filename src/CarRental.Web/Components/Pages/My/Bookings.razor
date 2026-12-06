@@ -16,110 +16,133 @@
    (D24) and sends the version shown (D55). The renter sees their own non-void invoices and can print them. *@
 <PageTitle>@L["My_Bookings_Title"]</PageTitle>
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <h1 class="h3 mb-0">@L["My_Bookings_Title"]</h1>
-    <a class="btn btn-primary" href="cars">@L["My_Bookings_New"]</a>
-</div>
+<PageHeader Title="@L["My_Bookings_Title"]">
+    <Actions>
+        <a class="btn btn-primary gap-2" href="cars"><Icon Name="plus" />@L["My_Bookings_New"]</a>
+    </Actions>
+</PageHeader>
 
-@if (!string.IsNullOrWhiteSpace(Sent) && _showSent)
-{
-    <div class="alert alert-success d-flex justify-content-between align-items-start gap-2" role="status">
-        <span>@string.Format(L["My_Bookings_Sent"], Sent)</span>
-        <button type="button" class="btn-close" aria-label="@L["Common_Close"]" @onclick="() => _showSent = false"></button>
-    </div>
-}
-
-@if (PaymentResult is { Length: > 2 } result && _showPaymentResult)
-{
-    var paid = result[0] == '1';
-    <div class="alert @(paid ? "alert-success" : "alert-warning") d-flex justify-content-between align-items-start gap-2" role="status">
-        <span>@string.Format(L[paid ? "My_Bookings_PaymentReceived" : "My_Bookings_PaymentFailed"], result[2..])</span>
-        <button type="button" class="btn-close" aria-label="@L["Common_Close"]" @onclick="() => _showPaymentResult = false"></button>
-    </div>
-}
-
-<ResultErrors Errors="_listErrors" />
-<ResultErrors Errors="_payErrors" />
-
-@if (_bookings is null)
-{
-    @if (_listErrors is null)
+<div class="space-y-4">
+    @if (!string.IsNullOrWhiteSpace(Sent) && _showSent)
     {
-        <p>@L["Common_Loading"]</p>
+        <div class="alert alert-soft alert-success text-sm" role="status">
+            <Icon Name="circle-check" Size="20" />
+            <span class="flex-1">@string.Format(L["My_Bookings_Sent"], Sent)</span>
+            <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label="@L["Common_Close"]" @onclick="() => _showSent = false"><Icon Name="x" /></button>
+        </div>
     }
-}
-else if (_bookings.Count == 0)
-{
-    <p class="text-body-secondary">@L["My_Bookings_None"]</p>
-}
-else
-{
-    <div class="row row-cols-1 row-cols-md-2 g-3">
-        @foreach (var b in _bookings)
+
+    @if (PaymentResult is { Length: > 2 } result && _showPaymentResult)
+    {
+        <div class="alert alert-soft @(Paid ? "alert-success" : "alert-warning") text-sm" role="status">
+            <Icon Name="@(Paid ? "circle-check" : "circle-alert")" Size="20" />
+            <span class="flex-1">@string.Format(L[Paid ? "My_Bookings_PaymentReceived" : "My_Bookings_PaymentFailed"], result[2..])</span>
+            <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label="@L["Common_Close"]" @onclick="() => _showPaymentResult = false"><Icon Name="x" /></button>
+        </div>
+    }
+
+    <ResultErrors Errors="_listErrors" />
+    <ResultErrors Errors="_payErrors" />
+
+    @if (_bookings is null)
+    {
+        @if (_listErrors is null)
         {
-            <div class="col">
-                <article class="card h-full">
-                    <div class="card-body d-flex flex-column">
-                        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
-                            <h2 class="h6 mb-0">@b.CarName</h2>
-                            <span><BookingStatusBadge Status="b.Status" IsLapsed="b.IsLapsed" /></span>
+            <div class="grid gap-4 md:grid-cols-2" aria-busy="true">
+                <span class="sr-only">@L["Common_Loading"]</span>
+                <div class="skeleton h-48"></div>
+                <div class="skeleton h-48"></div>
+            </div>
+        }
+    }
+    else if (_bookings.Count == 0)
+    {
+        <div class="card border border-base-300 bg-base-100 shadow-xs">
+            <EmptyState Icon="calendar-check" Title="@L["My_Bookings_None"]">
+                <Action><a class="btn btn-primary" href="cars">@L["My_Bookings_New"]</a></Action>
+            </EmptyState>
+        </div>
+    }
+    else
+    {
+        <div class="grid gap-4 md:grid-cols-2">
+            @foreach (var b in _bookings)
+            {
+                <article class="card border border-base-300 bg-base-100 shadow-xs">
+                    <div class="card-body gap-4 p-5">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div>
+                                <h2 class="text-base font-semibold">@b.CarName</h2>
+                                <div class="text-xs text-base-content/70" dir="ltr">@b.Number</div>
+                            </div>
+                            <BookingStatusBadge Status="b.Status" IsLapsed="b.IsLapsed" />
                         </div>
-                        <div class="small text-body-secondary mb-2" dir="ltr">@b.Number</div>
-                        <dl class="row small mb-2">
-                            <dt class="col-5">@L["Bookings_Pickup"]</dt>
-                            <dd class="col-7">@Local(b.PickupDate)</dd>
-                            <dt class="col-5">@L["Bookings_Return"]</dt>
-                            <dd class="col-7">@Local(b.ReturnDate)</dd>
-                            <dt class="col-5">@L["Bookings_Total"]</dt>
-                            <dd class="col-7"><Money Value="b.TotalAmount" /></dd>
+
+                        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+                            <dt class="text-base-content/70">@L["Bookings_Pickup"]</dt>
+                            <dd>@Local(b.PickupDate)</dd>
+                            <dt class="text-base-content/70">@L["Bookings_Return"]</dt>
+                            <dd>@Local(b.ReturnDate)</dd>
+                            <dt class="text-base-content/70">@L["Bookings_Total"]</dt>
+                            <dd class="font-semibold"><Money Value="b.TotalAmount" /></dd>
                             @if (b.DepositAmount > 0)
                             {
-                                <dt class="col-5">@L["Public_Cars_Deposit"]</dt>
-                                <dd class="col-7"><Money Value="b.DepositAmount" /></dd>
+                                <dt class="text-base-content/70">@L["Public_Cars_Deposit"]</dt>
+                                <dd><Money Value="b.DepositAmount" /></dd>
                             }
                             @if (b.CancellationFeeTotal is { } fee)
                             {
-                                <dt class="col-5">@L["Bookings_CancellationFee"]</dt>
-                                <dd class="col-7"><Money Value="fee" /></dd>
+                                <dt class="text-base-content/70">@L["Bookings_CancellationFee"]</dt>
+                                <dd><Money Value="fee" /></dd>
                             }
                         </dl>
-                        @foreach (var invoice in InvoicesOf(b.Id))
+
+                        @if (InvoicesOf(b.Id).Any())
                         {
-                            <div class="d-flex flex-wrap align-items-center gap-2 small mb-2">
-                                <span>@L[$"InvoiceType_{invoice.Type}"]</span>
-                                <span dir="ltr">@invoice.Number</span>
-                                <InvoiceStatusBadge Status="invoice.Status" />
-                                <button type="button" class="btn btn-sm btn-link p-0" @onclick="() => OpenInvoiceAsync(invoice.Id)">@L["Billing_View"]</button>
-                            </div>
+                            <ul class="divide-y divide-base-300 rounded-box border border-base-300 text-sm">
+                                @foreach (var invoice in InvoicesOf(b.Id))
+                                {
+                                    <li class="flex flex-wrap items-center gap-2 px-3 py-2">
+                                        <Icon Name="file-text" Class="text-base-content/70" />
+                                        <span>@L[$"InvoiceType_{invoice.Type}"]</span>
+                                        <span class="text-base-content/70" dir="ltr">@invoice.Number</span>
+                                        <InvoiceStatusBadge Status="invoice.Status" />
+                                        <button type="button" class="btn btn-ghost btn-xs ms-auto" @onclick="() => OpenInvoiceAsync(invoice.Id)">@L["Billing_View"]</button>
+                                    </li>
+                                }
+                            </ul>
                         }
+
                         @if (b.Status == BookingStatus.Pending && !b.IsLapsed)
                         {
-                            <p class="small text-body-secondary">@L["My_Bookings_PendingHint"]</p>
+                            <p class="text-xs text-base-content/70">@L["My_Bookings_PendingHint"]</p>
                         }
-                        @if (b.OnlinePaymentDue > 0 && OnlinePayments.IsAvailable)
+
+                        @if ((b.OnlinePaymentDue > 0 && OnlinePayments.IsAvailable) || b.CanCancel)
                         {
-                            <div class="mb-2">
-                                @if (b.ExpiresAt is { } deadline)
+                            <div class="mt-auto flex flex-wrap items-center gap-2 border-t border-base-300 pt-4">
+                                @if (b.OnlinePaymentDue > 0 && OnlinePayments.IsAvailable)
                                 {
-                                    <p class="small mb-1">@string.Format(L["My_Bookings_PayBy"], Local(deadline))</p>
+                                    @if (b.ExpiresAt is { } deadline)
+                                    {
+                                        <p class="w-full text-xs text-base-content/70">@string.Format(L["My_Bookings_PayBy"], Local(deadline))</p>
+                                    }
+                                    <button type="button" class="btn btn-primary btn-sm gap-2" disabled="@_busy" @onclick="() => PayAsync(b)">
+                                        <Icon Name="credit-card" />@string.Format(L["My_Bookings_PayOnline"], b.OnlinePaymentDue.ToString("N2", CultureInfo.CurrentCulture))
+                                    </button>
                                 }
-                                <button type="button" class="btn btn-sm btn-success" disabled="@_busy" @onclick="() => PayAsync(b)">
-                                    @string.Format(L["My_Bookings_PayOnline"], b.OnlinePaymentDue.ToString("N2", CultureInfo.CurrentCulture))
-                                </button>
-                            </div>
-                        }
-                        @if (b.CanCancel)
-                        {
-                            <div class="mt-auto">
-                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => AskCancelAsync(b)">@L["Bookings_Action_Cancel"]</button>
+                                @if (b.CanCancel)
+                                {
+                                    <button type="button" class="btn btn-ghost btn-sm text-error ms-auto" @onclick="() => AskCancelAsync(b)">@L["Bookings_Action_Cancel"]</button>
+                                }
                             </div>
                         }
                     </div>
                 </article>
-            </div>
-        }
-    </div>
-}
+            }
+        </div>
+    }
+</div>
 
 <Popup @bind-IsOpen="_invoiceOpen" Title="@L["Invoice_Title"]" Size="PopupSize.Large">
     <ChildContent>
@@ -130,11 +153,11 @@ else
         }
     </ChildContent>
     <Footer>
+        <button type="button" class="btn btn-ghost" @onclick="() => _invoiceOpen = false">@L["Common_Close"]</button>
         @if (_invoice is not null)
         {
-            <button type="button" class="btn btn-primary" @onclick="PrintAsync">@L["Invoice_Print"]</button>
+            <button type="button" class="btn btn-primary gap-2" @onclick="PrintAsync"><Icon Name="printer" />@L["Invoice_Print"]</button>
         }
-        <button type="button" class="btn btn-outline-secondary" @onclick="() => _invoiceOpen = false">@L["Common_Close"]</button>
     </Footer>
 </Popup>
 
@@ -142,33 +165,46 @@ else
     <ChildContent>
         @if (_target is not null)
         {
-            <p class="fw-semibold mb-1">@_target.CarName</p>
-            <p class="small text-body-secondary">@Local(_target.PickupDate)</p>
-            @if (_preview is not null)
-            {
-                <div class="alert @(_preview.IsFree ? "alert-success" : "alert-warning") small" role="status">
-                    @if (_preview.IsFree)
-                    {
-                        @L["Bookings_CancelFree"]
-                    }
-                    else
-                    {
-                        <div>@L["Bookings_CancellationFee"]: <Money Value="_preview.Fee" /></div>
-                        @if (_preview.Tax > 0)
-                        {
-                            <div>@L["Bookings_Tax"]: <Money Value="_preview.Tax" /></div>
-                        }
-                        <div class="fw-semibold">@L["Bookings_Total"]: <Money Value="_preview.Total" /></div>
-                    }
+            <div class="space-y-4">
+                <div>
+                    <p class="font-semibold">@_target.CarName</p>
+                    <p class="text-sm text-base-content/70">@Local(_target.PickupDate)</p>
                 </div>
-                <p class="small mb-0">@L.Policy(_target.Policy.Mode, _target.Policy.Value, _target.Policy.FreeHours, _target.Policy.Taxable && _target.Policy.TaxPercent > 0)</p>
-            }
-            <ResultErrors Errors="_cancelErrors" />
+                @if (_preview is not null)
+                {
+                    <div class="alert alert-soft @(_preview.IsFree ? "alert-success" : "alert-warning") items-start text-sm" role="status">
+                        <Icon Name="@(_preview.IsFree ? "circle-check" : "circle-alert")" Size="20" />
+                        @if (_preview.IsFree)
+                        {
+                            <span>@L["Bookings_CancelFree"]</span>
+                        }
+                        else
+                        {
+                            <div class="space-y-0.5">
+                                <div>@L["Bookings_CancellationFee"]: <Money Value="_preview.Fee" /></div>
+                                @if (_preview.Tax > 0)
+                                {
+                                    <div>@L["Bookings_Tax"]: <Money Value="_preview.Tax" /></div>
+                                }
+                                <div class="font-semibold">@L["Bookings_Total"]: <Money Value="_preview.Total" /></div>
+                            </div>
+                        }
+                    </div>
+                    <p class="text-xs text-base-content/70">@L.Policy(_target.Policy.Mode, _target.Policy.Value, _target.Policy.FreeHours, _target.Policy.Taxable && _target.Policy.TaxPercent > 0)</p>
+                }
+                <ResultErrors Errors="_cancelErrors" />
+            </div>
         }
     </ChildContent>
     <Footer>
-        <button type="button" class="btn btn-outline-secondary" @onclick="() => _cancelOpen = false">@L["Bookings_Back"]</button>
-        <button type="button" class="btn btn-danger" @onclick="CancelAsync" disabled="@(_busy || _preview is null)">@L["Bookings_Do_Cancel"]</button>
+        <button type="button" class="btn btn-ghost" @onclick="() => _cancelOpen = false">@L["Bookings_Back"]</button>
+        <button type="button" class="btn btn-error" @onclick="CancelAsync" disabled="@(_busy || _preview is null)">
+            @if (_busy)
+            {
+                <span class="loading loading-spinner loading-sm"></span>
+            }
+            @L["Bookings_Do_Cancel"]
+        </button>
     </Footer>
 </Popup>
 
@@ -251,6 +287,9 @@ else
             _busy = false;
         }
     }
+
+    /// <summary>The one-time payment result says "1:" for a received payment.</summary>
+    private bool Paid => PaymentResult is { Length: > 0 } p && p[0] == '1';
 
     private IEnumerable<MyInvoiceDto> InvoicesOf(int bookingId) => _invoices.Where(i => i.BookingId == bookingId);
 

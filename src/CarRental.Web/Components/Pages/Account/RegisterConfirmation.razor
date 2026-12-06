@@ -2,9 +2,7 @@
 
 <PageTitle>@L["Account_RegisterConfirmation_Title"]</PageTitle>
 
-<h1 class="h3 mb-3">@L["Account_RegisterConfirmation_Title"]</h1>
-<div class="alert alert-info" role="status">@L["Account_RegisterConfirmation_Message"]</div>
-<div class="small d-flex flex-column gap-1">
-    <a href="Account/Login">@L["Account_Login_Submit"]</a>
-    <a href="Account/ResendEmailConfirmation">@L["Account_Resend_Link"]</a>
-</div>
+<h1 class="text-2xl font-semibold" tabindex="-1">@L["Account_RegisterConfirmation_Title"]</h1>
+<div class="alert alert-soft alert-info items-start text-sm" role="status"><Icon Name="mail" Size="20" /><div>@L["Account_RegisterConfirmation_Message"]</div></div>
+<a class="btn btn-primary btn-block" href="Account/Login">@L["Account_Login_Submit"]</a>
+<p class="text-center text-sm"><a class="link" href="Account/ResendEmailConfirmation">@L["Account_Resend_Link"]</a></p>

@@ -4,34 +4,46 @@
 
 <PageTitle>@L["Nav_MyAccount"]</PageTitle>
 
-<h1 class="h3 mb-3">@L["Nav_MyAccount"]</h1>
-
 <AuthorizeView Context="auth">
-    <p>@string.Format(L["Admin_Welcome"], auth.User.FindFirst(AppClaimTypes.FullName)?.Value)</p>
-    <p class="text-body-secondary" dir="ltr">@auth.User.Identity?.Name</p>
+    <PageHeader Title="@L["Nav_MyAccount"]" Description="@string.Format(L["Admin_Welcome"], auth.User.FindFirst(AppClaimTypes.FullName)?.Value)" />
 </AuthorizeView>
 
-@if (_license is not null)
-{
-    <section class="card mb-3">
-        <div class="card-body">
-            <h2 class="h5">@L["Profile_LicenseSection"]</h2>
-            <LicenseStatusPanel Status="_license" />
-            <a class="btn btn-primary" href="my/profile">
-                @L[_license.IsComplete ? "Profile_Open" : "Profile_Complete"]
-            </a>
+<div class="grid gap-6 lg:grid-cols-2">
+    <section class="card border border-base-300 bg-base-100 shadow-xs" aria-labelledby="my-bookings-title">
+        <div class="card-body gap-4 p-5">
+            <div class="flex items-center gap-3">
+                <span class="grid size-10 place-items-center rounded-box bg-primary/10 text-primary"><Icon Name="calendar-check" Size="20" /></span>
+                <h2 id="my-bookings-title" class="text-base font-semibold">@L["My_Bookings_Title"]</h2>
+            </div>
+            <p class="text-sm text-base-content/70">@L["My_Bookings_Intro"]</p>
+            <div class="mt-auto flex flex-wrap gap-2">
+                <a class="btn btn-primary" href="my/bookings">@L["My_Bookings_Open"]</a>
+                <a class="btn btn-ghost gap-2" href="cars"><Icon Name="car" />@L["My_Bookings_New"]</a>
+            </div>
         </div>
     </section>
-}
 
-<section class="card mb-3">
-    <div class="card-body">
-        <h2 class="h5">@L["My_Bookings_Title"]</h2>
-        <p class="text-body-secondary">@L["My_Bookings_Intro"]</p>
-        <a class="btn btn-primary" href="my/bookings">@L["My_Bookings_Open"]</a>
-        <a class="btn btn-outline-primary" href="cars">@L["My_Bookings_New"]</a>
-    </div>
-</section>
+    @if (_license is not null)
+    {
+        <section class="card border border-base-300 bg-base-100 shadow-xs" aria-labelledby="my-license-title">
+            <div class="card-body gap-4 p-5">
+                <div class="flex items-center gap-3">
+                    <span class="grid size-10 place-items-center rounded-box bg-primary/10 text-primary"><Icon Name="shield-check" Size="20" /></span>
+                    <h2 id="my-license-title" class="text-base font-semibold">@L["Profile_LicenseSection"]</h2>
+                </div>
+                <AuthorizeView Context="auth">
+                    <p class="text-sm text-base-content/70" dir="ltr">@auth.User.Identity?.Name</p>
+                </AuthorizeView>
+                <LicenseStatusPanel Status="_license" />
+                <div class="mt-auto">
+                    <a class="@(_license.IsComplete ? "btn btn-ghost" : "btn btn-primary")" href="my/profile">
+                        @L[_license.IsComplete ? "Profile_Open" : "Profile_Complete"]
+                    </a>
+                </div>
+            </div>
+        </section>
+    }
+</div>
 
 @code {
     private LicenseStatusDto? _license;
