@@ -1,9 +1,9 @@
 @* A dashboard figure with its label. *@
-<div class="col-6 col-md-4 col-xl">
-    <div class="card h-full @(Warn ? "border-warning" : null)">
-        <div class="card-body py-2">
-            <div class="small text-body-secondary">@Label</div>
-            <div class="dashboard-stat">@ChildContent</div>
+<div class="col-span-6 md:col-span-4 xl:col-span-3">
+    <div class="card h-full border bg-base-100 shadow-xs @(Warn ? "border-warning" : "border-base-300")">
+        <div class="card-body gap-1 p-4">
+            <div class="text-sm text-base-content/70">@Label</div>
+            <div class="text-2xl font-semibold tabular-nums @(Warn ? "text-warning" : null)">@ChildContent</div>
         </div>
     </div>
 </div>

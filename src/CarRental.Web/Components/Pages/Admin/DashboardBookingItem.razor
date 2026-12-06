@@ -1,21 +1,21 @@
 @using CarRental.Core.Reports
 
 @* One booking in a dashboard list: number, customer, car, a detail line, and View (opens the booking popup, D48). *@
-<li class="list-group-item d-flex flex-wrap align-items-center gap-2 @(Highlight ? "list-group-item-warning" : null)">
-    <div class="flex-grow-1">
+<li class="px-4 py-3 flex flex-wrap items-center gap-2 @(Highlight ? "bg-warning/10" : null)">
+    <div class="grow">
         <div>
-            <span dir="ltr" class="text-nowrap me-2">@Booking.Number</span>
+            <span dir="ltr" class="whitespace-nowrap me-2">@Booking.Number</span>
             <span>@Booking.CustomerName</span>
         </div>
-        <div class="small text-body-secondary">
+        <div class="text-sm text-base-content/70">
             @Booking.CarName · <span dir="ltr">@Booking.PlateNumber</span>
         </div>
         @if (ChildContent is not null)
         {
-            <div class="small">@ChildContent</div>
+            <div class="text-sm">@ChildContent</div>
         }
     </div>
-    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => OnOpen.InvokeAsync(Booking.Id)">@L["Common_View"]</button>
+    <button type="button" class="btn btn-sm btn-ghost" @onclick="() => OnOpen.InvokeAsync(Booking.Id)">@L["Common_View"]</button>
 </li>
 
 @code {

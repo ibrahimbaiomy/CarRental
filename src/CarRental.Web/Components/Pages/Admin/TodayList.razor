@@ -3,15 +3,15 @@
 @* Today's pickups or returns on the dashboard, with the local time. *@
 @if (Items.Count == 0)
 {
-    <div class="card-body text-body-secondary">@L["Common_Empty"]</div>
+    <div class="card-body text-base-content/70">@L["Common_Empty"]</div>
 }
 else
 {
-    <ul class="list-group list-group-flush">
+    <ul class="divide-y divide-base-300 rounded-box border border-base-300">
         @foreach (var b in Items)
         {
             <DashboardBookingItem Booking="b" OnOpen="OnOpen">
-                <span class="fw-semibold">@Time(b)</span>
+                <span class="font-semibold">@Time(b)</span>
             </DashboardBookingItem>
         }
     </ul>

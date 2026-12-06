@@ -6,17 +6,17 @@
 @* The rows of a report with the columns shared with the CSV export. Rows of a booking get View (booking popup, D48). *@
 @if (Rows.TotalCount == 0)
 {
-    <p class="text-body-secondary">@L["Common_Empty"]</p>
+    <p class="text-base-content/70">@L["Common_Empty"]</p>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-sm table-hover align-middle">
+    <div class="overflow-x-auto">
+        <table class="table table-sm data-table align-middle">
             <thead>
                 <tr>
                     @foreach (var c in Columns)
                     {
-                        <th class="text-nowrap">@L[c.HeaderKey]</th>
+                        <th class="whitespace-nowrap">@L[c.HeaderKey]</th>
                     }
                     @if (BookingId is not null)
                     {
@@ -30,13 +30,12 @@ else
                     <tr>
                         @foreach (var c in Columns)
                         {
-                            var value = c.Value(row);
-                            <td class="@(ReportTables.IsNumber(value) ? "text-end text-nowrap" : null)">@ReportTables.Display(value, Clock, L)</td>
+                            <td class="@(ReportTables.IsNumber(c.Value(row)) ? "text-end whitespace-nowrap tabular-nums" : null)">@ReportTables.Display(c.Value(row), Clock, L)</td>
                         }
                         @if (BookingId?.Invoke(row) is int id)
                         {
                             <td class="text-end">
-                                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => OnOpen.InvokeAsync(id)">@L["Common_View"]</button>
+                                <button type="button" class="btn btn-sm btn-ghost" @onclick="() => OnOpen.InvokeAsync(id)">@L["Common_View"]</button>
                             </td>
                         }
                     </tr>
