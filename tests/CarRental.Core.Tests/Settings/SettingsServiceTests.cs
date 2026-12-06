@@ -53,6 +53,7 @@ public class SettingsServiceTests : IClassFixture<CoreServicesFixture>
         dto.DefaultLanguage = "en";
         dto.LanguageSwitcherVisible = false;
         dto.BrandTheme = BrandTheme.Burgundy;
+        dto.CompanyPhone = " 0222000000 ";
         dto.CompanyNameAr = " شركة النيل ";
         dto.CompanyNameEn = null;
         dto.TaxPercent = 14;
@@ -69,6 +70,7 @@ public class SettingsServiceTests : IClassFixture<CoreServicesFixture>
         Assert.Equal("en", runtime.DefaultLanguage);
         Assert.False(runtime.LanguageSwitcherVisible);
         Assert.Equal(BrandTheme.Burgundy, runtime.BrandTheme);
+        Assert.Equal(new CompanyContact("0222000000", null, null), runtime.Contact);
         Assert.Equal("شركة النيل", runtime.CompanyName("en")); // falls back to the other language
         Assert.Equal("Europe/Berlin", _core.Services.GetRequiredService<IClock>().TimeZone.Id);
 

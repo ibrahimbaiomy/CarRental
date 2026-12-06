@@ -487,6 +487,9 @@
   <data name="Common_Empty" xml:space="preserve">
     <value>لا توجد بيانات.</value>
   </data>
+  <data name="Common_ListSeparator" xml:space="preserve">
+    <value>، </value>
+  </data>
   <data name="Common_Loading" xml:space="preserve">
     <value>جارٍ التحميل…</value>
   </data>
@@ -1336,6 +1339,15 @@
   <data name="Fleet_Year" xml:space="preserve">
     <value>سنة الصنع</value>
   </data>
+  <data name="Footer_Contact" xml:space="preserve">
+    <value>تواصل معنا</value>
+  </data>
+  <data name="Footer_Links" xml:space="preserve">
+    <value>روابط</value>
+  </data>
+  <data name="Footer_Rights" xml:space="preserve">
+    <value>جميع الحقوق محفوظة.</value>
+  </data>
   <data name="FuelLevel_Empty" xml:space="preserve">
     <value>فارغ</value>
   </data>
@@ -1836,6 +1848,18 @@
   </data>
   <data name="Nav_PublicSite" xml:space="preserve">
     <value>الموقع العام</value>
+  </data>
+  <data name="Nav_Section_Administration" xml:space="preserve">
+    <value>الإدارة</value>
+  </data>
+  <data name="Nav_Section_Finance" xml:space="preserve">
+    <value>المالية</value>
+  </data>
+  <data name="Nav_Section_Fleet" xml:space="preserve">
+    <value>الأسطول</value>
+  </data>
+  <data name="Nav_Section_Operations" xml:space="preserve">
+    <value>التشغيل</value>
   </data>
   <data name="Nav_Settings" xml:space="preserve">
     <value>الإعدادات</value>

@@ -26,6 +26,9 @@ public interface IRuntimeSettings
     /// <summary>Public storage path of the company logo, or null.</summary>
     string? LogoPath { get; }
 
+    /// <summary>Company phone, email and address for the public footer; each null when unset.</summary>
+    CompanyContact Contact { get; }
+
     /// <summary>Company name in the given language, falling back to the other language; null when unset.</summary>
     string? CompanyName(string language);
 }
@@ -38,8 +41,18 @@ public sealed record RuntimeSettingsSnapshot(
     string? CompanyNameAr,
     string? CompanyNameEn,
     string? LogoPath,
-    BrandTheme BrandTheme = BrandThemes.Default)
+    BrandTheme BrandTheme = BrandThemes.Default,
+    CompanyContact? Contact = null)
 {
     public static RuntimeSettingsSnapshot From(RentalSettings s) =>
-        new(s.TimeZoneId, s.LanguageSwitcherVisible, Languages.OrDefault(s.DefaultLanguage), s.CompanyNameAr, s.CompanyNameEn, s.LogoPath, s.BrandTheme);
+        new(s.TimeZoneId, s.LanguageSwitcherVisible, Languages.OrDefault(s.DefaultLanguage), s.CompanyNameAr, s.CompanyNameEn, s.LogoPath, s.BrandTheme,
+            new CompanyContact(s.CompanyPhone, s.CompanyEmail, s.CompanyAddress));
+}
+
+/// <summary>Company contact details from the settings (D22).</summary>
+public sealed record CompanyContact(string? Phone, string? Email, string? Address)
+{
+    public static CompanyContact None { get; } = new(null, null, null);
+
+    public bool IsEmpty => Phone is null && Email is null && Address is null;
 }

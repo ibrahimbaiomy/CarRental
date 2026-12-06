@@ -2,7 +2,13 @@
 <form action="Account/Logout" method="post" class="@CssClass">
     <AntiforgeryToken />
     <input type="hidden" name="returnUrl" value="" />
-    <button type="submit" class="@ButtonClass">@L["Account_Logout"]</button>
+    <button type="submit" class="@ButtonClass">
+        @if (ButtonIcon is not null)
+        {
+            <Icon Name="@ButtonIcon" Mirror="true" />
+        }
+        @L["Account_Logout"]
+    </button>
 </form>
 
 @code {
@@ -10,5 +16,9 @@
     public string? CssClass { get; set; }
 
     [Parameter]
-    public string ButtonClass { get; set; } = "btn btn-link nav-link";
+    public string ButtonClass { get; set; } = "btn btn-ghost btn-sm";
+
+    /// <summary>Optional icon before the text (directional, mirrored in Arabic).</summary>
+    [Parameter]
+    public string? ButtonIcon { get; set; }
 }

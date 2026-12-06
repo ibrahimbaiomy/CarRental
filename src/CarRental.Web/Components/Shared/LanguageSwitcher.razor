@@ -6,12 +6,18 @@
 @* Plain link with a full page load, so it works in Static SSR and interactive pages alike (D21). *@
 @if (Settings.LanguageSwitcherVisible)
 {
-    <a class="@CssClass" href="@SwitchUrl" data-enhance-nav="false" lang="@TargetLang">@L[TargetLabelKey]</a>
+    <a class="@CssClass" href="@SwitchUrl" data-enhance-nav="false" lang="@TargetLang">@if (ShowIcon)
+    {
+        <Icon Name="languages" />
+    }@L[TargetLabelKey]</a>
 }
 
 @code {
     [Parameter]
-    public string CssClass { get; set; } = "nav-link";
+    public string CssClass { get; set; } = "btn btn-ghost btn-sm";
+
+    [Parameter]
+    public bool ShowIcon { get; set; }
 
     private bool IsArabic => AppCultures.CurrentLanguage == "ar";
 

@@ -1,23 +1,45 @@
 @inherits LayoutComponentBase
 
-@* Staff area (Interactive Server, D1). Sidebar on desktop, collapsible top menu on phones. *@
-<div class="admin-page">
-    <aside class="admin-sidebar">
-        <AdminNavMenu />
-    </aside>
+@* Staff area (Interactive Server, D1). daisyUI drawer: the sidebar is always open from lg on the start side
+   (right in Arabic); below lg it slides in over the page from the menu button (UI guidelines §3.1). *@
+<div class="drawer min-h-dvh lg:drawer-open">
+    <input id="admin-nav" type="checkbox" class="drawer-toggle" @bind="_navOpen" aria-hidden="true" tabindex="-1" />
 
-    <div class="admin-main">
-        <header class="admin-topbar">
+    <div class="drawer-content flex min-w-0 flex-col">
+        <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-base-300 bg-base-100/95 px-3 backdrop-blur sm:px-6 print:hidden">
+            <label for="admin-nav" class="btn btn-ghost btn-square lg:hidden" aria-label="@L["Nav_Menu"]">
+                <Icon Name="menu" Size="20" />
+            </label>
+            <div class="flex-1"></div>
+            <LanguageSwitcher CssClass="btn btn-ghost btn-sm gap-2" ShowIcon="true" />
             <UserMenu />
-            <LanguageSwitcher CssClass="btn btn-sm btn-outline-secondary" />
         </header>
 
-        <main class="admin-content">
+        <main class="min-w-0 flex-1 overflow-x-clip px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
             <AppErrorBoundary>
                 @Body
             </AppErrorBoundary>
         </main>
     </div>
+
+    <div class="drawer-side z-40 print:hidden" @onkeydown="OnSideKeyDown">
+        <label for="admin-nav" class="drawer-overlay" aria-label="@L["Common_Close"]"></label>
+        <AdminNavMenu OnNavigate="CloseNav" />
+    </div>
 </div>
 
 <BlazorErrorUi />
+
+@code {
+    private bool _navOpen;
+
+    private void CloseNav() => _navOpen = false;
+
+    private void OnSideKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            _navOpen = false;
+        }
+    }
+}

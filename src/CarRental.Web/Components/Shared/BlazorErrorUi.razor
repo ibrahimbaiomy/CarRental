@@ -1,7 +1,7 @@
 @* Shown by blazor.web.js only when the circuit hits an unhandled error (hidden by #blazor-error-ui in app.css).
    Errors inside page bodies are caught first by AppErrorBoundary. *@
 <div id="blazor-error-ui" role="alert" data-nosnippet>
-    @L["Error_Unhandled"]
+    <span class="inline-flex items-center gap-2"><Icon Name="triangle-alert" Class="text-warning" />@L["Error_Unhandled"]</span>
     <a href="." class="reload">@L["Error_Reload"]</a>
-    <span class="dismiss" role="button" tabindex="0" aria-label="@L["Common_Close"]">🗙</span>
+    <span class="dismiss" role="button" tabindex="0" aria-label="@L["Common_Close"]"><Icon Name="x" /></span>
 </div>

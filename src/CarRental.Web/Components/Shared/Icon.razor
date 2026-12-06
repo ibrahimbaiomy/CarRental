@@ -1,0 +1,28 @@
+@* Inline Lucide icon (UI guidelines §1.5). Decorative: the control around it carries the accessible name.
+   Directional icons (arrows, chevrons, log out) set Mirror so they point the reading way in Arabic. *@
+<svg xmlns="http://www.w3.org/2000/svg" width="@Size" height="@Size" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+     class="@($"shrink-0 {(Mirror ? "rtl:-scale-x-100" : null)} {Class}".Trim())" aria-hidden="true" focusable="false">
+    @((MarkupString)Markup)
+</svg>
+
+@code {
+    /// <summary>Lucide name, for example "car" or "chevron-down" (see IconPaths).</summary>
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>Pixels: 16 in buttons and tables, 18 in the sidebar, 20 in alerts and stat cards, 24 in empty states.</summary>
+    [Parameter]
+    public int Size { get; set; } = 16;
+
+    [Parameter]
+    public bool Mirror { get; set; }
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    // Unknown names fail loudly in Development; the markup comes only from the fixed table.
+    private string Markup => IconPaths.All.TryGetValue(Name, out var markup)
+        ? markup
+        : throw new ArgumentException($"Unknown icon '{Name}'. Add it to IconPaths.", nameof(Name));
+}

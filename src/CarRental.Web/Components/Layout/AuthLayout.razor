@@ -1,13 +1,11 @@
 @inherits LayoutComponentBase
 @layout PublicLayout
 
-@* Login, register, confirmation and password pages (Static SSR). *@
-<div class="row justify-content-center">
-    <div class="col-12 col-sm-10 col-md-7 col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                @Body
-            </div>
+@* Login, register, confirmation and password pages (Static SSR): one centred card (UI guidelines §3.3). *@
+<div class="mx-auto w-full max-w-md sm:py-6">
+    <div class="card border border-base-300 bg-base-100 shadow-xs">
+        <div class="card-body gap-4 p-6 sm:p-8">
+            @Body
         </div>
     </div>
 </div>

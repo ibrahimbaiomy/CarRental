@@ -1,15 +1,32 @@
 @using CarRental.Core.Settings
 @inject IRuntimeSettings Settings
 
-@* Company logo (if any) and name from settings in the current language (D22), else the resource App_Name. *@
-@if (ShowLogo && !string.IsNullOrEmpty(Settings.LogoPath))
+@* Company logo (if any) and name from settings in the current language (D22), else the resource App_Name.
+   ShowLogo="false" gives plain text (for <PageTitle>, which only takes text). *@
+@if (ShowLogo)
 {
-    <img src="@MediaUrl.For(Settings.LogoPath)" alt="" class="me-2" style="max-height:32px;max-width:120px" />
+    <span class="inline-flex min-w-0 items-center gap-2.5">
+        @if (!string.IsNullOrEmpty(Settings.LogoPath))
+        {
+            <img src="@MediaUrl.For(Settings.LogoPath)" alt="" class="@LogoClass" />
+        }
+        <span class="@NameClass">@Name</span>
+    </span>
 }
-@(Settings.CompanyName(AppCultures.CurrentLanguage) ?? L["App_Name"])
+else
+{
+    @Name
+}
 
 @code {
-    /// <summary>False inside &lt;PageTitle&gt;, which only takes text.</summary>
     [Parameter]
     public bool ShowLogo { get; set; } = true;
+
+    [Parameter]
+    public string LogoClass { get; set; } = "h-8 w-auto max-w-32 object-contain";
+
+    [Parameter]
+    public string NameClass { get; set; } = "truncate";
+
+    private string Name => Settings.CompanyName(AppCultures.CurrentLanguage) ?? L["App_Name"];
 }

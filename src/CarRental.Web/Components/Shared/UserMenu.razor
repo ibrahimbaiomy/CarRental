@@ -1,21 +1,52 @@
 @using CarRental.Core.Users
 
-@* Interactive (admin area): signed-in user's name and a sign-out confirmation popup. *@
+@* Staff top bar (interactive): avatar and name; a popover menu with the roles and sign-out, which asks
+   for confirmation first (UI guidelines §3.1). The popover lives in the top layer, so nothing clips it. *@
 <AuthorizeView>
-    <span class="text-body-secondary small text-truncate">@(context.User.FindFirst(AppClaimTypes.FullName)?.Value ?? context.User.Identity?.Name)</span>
-    <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => _confirmLogout = true">@L["Account_Logout"]</button>
+    @{
+        var name = context.User.FindFirst(AppClaimTypes.FullName)?.Value ?? context.User.Identity?.Name ?? string.Empty;
+        var roles = string.Join(L["Common_ListSeparator"].Value,
+            StaffRoles.Where(context.User.IsInRole).Select(r => L[$"Role_{r}"].Value));
+    }
+    <button type="button" class="btn btn-ghost btn-sm h-10 gap-2 px-1.5 sm:px-2" popovertarget="user-menu"
+            style="anchor-name:--user-menu" aria-label="@name">
+        <span class="grid size-8 place-items-center rounded-full bg-primary text-primary-content"><Icon Name="user" /></span>
+        <span class="hidden max-w-40 truncate font-medium sm:inline">@name</span>
+        <Icon Name="chevron-down" Class="hidden opacity-60 sm:block" />
+    </button>
+    <div popover id="user-menu" class="dropdown dropdown-end mt-1 w-64 rounded-box border border-base-300 bg-base-100 p-2 shadow-sm"
+         style="position-anchor:--user-menu">
+        <div class="px-3 pb-2 pt-1">
+            <div class="truncate font-medium">@name</div>
+            @if (roles.Length > 0)
+            {
+                <div class="text-xs text-base-content/70">@roles</div>
+            }
+        </div>
+        <ul class="menu w-full border-t border-base-300 p-0 pt-1">
+            <li>
+                <button type="button" class="gap-3 text-error" popovertarget="user-menu" popovertargetaction="hide"
+                        @onclick="() => _confirmLogout = true">
+                    <Icon Name="log-out" Mirror="true" />
+                    @L["Account_Logout"]
+                </button>
+            </li>
+        </ul>
+    </div>
 
     <Popup @bind-IsOpen="_confirmLogout" Title="@L["Account_Logout"]" Size="PopupSize.Small">
         <ChildContent>
-            <p class="mb-0">@L["Account_Logout_Confirm"]</p>
+            <p>@L["Account_Logout_Confirm"]</p>
         </ChildContent>
         <Footer>
-            <button type="button" class="btn btn-outline-secondary" @onclick="() => _confirmLogout = false">@L["Common_Cancel"]</button>
-            <LogoutForm ButtonClass="btn btn-danger" />
+            <button type="button" class="btn btn-ghost" @onclick="() => _confirmLogout = false">@L["Common_Cancel"]</button>
+            <LogoutForm ButtonClass="btn btn-primary" />
         </Footer>
     </Popup>
 </AuthorizeView>
 
 @code {
+    private static readonly string[] StaffRoles = [AppRoles.Admin, AppRoles.Operations, AppRoles.Accountant, AppRoles.Reception];
+
     private bool _confirmLogout;
 }

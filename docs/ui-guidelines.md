@@ -103,17 +103,18 @@ Sidebar, top to bottom, in layered colours:
 
 Items: 18 px icon + label, `rounded-field`, `py-2`. Hover: `bg-sidebar-content/10`. Active (`NavLink` active class mapped to `menu-active`): `bg-sidebar-active text-sidebar-active-content font-medium`, icon at full opacity; inactive icons at `/70`.
 
-Top bar (`navbar bg-base-100 border-b border-base-300 sticky top-0 z-30 h-16`): menu button (below `lg`), then at the end the language switcher (`btn btn-ghost btn-sm`) and the user menu (initials avatar + name; dropdown with role, "My account" where relevant, log out). Content area `bg-base-200`.
+Top bar (`bg-base-100/95 backdrop-blur border-b border-base-300 sticky top-0 z-30 h-16`, the same height as the brand band): menu button (below `lg`), then at the end the language switcher (`btn btn-ghost btn-sm`) and the user menu (round `user` icon avatar in primary + name from `sm`; a popover with the name, the roles and "Sign out", which asks for confirmation). Initials are not used: a single Arabic letter reads like a Latin one. Content area `bg-base-200`.
 
 ### 3.2 Public area (`PublicLayout`)
 
 - Header `navbar bg-base-100 border-b border-base-300`, inside `max-w-7xl`: logo + company name at the start; links (Home, Cars) next to it from `md`; at the end the account links (Login as `btn btn-ghost`, Register as `btn btn-primary btn-sm`; signed in: account dropdown) and the language switcher. Below `md` the links and account items move into a dropdown menu behind a menu button (pure CSS, works without JavaScript on Static SSR pages).
 - Footer `bg-neutral text-neutral-content`: company name, phone, email, address from settings (only the ones set), links (Cars, Login/Register), language switcher. `© year company`.
-- Page background `bg-base-200`; sections sit in `max-w-7xl mx-auto px-4 sm:px-6`.
+- Page background `bg-base-200`; sections sit in `max-w-7xl mx-auto px-4 sm:px-6`. A page that needs a full-width band above its content (the home hero) fills the `public-hero` section (`SectionContent`).
+- `main` clips sideways overflow (`overflow-x-clip`) in both layouts: only the inside of a table card may scroll sideways.
 
 ### 3.3 Auth pages (`AuthLayout`)
 
-Centered card `max-w-md` on `bg-base-200`, logo above the card, title `text-2xl`, fields full width, primary button `btn-block`, secondary links (forgot password, register) as `link link-primary text-sm` under the button.
+Centred card `max-w-md` under the public header (the header already shows the logo), title `text-2xl`, fields full width, primary button `btn-block`, secondary links (forgot password, register) as `link link-primary text-sm` under the button.
 
 ---
 

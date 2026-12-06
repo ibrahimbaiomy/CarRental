@@ -487,6 +487,9 @@
   <data name="Common_Empty" xml:space="preserve">
     <value>Nothing here yet.</value>
   </data>
+  <data name="Common_ListSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
   <data name="Common_Loading" xml:space="preserve">
     <value>Loading…</value>
   </data>
@@ -1336,6 +1339,15 @@
   <data name="Fleet_Year" xml:space="preserve">
     <value>Year</value>
   </data>
+  <data name="Footer_Contact" xml:space="preserve">
+    <value>Contact us</value>
+  </data>
+  <data name="Footer_Links" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="Footer_Rights" xml:space="preserve">
+    <value>All rights reserved.</value>
+  </data>
   <data name="FuelLevel_Empty" xml:space="preserve">
     <value>Empty</value>
   </data>
@@ -1836,6 +1848,18 @@
   </data>
   <data name="Nav_PublicSite" xml:space="preserve">
     <value>Public site</value>
+  </data>
+  <data name="Nav_Section_Administration" xml:space="preserve">
+    <value>Administration</value>
+  </data>
+  <data name="Nav_Section_Finance" xml:space="preserve">
+    <value>Finance</value>
+  </data>
+  <data name="Nav_Section_Fleet" xml:space="preserve">
+    <value>Fleet</value>
+  </data>
+  <data name="Nav_Section_Operations" xml:space="preserve">
+    <value>Operations</value>
   </data>
   <data name="Nav_Settings" xml:space="preserve">
     <value>Settings</value>

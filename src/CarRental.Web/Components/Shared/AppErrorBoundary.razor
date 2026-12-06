@@ -7,8 +7,13 @@
 }
 else
 {
-    <div class="alert alert-danger" role="alert">
-        <p class="mb-2">@L["Error_Unhandled"]</p>
-        <button type="button" class="btn btn-sm btn-outline-danger" @onclick="Recover">@L["Error_TryAgain"]</button>
+    <div class="alert alert-soft alert-error items-start" role="alert">
+        <Icon Name="circle-alert" Size="20" />
+        <div class="space-y-3">
+            <p>@L["Error_Unhandled"]</p>
+            <button type="button" class="btn btn-sm btn-outline btn-error" @onclick="Recover">
+                <Icon Name="refresh-cw" />@L["Error_TryAgain"]
+            </button>
+        </div>
     </div>
 }

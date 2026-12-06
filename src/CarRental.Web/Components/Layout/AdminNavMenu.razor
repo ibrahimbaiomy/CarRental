@@ -1,33 +1,73 @@
 @using CarRental.Core.Users
 
-<div class="admin-brand">
-    <a href="admin"><CompanyName /></a>
-    <button type="button" class="admin-menu-toggle" aria-label="@L["Nav_Menu"]" aria-expanded="@_open"
-            @onclick="() => _open = !_open">☰</button>
-</div>
+@* Staff sidebar (UI guidelines §3.1): brand band, grouped sections with icons, active item, public site link.
+   Visibility per role as in Instructions §5; the services check again. *@
+<aside class="flex min-h-full w-64 flex-col bg-sidebar text-sidebar-content">
+    <a href="admin" class="flex h-16 shrink-0 items-center gap-3 bg-sidebar-band px-5 font-semibold" @onclick="OnNavigate">
+        @if (string.IsNullOrEmpty(Settings.LogoPath))
+        {
+            <span class="grid size-8 shrink-0 place-items-center rounded-field bg-sidebar-active text-sidebar-active-content">
+                <Icon Name="car" Size="18" />
+            </span>
+        }
+        <CompanyName LogoClass="size-8 shrink-0 rounded-field bg-base-100 object-contain p-0.5" NameClass="line-clamp-2 text-sm leading-snug" />
+    </a>
 
-<nav class="admin-nav @(_open ? "open" : null)" @onclick="() => _open = false">
-    <NavLink class="admin-nav-link" href="admin" Match="NavLinkMatch.All">@L["Nav_Dashboard"]</NavLink>
-    <NavLink class="admin-nav-link" href="admin/bookings">@L["Bookings_Title"]</NavLink>
-    <NavLink class="admin-nav-link" href="admin/customers">@L["Customers_Title"]</NavLink>
-    <NavLink class="admin-nav-link" href="admin/invoices">@L["Invoices_Title"]</NavLink>
-    <NavLink class="admin-nav-link" href="admin/incidents">@L["Incidents_Title"]</NavLink>
-    <NavLink class="admin-nav-link" href="admin/reports">@L["Reports_Title"]</NavLink>
-    @* Feature screens are added per session and filtered by role (Instructions §5). *@
-    <AuthorizeView Roles="@(AppRoles.Admin + "," + AppRoles.Operations + "," + AppRoles.Reception)">
-        <NavLink class="admin-nav-link" href="admin/cars">@L["Fleet_Cars"]</NavLink>
-        <NavLink class="admin-nav-link" href="admin/categories">@L["Fleet_Categories"]</NavLink>
-        <NavLink class="admin-nav-link" href="admin/maintenance">@L["Maintenance_Title"]</NavLink>
-    </AuthorizeView>
-    <AuthorizeView Roles="@AppRoles.Admin">
-        <NavLink class="admin-nav-link" href="admin/users">@L["Nav_Users"]</NavLink>
-        <NavLink class="admin-nav-link" href="admin/notifications">@L["Notifications_Title"]</NavLink>
-        <NavLink class="admin-nav-link" href="admin/templates">@L["Templates_Title"]</NavLink>
-        <NavLink class="admin-nav-link" href="admin/settings">@L["Nav_Settings"]</NavLink>
-    </AuthorizeView>
-    <NavLink class="admin-nav-link" href="" Match="NavLinkMatch.All">@L["Nav_PublicSite"]</NavLink>
-</nav>
+    <nav class="flex-1 overflow-y-auto px-3 py-4" aria-label="@L["Nav_Menu"]">
+        <ul class="menu w-full gap-0.5 p-0 text-sm">
+            @Item("admin", "layout-dashboard", L["Nav_Dashboard"], NavLinkMatch.All)
+
+            @Title(L["Nav_Section_Operations"])
+            @Item("admin/bookings", "calendar-check", L["Bookings_Title"])
+            @Item("admin/customers", "users", L["Customers_Title"])
+            @Item("admin/incidents", "triangle-alert", L["Incidents_Title"])
+
+            <AuthorizeView Roles="@(AppRoles.Admin + "," + AppRoles.Operations + "," + AppRoles.Reception)">
+                @Title(L["Nav_Section_Fleet"])
+                @Item("admin/cars", "car", L["Fleet_Cars"])
+                @Item("admin/categories", "tags", L["Fleet_Categories"])
+                @Item("admin/maintenance", "wrench", L["Maintenance_Title"])
+            </AuthorizeView>
+
+            @Title(L["Nav_Section_Finance"])
+            @Item("admin/invoices", "file-text", L["Invoices_Title"])
+            @Item("admin/reports", "chart-column", L["Reports_Title"])
+
+            <AuthorizeView Roles="@AppRoles.Admin">
+                @Title(L["Nav_Section_Administration"])
+                @Item("admin/users", "user-cog", L["Nav_Users"])
+                @Item("admin/settings", "settings", L["Nav_Settings"])
+                @Item("admin/templates", "mail", L["Templates_Title"])
+                @Item("admin/notifications", "bell", L["Notifications_Title"])
+            </AuthorizeView>
+        </ul>
+    </nav>
+
+    <div class="border-t border-sidebar-content/10 p-3">
+        <ul class="menu w-full p-0 text-sm">
+            @Item("", "globe", L["Nav_PublicSite"], NavLinkMatch.All)
+        </ul>
+    </div>
+</aside>
 
 @code {
-    private bool _open;
+    [Inject]
+    private CarRental.Core.Settings.IRuntimeSettings Settings { get; set; } = default!;
+
+    /// <summary>Raised when an item is chosen, so the phone drawer closes.</summary>
+    [Parameter]
+    public EventCallback OnNavigate { get; set; }
+
+    private RenderFragment Title(string text) =>
+        @<li class="menu-title mt-4 px-3 pb-1 text-xs font-semibold text-sidebar-muted">@text</li>;
+
+    private RenderFragment Item(string href, string icon, string label, NavLinkMatch match = NavLinkMatch.Prefix) =>
+        @<li>
+            <NavLink href="@href" Match="match" @onclick="OnNavigate"
+                     class="group gap-3 rounded-field px-3 py-2 text-sidebar-content/90 hover:bg-sidebar-content/10 hover:text-sidebar-content focus-visible:outline-sidebar-active"
+                     ActiveClass="nav-active bg-sidebar-active! text-sidebar-active-content! font-medium">
+                <Icon Name="@icon" Size="18" Class="opacity-70 group-[.nav-active]:opacity-100" />
+                <span>@label</span>
+            </NavLink>
+        </li>;
 }

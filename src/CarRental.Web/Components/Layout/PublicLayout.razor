@@ -1,49 +1,158 @@
 @inherits LayoutComponentBase
 @using CarRental.Core.Users
+@using CarRental.Core.Settings
+@using CarRental.Core.Common
+@inject IRuntimeSettings Settings
+@inject IClock Clock
 
-@* Public pages (Static SSR, D1) and the customer account area. Mobile first: collapsible navbar. *@
-<header>
-    <nav class="navbar navbar-expand-md navbar-dark bg-primary">
-        <div class="container">
-            <a class="navbar-brand" href=""><CompanyName /></a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#public-nav"
-                    aria-controls="public-nav" aria-expanded="false" aria-label="@L["Nav_Menu"]">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="public-nav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><NavLink class="nav-link" href="" Match="NavLinkMatch.All">@L["Nav_Home"]</NavLink></li>
-                    <li class="nav-item"><NavLink class="nav-link" href="cars">@L["Public_Cars_Title"]</NavLink></li>
-                </ul>
-                <ul class="navbar-nav align-items-md-center">
+@* Public pages (Static SSR, D1) and the customer account area (UI guidelines §3.2). No JavaScript needed: the
+   phone menu and the account menu are <details> dropdowns. Pages that need a full-width band above the
+   content (home hero) fill the "public-hero" section. *@
+<div class="flex min-h-dvh flex-col">
+    <header class="sticky top-0 z-30 border-b border-base-300 bg-base-100/95 backdrop-blur print:hidden">
+        <div class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6">
+            <a href="" class="me-2 flex min-w-0 items-center gap-2.5 text-lg font-semibold">
+                @if (string.IsNullOrEmpty(Settings.LogoPath))
+                {
+                    <span class="grid size-9 shrink-0 place-items-center rounded-field bg-primary text-primary-content">
+                        <Icon Name="car" Size="20" />
+                    </span>
+                }
+                <CompanyName LogoClass="h-9 w-auto max-w-32 object-contain" />
+            </a>
+
+            <nav class="hidden items-center gap-1 md:flex" aria-label="@L["Nav_Menu"]">
+                <NavLink href="" Match="NavLinkMatch.All" class="@NavClass" ActiveClass="@NavActive">@L["Nav_Home"]</NavLink>
+                <NavLink href="cars" class="@NavClass" ActiveClass="@NavActive">@L["Public_Cars_Title"]</NavLink>
+            </nav>
+
+            <div class="flex-1"></div>
+
+            <div class="hidden items-center gap-2 md:flex">
+                <LanguageSwitcher CssClass="btn btn-ghost btn-sm gap-2" ShowIcon="true" />
+                <AuthorizeView Roles="@AppRoles.StaffCsv">
+                    <a href="admin" class="btn btn-ghost btn-sm gap-2"><Icon Name="layout-dashboard" />@L["Nav_Admin"]</a>
+                </AuthorizeView>
+                <AuthorizeView>
+                    <Authorized>
+                        <details class="dropdown dropdown-end">
+                            <summary class="btn btn-ghost btn-sm gap-2">
+                                <Icon Name="circle-user" Size="18" />
+                                <span class="max-w-40 truncate">@context.User.FindFirst(AppClaimTypes.FullName)?.Value</span>
+                                <Icon Name="chevron-down" Class="opacity-60" />
+                            </summary>
+                            <ul class="dropdown-content menu z-40 mt-2 w-56 rounded-box border border-base-300 bg-base-100 p-2 shadow-sm">
+                                @AccountItems(context.User)
+                            </ul>
+                        </details>
+                    </Authorized>
+                    <NotAuthorized>
+                        <a href="Account/Login" class="btn btn-ghost btn-sm">@L["Account_Login_Submit"]</a>
+                        <a href="Account/Register" class="btn btn-primary btn-sm">@L["Account_Register_Title"]</a>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+
+            <details class="dropdown dropdown-end md:hidden">
+                <summary class="btn btn-ghost btn-square" aria-label="@L["Nav_Menu"]"><Icon Name="menu" Size="20" /></summary>
+                <ul class="dropdown-content menu z-40 mt-2 w-64 rounded-box border border-base-300 bg-base-100 p-2 shadow-sm">
+                    <li><a href=""><Icon Name="house" />@L["Nav_Home"]</a></li>
+                    <li><a href="cars"><Icon Name="car" />@L["Public_Cars_Title"]</a></li>
                     <AuthorizeView Roles="@AppRoles.StaffCsv">
-                        <li class="nav-item"><NavLink class="nav-link" href="admin">@L["Nav_Admin"]</NavLink></li>
-                    </AuthorizeView>
-                    <AuthorizeView Roles="@AppRoles.Customer">
-                        <li class="nav-item"><NavLink class="nav-link" href="my" Match="NavLinkMatch.All">@L["Nav_MyAccount"]</NavLink></li>
-                        <li class="nav-item"><NavLink class="nav-link" href="my/bookings">@L["My_Bookings_Title"]</NavLink></li>
-                        <li class="nav-item"><NavLink class="nav-link" href="my/profile">@L["Nav_MyProfile"]</NavLink></li>
+                        <li><a href="admin"><Icon Name="layout-dashboard" />@L["Nav_Admin"]</a></li>
                     </AuthorizeView>
                     <AuthorizeView>
                         <Authorized>
-                            <li class="nav-item"><LogoutForm ButtonClass="btn btn-link nav-link" /></li>
+                            <li class="menu-title mt-1 border-t border-base-300 pt-3">@context.User.FindFirst(AppClaimTypes.FullName)?.Value</li>
+                            @AccountItems(context.User)
                         </Authorized>
                         <NotAuthorized>
-                            <li class="nav-item"><NavLink class="nav-link" href="Account/Login">@L["Account_Login_Submit"]</NavLink></li>
-                            <li class="nav-item"><NavLink class="nav-link" href="Account/Register">@L["Account_Register_Title"]</NavLink></li>
+                            <li class="mt-1 border-t border-base-300 pt-1"><a href="Account/Login"><Icon Name="key-round" />@L["Account_Login_Submit"]</a></li>
+                            <li><a href="Account/Register"><Icon Name="user" />@L["Account_Register_Title"]</a></li>
                         </NotAuthorized>
                     </AuthorizeView>
-                    <li class="nav-item"><LanguageSwitcher /></li>
+                    @if (Settings.LanguageSwitcherVisible)
+                    {
+                        <li class="mt-1 border-t border-base-300 pt-1"><LanguageSwitcher CssClass="gap-2" ShowIcon="true" /></li>
+                    }
                 </ul>
+            </details>
+        </div>
+    </header>
+
+    <SectionOutlet SectionName="public-hero" />
+
+    <main class="mx-auto w-full min-w-0 max-w-7xl flex-1 overflow-x-clip px-4 py-6 sm:px-6 lg:py-10">
+        <AppErrorBoundary>
+            @Body
+        </AppErrorBoundary>
+    </main>
+
+    <footer class="bg-neutral text-neutral-content print:hidden">
+        <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3">
+            <div class="space-y-3">
+                <div class="text-lg font-semibold"><CompanyName ShowLogo="false" /></div>
+                <p class="max-w-xs text-sm text-neutral-content/80">@L["Home_Intro"]</p>
+            </div>
+            <nav aria-labelledby="footer-links">
+                <h2 id="footer-links" class="mb-3 text-sm font-semibold">@L["Footer_Links"]</h2>
+                <ul class="space-y-2 text-sm text-neutral-content/80">
+                    <li><a class="hover:text-neutral-content hover:underline" href="cars">@L["Public_Cars_Title"]</a></li>
+                    <AuthorizeView Roles="@AppRoles.Customer">
+                        <li><a class="hover:text-neutral-content hover:underline" href="my/bookings">@L["My_Bookings_Title"]</a></li>
+                    </AuthorizeView>
+                    <AuthorizeView>
+                        <NotAuthorized>
+                            <li><a class="hover:text-neutral-content hover:underline" href="Account/Login">@L["Account_Login_Submit"]</a></li>
+                            <li><a class="hover:text-neutral-content hover:underline" href="Account/Register">@L["Account_Register_Title"]</a></li>
+                        </NotAuthorized>
+                    </AuthorizeView>
+                </ul>
+            </nav>
+            @if (!Settings.Contact.IsEmpty)
+            {
+                <div>
+                    <h2 class="mb-3 text-sm font-semibold">@L["Footer_Contact"]</h2>
+                    <ul class="space-y-2 text-sm text-neutral-content/80">
+                        @if (Settings.Contact.Phone is { } phone)
+                        {
+                            <li class="flex items-center gap-2"><Icon Name="phone" /><a dir="ltr" class="hover:underline" href="tel:@phone">@phone</a></li>
+                        }
+                        @if (Settings.Contact.Email is { } email)
+                        {
+                            <li class="flex items-center gap-2"><Icon Name="mail" /><a dir="ltr" class="hover:underline" href="mailto:@email">@email</a></li>
+                        }
+                        @if (Settings.Contact.Address is { } address)
+                        {
+                            <li class="flex items-start gap-2"><Icon Name="map-pin" Class="mt-0.5" /><span>@address</span></li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+        <div class="border-t border-neutral-content/10">
+            <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-neutral-content/80 sm:px-6">
+                <span>© <span dir="ltr">@Clock.Today.Year</span> <CompanyName ShowLogo="false" />. @L["Footer_Rights"]</span>
+                <LanguageSwitcher CssClass="inline-flex items-center gap-1.5 hover:text-neutral-content hover:underline" ShowIcon="true" />
             </div>
         </div>
-    </nav>
-</header>
-
-<main class="container py-4">
-    <AppErrorBoundary>
-        @Body
-    </AppErrorBoundary>
-</main>
+    </footer>
+</div>
 
 <BlazorErrorUi />
+
+@code {
+    private const string NavClass = "btn btn-ghost btn-sm font-normal";
+    private const string NavActive = "bg-base-200 font-semibold";
+
+    private RenderFragment AccountItems(System.Security.Claims.ClaimsPrincipal user) =>
+        @<text>
+            @if (user.IsInRole(AppRoles.Customer))
+            {
+                <li><a href="my"><Icon Name="circle-user" />@L["Nav_MyAccount"]</a></li>
+                <li><a href="my/bookings"><Icon Name="calendar-check" />@L["My_Bookings_Title"]</a></li>
+                <li><a href="my/profile"><Icon Name="user" />@L["Nav_MyProfile"]</a></li>
+            }
+            <li><LogoutForm CssClass="flex" ButtonClass="flex w-full items-center gap-2 text-error" ButtonIcon="log-out" /></li>
+        </text>;
+}
