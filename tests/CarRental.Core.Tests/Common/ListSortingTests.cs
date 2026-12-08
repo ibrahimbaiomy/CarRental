@@ -46,7 +46,7 @@ public class ListSortingTests : IClassFixture<BookingFixture>
         Assert.Equal("name", second.Sort); // canonical key
 
         var unknown = await List(new PageRequest(1, 10, "salary", Descending: true));
-        Assert.Equal(["Alpha", "Beta", "Gamma"], unknown.Items.Select(c => c.FullName[(tag.Length + 1)..])); // the default order: by name
+        Assert.Equal(["Gamma", "Alpha", "Beta"], unknown.Items.Select(c => c.FullName[(tag.Length + 1)..])); // the default order: newest first
         Assert.Null(unknown.Sort);
         Assert.False(unknown.Descending);
     }

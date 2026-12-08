@@ -73,9 +73,9 @@
                 <label class="flex items-center gap-2 text-sm text-base-content/70">
                     @L["My_Bookings_Sort"]
                     <select class="select select-sm w-auto" value="@SortValue" @onchange="SortChanged">
-                        <option value="" selected="@(SortValue == "")">@L["My_Bookings_SortPickupNewest"]</option>
+                        <option value="" selected="@(SortValue == "")">@L["My_Bookings_SortNewest"]</option>
+                        <option value="pickup:desc" selected="@(SortValue == "pickup:desc")">@L["My_Bookings_SortPickupNewest"]</option>
                         <option value="pickup:asc" selected="@(SortValue == "pickup:asc")">@L["My_Bookings_SortPickupOldest"]</option>
-                        <option value="number:desc" selected="@(SortValue == "number:desc")">@L["My_Bookings_SortNumber"]</option>
                     </select>
                 </label>
             </div>
@@ -281,7 +281,7 @@
         return Task.CompletedTask; // the list loads with the page and sort from the address (ListPage, D69)
     }
 
-    /// <summary>The sort choice shown: "" is the default (newest pickup first).</summary>
+    /// <summary>The sort choice shown: "" is the default (newest request first).</summary>
     private string SortValue => _page?.Sort is { } key ? $"{key}:{(_page.Descending ? "desc" : "asc")}" : string.Empty;
 
     private void SortChanged(ChangeEventArgs e)

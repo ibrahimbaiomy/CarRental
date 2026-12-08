@@ -111,11 +111,9 @@ public class IncidentService
         return await ListSort.PageAsync(query, filter.Page, Projection);
     }
 
-    /// <summary>Sortable columns of the incidents list (D69); by default those still being handled first, then the most recent.</summary>
+    /// <summary>Sortable columns of the incidents list (D69); newest created first by default (UI guidelines §5).</summary>
     public static SortMap<Incident> ListSort { get; } =
-        new SortMap<Incident>(
-                q => q.OrderBy(i => i.Status == IncidentStatus.Closed ? 1 : 0).ThenByDescending(i => i.OccurredAt).ThenByDescending(i => i.Id),
-                q => q.ThenByDescending(i => i.Id))
+        new SortMap<Incident>(q => q.OrderByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id), q => q.ThenByDescending(i => i.Id))
             .Add("number", i => i.Number)
             .Add("car", i => i.Car!.Make + " " + i.Car.Model)
             .Add("occurred", i => i.OccurredAt)

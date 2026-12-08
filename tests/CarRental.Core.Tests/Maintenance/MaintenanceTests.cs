@@ -236,7 +236,7 @@ public class MaintenanceTests : IClassFixture<BookingFixture>
         }
 
         var list = (await Service().ListAsync(new MaintenanceFilterDto { Search = plate })).Value;
-        Assert.Equal(new[] { open, closed }, list.Items.Select(m => m.Id)); // open first
+        Assert.Equal(new[] { closed, open }, list.Items.Select(m => m.Id)); // newest record first
         Assert.Equal(new[] { open }, (await Service().ListAsync(new MaintenanceFilterDto { Search = plate, OpenOnly = true })).Value.Items.Select(m => m.Id));
 
         _data.ActAsStaff(AppRoles.Admin);

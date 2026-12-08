@@ -89,9 +89,9 @@ public class CustomerService
                 c.ApplicationUser != null && !c.ApplicationUser.IsActive));
     }
 
-    /// <summary>Sortable columns of the customers list (D69); by name by default.</summary>
+    /// <summary>Sortable columns of the customers list (D69); newest created first by default (UI guidelines §5).</summary>
     public static SortMap<Customer> ListSort { get; } =
-        new SortMap<Customer>(q => q.OrderBy(c => c.FullName).ThenBy(c => c.Id), q => q.ThenBy(c => c.Id))
+        new SortMap<Customer>(q => q.OrderByDescending(c => c.CreatedAt).ThenByDescending(c => c.Id), q => q.ThenBy(c => c.Id))
             .Add("name", c => c.FullName)
             .Add("phone", c => c.Phone)
             .Add("email", c => c.Email)

@@ -2020,8 +2020,8 @@
   <data name="My_Bookings_Sort" xml:space="preserve">
     <value>Sort by</value>
   </data>
-  <data name="My_Bookings_SortNumber" xml:space="preserve">
-    <value>Booking number</value>
+  <data name="My_Bookings_SortNewest" xml:space="preserve">
+    <value>Newest first</value>
   </data>
   <data name="My_Bookings_SortPickupNewest" xml:space="preserve">
     <value>Pickup: newest first</value>

@@ -327,9 +327,9 @@ public class BillingService
                 .Sum(p => p.Kind == PaymentKind.Refund ? -p.Amount : p.Amount)));
     }
 
-    /// <summary>Sortable columns of the invoices list (D69); newest first by default.</summary>
+    /// <summary>Sortable columns of the invoices list (D69); newest created first by default (UI guidelines §5).</summary>
     public static SortMap<Invoice> InvoiceSort { get; } =
-        new SortMap<Invoice>(q => q.OrderByDescending(i => i.IssueDate).ThenByDescending(i => i.Id), q => q.ThenByDescending(i => i.Id))
+        new SortMap<Invoice>(q => q.OrderByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id), q => q.ThenByDescending(i => i.Id))
             .Add("number", i => i.Number)
             .Add("booking", i => i.Booking!.Number)
             .Add("customer", i => i.CustomerName)
@@ -350,7 +350,7 @@ public class BillingService
         var customerIds = db.Customers.Where(c => c.ApplicationUserId == userId).Select(c => c.Id);
         var items = await db.Invoices.AsNoTracking()
             .Where(i => customerIds.Contains(i.CustomerId) && i.Status != InvoiceStatus.Void)
-            .OrderByDescending(i => i.IssueDate)
+            .OrderByDescending(i => i.CreatedAt).ThenByDescending(i => i.Id)
             .Select(i => new MyInvoiceDto(i.Id, i.BookingId, i.Number, i.Type, i.Status, i.IssueDate, i.Total))
             .ToListAsync();
         return items;

@@ -75,9 +75,9 @@ public class NotificationAdminService
             n.Status, n.Attempts, n.NextAttemptAt, n.SentAt, n.Error, n.IsDemoSeed, n.RowVersion));
     }
 
-    /// <summary>Sortable columns of the email log (D69); newest first by default.</summary>
+    /// <summary>Sortable columns of the email log (D69); newest created first by default (UI guidelines §5).</summary>
     public static SortMap<Notification> ListSort { get; } =
-        new SortMap<Notification>(q => q.OrderByDescending(n => n.Id), q => q.ThenByDescending(n => n.Id))
+        new SortMap<Notification>(q => q.OrderByDescending(n => n.CreatedAt).ThenByDescending(n => n.Id), q => q.ThenByDescending(n => n.Id))
             .Add("created", n => n.CreatedAt)
             .Add("template", n => n.TemplateKey)
             .Add("recipient", n => n.Recipient)

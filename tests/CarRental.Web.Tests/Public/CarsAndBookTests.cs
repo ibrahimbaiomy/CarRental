@@ -37,7 +37,7 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
 
         var browser = _app.CreateBrowser();
         var all = await browser.GetStringAsync($"cars?make={make}");
-        Assert.Equal(["Alpha", "Beta"], Models(all));
+        Assert.Equal(["Beta", "Alpha"], Models(all)); // newest car first (D1)
         Assert.True(IsChecked(all, "make", make)); // make checkboxes built from the cars
         Assert.Contains("id=\"car-filters-toggle\" type=\"checkbox\" class=\"drawer-toggle\"", all); // side panel, a drawer on phones (no JavaScript)
         Assert.Contains("Account/Login?ReturnUrl=", all); // visitors sign in to book
@@ -49,14 +49,14 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
         Assert.Equal(["Alpha"], Models(await browser.GetStringAsync($"cars?make={make}&color=White")));
         Assert.Equal(["Alpha"], Models(await browser.GetStringAsync($"cars?make={make}&color=white")));
         Assert.Empty(Models(await browser.GetStringAsync($"cars?make={make}&color=Silver")));
-        Assert.Equal(["Alpha", "Beta"], Models(await browser.GetStringAsync($"cars?make={make}&color=Purple")));
-        Assert.Equal(["Alpha", "Beta"], Models(await browser.GetStringAsync($"cars?make={make}&color=1")));
+        Assert.Equal(["Beta", "Alpha"], Models(await browser.GetStringAsync($"cars?make={make}&color=Purple")));
+        Assert.Equal(["Beta", "Alpha"], Models(await browser.GetStringAsync($"cars?make={make}&color=1")));
         Assert.Contains($"<option value=\"White\" selected>{Text("CarColor_White")}</option>", await browser.GetStringAsync($"cars?make={make}&color=White"));
         Assert.Equal(["Beta"], Models(await browser.GetStringAsync($"cars?make={make}&priceFrom=800&priceTo=1000")));
-        Assert.Equal(["Alpha", "Beta"], Models(await browser.GetStringAsync($"cars?make={make}&mileageFrom=10000&mileageTo=30000")));
+        Assert.Equal(["Beta", "Alpha"], Models(await browser.GetStringAsync($"cars?make={make}&mileageFrom=10000&mileageTo=30000")));
         Assert.Empty(Models(await browser.GetStringAsync($"cars?make={make}&mileageFrom=30000")));
         Assert.Equal(["Alpha"], Models(await browser.GetStringAsync($"cars?make={make}&model=Alpha")));
-        Assert.Equal(["Alpha", "Beta"], Models(await browser.GetStringAsync($"cars?make={make}&yearFrom=not-a-number"))); // unreadable = not set
+        Assert.Equal(["Beta", "Alpha"], Models(await browser.GetStringAsync($"cars?make={make}&yearFrom=not-a-number"))); // unreadable = not set
     }
 
     [Fact]
@@ -68,8 +68,8 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
         await _app.CarAsync(make, "New", 700m, year: 2025);
 
         var browser = _app.CreateBrowser();
-        Assert.Equal(["Mid", "New"], Models(await browser.GetStringAsync($"cars?make={make}&yearFrom=2022")));
-        Assert.Equal(["Old", "Mid"], Models(await browser.GetStringAsync($"cars?make={make}&yearTo=2022")));
+        Assert.Equal(["New", "Mid"], Models(await browser.GetStringAsync($"cars?make={make}&yearFrom=2022")));
+        Assert.Equal(["Mid", "Old"], Models(await browser.GetStringAsync($"cars?make={make}&yearTo=2022")));
         var both = await browser.GetStringAsync($"cars?make={make}&yearFrom=2020&yearTo=2024");
         Assert.Equal(["Mid"], Models(both));
         Assert.Equal("2020", InputValue(both, "yearFrom")); // the panel keeps the range
@@ -88,19 +88,19 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
 
         var browser = _app.CreateBrowser();
         var makes = await browser.GetStringAsync($"cars?make={toyota}&make={kia.ToLowerInvariant()}");
-        Assert.Equal(["Corolla", "Yaris", "Rio"], Models(makes));
+        Assert.Equal(["Rio", "Yaris", "Corolla"], Models(makes));
         Assert.True(IsChecked(makes, "make", toyota));
         Assert.True(IsChecked(makes, "make", kia)); // matched case-insensitively
         Assert.False(IsChecked(makes, "make", fiat));
 
         var categories = await browser.GetStringAsync($"cars?category={cat1}&category={cat2}&make={toyota}&make={kia}&make={fiat}");
-        Assert.Equal(["Corolla", "Yaris", "Rio", "Tipo"], Models(categories));
+        Assert.Equal(["Tipo", "Rio", "Yaris", "Corolla"], Models(categories));
         Assert.True(IsChecked(categories, "category", cat1));
         Assert.True(IsChecked(categories, "category", cat2));
-        Assert.Equal(["Corolla", "Rio"], Models(await browser.GetStringAsync($"cars?category={cat1}&make={toyota}&make={kia}&make={fiat}")));
+        Assert.Equal(["Rio", "Corolla"], Models(await browser.GetStringAsync($"cars?category={cat1}&make={toyota}&make={kia}&make={fiat}")));
 
         var models = await browser.GetStringAsync($"cars?make={toyota}&make={kia}&model=Yaris&model=Rio");
-        Assert.Equal(["Yaris", "Rio"], Models(models));
+        Assert.Equal(["Rio", "Yaris"], Models(models));
         Assert.True(IsChecked(models, "model", "Yaris"));
         Assert.True(IsChecked(models, "model", "Rio"));
     }
@@ -128,7 +128,7 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
 
         // Sportage was picked with Kia, then Kia was unticked: Sportage is dropped (not ticked, not applied).
         var stale = await browser.GetStringAsync($"cars?make={toyota}&model=Sportage");
-        Assert.Equal(["Corolla", "Yaris"], Models(stale));
+        Assert.Equal(["Yaris", "Corolla"], Models(stale));
         Assert.False(IsChecked(stale, "model", "Sportage"));
 
         // A model that still matches is kept with the stale one dropped.

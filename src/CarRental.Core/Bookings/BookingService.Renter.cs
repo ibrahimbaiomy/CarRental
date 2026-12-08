@@ -61,7 +61,7 @@ public partial class BookingService
         }
 
         var cars = await query
-            .OrderBy(c => c.DailyPrice).ThenBy(c => c.Make).ThenBy(c => c.Model).ThenBy(c => c.Id)
+            .OrderByDescending(c => c.CreatedAt).ThenByDescending(c => c.Id) // newest cars first (D1)
             .Select(PublicCar)
             .ToPagedResultAsync(new PageRequest(filter.Page, SearchPageSize));
 
@@ -257,7 +257,7 @@ public partial class BookingService
     }
 
     /// <summary>
-    /// One page of the signed-in renter's bookings, newest pickup first unless sorted (D14, D69). Nobody else's, ever.
+    /// One page of the signed-in renter's bookings, newest request first unless sorted (D14, D69). Nobody else's, ever.
     /// </summary>
     public async Task<Result<PagedResult<MyBookingDto>>> MyBookingsAsync(PageRequest? page = null)
     {
@@ -334,11 +334,10 @@ public partial class BookingService
         return new PagedResult<MyBookingDto>(items, total, page.SafePage, page.SafePageSize, key, key is not null && page.Descending);
     }
 
-    /// <summary>Sort choices of the renter's bookings (D69); newest pickup first by default.</summary>
+    /// <summary>Sort choices of the renter's bookings (D69); newest request first by default (UI guidelines §5).</summary>
     public static SortMap<Booking> MySort { get; } =
-        new SortMap<Booking>(q => q.OrderByDescending(b => b.PickupDate).ThenByDescending(b => b.Id), q => q.ThenByDescending(b => b.Id))
-            .Add("pickup", b => b.PickupDate)
-            .Add("number", b => b.Number);
+        new SortMap<Booking>(q => q.OrderByDescending(b => b.CreatedAt).ThenByDescending(b => b.Id), q => q.ThenByDescending(b => b.Id))
+            .Add("pickup", b => b.PickupDate);
 
     /// <summary>What each booking can pay online now (D23, D51; <c>OnlinePaymentService.OnlineAmountDue</c>); absent = 0.</summary>
     private static async Task<Dictionary<int, decimal>> OnlinePaymentDueAsync(AppDbContext db, IReadOnlyList<int> bookingIds, DateTimeOffset now)

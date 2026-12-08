@@ -71,7 +71,7 @@ public class FleetService
 
         await using var db = await _contextFactory.CreateDbContextAsync();
         var list = await db.CarCategories.AsNoTracking()
-            .OrderBy(c => c.NameEn)
+            .OrderByDescending(c => c.CreatedAt).ThenByDescending(c => c.Id) // newest first (UI guidelines §5)
             .Select(c => new CategoryListDto(c.Id, c.NameAr, c.NameEn, c.Slug, c.DepositAmount, c.Cars.Count(car => car.IsActive)))
             .ToListAsync();
         return list;
@@ -267,9 +267,9 @@ public class FleetService
                 c.Images.Where(i => i.IsPrimary).Select(i => i.ThumbnailPath).FirstOrDefault()));
     }
 
-    /// <summary>Sortable columns of the cars list (D69); by make and model by default.</summary>
+    /// <summary>Sortable columns of the cars list (D69); newest created first by default (UI guidelines §5).</summary>
     public static SortMap<Car> CarSort { get; } =
-        new SortMap<Car>(q => q.OrderBy(c => c.Make).ThenBy(c => c.Model).ThenBy(c => c.Id), q => q.ThenBy(c => c.Id))
+        new SortMap<Car>(q => q.OrderByDescending(c => c.CreatedAt).ThenByDescending(c => c.Id), q => q.ThenBy(c => c.Id))
             .Add("plate", c => c.PlateNumber)
             .Add("car", c => c.Make + " " + c.Model)
             .Add("price", c => c.DailyPrice)

@@ -70,9 +70,9 @@ public partial class BookingService
                 b.TotalAmount));
     }
 
-    /// <summary>Sortable columns of the bookings list (D69); latest pickup first by default.</summary>
+    /// <summary>Sortable columns of the bookings list (D69); newest created first by default (UI guidelines §5).</summary>
     public static SortMap<Booking> ListSort { get; } =
-        new SortMap<Booking>(q => q.OrderByDescending(b => b.PickupDate).ThenByDescending(b => b.Id), q => q.ThenByDescending(b => b.Id))
+        new SortMap<Booking>(q => q.OrderByDescending(b => b.CreatedAt).ThenByDescending(b => b.Id), q => q.ThenByDescending(b => b.Id))
             .Add("number", b => b.Number)
             .Add("customer", b => b.Customer!.FullName)
             .Add("car", b => b.Car!.Make + " " + b.Car.Model)

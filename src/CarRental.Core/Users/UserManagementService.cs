@@ -83,8 +83,9 @@ public class UserManagementService
             query = query.Where(x => x.User.SearchName.Contains(key) || x.User.Email!.Contains(term));
         }
 
-        // Sortable columns (D69); by default active users first, then by name.
-        var sort = SortMap.For(query, q => q.OrderByDescending(x => x.User.IsActive).ThenBy(x => x.User.FullName).ThenBy(x => x.User.Id), q => q.ThenBy(x => x.User.Id))
+        // Sortable columns (D69); newest first by default (UI guidelines §5): Identity users have no CreatedAt, and
+        // their id follows creation order.
+        var sort = SortMap.For(query, q => q.OrderByDescending(x => x.User.Id), q => q.ThenBy(x => x.User.Id))
             .Add("name", x => x.User.FullName)
             .Add("email", x => x.User.Email)
             .Add("role", x => x.Role)

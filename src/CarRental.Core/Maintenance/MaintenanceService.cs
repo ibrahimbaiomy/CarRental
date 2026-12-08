@@ -91,11 +91,9 @@ public class MaintenanceService
                 m.RowVersion));
     }
 
-    /// <summary>Sortable columns of the maintenance list (D69); by default open records first, then the most recent.</summary>
+    /// <summary>Sortable columns of the maintenance list (D69); newest created first by default (UI guidelines §5).</summary>
     public static SortMap<MaintenanceRecord> ListSort { get; } =
-        new SortMap<MaintenanceRecord>(
-                q => q.OrderBy(m => m.EndDate == null ? 0 : 1).ThenByDescending(m => m.StartDate).ThenByDescending(m => m.Id),
-                q => q.ThenByDescending(m => m.Id))
+        new SortMap<MaintenanceRecord>(q => q.OrderByDescending(m => m.CreatedAt).ThenByDescending(m => m.Id), q => q.ThenByDescending(m => m.Id))
             .Add("car", m => m.Car!.Make + " " + m.Car.Model)
             .Add("type", m => m.Type)
             .Add("start", m => m.StartDate)
