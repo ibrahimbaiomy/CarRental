@@ -88,6 +88,25 @@ public class ArabicSearchTests : IClassFixture<BookingFixture>
     }
 
     [Fact]
+    public async Task Customer_list_says_when_the_login_account_is_inactive()
+    {
+        var (customer, userId) = await _data.RenterAsync(licensed: true);
+        await using (var db = await _data.DbAsync())
+        {
+            var user = await db.Users.SingleAsync(u => u.Id == userId);
+            user.IsActive = false;
+            await db.SaveChangesAsync();
+        }
+
+        var phone = (await (await _data.DbAsync()).Customers.SingleAsync(c => c.Id == customer)).Phone;
+        await using var scope = _fixture.Core.CreateScope();
+        var row = (await scope.ServiceProvider.GetRequiredService<CustomerService>().ListAsync(new CustomerFilterDto { Search = phone })).Value.Items.Single();
+
+        Assert.True(row.AccountInactive);
+        Assert.True(row.HasAccount);
+    }
+
+    [Fact]
     public async Task Cars_maintenance_and_incidents_find_the_make_and_place_written_differently()
     {
         var car = await _data.CarAsync(1000m);

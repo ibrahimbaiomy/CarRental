@@ -1,6 +1,7 @@
 @using CarRental.Core.Customers
 
-@* Badges that matter when booking (D16): blacklisted, license data incomplete. *@
+@* Badges that matter when booking (D16): blacklisted, license data incomplete, login account deactivated;
+   with ShowOk, "OK" when none applies (the customer picker's Status column). *@
 @if (Customer.IsBlacklisted)
 {
     <StatusBadge Text="@L["Customers_Blacklisted"]" Tone="StatusTone.Error" Status="Blacklisted" />
@@ -9,8 +10,19 @@
 {
     <StatusBadge Text="@L["Customers_LicenseIncomplete"]" Tone="StatusTone.Warning" Status="LicenseIncomplete" />
 }
+@if (Customer.AccountInactive)
+{
+    <StatusBadge Text="@L["Customers_AccountInactive"]" Tone="StatusTone.Neutral" Status="AccountInactive" />
+}
+@if (ShowOk && !Customer.IsBlacklisted && Customer.LicenseComplete && !Customer.AccountInactive)
+{
+    <StatusBadge Text="@L["Customers_StatusOk"]" Tone="StatusTone.Success" Status="Ok" />
+}
 
 @code {
     [Parameter, EditorRequired]
     public CustomerListDto Customer { get; set; } = default!;
+
+    [Parameter]
+    public bool ShowOk { get; set; }
 }

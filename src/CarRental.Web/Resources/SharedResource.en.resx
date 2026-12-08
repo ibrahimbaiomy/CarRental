@@ -562,6 +562,9 @@
   <data name="Customers_Account" xml:space="preserve">
     <value>Login account</value>
   </data>
+  <data name="Customers_AccountInactive" xml:space="preserve">
+    <value>Account inactive</value>
+  </data>
   <data name="Customers_Blacklist" xml:space="preserve">
     <value>Blacklist</value>
   </data>
@@ -648,6 +651,9 @@
   </data>
   <data name="Customers_Search" xml:space="preserve">
     <value>Search name, phone, email, ID or license number</value>
+  </data>
+  <data name="Customers_StatusOk" xml:space="preserve">
+    <value>OK</value>
   </data>
   <data name="Customers_Title" xml:space="preserve">
     <value>Customers</value>

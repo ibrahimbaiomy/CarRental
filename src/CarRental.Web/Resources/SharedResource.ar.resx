@@ -562,6 +562,9 @@
   <data name="Customers_Account" xml:space="preserve">
     <value>حساب الدخول</value>
   </data>
+  <data name="Customers_AccountInactive" xml:space="preserve">
+    <value>الحساب موقوف</value>
+  </data>
   <data name="Customers_Blacklist" xml:space="preserve">
     <value>الحظر</value>
   </data>
@@ -648,6 +651,9 @@
   </data>
   <data name="Customers_Search" xml:space="preserve">
     <value>بحث بالاسم أو الهاتف أو البريد أو رقم الهوية أو الرخصة</value>
+  </data>
+  <data name="Customers_StatusOk" xml:space="preserve">
+    <value>سليم</value>
   </data>
   <data name="Customers_Title" xml:space="preserve">
     <value>العملاء</value>

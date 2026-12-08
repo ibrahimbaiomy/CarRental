@@ -22,7 +22,8 @@ public sealed record CustomerListDto(
     string? NationalId,
     bool HasAccount,
     bool IsBlacklisted,
-    bool LicenseComplete);
+    bool LicenseComplete,
+    bool AccountInactive = false);
 
 /// <summary>Staff create/edit form (D13, D49). Shape checks here; duplicates and formats in the service.</summary>
 public class CustomerEditDto

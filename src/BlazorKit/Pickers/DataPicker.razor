@@ -48,7 +48,14 @@
                      @onmousedown="() => ChooseAsync(at)" @onmousedown:preventDefault="true" @onmouseenter="() => _active = at">
                     @foreach (var column in Columns)
                     {
-                        <span class="min-w-0 truncate @(column.Ltr ? "text-start" : "")" dir="@(column.Ltr ? "ltr" : null)">@column.Value(_items[at])</span>
+                        @if (column.Template is { } template)
+                        {
+                            <span class="flex min-w-0 flex-wrap gap-1">@template(_items[at])</span>
+                        }
+                        else
+                        {
+                            <span class="min-w-0 truncate @(column.Ltr ? "text-start" : "")" dir="@(column.Ltr ? "ltr" : null)">@column.Value(_items[at])</span>
+                        }
                     }
                 </div>
             }

@@ -73,6 +73,10 @@
                             {
                                 <StatusBadge Text="@L["Customers_HasAccount"]" Tone="StatusTone.Ghost" Status="HasAccount" />
                             }
+                            @if (c.AccountInactive)
+                            {
+                                <StatusBadge Text="@L["Customers_AccountInactive"]" Tone="StatusTone.Neutral" Status="AccountInactive" />
+                            }
                         </span>
                     </td>
                     <td class="w-px whitespace-nowrap">

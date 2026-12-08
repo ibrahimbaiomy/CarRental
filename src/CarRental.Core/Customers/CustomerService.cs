@@ -85,7 +85,8 @@ public class CustomerService
                 c.NationalId,
                 c.ApplicationUserId != null,
                 c.IsBlacklisted,
-                c.NationalId != null && c.LicenseNumber != null && c.LicenseExpiry != null && c.DateOfBirth != null));
+                c.NationalId != null && c.LicenseNumber != null && c.LicenseExpiry != null && c.DateOfBirth != null,
+                c.ApplicationUser != null && !c.ApplicationUser.IsActive));
     }
 
     /// <summary>Sortable columns of the customers list (D69); by name by default.</summary>

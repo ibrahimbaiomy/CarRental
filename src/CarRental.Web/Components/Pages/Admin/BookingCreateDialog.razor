@@ -20,7 +20,7 @@
             {
                 <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
                     <span class="text-base-content/70" dir="ltr">@_customer.Phone</span>
-                    <CustomerFlags Customer="_customer" />
+                    <CustomerFlags Customer="_customer" ShowOk="true" />
                 </div>
             }
         </fieldset>
@@ -192,6 +192,7 @@
         new(L["Field_FullName"], c => c.FullName),
         new(L["Field_Phone"], c => c.Phone, Ltr: true),
         new(L["Customers_NationalId"], c => c.NationalId, Ltr: true),
+        new(L["Fleet_Status"], c => null) { Template = c => @<CustomerFlags Customer="c" ShowOk="true" /> },
     ];
 
     private DataPickerTexts CustomerPickerTexts => new()
