@@ -314,6 +314,7 @@
                 return;
             }
 
+            Toasts.Show(string.Format(L["Toast_BookingCreated"], result.Value.Number));
             await IsOpenChanged.InvokeAsync(false);
             await OnCreated.InvokeAsync(result.Value.Id);
         }

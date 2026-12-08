@@ -174,7 +174,7 @@
                 await LoadAsync();
             }
 
-            await FinishAsync(result, () => _confirmStatus = false);
+            await FinishAsync(result, () => _confirmStatus = false, "Toast_IncidentStatusChanged");
         }
         finally
         {
@@ -187,7 +187,7 @@
         _busy = true;
         try
         {
-            await FinishAsync(await IncidentService.DeleteAsync(_target!.Id), () => _confirmDelete = false);
+            await FinishAsync(await IncidentService.DeleteAsync(_target!.Id), () => _confirmDelete = false, "Toast_Deleted");
         }
         finally
         {
@@ -195,10 +195,11 @@
         }
     }
 
-    private async Task FinishAsync(Result result, Action closeDialog)
+    private async Task FinishAsync(Result result, Action closeDialog, string successKey)
     {
         if (result.IsSuccess)
         {
+            Toasts.Show(L[successKey]);
             closeDialog();
             await LoadAsync();
         }

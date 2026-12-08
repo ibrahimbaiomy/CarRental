@@ -177,6 +177,7 @@
             var result = await Billing.ReissueAsync(_invoice!.Id, _edit, _invoice.RowVersion);
             if (result.IsSuccess)
             {
+                Toasts.Show(L["Toast_InvoiceReissued"]);
                 _correcting = false;
                 _loadedFor = result.Value;
                 await LoadAsync(result.Value);

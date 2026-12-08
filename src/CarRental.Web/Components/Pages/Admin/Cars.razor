@@ -211,6 +211,7 @@
             var result = await Fleet.DeleteCarAsync(_deleteTarget!.Id);
             if (result.IsSuccess)
             {
+                Toasts.Show(L["Toast_Deleted"]);
                 _confirmDelete = false;
                 await LoadAsync();
             }

@@ -47,6 +47,7 @@ try
     // Current user (HTTP request or Blazor circuit), consumed by Core.
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddScoped<CurrentUser>();
+    builder.Services.AddScoped<BlazorKit.Feedback.ToastService>(); // success toasts, one set per circuit
     builder.Services.AddScoped<ICurrentUser>(sp => sp.GetRequiredService<CurrentUser>());
     builder.Services.AddScoped<IActingUser>(sp => sp.GetRequiredService<CurrentUser>());
     builder.Services.AddScoped<CircuitHandler, CurrentUserCircuitHandler>();

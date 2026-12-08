@@ -206,6 +206,7 @@
             var result = await TemplateService.SaveAsync(_form);
             if (result.IsSuccess)
             {
+                Toasts.Show(L["Common_Saved"]);
                 _editing = false;
                 await LoadAsync();
                 return;

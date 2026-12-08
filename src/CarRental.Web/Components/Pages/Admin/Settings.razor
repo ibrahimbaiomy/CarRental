@@ -11,15 +11,13 @@
 
 <PageHeader Title="@L["Settings_Title"]">
     <Actions>
-        @* Settings save on their own as they change (no Save button); this says how the last save went. *@
+        @* Settings save on their own as they change (no Save button). This shows "Saving…" and "Not saved"; a
+           successful save shows the "Saved" toast (BlazorKit ToastService). *@
         <span class="flex min-h-8 items-center gap-1.5 text-sm" role="status" aria-live="polite">
             @switch (_status)
             {
                 case SaveStatus.Saving:
                     <span class="loading loading-spinner loading-xs" aria-hidden="true"></span><span class="text-base-content/70">@L["Settings_Status_Saving"]</span>
-                    break;
-                case SaveStatus.Saved:
-                    <span class="flex items-center gap-1.5 text-base-content/70"><Icon Name="circle-check" />@L["Settings_Status_Saved"]</span>
                     break;
                 case SaveStatus.NotSaved:
                     <Icon Name="circle-alert" Class="text-error" /><span class="text-error">@L["Settings_Status_NotSaved"]</span>
@@ -337,7 +335,6 @@ else
     {
         Idle,
         Saving,
-        Saved,
         NotSaved,
     }
 
@@ -369,12 +366,14 @@ else
 
     private string? Note(string field) => _notes.GetValueOrDefault(field);
 
-    protected override async Task OnInitializedAsync()
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    /// <summary>After a reload that saved (logo, theme): the toast, once, in the live page only.</summary>
+    protected override void OnAfterRender(bool firstRender)
     {
-        await LoadAsync();
-        if (SavedFlag == 1)
+        if (firstRender && SavedFlag == 1)
         {
-            _status = SaveStatus.Saved;
+            Toasts.Show(L["Common_Saved"]);
         }
     }
 
@@ -506,7 +505,8 @@ else
                         _notes[field] = L[$"Settings_Note_{field}"];
                     }
 
-                    _status = SaveStatus.Saved;
+                    _status = SaveStatus.Idle;
+                    Toasts.Show(L["Common_Saved"]);
                     if (name == nameof(RentalSettingsDto.BrandTheme))
                     {
                         Navigation.NavigateTo("admin/settings?saved=1", forceLoad: true); // D63: the new colours apply at once

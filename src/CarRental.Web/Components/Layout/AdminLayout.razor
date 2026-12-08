@@ -20,6 +20,9 @@
                 @Body
             </AppErrorBoundary>
         </main>
+
+        @* Success toasts after saves and actions (BlazorKit ToastService). *@
+        <div class="print:hidden"><ToastHost CloseLabel="@L["Common_Close"]" /></div>
     </div>
 
     <div class="drawer-side z-40 print:hidden" @onkeydown="OnSideKeyDown">

@@ -243,6 +243,7 @@ else
             _errors = null;
             _matches = [];
             var customerId = result.Value;
+            Toasts.Show(L["Common_Saved"]);
 
             // One step for the user: documents picked before the first save are uploaded now.
             if (_pending.Count > 0)
@@ -299,6 +300,10 @@ else
             {
                 _uploadErrors.AddRange(result.Errors.Select(e => (file.Name, e)));
             }
+            else
+            {
+                Toasts.Show(L["Toast_FilesUploaded"]);
+            }
         }
     }
 
@@ -311,6 +316,7 @@ else
             _deleteErrors = result.IsSuccess ? null : result.Errors;
             if (result.IsSuccess)
             {
+                Toasts.Show(L["Toast_Deleted"]);
                 await ReloadAsync();
             }
 
@@ -327,10 +333,12 @@ else
         _busy = true;
         try
         {
-            var result = await Customers.SetAccountActiveAsync(CustomerId, _details?.AccountActive != true);
+            var activate = _details?.AccountActive != true;
+            var result = await Customers.SetAccountActiveAsync(CustomerId, activate);
             _accountErrors = result.IsSuccess ? null : result.Errors;
             if (result.IsSuccess)
             {
+                Toasts.Show(L[activate ? "Toast_AccountActivated" : "Toast_AccountDeactivated"]);
                 _confirmAccount = false;
                 await ReloadAsync();
             }

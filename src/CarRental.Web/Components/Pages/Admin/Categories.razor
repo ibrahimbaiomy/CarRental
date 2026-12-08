@@ -151,6 +151,7 @@
             var result = await Fleet.SaveCategoryAsync(_model!);
             if (result.IsSuccess)
             {
+                Toasts.Show(L["Common_Saved"]);
                 _editing = false;
                 await LoadAsync();
             }
@@ -181,6 +182,7 @@
             var result = await Fleet.DeleteCategoryAsync(_deleteTarget!.Id);
             if (result.IsSuccess)
             {
+                Toasts.Show(L["Toast_Deleted"]);
                 _confirmDelete = false;
                 await LoadAsync();
             }

@@ -1,4 +1,5 @@
 @* Staff area: Interactive Server (D1), staff roles only (D14). Pages narrow roles further as needed. *@
 @using CarRental.Core.Users
+@inject BlazorKit.Feedback.ToastService Toasts
 @layout AdminLayout
 @attribute [Authorize(Roles = AppRoles.StaffCsv)]

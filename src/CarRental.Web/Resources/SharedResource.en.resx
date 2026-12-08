@@ -2800,9 +2800,6 @@
   <data name="Settings_Status_NotSaved" xml:space="preserve">
     <value>Not saved</value>
   </data>
-  <data name="Settings_Status_Saved" xml:space="preserve">
-    <value>Saved</value>
-  </data>
   <data name="Settings_Status_Saving" xml:space="preserve">
     <value>Saving…</value>
   </data>
@@ -2946,6 +2943,75 @@
   </data>
   <data name="Templates_Title" xml:space="preserve">
     <value>Email templates</value>
+  </data>
+  <data name="Toast_AccountActivated" xml:space="preserve">
+    <value>Account activated.</value>
+  </data>
+  <data name="Toast_AccountDeactivated" xml:space="preserve">
+    <value>Account deactivated.</value>
+  </data>
+  <data name="Toast_Blacklisted" xml:space="preserve">
+    <value>Customer added to the blacklist.</value>
+  </data>
+  <data name="Toast_Booking_AddressSaved" xml:space="preserve">
+    <value>Address saved.</value>
+  </data>
+  <data name="Toast_Booking_Cancelled" xml:space="preserve">
+    <value>Booking cancelled.</value>
+  </data>
+  <data name="Toast_Booking_Confirmed" xml:space="preserve">
+    <value>Booking confirmed.</value>
+  </data>
+  <data name="Toast_Booking_DeadlineChanged" xml:space="preserve">
+    <value>Payment deadline changed.</value>
+  </data>
+  <data name="Toast_Booking_DeadlineWaived" xml:space="preserve">
+    <value>Payment deadline removed.</value>
+  </data>
+  <data name="Toast_Booking_Extended" xml:space="preserve">
+    <value>Booking extended.</value>
+  </data>
+  <data name="Toast_Booking_NoShow" xml:space="preserve">
+    <value>Marked as no-show.</value>
+  </data>
+  <data name="Toast_Booking_PickedUp" xml:space="preserve">
+    <value>Car handed over.</value>
+  </data>
+  <data name="Toast_Booking_Reassigned" xml:space="preserve">
+    <value>Car changed.</value>
+  </data>
+  <data name="Toast_Booking_Returned" xml:space="preserve">
+    <value>Car returned.</value>
+  </data>
+  <data name="Toast_BookingCreated" xml:space="preserve">
+    <value>Booking {0} created.</value>
+  </data>
+  <data name="Toast_Deleted" xml:space="preserve">
+    <value>Deleted.</value>
+  </data>
+  <data name="Toast_EmailQueued" xml:space="preserve">
+    <value>Email queued to send again.</value>
+  </data>
+  <data name="Toast_FilesUploaded" xml:space="preserve">
+    <value>Files uploaded.</value>
+  </data>
+  <data name="Toast_IncidentStatusChanged" xml:space="preserve">
+    <value>Incident status changed.</value>
+  </data>
+  <data name="Toast_InvoiceReissued" xml:space="preserve">
+    <value>Corrected invoice issued.</value>
+  </data>
+  <data name="Toast_MaintenanceClosed" xml:space="preserve">
+    <value>Maintenance record closed.</value>
+  </data>
+  <data name="Toast_PaymentRecorded" xml:space="preserve">
+    <value>Payment recorded.</value>
+  </data>
+  <data name="Toast_RefundRecorded" xml:space="preserve">
+    <value>Refund recorded.</value>
+  </data>
+  <data name="Toast_Unblacklisted" xml:space="preserve">
+    <value>Customer removed from the blacklist.</value>
   </data>
   <data name="Users_Active" xml:space="preserve">
     <value>Active</value>

@@ -107,10 +107,6 @@
         @if (_edit is not null)
         {
             <ResultErrors Errors="_errors" />
-            @if (_message is not null)
-            {
-                <div class="alert alert-soft alert-success py-2" role="status">@L[_message]</div>
-            }
             <EditForm Model="_edit" OnValidSubmit="SaveAsync" FormName="edit-user" id="edit-user-form">
                 <DataAnnotationsValidator />
                 <div class="mb-4">
@@ -160,7 +156,6 @@
     private IReadOnlyList<Error>? _errors;
     private StaffCreateDto _create = new();
     private StaffEditDto? _edit;
-    private string? _message;
     private bool _creating;
     private bool _editing;
     private bool _confirmActive;
@@ -208,7 +203,11 @@
     {
         var result = await UserManagement.GetStaffAsync(id);
         _errors = null;
-        _message = message;
+        if (message is not null)
+        {
+            Toasts.Show(L[message]);
+        }
+
         _edit = result.IsSuccess ? result.Value : null;
         _listErrors = result.IsSuccess ? null : result.Errors;
         _editing = result.IsSuccess;
@@ -239,6 +238,7 @@
             var result = await UserAccounts.SetActiveAsync(target.User.Id, target.Activate);
             if (result.IsSuccess)
             {
+                Toasts.Show(L[target.Activate ? "Toast_AccountActivated" : "Toast_AccountDeactivated"]);
                 _confirmActive = false;
                 await LoadAsync();
             }
@@ -277,7 +277,6 @@
             if (result.IsFailure)
             {
                 _errors = result.Errors;
-                _message = null;
             }
         }
         finally

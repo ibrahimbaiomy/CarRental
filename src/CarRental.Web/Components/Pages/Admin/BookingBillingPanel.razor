@@ -247,6 +247,11 @@
                 ? await Billing.RecordPaymentAsync(BookingId, new PaymentRecordDto { Amount = _amount, Method = _method, Notes = _notes }, version)
                 : await Billing.RecordRefundAsync(BookingId, new RefundRecordDto { Amount = _amount, Method = _method, Notes = _notes }, version);
             var conflict = result.Errors.Any(e => e.Code == CommonErrors.ConcurrencyConflict);
+            if (result.IsSuccess)
+            {
+                Toasts.Show(L[_form == Form.Payment ? "Toast_PaymentRecorded" : "Toast_RefundRecorded"]);
+            }
+
             if (result.IsSuccess || conflict)
             {
                 _form = result.IsSuccess ? Form.None : _form;

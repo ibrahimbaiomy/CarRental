@@ -126,6 +126,10 @@
                 {
                     _errors.AddRange(result.Errors.Select(err => (file.Name, err)));
                 }
+                else
+                {
+                    Toasts.Show(L["Toast_FilesUploaded"]);
+                }
             }
 
             await OnChanged.InvokeAsync();
@@ -152,6 +156,7 @@
             _deleteErrors = result.IsSuccess ? null : result.Errors;
             if (result.IsSuccess)
             {
+                Toasts.Show(L["Toast_Deleted"]);
                 _confirmDelete = false;
                 await OnChanged.InvokeAsync();
             }

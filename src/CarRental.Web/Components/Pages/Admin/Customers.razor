@@ -186,6 +186,7 @@
             var result = await CustomerService.DeleteAsync(_deleteTarget!.Id);
             if (result.IsSuccess)
             {
+                Toasts.Show(L["Toast_Deleted"]);
                 _confirmDelete = false;
                 await LoadAsync();
             }

@@ -250,6 +250,7 @@
 
             _errors = null;
             var carId = result.Value;
+            Toasts.Show(L["Common_Saved"]);
 
             // One step for the user: the car is saved first, then the photos picked with it.
             if (_pending.Count > 0)
@@ -292,6 +293,10 @@
                 if (result.IsFailure)
                 {
                     _uploadErrors.AddRange(result.Errors.Select(error => (file.Name, error)));
+                }
+                else
+                {
+                    Toasts.Show(L["Toast_FilesUploaded"]);
                 }
             }
         }

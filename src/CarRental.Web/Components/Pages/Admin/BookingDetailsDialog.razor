@@ -652,7 +652,7 @@
     private Task StartAddressAsync(BookingAddressKind kind) =>
         StartAsync(kind == BookingAddressKind.Delivery ? Mode.DeliveryAddress : Mode.CollectionAddress);
 
-    private Task WaiveDeadlineAsync() => ActAsync(() => BookingService.WaivePaymentDeadlineAsync(_b!.Id, _b.RowVersion));
+    private Task WaiveDeadlineAsync() => ActAsync(() => BookingService.WaivePaymentDeadlineAsync(_b!.Id, _b.RowVersion), "Toast_Booking_DeadlineWaived");
 
     private void Back()
     {
@@ -660,19 +660,19 @@
         _mode = Mode.View;
     }
 
-    private Task ConfirmAsync() => ActAsync(() => BookingService.ConfirmAsync(_b!.Id, _b.RowVersion));
+    private Task ConfirmAsync() => ActAsync(() => BookingService.ConfirmAsync(_b!.Id, _b.RowVersion), "Toast_Booking_Confirmed");
 
     private Task RunAsync() => _mode switch
     {
-        Mode.Cancel => ActAsync(() => BookingService.CancelAsync(_b!.Id, _reason, _b.RowVersion)),
-        Mode.NoShow => ActAsync(() => BookingService.MarkNoShowAsync(_b!.Id, _reason, _b.RowVersion)),
-        Mode.Extend => ActAsync(() => BookingService.ExtendAsync(_b!.Id, _newReturn, _b.RowVersion)),
-        Mode.Reassign => ActAsync(() => BookingService.ReassignAsync(_b!.Id, _newCarId, _recalculate, _b.RowVersion)),
-        Mode.Pickup => ActAsync(() => BookingService.PickupAsync(_b!.Id, _pickup, _b.RowVersion)),
-        Mode.Return => ActAsync(() => BookingService.ReturnAsync(_b!.Id, _return, _b.RowVersion)),
-        Mode.Deadline => ActAsync(() => BookingService.ExtendPaymentDeadlineAsync(_b!.Id, _newDeadline, _b.RowVersion)),
-        Mode.DeliveryAddress => ActAsync(() => BookingService.UpdateAddressAsync(_b!.Id, BookingAddressKind.Delivery, _address, _b.RowVersion)),
-        Mode.CollectionAddress => ActAsync(() => BookingService.UpdateAddressAsync(_b!.Id, BookingAddressKind.Collection, _address, _b.RowVersion)),
+        Mode.Cancel => ActAsync(() => BookingService.CancelAsync(_b!.Id, _reason, _b.RowVersion), "Toast_Booking_Cancelled"),
+        Mode.NoShow => ActAsync(() => BookingService.MarkNoShowAsync(_b!.Id, _reason, _b.RowVersion), "Toast_Booking_NoShow"),
+        Mode.Extend => ActAsync(() => BookingService.ExtendAsync(_b!.Id, _newReturn, _b.RowVersion), "Toast_Booking_Extended"),
+        Mode.Reassign => ActAsync(() => BookingService.ReassignAsync(_b!.Id, _newCarId, _recalculate, _b.RowVersion), "Toast_Booking_Reassigned"),
+        Mode.Pickup => ActAsync(() => BookingService.PickupAsync(_b!.Id, _pickup, _b.RowVersion), "Toast_Booking_PickedUp"),
+        Mode.Return => ActAsync(() => BookingService.ReturnAsync(_b!.Id, _return, _b.RowVersion), "Toast_Booking_Returned"),
+        Mode.Deadline => ActAsync(() => BookingService.ExtendPaymentDeadlineAsync(_b!.Id, _newDeadline, _b.RowVersion), "Toast_Booking_DeadlineChanged"),
+        Mode.DeliveryAddress => ActAsync(() => BookingService.UpdateAddressAsync(_b!.Id, BookingAddressKind.Delivery, _address, _b.RowVersion), "Toast_Booking_AddressSaved"),
+        Mode.CollectionAddress => ActAsync(() => BookingService.UpdateAddressAsync(_b!.Id, BookingAddressKind.Collection, _address, _b.RowVersion), "Toast_Booking_AddressSaved"),
         _ => Task.CompletedTask,
     };
 
@@ -680,7 +680,7 @@
     /// Runs one action. Success: reload and back to the details. A changed booking (D55): reload to show
     /// the current state and keep the message. Other errors stay on the action panel.
     /// </summary>
-    private async Task ActAsync(Func<Task<Result>> action)
+    private async Task ActAsync(Func<Task<Result>> action, string successKey)
     {
         _busy = true;
         try
@@ -688,6 +688,7 @@
             var result = await action();
             if (result.IsSuccess)
             {
+                Toasts.Show(L[successKey]);
                 _errors = null;
                 await LoadAsync();
                 await OnChanged.InvokeAsync();

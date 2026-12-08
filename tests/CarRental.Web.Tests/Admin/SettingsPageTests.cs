@@ -27,6 +27,7 @@ public class SettingsPageTests : IClassFixture<CarRentalWebFactory>
 
         Assert.DoesNotContain("type=\"submit\"", html); // no Save button
         Assert.Contains("role=\"status\" aria-live=\"polite\"", html); // the save indicator
+        Assert.Matches("class=\"pointer-events-none fixed end-4 top-4[^\"]*\" role=\"status\" aria-live=\"polite\"", html); // the toast region (top end corner, fixed)
         Assert.Matches("<option value=\"Advance\" disabled", html); // the advance percent is 0 by default
         Assert.Matches("<option value=\"AutoOnPayment\" disabled", html); // no payment before confirmation by default (D23)
     }

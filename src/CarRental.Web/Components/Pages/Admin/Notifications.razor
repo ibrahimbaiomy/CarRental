@@ -164,6 +164,10 @@
             {
                 _errors = result.Errors;
             }
+            else
+            {
+                Toasts.Show(L["Toast_EmailQueued"]);
+            }
         }
         finally
         {

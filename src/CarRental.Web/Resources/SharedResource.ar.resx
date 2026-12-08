@@ -2800,9 +2800,6 @@
   <data name="Settings_Status_NotSaved" xml:space="preserve">
     <value>لم يُحفظ</value>
   </data>
-  <data name="Settings_Status_Saved" xml:space="preserve">
-    <value>تم الحفظ</value>
-  </data>
   <data name="Settings_Status_Saving" xml:space="preserve">
     <value>جارٍ الحفظ…</value>
   </data>
@@ -2946,6 +2943,75 @@
   </data>
   <data name="Templates_Title" xml:space="preserve">
     <value>قوالب الرسائل</value>
+  </data>
+  <data name="Toast_AccountActivated" xml:space="preserve">
+    <value>تم تفعيل الحساب.</value>
+  </data>
+  <data name="Toast_AccountDeactivated" xml:space="preserve">
+    <value>تم إيقاف الحساب.</value>
+  </data>
+  <data name="Toast_Blacklisted" xml:space="preserve">
+    <value>أُضيف العميل إلى القائمة السوداء.</value>
+  </data>
+  <data name="Toast_Booking_AddressSaved" xml:space="preserve">
+    <value>تم حفظ العنوان.</value>
+  </data>
+  <data name="Toast_Booking_Cancelled" xml:space="preserve">
+    <value>تم إلغاء الحجز.</value>
+  </data>
+  <data name="Toast_Booking_Confirmed" xml:space="preserve">
+    <value>تم تأكيد الحجز.</value>
+  </data>
+  <data name="Toast_Booking_DeadlineChanged" xml:space="preserve">
+    <value>تم تغيير موعد الدفع.</value>
+  </data>
+  <data name="Toast_Booking_DeadlineWaived" xml:space="preserve">
+    <value>أُلغي موعد الدفع.</value>
+  </data>
+  <data name="Toast_Booking_Extended" xml:space="preserve">
+    <value>تم تمديد الحجز.</value>
+  </data>
+  <data name="Toast_Booking_NoShow" xml:space="preserve">
+    <value>سُجّل عدم الحضور.</value>
+  </data>
+  <data name="Toast_Booking_PickedUp" xml:space="preserve">
+    <value>تم تسليم السيارة.</value>
+  </data>
+  <data name="Toast_Booking_Reassigned" xml:space="preserve">
+    <value>تم تغيير السيارة.</value>
+  </data>
+  <data name="Toast_Booking_Returned" xml:space="preserve">
+    <value>تم استلام السيارة.</value>
+  </data>
+  <data name="Toast_BookingCreated" xml:space="preserve">
+    <value>تم إنشاء الحجز {0}.</value>
+  </data>
+  <data name="Toast_Deleted" xml:space="preserve">
+    <value>تم الحذف.</value>
+  </data>
+  <data name="Toast_EmailQueued" xml:space="preserve">
+    <value>سيُعاد إرسال البريد.</value>
+  </data>
+  <data name="Toast_FilesUploaded" xml:space="preserve">
+    <value>تم رفع الملفات.</value>
+  </data>
+  <data name="Toast_IncidentStatusChanged" xml:space="preserve">
+    <value>تم تغيير حالة الحادث.</value>
+  </data>
+  <data name="Toast_InvoiceReissued" xml:space="preserve">
+    <value>صدرت الفاتورة المصححة.</value>
+  </data>
+  <data name="Toast_MaintenanceClosed" xml:space="preserve">
+    <value>تم إغلاق سجل الصيانة.</value>
+  </data>
+  <data name="Toast_PaymentRecorded" xml:space="preserve">
+    <value>تم تسجيل الدفعة.</value>
+  </data>
+  <data name="Toast_RefundRecorded" xml:space="preserve">
+    <value>تم تسجيل الاسترداد.</value>
+  </data>
+  <data name="Toast_Unblacklisted" xml:space="preserve">
+    <value>أُزيل العميل من القائمة السوداء.</value>
   </data>
   <data name="Users_Active" xml:space="preserve">
     <value>نشط</value>

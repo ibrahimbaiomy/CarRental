@@ -103,6 +103,7 @@
                 return;
             }
 
+            Toasts.Show(L[blacklisted ? "Toast_Blacklisted" : "Toast_Unblacklisted"]);
             await IsOpenChanged.InvokeAsync(false);
             await OnChanged.InvokeAsync();
         }
