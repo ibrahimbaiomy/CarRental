@@ -12,15 +12,22 @@ export function openPanel(panel, anchor, component, options) {
     }
 
     const place = () => placePanel(panel, anchor, options || {});
+    // Only a scroll that can move the field re-places the panel: the panel's own scroll (it scrolls when taller
+    // than the room it has) must not, or placing would reset it to the top while the user scrolls to "Done".
+    const scrolled = event => {
+        if (!(event.target instanceof Node && panel.contains(event.target))) {
+            place();
+        }
+    };
     const down = event => {
         if (!panel.contains(event.target) && !anchor.contains(event.target)) {
             component.invokeMethodAsync("CloseFromOutside");
         }
     };
-    window.addEventListener("scroll", place, true);
+    window.addEventListener("scroll", scrolled, true);
     window.addEventListener("resize", place);
     document.addEventListener("pointerdown", down, true);
-    open.set(panel, { place, down });
+    open.set(panel, { place, scrolled, down });
     place();
 }
 
@@ -30,7 +37,7 @@ export function closePanel(panel) {
         return;
     }
 
-    window.removeEventListener("scroll", state.place, true);
+    window.removeEventListener("scroll", state.scrolled, true);
     window.removeEventListener("resize", state.place);
     document.removeEventListener("pointerdown", state.down, true);
     open.delete(panel);
@@ -40,8 +47,18 @@ export function closePanel(panel) {
 }
 
 // options.sheet === false: never a bottom sheet (a list under a text field, where the phone keyboard sits);
-// options.matchWidth: at least as wide as the field.
+// options.matchWidth: at least as wide as the field. Placing clears the height limit to measure, which would reset
+// the panel's own scroll, so its scroll position is put back.
 function placePanel(panel, anchor, options) {
+    const scrollTop = panel.scrollTop;
+    try {
+        placeOnce(panel, anchor, options);
+    } finally {
+        panel.scrollTop = scrollTop;
+    }
+}
+
+function placeOnce(panel, anchor, options) {
     const vw = document.documentElement.clientWidth;
     const vh = window.innerHeight;
     const s = panel.style;
