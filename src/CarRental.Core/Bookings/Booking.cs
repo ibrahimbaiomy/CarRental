@@ -52,6 +52,23 @@ public class Booking : BaseEntity<int>
 
     public decimal DriverDailyFee { get; set; }
 
+    /// <summary>D66: the car is brought to <see cref="DeliveryAddress"/> at pickup, for <see cref="DeliveryFee"/> (saved, D11).</summary>
+    public bool WithDelivery { get; set; }
+
+    public string? DeliveryAddress { get; set; }
+
+    public decimal DeliveryFee { get; set; }
+
+    /// <summary>D66: the car is collected from <see cref="CollectionAddress"/> at return, for <see cref="CollectionFee"/> (saved, D11).</summary>
+    public bool WithCollection { get; set; }
+
+    public string? CollectionAddress { get; set; }
+
+    public decimal CollectionFee { get; set; }
+
+    /// <summary>The trip fees inside <see cref="Subtotal"/> (D66); percentage fees and per-day prices leave them out.</summary>
+    public decimal TripFees => DeliveryFee + CollectionFee;
+
     public int RentalDays { get; set; }
 
     /// <summary>RentalDays × (DailyPrice + DriverDailyFee when WithDriver).</summary>

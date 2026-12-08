@@ -114,7 +114,8 @@ public class Invoicing
 
     /// <summary>
     /// Issues the Rental invoice from the booking's saved amounts (D11, D39): a rental line (days × daily
-    /// price) and a driver line when chosen, both taxable. Payments already on the booking are allocated.
+    /// price), a driver line when chosen, and a delivery and a collection line when chosen (D66), all taxable.
+    /// Payments already on the booking are allocated.
     /// </summary>
     internal async Task<Invoice> IssueRentalAsync(AppDbContext db, Booking booking)
     {
@@ -122,6 +123,16 @@ public class Invoicing
         if (booking.WithDriver)
         {
             lines.Add(Line(InvoiceLineKind.Driver, booking.RentalDays, booking.DriverDailyFee, taxable: true));
+        }
+
+        if (booking.WithDelivery)
+        {
+            lines.Add(Line(InvoiceLineKind.Delivery, 1, booking.DeliveryFee, taxable: true));
+        }
+
+        if (booking.WithCollection)
+        {
+            lines.Add(Line(InvoiceLineKind.Collection, 1, booking.CollectionFee, taxable: true));
         }
 
         return await IssueAsync(db, booking, InvoiceType.Rental, lines);

@@ -7,6 +7,9 @@ public static class BookingRules
 {
     public const int TimeStepMinutes = 30;
 
+    /// <summary>Delivery and collection addresses (D66).</summary>
+    public const int AddressMaxLength = 500;
+
     /// <param name="pickupLocal">Company-local wall-clock pickup as entered.</param>
     /// <param name="returnLocal">Company-local wall-clock return as entered.</param>
     /// <param name="pickupUtc">The pickup instant (already converted, D52).</param>

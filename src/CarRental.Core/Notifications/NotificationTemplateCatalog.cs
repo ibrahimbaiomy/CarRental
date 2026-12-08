@@ -33,7 +33,7 @@ public static class NotificationTemplateCatalog
 
     /// <summary>Values supplied by <c>BookingNotifications</c> for every booking email.</summary>
     public static readonly IReadOnlyList<string> BookingPlaceholders =
-        ["FullName", "Customer", "Phone", "Number", "Car", "Pickup", "Return", "Total", "Fee", "Amount", "Deadline"];
+        ["FullName", "Customer", "Phone", "Number", "Car", "Pickup", "Return", "Total", "Fee", "Amount", "Deadline", "Delivery", "Collection"];
 
     /// <summary>Booking emails to operations also carry {{Link}}: the staff bookings page.</summary>
     private static readonly string[] OperationsBookingPlaceholders = [.. BookingPlaceholders, EmailRenderer.LinkPlaceholder];
@@ -86,6 +86,8 @@ public static class NotificationTemplateCatalog
             ["Fee"] = en ? "228.00 EGP" : "228.00 ج.م",
             ["Amount"] = en ? "684.00 EGP" : "684.00 ج.م",
             ["Deadline"] = en ? "Tuesday 1 December 2026 18:00" : "الثلاثاء 1 ديسمبر 2026 18:00",
+            ["Delivery"] = en ? "Delivery to: 12 Abbas El Akkad St, Nasr City" : "التوصيل إلى: 12 شارع عباس العقاد، مدينة نصر",
+            ["Collection"] = en ? "Collection from: 12 Abbas El Akkad St, Nasr City" : "الاستلام من: 12 شارع عباس العقاد، مدينة نصر",
             ["Start"] = en ? "Thursday 3 December 2026 09:00" : "الخميس 3 ديسمبر 2026 09:00",
             ["End"] = en ? "Friday 4 December 2026 17:00" : "الجمعة 4 ديسمبر 2026 17:00",
             ["Bookings"] = "BK-2026-000123, BK-2026-000124",

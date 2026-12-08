@@ -51,6 +51,14 @@ public class RentalSettingsDto
     [RangeField(0d, 1000000d)]
     public decimal DriverDailyFee { get; set; }
 
+    public bool DeliveryEnabled { get; set; }
+
+    [RangeField(0d, 1000000d)]
+    public decimal DeliveryFee { get; set; }
+
+    [RangeField(0d, 1000000d)]
+    public decimal CollectionFee { get; set; }
+
     public ConfirmationMode ConfirmationMode { get; set; }
 
     public OnlinePaymentTiming OnlinePaymentTiming { get; set; }

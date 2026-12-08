@@ -114,14 +114,14 @@ public class NotificationOutboxTests : IClassFixture<NotificationFixture>
         await using (var db = await _core.CreateDbContextAsync())
         {
             // As a format-2 database left them: one unedited, one edited by an admin, one renter template edited.
-            (await TemplateAsync(db, created)).Body = NotificationTemplateSeeder.PreviousBody(created.Body);
+            (await TemplateAsync(db, created)).Body = NotificationTemplateSeeder.PreviousBody(NotificationTemplateSeeder.Format3Body(created));
             (await TemplateAsync(db, overdue)).Body = "Edited by the admin: {{Number}}";
             (await TemplateAsync(db, confirmed)).Body = "Edited renter text {{Number}}";
             (await db.AppSettings.SingleAsync(a => a.Key == CarRental.Core.Settings.AppSettingKeys.TemplateFormat)).Value = "2";
             await db.SaveChangesAsync();
         }
 
-        Assert.DoesNotContain("{{Link}}", NotificationTemplateSeeder.PreviousBody(created.Body));
+        Assert.DoesNotContain("{{Link}}", NotificationTemplateSeeder.PreviousBody(NotificationTemplateSeeder.Format3Body(created)));
 
         await using (var scope = _core.CreateScope())
         {
@@ -133,11 +133,47 @@ public class NotificationOutboxTests : IClassFixture<NotificationFixture>
             Assert.Equal(created.Body, (await TemplateAsync(db, created)).Body);
             Assert.Equal("Edited by the admin: {{Number}}", (await TemplateAsync(db, overdue)).Body);
             Assert.Equal("Edited renter text {{Number}}", (await TemplateAsync(db, confirmed)).Body);
-            Assert.Equal("3", (await db.AppSettings.SingleAsync(a => a.Key == CarRental.Core.Settings.AppSettingKeys.TemplateFormat)).Value);
+            Assert.Equal(NotificationTemplateSeeder.FormatVersion.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                (await db.AppSettings.SingleAsync(a => a.Key == CarRental.Core.Settings.AppSettingKeys.TemplateFormat)).Value);
 
             // Leave the shared database as the seed would.
             (await TemplateAsync(db, overdue)).Body = overdue.Body;
             (await TemplateAsync(db, confirmed)).Body = confirmed.Body;
+            await db.SaveChangesAsync();
+        }
+
+        static Task<NotificationTemplate> TemplateAsync(CarRental.Core.Data.AppDbContext db, NotificationTemplate t) =>
+            db.NotificationTemplates.SingleAsync(x => x.Key == t.Key && x.Language == t.Language);
+    }
+
+    [Fact]
+    public async Task Seed_adds_the_delivery_lines_only_to_unedited_booking_templates()
+    {
+        var created = NotificationTemplateSeeder.DefaultFor(NotificationTemplateKeys.BookingCreated, "en")!;
+        var confirmed = NotificationTemplateSeeder.DefaultFor(NotificationTemplateKeys.BookingConfirmed, "en")!;
+        Assert.Contains("{{Delivery}}", created.Body);
+        Assert.DoesNotContain("{{Collection}}", NotificationTemplateSeeder.Format3Body(created));
+        await using (var db = await _core.CreateDbContextAsync())
+        {
+            // As a format-3 database left them: one unedited, one edited by an admin.
+            (await TemplateAsync(db, created)).Body = NotificationTemplateSeeder.Format3Body(created);
+            (await TemplateAsync(db, confirmed)).Body = "Edited renter text {{Number}}";
+            (await db.AppSettings.SingleAsync(a => a.Key == CarRental.Core.Settings.AppSettingKeys.TemplateFormat)).Value = "3";
+            await db.SaveChangesAsync();
+        }
+
+        await using (var scope = _core.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<NotificationTemplateSeeder>().SeedAsync();
+        }
+
+        await using (var db = await _core.CreateDbContextAsync())
+        {
+            Assert.Equal(created.Body, (await TemplateAsync(db, created)).Body);
+            Assert.Equal("Edited renter text {{Number}}", (await TemplateAsync(db, confirmed)).Body);
+            Assert.Equal("4", (await db.AppSettings.SingleAsync(a => a.Key == CarRental.Core.Settings.AppSettingKeys.TemplateFormat)).Value);
+
+            (await TemplateAsync(db, confirmed)).Body = confirmed.Body; // leave the shared database as the seed would
             await db.SaveChangesAsync();
         }
 

@@ -55,6 +55,11 @@ public class RentalSettings : BaseEntity<int>
     public bool DriverEnabled { get; set; }
     public decimal DriverDailyFee { get; set; }
 
+    /// <summary>D66: delivery to the renter at pickup and collection from them at return, a fixed fee per trip, taxable.</summary>
+    public bool DeliveryEnabled { get; set; }
+    public decimal DeliveryFee { get; set; }
+    public decimal CollectionFee { get; set; }
+
     public ConfirmationMode ConfirmationMode { get; set; } = ConfirmationMode.Manual;
     public OnlinePaymentTiming OnlinePaymentTiming { get; set; } = OnlinePaymentTiming.None;
     public OnlinePaymentAmount OnlinePaymentAmount { get; set; } = OnlinePaymentAmount.Total;

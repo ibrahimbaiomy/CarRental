@@ -89,7 +89,8 @@ public partial class BookingService
     /// <see cref="BookingReviewDto.DateErrors"/> so the page stays; only a missing profile or a car that
     /// cannot be booked at all fails the call.
     /// </summary>
-    public async Task<Result<BookingReviewDto>> ReviewAsync(int carId, DateTime? pickupLocal, DateTime? returnLocal, bool withDriver)
+    public async Task<Result<BookingReviewDto>> ReviewAsync(int carId, DateTime? pickupLocal, DateTime? returnLocal, bool withDriver,
+        bool withDelivery = false, bool withCollection = false)
     {
         if (!_currentUser.IsInRole(AppRoles.Customer))
         {
@@ -153,9 +154,11 @@ public partial class BookingService
                 if (errors.Count == 0)
                 {
                     var days = BookingPricing.RentalDays(pl, rl, settings.GraceMinutes);
-                    var amounts = BookingPricing.Quote(days, car.DailyPrice, driver, settings.DriverDailyFee, settings.TaxPercent);
+                    var (deliveryFee, collectionFee) = TripFees(settings, withDelivery, withCollection);
+                    var amounts = BookingPricing.Quote(days, car.DailyPrice, driver, settings.DriverDailyFee, settings.TaxPercent,
+                        deliveryFee + collectionFee);
                     quote = new BookingQuoteDto(days, car.DailyPrice, driver ? settings.DriverDailyFee : 0m, amounts.Subtotal,
-                        settings.TaxPercent, amounts.TaxAmount, amounts.TotalAmount, car.DepositAmount);
+                        settings.TaxPercent, amounts.TaxAmount, amounts.TotalAmount, car.DepositAmount, deliveryFee, collectionFee);
                 }
             }
         }
@@ -175,7 +178,8 @@ public partial class BookingService
                 settings.CancellationFeeTaxable, settings.TaxPercent),
             license,
             settings.OnlinePaymentTiming == OnlinePaymentTiming.BeforeConfirmation,
-            settings.PendingExpiryMinutes);
+            settings.PendingExpiryMinutes,
+            new DeliveryOfferDto(settings.DeliveryEnabled, settings.DeliveryFee, settings.CollectionFee));
     }
 
     /// <summary>
@@ -281,6 +285,8 @@ public partial class BookingService
                 b.CancellationFeeAmount,
                 b.CancellationFeeTax,
                 b.RowVersion,
+                DeliveryAddress = b.WithDelivery ? b.DeliveryAddress : null,
+                CollectionAddress = b.WithCollection ? b.CollectionAddress : null,
             })
             .ToListAsync();
 
@@ -307,7 +313,9 @@ public partial class BookingService
                 // D24: Pending any time; Confirmed until pickup time.
                 b.Status == BookingStatus.Pending || (b.Status == BookingStatus.Confirmed && now < b.PickupDate),
                 b.RowVersion,
-                onlineDue.GetValueOrDefault(b.Id)))
+                onlineDue.GetValueOrDefault(b.Id),
+                b.DeliveryAddress,
+                b.CollectionAddress))
             .ToList();
     }
 

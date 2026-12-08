@@ -55,8 +55,9 @@ public partial class BookingService
 
     public bool IsStaff => StaffRoles.Any(_currentUser.IsInRole);
 
-    /// <summary>Price that would be saved for these dates (no reservation, no lock).</summary>
-    public async Task<Result<BookingQuoteDto>> QuoteAsync(int carId, DateTime pickupLocal, DateTime returnLocal, bool withDriver)
+    /// <summary>Price that would be saved for these dates and choices (no reservation, no lock).</summary>
+    public async Task<Result<BookingQuoteDto>> QuoteAsync(int carId, DateTime pickupLocal, DateTime returnLocal, bool withDriver,
+        bool withDelivery = false, bool withCollection = false)
     {
         var pickup = _clock.ToUtc(pickupLocal);
         var ret = _clock.ToUtc(returnLocal);
@@ -86,10 +87,42 @@ public partial class BookingService
             return Result<BookingQuoteDto>.Failure(BookingErrors.DriverNotOffered);
         }
 
+        if ((withDelivery || withCollection) && !settings.DeliveryEnabled)
+        {
+            return Result<BookingQuoteDto>.Failure(BookingErrors.DeliveryNotOffered);
+        }
+
+        var (deliveryFee, collectionFee) = TripFees(settings, withDelivery, withCollection);
         var days = BookingPricing.RentalDays(pickupLocal, returnLocal, settings.GraceMinutes);
-        var quote = BookingPricing.Quote(days, car.DailyPrice, withDriver, settings.DriverDailyFee, settings.TaxPercent);
+        var quote = BookingPricing.Quote(days, car.DailyPrice, withDriver, settings.DriverDailyFee, settings.TaxPercent, deliveryFee + collectionFee);
         return new BookingQuoteDto(days, car.DailyPrice, withDriver ? settings.DriverDailyFee : 0m,
-            quote.Subtotal, settings.TaxPercent, quote.TaxAmount, quote.TotalAmount, car.DepositAmount);
+            quote.Subtotal, settings.TaxPercent, quote.TaxAmount, quote.TotalAmount, car.DepositAmount, deliveryFee, collectionFee);
+    }
+
+    /// <summary>The delivery and collection fees from the settings for the chosen trips (D66).</summary>
+    internal static (decimal Delivery, decimal Collection) TripFees(RentalSettings settings, bool withDelivery, bool withCollection) =>
+        settings.DeliveryEnabled
+            ? (withDelivery ? settings.DeliveryFee : 0m, withCollection ? settings.CollectionFee : 0m)
+            : (0m, 0m);
+
+    /// <summary>D66: the trips need the service on and an address each.</summary>
+    internal static void CheckTrips(List<Error> errors, RentalSettings settings, BookingRequestDto dto)
+    {
+        if ((dto.WithDelivery || dto.WithCollection) && !settings.DeliveryEnabled)
+        {
+            errors.Add(new Error(BookingErrors.DeliveryNotOffered, nameof(dto.WithDelivery)));
+            return;
+        }
+
+        if (dto.WithDelivery && AddressError(dto.DeliveryAddress) is string deliveryError)
+        {
+            errors.Add(new Error(deliveryError, nameof(dto.DeliveryAddress)));
+        }
+
+        if (dto.WithCollection && AddressError(dto.CollectionAddress) is string collectionError)
+        {
+            errors.Add(new Error(collectionError, nameof(dto.CollectionAddress)));
+        }
     }
 
     /// <summary>
@@ -124,6 +157,7 @@ public partial class BookingService
             errors.Add(new Error(BookingErrors.DriverNotOffered, nameof(dto.WithDriver)));
         }
 
+        CheckTrips(errors, settings, dto);
         if (errors.Count > 0)
         {
             return Result<BookingCreatedDto>.Failure(errors);
@@ -179,7 +213,8 @@ public partial class BookingService
 
         var deposit = await db.CarCategories.Where(c => c.Id == car.CategoryId).Select(c => c.DepositAmount).SingleAsync(cancellationToken);
         var days = BookingPricing.RentalDays(dto.PickupLocal, dto.ReturnLocal, settings.GraceMinutes);
-        var quote = BookingPricing.Quote(days, car.DailyPrice, withDriver, settings.DriverDailyFee, settings.TaxPercent);
+        var (deliveryFee, collectionFee) = TripFees(settings, dto.WithDelivery, dto.WithCollection);
+        var quote = BookingPricing.Quote(days, car.DailyPrice, withDriver, settings.DriverDailyFee, settings.TaxPercent, deliveryFee + collectionFee);
 
         var booking = new Booking
         {
@@ -190,6 +225,12 @@ public partial class BookingService
             DailyPrice = car.DailyPrice,
             WithDriver = withDriver,
             DriverDailyFee = withDriver ? settings.DriverDailyFee : 0m,
+            WithDelivery = dto.WithDelivery,
+            DeliveryAddress = dto.WithDelivery ? dto.DeliveryAddress!.Trim() : null,
+            DeliveryFee = deliveryFee,
+            WithCollection = dto.WithCollection,
+            CollectionAddress = dto.WithCollection ? dto.CollectionAddress!.Trim() : null,
+            CollectionFee = collectionFee,
             RentalDays = days,
             Subtotal = quote.Subtotal,
             TaxPercent = settings.TaxPercent,

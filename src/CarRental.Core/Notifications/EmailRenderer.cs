@@ -112,7 +112,10 @@ public static partial class EmailRenderer
         return html.ToString();
     }
 
-    /// <summary>The body part only: one paragraph per non-empty line, everything encoded, {{Link}} as a button.</summary>
+    /// <summary>
+    /// The body part only: one paragraph per non-empty line, everything encoded, {{Link}} as a button. A line that
+    /// is empty once its placeholders are filled (an unchosen delivery, D66) is left out.
+    /// </summary>
     public static string RenderBody(string body, IReadOnlyDictionary<string, string> values, string linkLabel)
     {
         ArgumentNullException.ThrowIfNull(values);
@@ -125,16 +128,22 @@ public static partial class EmailRenderer
                 continue;
             }
 
-            html.Append("<p style=\"margin:0 0 14px 0;\">");
+            var paragraph = new StringBuilder();
             var position = 0;
             foreach (Match match in PlaceholderRegex().Matches(line))
             {
-                html.Append(Text(line[position..match.Index]));
-                html.Append(RenderValue(match, values, linkLabel));
+                paragraph.Append(Text(line[position..match.Index]));
+                paragraph.Append(RenderValue(match, values, linkLabel));
                 position = match.Index + match.Length;
             }
 
-            html.Append(Text(line[position..])).Append("</p>");
+            paragraph.Append(Text(line[position..]));
+            if (string.IsNullOrWhiteSpace(paragraph.ToString()))
+            {
+                continue;
+            }
+
+            html.Append("<p style=\"margin:0 0 14px 0;\">").Append(paragraph).Append("</p>");
         }
 
         return html.ToString();

@@ -84,6 +84,38 @@
             </fieldset>
         }
 
+        @if (_quote is not null && _options?.DeliveryEnabled == true)
+        {
+            @* D66: delivery at pickup and collection at return, a fixed fee each, an address each. *@
+            <fieldset class="mb-4">
+                <legend class="mb-1.5 text-base font-semibold">@L["Bookings_PickupMethod"]</legend>
+                <div class="flex items-center gap-2">
+                    <input id="bk-delivery" type="checkbox" class="checkbox checkbox-sm" @bind="_withDelivery" @bind:after="QuoteAsync" />
+                    <label class="text-sm" for="bk-delivery">@L["Bookings_WithDelivery"] (<Money Value="_options.DeliveryFee" />)</label>
+                </div>
+                @if (_withDelivery)
+                {
+                    <label class="mb-1.5 mt-2 block text-sm font-medium" for="bk-delivery-address">@L["Bookings_DeliveryAddress"]</label>
+                    <textarea id="bk-delivery-address" class="textarea w-full" rows="2" maxlength="@BookingRules.AddressMaxLength" @bind="_deliveryAddress"></textarea>
+                }
+                <div class="mt-2 flex items-center gap-2">
+                    <input id="bk-collection" type="checkbox" class="checkbox checkbox-sm" @bind="_withCollection" @bind:after="QuoteAsync" />
+                    <label class="text-sm" for="bk-collection">@L["Bookings_WithCollection"] (<Money Value="_options.CollectionFee" />)</label>
+                </div>
+                @if (_withCollection)
+                {
+                    <div class="mb-1.5 mt-2 flex flex-wrap items-center justify-between gap-2">
+                        <label class="text-sm font-medium" for="bk-collection-address">@L["Bookings_CollectionAddress"]</label>
+                        @if (_withDelivery)
+                        {
+                            <button type="button" class="btn btn-ghost btn-xs" @onclick="() => _collectionAddress = _deliveryAddress">@L["Bookings_SameAsDelivery"]</button>
+                        }
+                    </div>
+                    <textarea id="bk-collection-address" class="textarea w-full" rows="2" maxlength="@BookingRules.AddressMaxLength" @bind="_collectionAddress"></textarea>
+                }
+            </fieldset>
+        }
+
         @if (_quote is not null)
         {
             <QuoteSummary Quote="_quote" />
@@ -116,6 +148,10 @@
     private DateRange _dates;
     private DriverOptionDto? _driver;
     private bool _withDriver;
+    private bool _withDelivery;
+    private string? _deliveryAddress;
+    private bool _withCollection;
+    private string? _collectionAddress;
     private IReadOnlyList<AvailableCarDto>? _cars;
     private int _carId;
     private BookingQuoteDto? _quote;
@@ -165,6 +201,10 @@
         _customer = null;
         _withDriver = false;
         _driver = null;
+        _withDelivery = false;
+        _deliveryAddress = null;
+        _withCollection = false;
+        _collectionAddress = null;
         _notes = null;
         _confirmNow = false;
         _errors = null;
@@ -265,7 +305,7 @@
             return;
         }
 
-        var result = await BookingService.QuoteAsync(_carId, Pickup, Return, _withDriver);
+        var result = await BookingService.QuoteAsync(_carId, Pickup, Return, _withDriver, _withDelivery, _withCollection);
         _quote = result.IsSuccess ? result.Value : null;
         _errors = result.IsSuccess ? null : result.Errors;
     }
@@ -282,6 +322,10 @@
                 PickupLocal = Pickup,
                 ReturnLocal = Return,
                 WithDriver = _withDriver,
+                WithDelivery = _withDelivery,
+                DeliveryAddress = _withDelivery ? _deliveryAddress : null,
+                WithCollection = _withCollection,
+                CollectionAddress = _withCollection ? _collectionAddress : null,
                 Notes = _notes,
                 ConfirmNow = _confirmNow,
             });

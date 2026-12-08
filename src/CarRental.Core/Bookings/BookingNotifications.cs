@@ -87,6 +87,13 @@ public sealed class BookingNotifications
             ["Fee"] = Money((booking.CancellationFeeAmount ?? 0m) + (booking.CancellationFeeTax ?? 0m)),
             ["Amount"] = Money(amount ?? 0m),
             ["Deadline"] = booking.ExpiresAt is DateTimeOffset deadline ? When(deadline) : string.Empty,
+            // D66: a whole line with its label, empty (and so left out) when the trip was not chosen.
+            ["Delivery"] = booking.WithDelivery
+                ? (language == Languages.English ? "Delivery to: " : "التوصيل إلى: ") + booking.DeliveryAddress
+                : string.Empty,
+            ["Collection"] = booking.WithCollection
+                ? (language == Languages.English ? "Collection from: " : "الاستلام من: ") + booking.CollectionAddress
+                : string.Empty,
         };
     }
 }

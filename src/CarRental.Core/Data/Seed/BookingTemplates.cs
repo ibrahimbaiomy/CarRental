@@ -16,6 +16,8 @@ internal static class BookingTemplates
             العميل: {{Customer}} — {{Phone}}
             السيارة: {{Car}}
             من {{Pickup}} إلى {{Return}}
+            {{Delivery}}
+            {{Collection}}
             الإجمالي: {{Total}}
             {{Link}}
             """),
@@ -24,6 +26,8 @@ internal static class BookingTemplates
             Customer: {{Customer}} — {{Phone}}
             Car: {{Car}}
             From {{Pickup}} to {{Return}}
+            {{Delivery}}
+            {{Collection}}
             Total: {{Total}}
             {{Link}}
             """),
@@ -34,6 +38,8 @@ internal static class BookingTemplates
             السيارة: {{Car}}
             الاستلام: {{Pickup}}
             الإرجاع: {{Return}}
+            {{Delivery}}
+            {{Collection}}
             الإجمالي: {{Total}}
             يُرجى إحضار الرخصة والهوية الأصلية عند الاستلام.
             """),
@@ -43,6 +49,8 @@ internal static class BookingTemplates
             Car: {{Car}}
             Pickup: {{Pickup}}
             Return: {{Return}}
+            {{Delivery}}
+            {{Collection}}
             Total: {{Total}}
             Please bring your original license and ID at pickup.
             """),

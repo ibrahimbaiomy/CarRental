@@ -168,6 +168,15 @@ else
                     </div>
                 </div>
                 <NumberField Label="@L["Settings_DriverDailyFee"]" @bind-Value="_model.DriverDailyFee" For="() => _model.DriverDailyFee" Disabled="!_model.DriverEnabled" />
+                <div class="col-span-12 sm:col-span-6 lg:col-span-4 flex items-end">
+                    <div class="flex items-center gap-2">
+                        <InputCheckbox id="delivery" class="checkbox checkbox-sm" @bind-Value="_model.DeliveryEnabled" />
+                        <label class="text-sm" for="delivery">@L["Settings_DeliveryEnabled"]</label>
+                    </div>
+                </div>
+                <NumberField Label="@L["Settings_DeliveryFee"]" @bind-Value="_model.DeliveryFee" For="() => _model.DeliveryFee" Disabled="!_model.DeliveryEnabled" />
+                <NumberField Label="@L["Settings_CollectionFee"]" @bind-Value="_model.CollectionFee" For="() => _model.CollectionFee" Disabled="!_model.DeliveryEnabled" />
+                <p class="col-span-12 text-xs text-base-content/70">@L["Settings_DeliveryHint"]</p>
             </div>
         </section>
 

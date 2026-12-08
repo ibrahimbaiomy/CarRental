@@ -388,7 +388,7 @@ public partial class BookingService
 
     private static CancellationCharge NoShowCharge(Booking booking) =>
         BookingPricing.CancellationFee(booking.CancellationFeeMode, booking.CancellationFeeValue,
-            booking.Subtotal, booking.CancellationFeeTaxable, booking.TaxPercent);
+            booking.Subtotal, booking.CancellationFeeTaxable, booking.TaxPercent, booking.TripFees);
 
     /// <summary>Pending: free. Confirmed: free until pickup − saved free hours, then the saved-policy fee (D24).</summary>
     private static CancellationCharge CancellationCharge(Booking booking, DateTimeOffset now)
@@ -399,7 +399,7 @@ public partial class BookingService
         }
 
         return BookingPricing.CancellationFee(booking.CancellationFeeMode, booking.CancellationFeeValue,
-            booking.Subtotal, booking.CancellationFeeTaxable, booking.TaxPercent);
+            booking.Subtotal, booking.CancellationFeeTaxable, booking.TaxPercent, booking.TripFees);
     }
 
     /// <summary>

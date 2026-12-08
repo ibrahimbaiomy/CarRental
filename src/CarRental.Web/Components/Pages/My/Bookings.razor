@@ -83,6 +83,16 @@
                             <dd>@Local(b.PickupDate)</dd>
                             <dt class="text-base-content/70">@L["Bookings_Return"]</dt>
                             <dd>@Local(b.ReturnDate)</dd>
+                            @if (b.DeliveryAddress is not null)
+                            {
+                                <dt class="text-base-content/70">@L["Bookings_DeliveryAddress"]</dt>
+                                <dd class="whitespace-pre-line break-words">@b.DeliveryAddress</dd>
+                            }
+                            @if (b.CollectionAddress is not null)
+                            {
+                                <dt class="text-base-content/70">@L["Bookings_CollectionAddress"]</dt>
+                                <dd class="whitespace-pre-line break-words">@b.CollectionAddress</dd>
+                            }
                             <dt class="text-base-content/70">@L["Bookings_Total"]</dt>
                             <dd class="font-semibold"><Money Value="b.TotalAmount" /></dd>
                             @if (b.DepositAmount > 0)

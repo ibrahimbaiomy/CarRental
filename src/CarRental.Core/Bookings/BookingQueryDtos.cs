@@ -39,7 +39,8 @@ public sealed record BookingListDto(
 
 /// <summary>What the current user may do with the booking now (the services check again).</summary>
 public sealed record BookingActionsDto(
-    bool Confirm, bool Cancel, bool NoShow, bool Extend, bool Reassign, bool Pickup = false, bool Return = false, bool Deadline = false)
+    bool Confirm, bool Cancel, bool NoShow, bool Extend, bool Reassign, bool Pickup = false, bool Return = false, bool Deadline = false,
+    bool EditDeliveryAddress = false, bool EditCollectionAddress = false)
 {
     public static BookingActionsDto None { get; } = new(false, false, false, false, false);
 
@@ -86,6 +87,18 @@ public sealed class BookingDetailsDto
     public bool WithDriver { get; init; }
 
     public decimal DriverDailyFee { get; init; }
+
+    public bool WithDelivery { get; init; }
+
+    public string? DeliveryAddress { get; init; }
+
+    public decimal DeliveryFee { get; init; }
+
+    public bool WithCollection { get; init; }
+
+    public string? CollectionAddress { get; init; }
+
+    public decimal CollectionFee { get; init; }
 
     public decimal Subtotal { get; init; }
 
@@ -153,4 +166,5 @@ public sealed record AvailableCarDto(
     decimal DepositAmount);
 
 /// <summary>Values the booking form needs from settings (Reception cannot open the settings screen).</summary>
-public sealed record BookingFormOptionsDto(bool DriverEnabled, decimal DriverDailyFee, int TimeStepMinutes);
+public sealed record BookingFormOptionsDto(bool DriverEnabled, decimal DriverDailyFee, int TimeStepMinutes,
+    bool DeliveryEnabled = false, decimal DeliveryFee = 0m, decimal CollectionFee = 0m);

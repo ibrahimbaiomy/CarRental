@@ -76,7 +76,11 @@ public sealed record BookingReviewDto(
     CancellationPolicyDto Policy,
     LicenseStatusDto License,
     bool PaysOnlineBeforeConfirmation,
-    int PendingExpiryMinutes);
+    int PendingExpiryMinutes,
+    DeliveryOfferDto Delivery);
+
+/// <summary>D66: whether delivery and collection are offered, and their fixed fees per trip (before tax).</summary>
+public sealed record DeliveryOfferDto(bool Offered, decimal DeliveryFee, decimal CollectionFee);
 
 /// <summary>One of the renter's own bookings (D14). Cancel follows D24: Pending any time, Confirmed until pickup.</summary>
 public sealed record MyBookingDto(
@@ -100,4 +104,6 @@ public sealed record MyBookingDto(
     decimal? CancellationFeeTotal,
     bool CanCancel,
     byte[] RowVersion,
-    decimal OnlinePaymentDue = 0m);
+    decimal OnlinePaymentDue = 0m,
+    string? DeliveryAddress = null,
+    string? CollectionAddress = null);

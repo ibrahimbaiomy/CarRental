@@ -10,6 +10,14 @@
     {
         <div class="flex justify-between gap-4"><dt class="text-base-content/70">@L["Bookings_DriverDailyFee"]</dt><dd><Money Value="Quote.DriverDailyFee" /></dd></div>
     }
+    @if (Quote.DeliveryFee > 0)
+    {
+        <div class="flex justify-between gap-4"><dt class="text-base-content/70">@L["Bookings_DeliveryFee"]</dt><dd><Money Value="Quote.DeliveryFee" /></dd></div>
+    }
+    @if (Quote.CollectionFee > 0)
+    {
+        <div class="flex justify-between gap-4"><dt class="text-base-content/70">@L["Bookings_CollectionFee"]</dt><dd><Money Value="Quote.CollectionFee" /></dd></div>
+    }
     <div class="flex justify-between gap-4"><dt class="text-base-content/70">@L["Bookings_Subtotal"]</dt><dd><Money Value="Quote.Subtotal" /></dd></div>
     <div class="flex justify-between gap-4"><dt class="text-base-content/70">@string.Format(L["Bookings_TaxPercent"], Quote.TaxPercent.ToString("0.##", CultureInfo.CurrentCulture))</dt><dd><Money Value="Quote.TaxAmount" /></dd></div>
     <div class="flex justify-between gap-4 border-t border-base-300 pt-2 text-base font-semibold"><dt>@L["Bookings_Total"]</dt><dd><Money Value="Quote.TotalAmount" /></dd></div>

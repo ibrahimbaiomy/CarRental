@@ -88,6 +88,48 @@
                             </label>
                         }
 
+                        @if (r.Delivery.Offered)
+                        {
+                            @* D66: delivery at pickup and collection at return; the price follows (autosubmit). *@
+                            <fieldset class="space-y-3">
+                                <legend class="mb-1.5 text-sm font-medium">@L["Bookings_PickupMethod"]</legend>
+                                <label class="flex cursor-pointer items-center gap-3 rounded-field border border-base-300 px-4 py-3" for="b-delivery">
+                                    <input id="b-delivery" name="b.WithDelivery" type="checkbox" class="toggle toggle-primary" value="true"
+                                           checked="@Form!.WithDelivery" data-autosubmit="change" />
+                                    <span class="text-sm">@L["Bookings_WithDelivery"] (<Money Value="r.Delivery.DeliveryFee" />)</span>
+                                </label>
+                                @if (Form!.WithDelivery)
+                                {
+                                    <div>
+                                        <label class="mb-1.5 block text-sm font-medium" for="b-delivery-address">@L["Bookings_DeliveryAddress"]</label>
+                                        <textarea id="b-delivery-address" name="b.DeliveryAddress" class="textarea w-full" rows="2" required
+                                                  maxlength="@BookingRules.AddressMaxLength">@Form!.DeliveryAddress</textarea>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="text-xs text-base-content/70">@L["Public_Book_PickupAtOffice"]</p>
+                                }
+                                <label class="flex cursor-pointer items-center gap-3 rounded-field border border-base-300 px-4 py-3" for="b-collection">
+                                    <input id="b-collection" name="b.WithCollection" type="checkbox" class="toggle toggle-primary" value="true"
+                                           checked="@Form!.WithCollection" data-autosubmit="change" />
+                                    <span class="text-sm">@L["Bookings_WithCollection"] (<Money Value="r.Delivery.CollectionFee" />)</span>
+                                </label>
+                                @if (Form!.WithCollection)
+                                {
+                                    <div>
+                                        <label class="mb-1.5 block text-sm font-medium" for="b-collection-address">@L["Bookings_CollectionAddress"]</label>
+                                        <textarea id="b-collection-address" name="b.CollectionAddress" class="textarea w-full" rows="2" required
+                                                  maxlength="@BookingRules.AddressMaxLength">@(Form!.CollectionAddress ?? (Form!.WithDelivery ? Form!.DeliveryAddress : null))</textarea>
+                                        @if (Form!.WithDelivery)
+                                        {
+                                            <p class="mt-1 text-xs text-base-content/70">@L["Public_Book_CollectionSameHint"]</p>
+                                        }
+                                    </div>
+                                }
+                            </fieldset>
+                        }
+
                         <div>
                             <button type="submit" name="b.Step" value="review" class="btn btn-sm btn-outline gap-1" data-autosubmit-button>
                                 <Icon Name="refresh-cw" />@L["Public_Book_UpdatePrice"]
@@ -201,6 +243,10 @@
                 PickupLocal = pickup.Value,
                 ReturnLocal = ret.Value,
                 WithDriver = Form!.WithDriver,
+                WithDelivery = Form!.WithDelivery,
+                DeliveryAddress = Form!.WithDelivery ? Form!.DeliveryAddress : null,
+                WithCollection = Form!.WithCollection,
+                CollectionAddress = Form!.WithCollection ? Form!.CollectionAddress : null,
                 Notes = Form!.Notes,
             });
             if (created.IsSuccess)
@@ -214,7 +260,8 @@
             sendErrors = created.Errors;
         }
 
-        var review = await Bookings.ReviewAsync(Form!.CarId, unreadable ? null : pickup, unreadable ? null : ret, Form!.WithDriver);
+        var review = await Bookings.ReviewAsync(Form!.CarId, unreadable ? null : pickup, unreadable ? null : ret, Form!.WithDriver,
+            Form!.WithDelivery, Form!.WithCollection);
         if (review.IsFailure)
         {
             _errors = review.Errors;
@@ -244,6 +291,16 @@
         public string? Return { get; set; }
 
         public bool WithDriver { get; set; }
+
+        public bool WithDelivery { get; set; }
+
+        [CarRental.Core.Common.Validation.TextLength(BookingRules.AddressMaxLength)]
+        public string? DeliveryAddress { get; set; }
+
+        public bool WithCollection { get; set; }
+
+        [CarRental.Core.Common.Validation.TextLength(BookingRules.AddressMaxLength)]
+        public string? CollectionAddress { get; set; }
 
         [CarRental.Core.Common.Validation.TextLength(2000)]
         public string? Notes { get; set; }

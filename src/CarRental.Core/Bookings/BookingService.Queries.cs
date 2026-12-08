@@ -136,7 +136,8 @@ public partial class BookingService
     {
         await using var db = await _contextFactory.CreateDbContextAsync();
         var settings = await SettingsAsync(db);
-        return new BookingFormOptionsDto(settings.DriverEnabled, settings.DriverDailyFee, BookingRules.TimeStepMinutes);
+        return new BookingFormOptionsDto(settings.DriverEnabled, settings.DriverDailyFee, BookingRules.TimeStepMinutes,
+            settings.DeliveryEnabled, settings.DeliveryFee, settings.CollectionFee);
     }
 
     /// <summary>Staff actions by status and time (D24, D28, D30, D43, D45); none for Accountant.</summary>
@@ -159,7 +160,9 @@ public partial class BookingService
             Reassign: open,
             Pickup: b.Status == BookingStatus.Confirmed && !b.IsLapsed && _clock.Today >= LocalDay(b.PickupDate),
             Return: b.Status == BookingStatus.PickedUp,
-            Deadline: open && b.ExpiresAt is not null && !b.IsLapsed); // D51: extend or waive while it still runs
+            Deadline: open && b.ExpiresAt is not null && !b.IsLapsed, // D51: extend or waive while it still runs
+            EditDeliveryAddress: b.WithDelivery && open, // D66: until pickup
+            EditCollectionAddress: b.WithCollection && (open || b.Status == BookingStatus.PickedUp)); // D66: until return
     }
 
     private static BookingDetailsDto WithActions(BookingDetailsDto d, BookingActionsDto actions, IReadOnlyList<Handovers.HandoverDto> handovers) => new()
@@ -168,7 +171,9 @@ public partial class BookingService
         Source = d.Source, CustomerId = d.CustomerId, CustomerName = d.CustomerName, CustomerPhone = d.CustomerPhone,
         CustomerEmail = d.CustomerEmail, CarId = d.CarId, CarName = d.CarName, PlateNumber = d.PlateNumber,
         PickupDate = d.PickupDate, ReturnDate = d.ReturnDate, RentalDays = d.RentalDays, DailyPrice = d.DailyPrice,
-        WithDriver = d.WithDriver, DriverDailyFee = d.DriverDailyFee, Subtotal = d.Subtotal, TaxPercent = d.TaxPercent,
+        WithDriver = d.WithDriver, DriverDailyFee = d.DriverDailyFee,
+        WithDelivery = d.WithDelivery, DeliveryAddress = d.DeliveryAddress, DeliveryFee = d.DeliveryFee,
+        WithCollection = d.WithCollection, CollectionAddress = d.CollectionAddress, CollectionFee = d.CollectionFee, Subtotal = d.Subtotal, TaxPercent = d.TaxPercent,
         TaxAmount = d.TaxAmount, TotalAmount = d.TotalAmount, DepositAmount = d.DepositAmount,
         CancellationFeeMode = d.CancellationFeeMode, CancellationFeeValue = d.CancellationFeeValue,
         FreeCancellationHours = d.FreeCancellationHours, CancellationFeeTaxable = d.CancellationFeeTaxable,
@@ -201,6 +206,12 @@ public partial class BookingService
             DailyPrice = b.DailyPrice,
             WithDriver = b.WithDriver,
             DriverDailyFee = b.DriverDailyFee,
+            WithDelivery = b.WithDelivery,
+            DeliveryAddress = b.DeliveryAddress,
+            DeliveryFee = b.DeliveryFee,
+            WithCollection = b.WithCollection,
+            CollectionAddress = b.CollectionAddress,
+            CollectionFee = b.CollectionFee,
             Subtotal = b.Subtotal,
             TaxPercent = b.TaxPercent,
             TaxAmount = b.TaxAmount,

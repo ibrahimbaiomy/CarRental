@@ -44,24 +44,30 @@ public static class BookingPricing
     public static double WallClockHours(DateTime pickupLocal, DateTime returnLocal) =>
         (returnLocal - pickupLocal).TotalHours;
 
-    /// <summary>Subtotal = days × (daily price + driver fee when chosen); tax on the subtotal (D26, D27).</summary>
-    public static PriceQuote Quote(int rentalDays, decimal dailyPrice, bool withDriver, decimal driverDailyFee, decimal taxPercent)
+    /// <summary>
+    /// Subtotal = days × (daily price + driver fee when chosen) + the delivery and collection fees
+    /// (<paramref name="tripFees"/>, D66); tax on the subtotal (D26, D27).
+    /// </summary>
+    public static PriceQuote Quote(int rentalDays, decimal dailyPrice, bool withDriver, decimal driverDailyFee, decimal taxPercent,
+        decimal tripFees = 0m)
     {
         var perDay = dailyPrice + (withDriver ? driverDailyFee : 0m);
-        var subtotal = rentalDays * perDay;
+        var subtotal = rentalDays * perDay + tripFees;
         var tax = Round(subtotal * taxPercent / 100m);
         return new PriceQuote(rentalDays, subtotal, tax, subtotal + tax);
     }
 
     /// <summary>
     /// Cancellation or no-show fee (D24) from the booking's saved policy (D11): fixed value or percent of
-    /// the subtotal, capped at the subtotal; tax with the saved rate when the saved policy says taxable.
+    /// the subtotal without the delivery and collection fees (<paramref name="tripFees"/>, D66), capped at that
+    /// amount; tax with the saved rate when the saved policy says taxable.
     /// </summary>
     public static CancellationCharge CancellationFee(
-        CancellationFeeMode mode, decimal value, decimal subtotal, bool taxable, decimal taxPercent)
+        CancellationFeeMode mode, decimal value, decimal subtotal, bool taxable, decimal taxPercent, decimal tripFees = 0m)
     {
-        var fee = mode == CancellationFeeMode.Percent ? Round(subtotal * value / 100m) : Round(value);
-        fee = Math.Clamp(fee, 0m, subtotal);
+        var rental = Math.Max(0m, subtotal - tripFees);
+        var fee = mode == CancellationFeeMode.Percent ? Round(rental * value / 100m) : Round(value);
+        fee = Math.Clamp(fee, 0m, rental);
         var tax = taxable ? Round(fee * taxPercent / 100m) : 0m;
         return new CancellationCharge(fee, tax);
     }

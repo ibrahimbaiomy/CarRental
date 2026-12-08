@@ -73,7 +73,7 @@ public partial class BookingService
         }
 
         var days = BookingPricing.RentalDays(_clock.ToLocal(booking.PickupDate).DateTime, newReturnLocal, booking.GraceMinutes); // saved grace (D25)
-        var quote = BookingPricing.Quote(days, booking.DailyPrice, booking.WithDriver, booking.DriverDailyFee, booking.TaxPercent);
+        var quote = BookingPricing.Quote(days, booking.DailyPrice, booking.WithDriver, booking.DriverDailyFee, booking.TaxPercent, booking.TripFees);
         var previousDays = booking.RentalDays;
         booking.ReturnDate = newReturn.Value;
         booking.RentalDays = days;
@@ -146,7 +146,7 @@ public partial class BookingService
         booking.CarId = car.Id;
         if (recalculatePrice)
         {
-            var quote = BookingPricing.Quote(booking.RentalDays, car.DailyPrice, booking.WithDriver, booking.DriverDailyFee, booking.TaxPercent);
+            var quote = BookingPricing.Quote(booking.RentalDays, car.DailyPrice, booking.WithDriver, booking.DriverDailyFee, booking.TaxPercent, booking.TripFees);
             booking.DailyPrice = car.DailyPrice;
             booking.DepositAmount = await db.CarCategories.Where(c => c.Id == car.CategoryId).Select(c => c.DepositAmount).SingleAsync();
             booking.Subtotal = quote.Subtotal;

@@ -15,6 +15,9 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.Property(x => x.CancellationFeeMode).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
         builder.Property(x => x.CancellationReason).HasMaxLength(500);
         builder.Property(x => x.Notes).HasMaxLength(2000);
+        builder.Property(x => x.DeliveryAddress).HasMaxLength(BookingRules.AddressMaxLength);
+        builder.Property(x => x.CollectionAddress).HasMaxLength(BookingRules.AddressMaxLength);
+        builder.Ignore(x => x.TripFees);
 
         builder.HasIndex(x => x.Number).IsUnique().HasFilter("[IsDeleted] = 0");
 

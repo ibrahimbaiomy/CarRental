@@ -190,6 +190,9 @@ public class SettingsService
         s.TaxPercent = d.TaxPercent;
         s.DriverEnabled = d.DriverEnabled;
         s.DriverDailyFee = d.DriverDailyFee;
+        s.DeliveryEnabled = d.DeliveryEnabled;
+        s.DeliveryFee = d.DeliveryFee;
+        s.CollectionFee = d.CollectionFee;
         s.ConfirmationMode = d.ConfirmationMode;
         s.OnlinePaymentTiming = d.OnlinePaymentTiming;
         s.OnlinePaymentAmount = d.OnlinePaymentAmount;
@@ -226,6 +229,9 @@ public class SettingsService
         TaxPercent = s.TaxPercent,
         DriverEnabled = s.DriverEnabled,
         DriverDailyFee = s.DriverDailyFee,
+        DeliveryEnabled = s.DeliveryEnabled,
+        DeliveryFee = s.DeliveryFee,
+        CollectionFee = s.CollectionFee,
         ConfirmationMode = s.ConfirmationMode,
         OnlinePaymentTiming = s.OnlinePaymentTiming,
         OnlinePaymentAmount = s.OnlinePaymentAmount,

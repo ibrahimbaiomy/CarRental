@@ -487,6 +487,14 @@ namespace CarRental.Core.Data.Migrations
                     b.Property<int>("CarId")
                         .HasColumnType("int");
 
+                    b.Property<string>("CollectionAddress")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal>("CollectionFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateTimeOffset?>("ConfirmedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -508,6 +516,14 @@ namespace CarRental.Core.Data.Migrations
 
                     b.Property<int?>("DeletedBy")
                         .HasColumnType("int");
+
+                    b.Property<string>("DeliveryAddress")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal>("DeliveryFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("DepositAmount")
                         .HasPrecision(18, 2)
@@ -603,6 +619,12 @@ namespace CarRental.Core.Data.Migrations
 
                     b.Property<int?>("UpdatedBy")
                         .HasColumnType("int");
+
+                    b.Property<bool>("WithCollection")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("WithDelivery")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("WithDriver")
                         .HasColumnType("bit");
@@ -1518,6 +1540,10 @@ namespace CarRental.Core.Data.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("CollectionFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("CompanyAddress")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -1564,6 +1590,13 @@ namespace CarRental.Core.Data.Migrations
 
                     b.Property<int?>("DeletedBy")
                         .HasColumnType("int");
+
+                    b.Property<bool>("DeliveryEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("DeliveryFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("DriverDailyFee")
                         .HasPrecision(18, 2)
@@ -1661,10 +1694,13 @@ namespace CarRental.Core.Data.Migrations
                             CancellationFeeMode = "Percent",
                             CancellationFeeTaxable = true,
                             CancellationFeeValue = 0m,
+                            CollectionFee = 0m,
                             ConfirmationMode = "Manual",
                             ConfirmedPaymentDueHours = 24,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DefaultLanguage = "ar",
+                            DeliveryEnabled = false,
+                            DeliveryFee = 0m,
                             DriverDailyFee = 0m,
                             DriverEnabled = false,
                             FreeCancellationHours = 24,

@@ -372,6 +372,51 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
         }
     }
 
+    [Fact]
+    public async Task Book_offers_delivery_when_the_service_is_on_and_sends_the_addresses()
+    {
+        var make = NewMake();
+        var car = await _app.CarAsync(make, "Deliver", 1000m);
+        var (browser, customerId) = await SignedInRenterWithIdAsync();
+        var pickup = _app.LocalAt(40, 10);
+        var ret = _app.LocalAt(41, 10);
+        var cars = await browser.GetStringAsync($"cars?make={make}&pickup={Param(pickup)}&return={Param(ret)}");
+        var bookForm = HiddenFields(Form(cars, $"name=\"b.CarId\" value=\"{car}\""));
+
+        // Off (the default): nothing about delivery on the page.
+        var off = await (await PostAsync(browser, "book", bookForm)).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("b.WithDelivery", off);
+
+        var db = await _app.DbAsync();
+        await db.RentalSettings.ExecuteUpdateAsync(s => s.SetProperty(x => x.DeliveryEnabled, true)
+            .SetProperty(x => x.DeliveryFee, 150m).SetProperty(x => x.CollectionFee, 100m));
+        try
+        {
+            var page = await (await PostAsync(browser, "book", bookForm)).Content.ReadAsStringAsync();
+            Assert.Contains("name=\"b.WithDelivery\"", page);
+            Assert.Contains("name=\"b.WithCollection\"", page);
+
+            var fields = BookFields(page, pickup, ret, "review");
+            fields["b.WithDelivery"] = "true";
+            fields["b.WithCollection"] = "true";
+            var priced = await (await PostAsync(browser, "book", fields)).Content.ReadAsStringAsync();
+            Assert.Contains("name=\"b.DeliveryAddress\"", priced);
+            Assert.Contains(Money(1250m), priced); // 1 day + delivery + collection, before tax
+
+            fields["b.Step"] = "send";
+            fields["b.DeliveryAddress"] = "12 Nile St";
+            fields["b.CollectionAddress"] = "5 Tahrir Sq";
+            Assert.Equal(HttpStatusCode.Found, (await PostAsync(browser, "book", fields)).StatusCode);
+            var booking = await (await _app.DbAsync()).Bookings.SingleAsync(b => b.CustomerId == customerId);
+            Assert.Equal((true, "12 Nile St", true, "5 Tahrir Sq", 1250m),
+                (booking.WithDelivery, booking.DeliveryAddress, booking.WithCollection, booking.CollectionAddress, booking.Subtotal));
+        }
+        finally
+        {
+            await (await _app.DbAsync()).RentalSettings.ExecuteUpdateAsync(s => s.SetProperty(x => x.DeliveryEnabled, false));
+        }
+    }
+
     /// <summary>Model names of the listed car cards (card titles are "Make Model Year").</summary>
     private static List<string> Models(string html) =>
         System.Text.RegularExpressions.Regex.Matches(html, @"data-car-title>Mk\w+ (\w+) ")

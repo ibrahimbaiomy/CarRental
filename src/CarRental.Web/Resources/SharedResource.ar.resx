@@ -190,8 +190,14 @@
   <data name="Bookings_Action_Cancel" xml:space="preserve">
     <value>إلغاء الحجز</value>
   </data>
+  <data name="Bookings_Action_CollectionAddress" xml:space="preserve">
+    <value>تعديل عنوان الاستلام</value>
+  </data>
   <data name="Bookings_Action_Deadline" xml:space="preserve">
     <value>مهلة الدفع</value>
+  </data>
+  <data name="Bookings_Action_DeliveryAddress" xml:space="preserve">
+    <value>تعديل عنوان التوصيل</value>
   </data>
   <data name="Bookings_Action_Extend" xml:space="preserve">
     <value>تمديد</value>
@@ -229,6 +235,12 @@
   <data name="Bookings_ChangeCustomer" xml:space="preserve">
     <value>تغيير العميل</value>
   </data>
+  <data name="Bookings_CollectionAddress" xml:space="preserve">
+    <value>عنوان الاستلام عند الإرجاع</value>
+  </data>
+  <data name="Bookings_CollectionFee" xml:space="preserve">
+    <value>رسوم الاستلام عند الإرجاع</value>
+  </data>
   <data name="Bookings_Confirm" xml:space="preserve">
     <value>تأكيد الحجز</value>
   </data>
@@ -256,14 +268,26 @@
   <data name="Bookings_DeadlineHint" xml:space="preserve">
     <value>بعد الموعد الحالي وقبل موعد الاستلام، بخطوات 30 دقيقة. الإلغاء يعني تحصيل المتبقي عند الاستلام.</value>
   </data>
+  <data name="Bookings_DeliveryAddress" xml:space="preserve">
+    <value>عنوان التوصيل</value>
+  </data>
+  <data name="Bookings_DeliveryFee" xml:space="preserve">
+    <value>رسوم التوصيل</value>
+  </data>
   <data name="Bookings_Deposit" xml:space="preserve">
     <value>مبلغ التأمين (يُدفع عند الاستلام ويُسترد)</value>
   </data>
   <data name="Bookings_Do_Cancel" xml:space="preserve">
     <value>تأكيد الإلغاء</value>
   </data>
+  <data name="Bookings_Do_CollectionAddress" xml:space="preserve">
+    <value>حفظ العنوان</value>
+  </data>
   <data name="Bookings_Do_Deadline" xml:space="preserve">
     <value>تمديد المهلة</value>
+  </data>
+  <data name="Bookings_Do_DeliveryAddress" xml:space="preserve">
+    <value>حفظ العنوان</value>
   </data>
   <data name="Bookings_Do_Extend" xml:space="preserve">
     <value>تمديد الحجز</value>
@@ -325,6 +349,9 @@
   <data name="Bookings_PickupFrom" xml:space="preserve">
     <value>الاستلام من تاريخ</value>
   </data>
+  <data name="Bookings_PickupMethod" xml:space="preserve">
+    <value>طريقة الاستلام والإرجاع</value>
+  </data>
   <data name="Bookings_PickupTo" xml:space="preserve">
     <value>الاستلام حتى تاريخ</value>
   </data>
@@ -355,6 +382,9 @@
   <data name="Bookings_Return" xml:space="preserve">
     <value>الإرجاع</value>
   </data>
+  <data name="Bookings_SameAsDelivery" xml:space="preserve">
+    <value>نفس عنوان التوصيل</value>
+  </data>
   <data name="Bookings_Search" xml:space="preserve">
     <value>ابحث برقم الحجز أو اسم العميل أو الهاتف أو اللوحة</value>
   </data>
@@ -378,6 +408,12 @@
   </data>
   <data name="Bookings_WaiveDeadline" xml:space="preserve">
     <value>إلغاء مهلة الدفع</value>
+  </data>
+  <data name="Bookings_WithCollection" xml:space="preserve">
+    <value>استلام السيارة مني عند الإرجاع</value>
+  </data>
+  <data name="Bookings_WithDelivery" xml:space="preserve">
+    <value>توصيل السيارة إليّ</value>
   </data>
   <data name="Bookings_WithDriver" xml:space="preserve">
     <value>مع سائق</value>
@@ -823,6 +859,15 @@
   <data name="Error.Billing.TooManyLines" xml:space="preserve">
     <value>عدد البنود أكبر من المسموح.</value>
   </data>
+  <data name="Error.Bookings.AddressNotEditable" xml:space="preserve">
+    <value>لم يعد من الممكن تعديل هذا العنوان.</value>
+  </data>
+  <data name="Error.Bookings.AddressRequired" xml:space="preserve">
+    <value>اكتب العنوان.</value>
+  </data>
+  <data name="Error.Bookings.AddressTooLong" xml:space="preserve">
+    <value>العنوان طويل جداً.</value>
+  </data>
   <data name="Error.Bookings.CancelAfterPickup" xml:space="preserve">
     <value>لا يمكن الإلغاء بعد موعد الاستلام. يرجى التواصل معنا.</value>
   </data>
@@ -852,6 +897,9 @@
   </data>
   <data name="Error.Bookings.DeadlinePassed" xml:space="preserve">
     <value>انتهت مهلة الدفع ولم يعد الحجز يحجز السيارة. أعد تأكيده أولاً.</value>
+  </data>
+  <data name="Error.Bookings.DeliveryNotOffered" xml:space="preserve">
+    <value>خدمة التوصيل غير متاحة.</value>
   </data>
   <data name="Error.Bookings.DriverNotOffered" xml:space="preserve">
     <value>خدمة السائق غير متاحة.</value>
@@ -1723,6 +1771,12 @@
   <data name="InvoiceLine_CancellationFee" xml:space="preserve">
     <value>رسوم الإلغاء</value>
   </data>
+  <data name="InvoiceLine_Collection" xml:space="preserve">
+    <value>استلام السيارة من العميل</value>
+  </data>
+  <data name="InvoiceLine_Delivery" xml:space="preserve">
+    <value>توصيل السيارة</value>
+  </data>
   <data name="InvoiceLine_Driver" xml:space="preserve">
     <value>سائق (أيام)</value>
   </data>
@@ -2125,6 +2179,9 @@
   <data name="Public_Book_Busy_Title" xml:space="preserve">
     <value>أوقات محجوزة خلال الـ {0} يوماً القادمة</value>
   </data>
+  <data name="Public_Book_CollectionSameHint" xml:space="preserve">
+    <value>عدّل العنوان إذا كان مختلفاً عن عنوان التوصيل.</value>
+  </data>
   <data name="Public_Book_DriverForced" xml:space="preserve">
     <value>السائق مشمول في هذا الحجز لأن بيانات رخصتك ناقصة، أو تنتهي قبل الإرجاع، أو لأن عمرك أقل من الحد الأدنى. أكمل ملفك لتقود بنفسك.</value>
   </data>
@@ -2139,6 +2196,9 @@
   </data>
   <data name="Public_Book_PickDates" xml:space="preserve">
     <value>اختر موعد الاستلام وموعد التسليم لعرض السعر.</value>
+  </data>
+  <data name="Public_Book_PickupAtOffice" xml:space="preserve">
+    <value>بدون توصيل تستلم السيارة من مقر الشركة.</value>
   </data>
   <data name="Public_Book_Send" xml:space="preserve">
     <value>إرسال طلب الحجز</value>
@@ -2488,6 +2548,9 @@
   <data name="Settings_CancellationFeeValue" xml:space="preserve">
     <value>قيمة رسوم الإلغاء</value>
   </data>
+  <data name="Settings_CollectionFee" xml:space="preserve">
+    <value>رسوم استلام السيارة من العميل عند الإرجاع (ج.م)</value>
+  </data>
   <data name="Settings_CompanyAddress" xml:space="preserve">
     <value>العنوان</value>
   </data>
@@ -2514,6 +2577,15 @@
   </data>
   <data name="Settings_DefaultLanguage" xml:space="preserve">
     <value>اللغة الافتراضية</value>
+  </data>
+  <data name="Settings_DeliveryEnabled" xml:space="preserve">
+    <value>تقديم خدمة التوصيل والاستلام من العميل</value>
+  </data>
+  <data name="Settings_DeliveryFee" xml:space="preserve">
+    <value>رسوم التوصيل عند الاستلام (ج.م)</value>
+  </data>
+  <data name="Settings_DeliveryHint" xml:space="preserve">
+    <value>رسوم ثابتة لكل مشوار وتخضع للضريبة. تظهر كبنود مستقلة في الفاتورة ولا تدخل في رسوم الإلغاء بالنسبة المئوية.</value>
   </data>
   <data name="Settings_DriverDailyFee" xml:space="preserve">
     <value>أجر السائق اليومي (ج.م)</value>

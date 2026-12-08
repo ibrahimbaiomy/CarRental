@@ -32,4 +32,8 @@ public static class BookingErrors
     public const string DeadlinePassed = "Bookings.DeadlinePassed";
     public const string DeadlineNotLater = "Bookings.DeadlineNotLater";
     public const string DeadlineAfterPickup = "Bookings.DeadlineAfterPickup";
+    public const string DeliveryNotOffered = "Bookings.DeliveryNotOffered";
+    public const string AddressRequired = "Bookings.AddressRequired";
+    public const string AddressNotEditable = "Bookings.AddressNotEditable";
+    public const string AddressTooLong = "Bookings.AddressTooLong";
 }

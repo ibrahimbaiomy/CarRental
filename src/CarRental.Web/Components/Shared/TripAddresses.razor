@@ -1,0 +1,41 @@
+@using CarRental.Core.Bookings
+
+@* Delivery and collection addresses of a booking (D66), with an edit button each while staff may still change
+   it (delivery until pickup, collection until return) when OnEdit is set. *@
+<dl class="space-y-2 text-sm">
+    @if (Booking.WithDelivery)
+    {
+        <div>
+            <dt class="flex items-center justify-between gap-2 font-medium">
+                <span>@L["Bookings_DeliveryAddress"]</span>
+                @if (OnEdit.HasDelegate && Booking.Actions.EditDeliveryAddress)
+                {
+                    <button type="button" class="btn btn-ghost btn-xs" @onclick="() => OnEdit.InvokeAsync(BookingAddressKind.Delivery)">@L["Common_Edit"]</button>
+                }
+            </dt>
+            <dd class="whitespace-pre-line break-words">@Booking.DeliveryAddress</dd>
+        </div>
+    }
+    @if (Booking.WithCollection)
+    {
+        <div>
+            <dt class="flex items-center justify-between gap-2 font-medium">
+                <span>@L["Bookings_CollectionAddress"]</span>
+                @if (OnEdit.HasDelegate && Booking.Actions.EditCollectionAddress)
+                {
+                    <button type="button" class="btn btn-ghost btn-xs" @onclick="() => OnEdit.InvokeAsync(BookingAddressKind.Collection)">@L["Common_Edit"]</button>
+                }
+            </dt>
+            <dd class="whitespace-pre-line break-words">@Booking.CollectionAddress</dd>
+        </div>
+    }
+</dl>
+
+@code {
+    [Parameter, EditorRequired]
+    public BookingDetailsDto Booking { get; set; } = default!;
+
+    /// <summary>Opens the address editor; without it there are no edit buttons.</summary>
+    [Parameter]
+    public EventCallback<BookingAddressKind> OnEdit { get; set; }
+}

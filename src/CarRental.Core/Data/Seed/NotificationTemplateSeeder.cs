@@ -11,12 +11,26 @@ namespace CarRental.Core.Data.Seed;
 /// pairs and keeps edited templates. The database's format (<c>Notifications.TemplateFormat</c>) is upgraded
 /// once: below 2 every stored template is replaced by its default (the move from HTML templates to plain text;
 /// edits are not kept); below 3 the operations emails that gained the "Open" button (<see cref="LinkAddedKeys"/>)
-/// get the new default only where the stored text is still the previous default, so edits are kept.
+/// get the new default only where the stored text is still the previous default, so edits are kept; below 4 the
+/// booking emails that gained the delivery and collection lines (<see cref="TripsAddedKeys"/>, D66) are upgraded the
+/// same way.
 /// </summary>
 public class NotificationTemplateSeeder
 {
-    /// <summary>2 = plain-text templates in the fixed layout (D57); 3 = the operations emails end with {{Link}}.</summary>
-    public const int FormatVersion = 3;
+    /// <summary>
+    /// 2 = plain-text templates in the fixed layout (D57); 3 = the operations emails end with {{Link}};
+    /// 4 = the new-booking and confirmed emails show {{Delivery}} and {{Collection}} (D66).
+    /// </summary>
+    public const int FormatVersion = 4;
+
+    /// <summary>Keys whose default gained the {{Delivery}} and {{Collection}} lines in format 4.</summary>
+    public static IReadOnlyList<string> TripsAddedKeys { get; } =
+    [
+        NotificationTemplateKeys.BookingCreated,
+        NotificationTemplateKeys.BookingConfirmed,
+    ];
+
+    private static readonly string[] TripLines = ["{{Delivery}}", "{{Collection}}"];
 
     /// <summary>Keys whose default gained a last line with {{Link}} in format 3.</summary>
     public static IReadOnlyList<string> LinkAddedKeys { get; } =
@@ -91,6 +105,12 @@ public class NotificationTemplateSeeder
     /// <summary>A format-3 default without its last line ({{Link}}): the format-2 default of that key.</summary>
     internal static string PreviousBody(string body) => body[..body.LastIndexOf('\n')].TrimEnd('\r');
 
+    /// <summary>The format-3 default of a template: the current one without the trip lines (D66).</summary>
+    internal static string Format3Body(NotificationTemplate template) =>
+        TripsAddedKeys.Contains(template.Key)
+            ? string.Join('\n', template.Body.Split('\n').Where(l => !TripLines.Contains(l.Trim())))
+            : template.Body;
+
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
         await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
@@ -99,6 +119,7 @@ public class NotificationTemplateSeeder
         var storedFormat = int.TryParse(marker?.Value, out var stored) ? stored : 0;
         var replaceAll = storedFormat < 2;
         var addLinks = storedFormat < 3;
+        var addTrips = storedFormat < 4;
 
         var existing = await db.NotificationTemplates.ToListAsync(cancellationToken);
         foreach (var template in Defaults)
@@ -120,7 +141,12 @@ public class NotificationTemplateSeeder
                 row.Body = template.Body;
             }
             else if (addLinks && LinkAddedKeys.Contains(template.Key) && row.Subject == template.Subject
-                && row.Body == PreviousBody(template.Body))
+                && row.Body == PreviousBody(Format3Body(template)))
+            {
+                row.Body = template.Body;
+            }
+            else if (addTrips && TripsAddedKeys.Contains(template.Key) && row.Subject == template.Subject
+                && row.Body == Format3Body(template))
             {
                 row.Body = template.Body;
             }

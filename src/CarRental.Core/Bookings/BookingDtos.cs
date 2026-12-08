@@ -17,6 +17,18 @@ public class BookingRequestDto
 
     public bool WithDriver { get; set; }
 
+    /// <summary>D66: delivered to <see cref="DeliveryAddress"/> at pickup (required when chosen).</summary>
+    public bool WithDelivery { get; set; }
+
+    [TextLength(BookingRules.AddressMaxLength)]
+    public string? DeliveryAddress { get; set; }
+
+    /// <summary>D66: collected from <see cref="CollectionAddress"/> at return (required when chosen).</summary>
+    public bool WithCollection { get; set; }
+
+    [TextLength(BookingRules.AddressMaxLength)]
+    public string? CollectionAddress { get; set; }
+
     /// <summary>
     /// Staff only: create the booking already Confirmed. The confirm rules (D16, D31) apply; if any
     /// fails, nothing is created and the errors are returned. Ignored for renters.
@@ -36,6 +48,8 @@ public sealed record BookingQuoteDto(
     decimal TaxPercent,
     decimal TaxAmount,
     decimal TotalAmount,
-    decimal DepositAmount);
+    decimal DepositAmount,
+    decimal DeliveryFee = 0m,
+    decimal CollectionFee = 0m);
 
 public sealed record BookingCreatedDto(int Id, string Number);

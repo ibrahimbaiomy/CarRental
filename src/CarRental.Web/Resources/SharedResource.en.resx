@@ -190,8 +190,14 @@
   <data name="Bookings_Action_Cancel" xml:space="preserve">
     <value>Cancel booking</value>
   </data>
+  <data name="Bookings_Action_CollectionAddress" xml:space="preserve">
+    <value>Edit collection address</value>
+  </data>
   <data name="Bookings_Action_Deadline" xml:space="preserve">
     <value>Payment deadline</value>
+  </data>
+  <data name="Bookings_Action_DeliveryAddress" xml:space="preserve">
+    <value>Edit delivery address</value>
   </data>
   <data name="Bookings_Action_Extend" xml:space="preserve">
     <value>Extend</value>
@@ -229,6 +235,12 @@
   <data name="Bookings_ChangeCustomer" xml:space="preserve">
     <value>Change customer</value>
   </data>
+  <data name="Bookings_CollectionAddress" xml:space="preserve">
+    <value>Collection address</value>
+  </data>
+  <data name="Bookings_CollectionFee" xml:space="preserve">
+    <value>Collection fee</value>
+  </data>
   <data name="Bookings_Confirm" xml:space="preserve">
     <value>Confirm</value>
   </data>
@@ -256,14 +268,26 @@
   <data name="Bookings_DeadlineHint" xml:space="preserve">
     <value>Later than the current deadline and not after the pickup, in 30-minute steps. Waiving it means the balance is collected at pickup.</value>
   </data>
+  <data name="Bookings_DeliveryAddress" xml:space="preserve">
+    <value>Delivery address</value>
+  </data>
+  <data name="Bookings_DeliveryFee" xml:space="preserve">
+    <value>Delivery fee</value>
+  </data>
   <data name="Bookings_Deposit" xml:space="preserve">
     <value>Security deposit (paid at pickup, refundable)</value>
   </data>
   <data name="Bookings_Do_Cancel" xml:space="preserve">
     <value>Cancel booking</value>
   </data>
+  <data name="Bookings_Do_CollectionAddress" xml:space="preserve">
+    <value>Save address</value>
+  </data>
   <data name="Bookings_Do_Deadline" xml:space="preserve">
     <value>Extend deadline</value>
+  </data>
+  <data name="Bookings_Do_DeliveryAddress" xml:space="preserve">
+    <value>Save address</value>
   </data>
   <data name="Bookings_Do_Extend" xml:space="preserve">
     <value>Extend booking</value>
@@ -325,6 +349,9 @@
   <data name="Bookings_PickupFrom" xml:space="preserve">
     <value>Pickup from</value>
   </data>
+  <data name="Bookings_PickupMethod" xml:space="preserve">
+    <value>Pickup and return method</value>
+  </data>
   <data name="Bookings_PickupTo" xml:space="preserve">
     <value>Pickup to</value>
   </data>
@@ -355,6 +382,9 @@
   <data name="Bookings_Return" xml:space="preserve">
     <value>Return</value>
   </data>
+  <data name="Bookings_SameAsDelivery" xml:space="preserve">
+    <value>Same as delivery</value>
+  </data>
   <data name="Bookings_Search" xml:space="preserve">
     <value>Search by booking number, customer name, phone or plate</value>
   </data>
@@ -378,6 +408,12 @@
   </data>
   <data name="Bookings_WaiveDeadline" xml:space="preserve">
     <value>Waive the deadline</value>
+  </data>
+  <data name="Bookings_WithCollection" xml:space="preserve">
+    <value>Collect the car from me at return</value>
+  </data>
+  <data name="Bookings_WithDelivery" xml:space="preserve">
+    <value>Deliver the car to me</value>
   </data>
   <data name="Bookings_WithDriver" xml:space="preserve">
     <value>With driver</value>
@@ -823,6 +859,15 @@
   <data name="Error.Billing.TooManyLines" xml:space="preserve">
     <value>Too many lines.</value>
   </data>
+  <data name="Error.Bookings.AddressNotEditable" xml:space="preserve">
+    <value>This address can no longer be changed.</value>
+  </data>
+  <data name="Error.Bookings.AddressRequired" xml:space="preserve">
+    <value>Enter the address.</value>
+  </data>
+  <data name="Error.Bookings.AddressTooLong" xml:space="preserve">
+    <value>The address is too long.</value>
+  </data>
   <data name="Error.Bookings.CancelAfterPickup" xml:space="preserve">
     <value>The booking cannot be cancelled after the pickup time. Please contact us.</value>
   </data>
@@ -852,6 +897,9 @@
   </data>
   <data name="Error.Bookings.DeadlinePassed" xml:space="preserve">
     <value>The payment deadline has passed and the booking no longer holds the car. Confirm it again first.</value>
+  </data>
+  <data name="Error.Bookings.DeliveryNotOffered" xml:space="preserve">
+    <value>Delivery and collection are not offered.</value>
   </data>
   <data name="Error.Bookings.DriverNotOffered" xml:space="preserve">
     <value>A driver is not offered.</value>
@@ -1723,6 +1771,12 @@
   <data name="InvoiceLine_CancellationFee" xml:space="preserve">
     <value>Cancellation fee</value>
   </data>
+  <data name="InvoiceLine_Collection" xml:space="preserve">
+    <value>Collection</value>
+  </data>
+  <data name="InvoiceLine_Delivery" xml:space="preserve">
+    <value>Delivery</value>
+  </data>
   <data name="InvoiceLine_Driver" xml:space="preserve">
     <value>Driver (days)</value>
   </data>
@@ -2125,6 +2179,9 @@
   <data name="Public_Book_Busy_Title" xml:space="preserve">
     <value>Booked times in the next {0} days</value>
   </data>
+  <data name="Public_Book_CollectionSameHint" xml:space="preserve">
+    <value>Change the address if it differs from the delivery address.</value>
+  </data>
   <data name="Public_Book_DriverForced" xml:space="preserve">
     <value>A driver is included in this booking because your licence data is incomplete, it expires before the return, or you are under the minimum age. Complete your profile to drive yourself.</value>
   </data>
@@ -2139,6 +2196,9 @@
   </data>
   <data name="Public_Book_PickDates" xml:space="preserve">
     <value>Choose the pickup and return times to see the price.</value>
+  </data>
+  <data name="Public_Book_PickupAtOffice" xml:space="preserve">
+    <value>Without delivery you pick up the car at our office.</value>
   </data>
   <data name="Public_Book_Send" xml:space="preserve">
     <value>Send booking request</value>
@@ -2488,6 +2548,9 @@
   <data name="Settings_CancellationFeeValue" xml:space="preserve">
     <value>Cancellation fee value</value>
   </data>
+  <data name="Settings_CollectionFee" xml:space="preserve">
+    <value>Collection fee at return (EGP)</value>
+  </data>
   <data name="Settings_CompanyAddress" xml:space="preserve">
     <value>Address</value>
   </data>
@@ -2514,6 +2577,15 @@
   </data>
   <data name="Settings_DefaultLanguage" xml:space="preserve">
     <value>Default language</value>
+  </data>
+  <data name="Settings_DeliveryEnabled" xml:space="preserve">
+    <value>Offer delivery and collection</value>
+  </data>
+  <data name="Settings_DeliveryFee" xml:space="preserve">
+    <value>Delivery fee at pickup (EGP)</value>
+  </data>
+  <data name="Settings_DeliveryHint" xml:space="preserve">
+    <value>A fixed fee per trip, taxable. Each is its own invoice line and is left out of percentage cancellation fees.</value>
   </data>
   <data name="Settings_DriverDailyFee" xml:space="preserve">
     <value>Driver daily fee (EGP)</value>

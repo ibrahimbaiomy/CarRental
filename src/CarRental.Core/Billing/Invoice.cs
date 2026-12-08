@@ -39,6 +39,12 @@ public enum InvoiceLineKind
     LateFee,
     CancellationFee,
     Extra,
+
+    /// <summary>D66: bringing the car to the renter at pickup (fixed fee, taxable).</summary>
+    Delivery,
+
+    /// <summary>D66: collecting the car from the renter at return (fixed fee, taxable).</summary>
+    Collection,
 }
 
 /// <summary>
