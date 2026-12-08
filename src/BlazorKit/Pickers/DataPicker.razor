@@ -1,0 +1,291 @@
+@namespace BlazorKit.Pickers
+@typeparam TItem
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@* A text field that searches as you type (from the first character, after a short pause) and lists the matches
+   in a small table under it (the browser top layer, placed by blazorkit.js, so a popup never cuts it off). The
+   search is a server callback; older answers are dropped. Keys: ArrowDown / ArrowUp move (the list wraps),
+   Enter chooses, Escape closes; a click chooses; a click outside closes. Choosing shows the item's text in the
+   field; typing again clears the choice. Combobox and listbox roles for screen readers; follows dir. *@
+<div class="relative">
+    <input @ref="_input" id="@Id" type="text" class="input w-full pe-9" placeholder="@Texts.Placeholder" autocomplete="off"
+           role="combobox" aria-autocomplete="list" aria-expanded="@(_open ? "true" : "false")" aria-controls="@_listId"
+           aria-activedescendant="@(_open && _active >= 0 ? OptionId(_active) : null)" disabled="@Disabled"
+           value="@_text" @oninput="OnInputAsync" @onkeydown="OnKeyDownAsync" @onkeydown:stopPropagation="_open" @onfocus="OnFocusAsync" />
+    @if (Value is not null && !Disabled)
+    {
+        <button type="button" class="btn btn-ghost btn-xs btn-square absolute end-1.5 top-1/2 -translate-y-1/2" aria-label="@Texts.Clear" @onclick="ClearAsync">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+    }
+</div>
+
+<div @ref="_panel" id="@_listId" popover="manual" class="rounded-box border border-base-300 bg-base-100 p-1 text-base-content shadow-xl" role="listbox" aria-label="@Texts.Results">
+    @if (_open)
+    {
+        @if (_loading && _items.Count == 0)
+        {
+            <p class="flex items-center gap-2 px-3 py-2 text-sm text-base-content/70"><span class="loading loading-spinner loading-xs" aria-hidden="true"></span>@Texts.Loading</p>
+        }
+        else if (_items.Count == 0)
+        {
+            <p class="px-3 py-2 text-sm text-base-content/70">@Texts.NoResults</p>
+        }
+        else
+        {
+            <div class="grid gap-x-4 px-3 py-1.5 text-xs font-semibold text-base-content/70" style="@GridStyle" aria-hidden="true">
+                @foreach (var column in Columns)
+                {
+                    <span>@column.Header</span>
+                }
+            </div>
+            @for (var i = 0; i < _items.Count; i++)
+            {
+                var at = i;
+                <div id="@OptionId(at)" role="option" aria-selected="@(at == _active ? "true" : "false")"
+                     class="grid cursor-pointer gap-x-4 rounded-field px-3 py-2 text-sm @(at == _active ? "bg-primary/15" : "hover:bg-base-200")" style="@GridStyle"
+                     @onmousedown="() => ChooseAsync(at)" @onmousedown:preventDefault="true" @onmouseenter="() => _active = at">
+                    @foreach (var column in Columns)
+                    {
+                        <span class="min-w-0 truncate @(column.Ltr ? "text-start" : "")" dir="@(column.Ltr ? "ltr" : null)">@column.Value(_items[at])</span>
+                    }
+                </div>
+            }
+        }
+    }
+</div>
+
+@code {
+    private readonly string _listId = "dp-" + Guid.NewGuid().ToString("N")[..8];
+    private ElementReference _input;
+    private ElementReference _panel;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<DataPicker<TItem>>? _self;
+    private CancellationTokenSource? _search;
+    private IReadOnlyList<TItem> _items = [];
+    private string _text = string.Empty;
+    private bool _open;
+    private bool _shown;
+    private bool _loading;
+    private int _active = -1;
+    private TItem? _lastValue;
+
+    /// <summary>Server search: the typed text (trimmed) and a token cancelled when the text changes again.</summary>
+    [Parameter, EditorRequired]
+    public Func<string, CancellationToken, Task<IReadOnlyList<TItem>>> SearchAsync { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<DataPickerColumn<TItem>> Columns { get; set; } = [];
+
+    /// <summary>The text shown in the field for the chosen item.</summary>
+    [Parameter, EditorRequired]
+    public Func<TItem, string> ItemText { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public DataPickerTexts Texts { get; set; } = default!;
+
+    [Parameter]
+    public TItem? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<TItem?> ValueChanged { get; set; }
+
+    [Parameter]
+    public string? Id { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>Pause after the last key before searching.</summary>
+    [Parameter]
+    public int DelayMilliseconds { get; set; } = 250;
+
+    private string GridStyle => $"grid-template-columns: repeat({Math.Max(1, Columns.Count)}, minmax(0, 1fr));";
+
+    private string OptionId(int index) => $"{_listId}-{index}";
+
+    protected override void OnParametersSet()
+    {
+        if (!EqualityComparer<TItem?>.Default.Equals(Value, _lastValue))
+        {
+            _lastValue = Value;
+            _text = Value is null ? string.Empty : ItemText(Value);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/BlazorKit/blazorkit.js");
+            _self = DotNetObjectReference.Create(this);
+            await _module.InvokeVoidAsync("guardComboKeys", _input);
+        }
+
+        if (_module is null)
+        {
+            return;
+        }
+
+        if (_open && !_shown)
+        {
+            _shown = true;
+            await _module.InvokeVoidAsync("openPanel", _panel, _input, _self, new { sheet = false, matchWidth = true });
+        }
+        else if (_open)
+        {
+            await _module.InvokeVoidAsync("placeOpenPanel", _panel);
+        }
+        else if (_shown)
+        {
+            _shown = false;
+            await _module.InvokeVoidAsync("closePanel", _panel);
+        }
+    }
+
+    private async Task OnInputAsync(ChangeEventArgs e)
+    {
+        _text = e.Value?.ToString() ?? string.Empty;
+        if (Value is not null)
+        {
+            _lastValue = default;
+            await ValueChanged.InvokeAsync(default); // typing again clears the choice
+        }
+
+        await StartSearchAsync();
+    }
+
+    private async Task OnFocusAsync()
+    {
+        if (Value is null && _text.Trim().Length > 0 && !_open)
+        {
+            await StartSearchAsync();
+        }
+    }
+
+    private async Task StartSearchAsync()
+    {
+        _search?.Cancel();
+        _search?.Dispose();
+        var term = _text.Trim();
+        if (term.Length == 0)
+        {
+            _search = null;
+            Close();
+            return;
+        }
+
+        var cts = new CancellationTokenSource();
+        _search = cts;
+        _open = true;
+        _loading = true;
+        try
+        {
+            await Task.Delay(DelayMilliseconds, cts.Token);
+            var items = await SearchAsync(term, cts.Token);
+            if (cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            _items = items;
+            _active = items.Count > 0 ? 0 : -1;
+            _loading = false;
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer search took over.
+        }
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs e)
+    {
+        if (!_open)
+        {
+            if (e.Key == "ArrowDown" && Value is null && _text.Trim().Length > 0)
+            {
+                await StartSearchAsync();
+            }
+
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case "ArrowDown":
+                _active = DataPickerRules.Move(_active, _items.Count, 1);
+                break;
+            case "ArrowUp":
+                _active = DataPickerRules.Move(_active, _items.Count, -1);
+                break;
+            case "Enter" when _active >= 0 && _active < _items.Count:
+                await ChooseAsync(_active);
+                break;
+            case "Escape":
+            case "Tab":
+                Close();
+                break;
+        }
+    }
+
+    private async Task ChooseAsync(int index)
+    {
+        var item = _items[index];
+        _lastValue = item;
+        _text = ItemText(item);
+        Close();
+        await ValueChanged.InvokeAsync(item);
+    }
+
+    private async Task ClearAsync()
+    {
+        _text = string.Empty;
+        _lastValue = default;
+        Close();
+        await ValueChanged.InvokeAsync(default);
+        await _input.FocusAsync();
+    }
+
+    private void Close()
+    {
+        _search?.Cancel();
+        _open = false;
+        _loading = false;
+        _items = [];
+        _active = -1;
+    }
+
+    /// <summary>A pointer down outside the list and its field (blazorkit.js).</summary>
+    [JSInvokable]
+    public Task CloseFromOutside()
+    {
+        Close();
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _search?.Cancel();
+        _search?.Dispose();
+        if (_module is not null)
+        {
+            try
+            {
+                if (_shown)
+                {
+                    await _module.InvokeVoidAsync("closePanel", _panel);
+                }
+
+                await _module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // The circuit is gone.
+            }
+        }
+
+        _self?.Dispose();
+    }
+}

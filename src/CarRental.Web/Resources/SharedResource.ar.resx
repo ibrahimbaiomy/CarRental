@@ -259,6 +259,9 @@
   <data name="Bookings_Customer" xml:space="preserve">
     <value>العميل</value>
   </data>
+  <data name="Bookings_CustomerPickerPlaceholder" xml:space="preserve">
+    <value>ابحث بالاسم أو الهاتف أو الرقم القومي</value>
+  </data>
   <data name="Bookings_DailyPrice" xml:space="preserve">
     <value>السعر اليومي</value>
   </data>

@@ -195,6 +195,7 @@ card bg-base-100 border border-base-300 shadow-xs
 - Form-level errors (`ResultErrors`): `alert alert-soft alert-error` with icon, above the form actions.
 - Buttons: the submit button is the only `btn-primary`; while saving it is disabled with a spinner.
 - Dates with times (a pickup and a return): BlazorKit `DateRangePicker` (D65), never a pair of `datetime-local` inputs. Texts from `DatePickers.Texts(L)`, day states from `DatePickers.DayStatesAsync(BookingService.CarCalendarAsync(...))`; unavailable days `bg-error/10 text-error` crossed out, partly busy `bg-warning/20` with an amber dot, disabled `text-base-content/30`, chosen days `bg-primary`, the range between `bg-primary/15`.
+- Choosing a record from many (customer on a new booking, later others): BlazorKit `DataPicker<TItem>` (D65): a text field that searches on the server as you type, with a small result table (2-4 columns) under it; texts from the host's resx keys.
 - Car photos for renters: BlazorKit `PhotoGallery` (D67) opened from the photo card; texts from the `Gallery_*` keys, `Rtl` from the page culture. No autoplay that cannot be stopped, none with reduced motion.
 - Reusable, app-free components go in `src/BlazorKit` (D65): Tailwind/daisyUI classes only, logical utilities, every text a parameter, no reference to CarRental. The guard tests (logical utilities, whole class names) read BlazorKit too.
 

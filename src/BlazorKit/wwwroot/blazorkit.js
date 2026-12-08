@@ -5,13 +5,13 @@
 const open = new Map();
 const margin = 8;
 
-export function openPanel(panel, anchor, component) {
+export function openPanel(panel, anchor, component, options) {
     closePanel(panel);
     if (typeof panel.showPopover === "function") {
         panel.showPopover();
     }
 
-    const place = () => placePanel(panel, anchor);
+    const place = () => placePanel(panel, anchor, options || {});
     const down = event => {
         if (!panel.contains(event.target) && !anchor.contains(event.target)) {
             component.invokeMethodAsync("CloseFromOutside");
@@ -39,7 +39,9 @@ export function closePanel(panel) {
     }
 }
 
-function placePanel(panel, anchor) {
+// options.sheet === false: never a bottom sheet (a list under a text field, where the phone keyboard sits);
+// options.matchWidth: at least as wide as the field.
+function placePanel(panel, anchor, options) {
     const vw = document.documentElement.clientWidth;
     const vh = window.innerHeight;
     const s = panel.style;
@@ -48,7 +50,7 @@ function placePanel(panel, anchor) {
     s.zIndex = "1000";
     s.overflowY = "auto";
 
-    if (vw < 640) {
+    if (vw < 640 && options.sheet !== false) {
         s.inset = "auto " + margin + "px " + margin + "px " + margin + "px";
         s.width = "auto";
         s.maxHeight = (vh - 2 * margin) + "px";
@@ -59,6 +61,8 @@ function placePanel(panel, anchor) {
     s.inset = "auto";
     s.width = "";
     s.maxHeight = "";
+    s.minWidth = options.matchWidth ? Math.min(r.width, vw - 2 * margin) + "px" : "";
+    s.maxWidth = (vw - 2 * margin) + "px";
     const width = Math.min(panel.offsetWidth, vw - 2 * margin);
     const rtl = getComputedStyle(anchor).direction === "rtl";
     const startEdge = rtl ? r.right - width : r.left;
@@ -85,4 +89,16 @@ export function placeOpenPanel(panel) {
 /** The user asked for less motion (no slideshow). */
 export function prefersReducedMotion() {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/**
+ * A combobox field (DataPicker): while its list is open, the arrow keys, Enter and Escape belong to the list, so the
+ * caret does not jump and no form is sent (the component itself keeps Escape from closing an enclosing popup).
+ */
+export function guardComboKeys(input) {
+    input.addEventListener("keydown", event => {
+        if (input.getAttribute("aria-expanded") === "true" && ["ArrowDown", "ArrowUp", "Enter", "Escape"].includes(event.key)) {
+            event.preventDefault();
+        }
+    });
 }

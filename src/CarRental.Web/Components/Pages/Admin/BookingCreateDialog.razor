@@ -12,36 +12,15 @@
         <ResultErrors Errors="_errors" />
 
         <fieldset class="mb-4">
-            <legend class="text-base font-semibold">@L["Bookings_Customer"]</legend>
-            @if (_customer is null)
+            <legend class="mb-1.5 text-base font-semibold">@L["Bookings_Customer"]</legend>
+            @* BlazorKit DataPicker: name (Arabic-aware, D68), phone and national ID, from the first character. *@
+            <DataPicker TItem="CustomerListDto" Id="bk-customer" Value="_customer" ValueChanged="CustomerChangedAsync"
+                        SearchAsync="SearchCustomersAsync" Columns="_customerColumns" ItemText="c => c.FullName" Texts="CustomerPickerTexts" />
+            @if (_customer is not null)
             {
-                <input type="search" class="input w-full" placeholder="@L["Customers_Search"]" aria-label="@L["Customers_Search"]"
-                       @bind="_customerSearch" @bind:event="oninput" @bind:after="SearchCustomersAsync" />
-                @if (_customers is { Count: > 0 })
-                {
-                    <div class="divide-y divide-base-300 rounded-box border border-base-300 mt-1">
-                        @foreach (var c in _customers)
-                        {
-                            <button type="button" class="px-4 py-3 hover:bg-base-200 flex flex-wrap gap-2 items-center" @onclick="() => ChooseCustomer(c)">
-                                <span>@c.FullName</span>
-                                <span class="text-sm text-base-content/70" dir="ltr">@c.Phone</span>
-                                <CustomerFlags Customer="c" />
-                            </button>
-                        }
-                    </div>
-                }
-                else if (_customers is not null)
-                {
-                    <div class="mt-1 text-xs text-base-content/70">@L["Common_Empty"]</div>
-                }
-            }
-            else
-            {
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-semibold">@_customer.FullName</span>
+                <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
                     <span class="text-base-content/70" dir="ltr">@_customer.Phone</span>
                     <CustomerFlags Customer="_customer" />
-                    <button type="button" class="btn btn-sm btn-link" @onclick="ClearCustomer">@L["Bookings_ChangeCustomer"]</button>
                 </div>
             }
         </fieldset>
@@ -142,9 +121,8 @@
 @code {
     private BookingFormOptionsDto? _options;
     private int _step = BookingRules.TimeStepMinutes;
-    private string? _customerSearch;
-    private IReadOnlyList<CustomerListDto>? _customers;
     private CustomerListDto? _customer;
+    private IReadOnlyList<DataPickerColumn<CustomerListDto>> _customerColumns = [];
     private DateRange _dates;
     private DriverOptionDto? _driver;
     private bool _withDriver;
@@ -196,8 +174,6 @@
         _step = _options.TimeStepMinutes;
         var tomorrow = Clock.Today.AddDays(1).ToDateTime(new TimeOnly(10, 0));
         _dates = new DateRange(tomorrow, tomorrow.AddDays(1));
-        _customerSearch = null;
-        _customers = null;
         _customer = null;
         _withDriver = false;
         _driver = null;
@@ -211,29 +187,31 @@
         ClearCar();
     }
 
-    private async Task SearchCustomersAsync()
-    {
-        if (string.IsNullOrWhiteSpace(_customerSearch) || _customerSearch.Trim().Length < 2)
-        {
-            _customers = null;
-            return;
-        }
+    protected override void OnInitialized() => _customerColumns =
+    [
+        new(L["Field_FullName"], c => c.FullName),
+        new(L["Field_Phone"], c => c.Phone, Ltr: true),
+        new(L["Customers_NationalId"], c => c.NationalId, Ltr: true),
+    ];
 
-        var result = await CustomerService.ListAsync(new CustomerFilterDto { Search = _customerSearch, Page = new PageRequest(1, 8) });
-        _customers = result.IsSuccess ? result.Value.Items : null;
-        _errors = result.IsSuccess ? null : result.Errors;
+    private DataPickerTexts CustomerPickerTexts => new()
+    {
+        Placeholder = L["Bookings_CustomerPickerPlaceholder"],
+        NoResults = L["Common_Empty"],
+        Loading = L["Common_Loading"],
+        Clear = L["Bookings_ChangeCustomer"],
+        Results = L["Customers_Title"],
+    };
+
+    private async Task<IReadOnlyList<CustomerListDto>> SearchCustomersAsync(string term, CancellationToken cancellationToken)
+    {
+        var result = await CustomerService.ListAsync(new CustomerFilterDto { Search = term, Page = new PageRequest(1, 8) });
+        return result.IsSuccess ? result.Value.Items : [];
     }
 
-    private async Task ChooseCustomer(CustomerListDto customer)
+    private async Task CustomerChangedAsync(CustomerListDto? customer)
     {
         _customer = customer;
-        _customers = null;
-        await RefreshDriverAsync();
-    }
-
-    private async Task ClearCustomer()
-    {
-        _customer = null;
         await RefreshDriverAsync();
     }
 
