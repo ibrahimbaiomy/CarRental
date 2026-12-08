@@ -8,7 +8,7 @@ Car rental management web app (MVP). Arabic (default, RTL) + English. One deploy
 3. `docs/progress.md` — what is done / in progress / pending, per session.
 
 ## Stack
-- .NET 10 LTS, pinned in `global.json` (D1). Blazor Web App: Static SSR for public pages; Interactive Server for the admin area and the customer account area (D1)
+- .NET 10 LTS, pinned in `global.json` (D1). Blazor Web App: Static SSR for public pages except `/book`; Interactive Server for `/book`, the admin area and the customer account area (D1)
 - EF Core + SQL Server, ASP.NET Core Identity (role-based)
 - Solution: `src/CarRental.Core` (class library: ALL business logic + `AppDbContext`), `src/CarRental.Web` (UI + integrations), `src/BlazorKit` (reusable components, no reference to the app, D65), `tests/CarRental.Core.Tests` (business rules), `tests/CarRental.Web.Tests` (page flows with `WebApplicationFactory`, D37)
 

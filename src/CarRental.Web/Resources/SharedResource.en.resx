@@ -2275,9 +2275,6 @@
   <data name="Public_Book_TitleCar" xml:space="preserve">
     <value>Book {0}</value>
   </data>
-  <data name="Public_Book_UpdatePrice" xml:space="preserve">
-    <value>Update price</value>
-  </data>
   <data name="Public_Book_WhatsApp" xml:space="preserve">
     <value>Hello, I would like to ask about booking the {0}.</value>
   </data>

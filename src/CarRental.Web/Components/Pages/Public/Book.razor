@@ -1,244 +1,35 @@
 @page "/book"
-@using System.Globalization
 @using CarRental.Core.Bookings
-@using CarRental.Core.Common
-@using CarRental.Core.Settings
 @using CarRental.Core.Users
-@using CarRental.Web.Infrastructure.Bookings
 @attribute [Authorize(Roles = AppRoles.Customer)]
-@inject BookingService Bookings
 @inject NavigationManager Navigation
 
-@* Booking page (Static SSR, D1): reached by the "Book" form POST from /cars (carId in the body, D48), with
-   the search dates when they were set. Top to bottom: title, photos (BookPhotos, with the gallery), Details
-   (dates, driver, pickup method D66, contact on WhatsApp, notes) beside a sticky Summary, busy periods,
-   "Before you rent" (confirmation and cancellation from the settings, the rental terms). The dates stay editable; "Update price" (sent by the page script
-   when a date or the driver option changes, D1) re-shows the page with the new price. The car's busy
-   periods help pick a free time. A date problem or a conflict keeps the page with a message; "Send
-   request" creates the Pending booking under the lock (D31), which decides, and redirects to /my/bookings
-   with nothing in the URL (the "request sent" message is one-time, SentBookingNotice). A plain GET has nothing to show and goes back to /cars. *@
-<PageTitle>@PageHeading - <CompanyName ShowLogo="false" /></PageTitle>
+@* Booking page (D1, D67). The "Book" buttons on /cars and the home page POST here (form name "book") with the
+   car id in the body (D48) and the search dates when they were set; this Static SSR shell only receives that
+   POST (the empty form below names the handler) and hands the values to BookingRequestForm, the Interactive
+   Server part that holds the whole page, so no change reloads it. A plain GET has nothing to show and goes back
+   to /cars. *@
+<PageTitle>@L["Public_Book_Title"] - <CompanyName ShowLogo="false" /></PageTitle>
 
-<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-2xl font-semibold leading-snug sm:text-3xl" tabindex="-1">@PageHeading</h1>
-    <a class="btn btn-ghost btn-sm gap-1" href="@BackLink"><Icon Name="arrow-left" Mirror="true" />@L["Public_Book_Back"]</a>
-</div>
+<form method="post" @formname="book" @onsubmit="Received" hidden></form>
 
-<form method="post" @formname="book" @onsubmit="SubmitAsync">
-    <AntiforgeryToken />
-    <input type="hidden" name="b.CarId" value="@Form!.CarId" />
-
-    <div class="mb-6 empty:hidden"><ResultErrors Errors="_errors" /></div>
-
-    @if (_review is { } r)
-    {
-        <div class="space-y-6">
-            <BookPhotos Photos="@r.Photos.Select(p => MediaUrl.For(p.Path)).ToArray()"
-                        Thumbnails="@r.Photos.Select(p => MediaUrl.For(p.ThumbnailPath)).ToArray()" Alt="@CarName(r)" />
-
-            @* Phones: details, summary, busy periods, before you rent. Wide screens: the summary sits beside the
-               other cards and stays in view (sticky). *@
-            <div class="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
-                <section class="card border border-base-300 bg-base-100 shadow-xs lg:col-start-1" aria-labelledby="details-title">
-                    <div class="card-body gap-5 p-5">
-                        <div class="flex flex-wrap items-baseline justify-between gap-2">
-                            <h2 id="details-title" class="text-lg font-semibold">@L["Public_Book_Details"]</h2>
-                            <p class="text-sm text-base-content/70">@(AppCultures.CurrentLanguage == "en" ? r.Car.CategoryNameEn : r.Car.CategoryNameAr) · <Money Value="r.Car.DailyPrice" /> @L["Bookings_PerDay"]</p>
-                        </div>
-
-                        <div>
-                            <label class="mb-1.5 block text-sm font-medium" for="b-dates">@L["Bookings_Dates"]</label>
-                            <BookDatesField CarId="Form!.CarId" Pickup="@Form!.Pickup" Return="@Form!.Return" />
-                        </div>
-
-                        @if (r.DateErrors.Count > 0)
-                        {
-                            <div class="alert alert-soft alert-warning items-start text-sm" role="status">
-                                <Icon Name="circle-alert" Size="20" />
-                                <ul class="list-disc space-y-1 ps-4">
-                                    @foreach (var error in r.DateErrors.DistinctBy(e => e.Code))
-                                    {
-                                        <li>@L.ErrorText(error)</li>
-                                    }
-                                </ul>
-                            </div>
-                        }
-
-                        @if (r.DriverForced)
-                        {
-                            @* D26: the licence would block these dates, so the driver is included and locked. *@
-                            <input type="hidden" name="b.WithDriver" value="true" />
-                            <div>
-                                <label class="flex items-center gap-3 rounded-field border border-base-300 px-4 py-3" for="b-driver">
-                                    <input id="b-driver" type="checkbox" class="toggle toggle-primary" checked disabled aria-describedby="b-driver-forced" />
-                                    <span class="text-sm">@L["Bookings_WithDriver"] (<Money Value="r.DriverDailyFee" /> @L["Bookings_PerDay"])</span>
-                                </label>
-                                <p id="b-driver-forced" class="mt-1.5 text-xs text-base-content/70">@L["Public_Book_DriverForced"] <a class="link font-medium" href="my/profile">@L["Profile_Complete"]</a></p>
-                            </div>
-                        }
-                        else if (r.DriverOffered)
-                        {
-                            <label class="flex cursor-pointer items-center gap-3 rounded-field border border-base-300 px-4 py-3" for="b-driver">
-                                <input id="b-driver" name="b.WithDriver" type="checkbox" class="toggle toggle-primary" value="true"
-                                       checked="@Form!.WithDriver" data-autosubmit="change" />
-                                <span class="text-sm">@L["Bookings_WithDriver"] (<Money Value="r.DriverDailyFee" /> @L["Bookings_PerDay"])</span>
-                            </label>
-                        }
-
-                        @if (r.Delivery.Offered)
-                        {
-                            @* D66: delivery at pickup and collection at return; the price follows (autosubmit). *@
-                            <fieldset class="space-y-3">
-                                <legend class="mb-1.5 text-sm font-medium">@L["Bookings_PickupMethod"]</legend>
-                                <label class="flex cursor-pointer items-center gap-3 rounded-field border border-base-300 px-4 py-3" for="b-delivery">
-                                    <input id="b-delivery" name="b.WithDelivery" type="checkbox" class="toggle toggle-primary" value="true"
-                                           checked="@Form!.WithDelivery" data-autosubmit="change" />
-                                    <span class="text-sm">@L["Bookings_WithDelivery"] (<Money Value="r.Delivery.DeliveryFee" />)</span>
-                                </label>
-                                @if (Form!.WithDelivery)
-                                {
-                                    <div>
-                                        <label class="mb-1.5 block text-sm font-medium" for="b-delivery-address">@L["Bookings_DeliveryAddress"]</label>
-                                        <textarea id="b-delivery-address" name="b.DeliveryAddress" class="textarea w-full" rows="2" required
-                                                  maxlength="@BookingRules.AddressMaxLength">@Form!.DeliveryAddress</textarea>
-                                    </div>
-                                }
-                                else
-                                {
-                                    <p class="text-xs text-base-content/70">@L["Public_Book_PickupAtOffice"]</p>
-                                }
-                                <label class="flex cursor-pointer items-center gap-3 rounded-field border border-base-300 px-4 py-3" for="b-collection">
-                                    <input id="b-collection" name="b.WithCollection" type="checkbox" class="toggle toggle-primary" value="true"
-                                           checked="@Form!.WithCollection" data-autosubmit="change" />
-                                    <span class="text-sm">@L["Bookings_WithCollection"] (<Money Value="r.Delivery.CollectionFee" />)</span>
-                                </label>
-                                @if (Form!.WithCollection)
-                                {
-                                    <div>
-                                        <label class="mb-1.5 block text-sm font-medium" for="b-collection-address">@L["Bookings_CollectionAddress"]</label>
-                                        <textarea id="b-collection-address" name="b.CollectionAddress" class="textarea w-full" rows="2" required
-                                                  maxlength="@BookingRules.AddressMaxLength">@(Form!.CollectionAddress ?? (Form!.WithDelivery ? Form!.DeliveryAddress : null))</textarea>
-                                        @if (Form!.WithDelivery)
-                                        {
-                                            <p class="mt-1 text-xs text-base-content/70">@L["Public_Book_CollectionSameHint"]</p>
-                                        }
-                                    </div>
-                                }
-                            </fieldset>
-                        }
-
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="submit" name="b.Step" value="review" class="btn btn-sm btn-outline gap-1" data-autosubmit-button>
-                                <Icon Name="refresh-cw" />@L["Public_Book_UpdatePrice"]
-                            </button>
-                            @if (WhatsAppLink.For(r.Terms.CompanyPhone, WhatsAppMessage(r)) is string whatsApp)
-                            {
-                                <a class="btn btn-sm btn-ghost gap-1" href="@whatsApp" target="_blank" rel="noopener noreferrer">
-                                    <Icon Name="message-circle" />@L["Public_Book_ContactUs"]
-                                </a>
-                            }
-                        </div>
-
-                        <div>
-                            <label class="mb-1.5 block text-sm font-medium" for="b-notes">@L["Bookings_Notes"] <span class="ms-1 font-normal text-base-content/70">(@L["Common_Optional"])</span></label>
-                            <textarea id="b-notes" name="b.Notes" class="textarea w-full" rows="3" maxlength="2000">@Form!.Notes</textarea>
-                        </div>
-
-                        @if (!r.DriverForced && (!r.License.IsComplete || r.License.IsExpired || r.License.IsUnderMinimumAge))
-                        {
-                            <div class="alert alert-soft alert-warning items-start text-sm" role="status">
-                                <Icon Name="triangle-alert" Size="20" />
-                                <span>@L["Public_Book_LicenseWarning"] <a class="link font-medium" href="my/profile">@L["Profile_Complete"]</a></span>
-                            </div>
-                        }
-                    </div>
-                </section>
-
-                <aside class="space-y-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-3 lg:row-start-1">
-                    <section class="card border border-base-300 bg-base-100 shadow-xs">
-                        <div class="card-body gap-4 p-5">
-                            @if (r.Quote is { } quote)
-                            {
-                                <QuoteSummary Quote="quote" />
-                            }
-                            else
-                            {
-                                <p class="flex items-center gap-2 text-sm"><Icon Name="calendar" Class="text-base-content/70" />@L["Public_Book_PickDates"]</p>
-                            }
-                            <p class="text-xs text-base-content/70">@L.Policy(r.Policy.Mode, r.Policy.Value, r.Policy.FreeHours, r.Policy.Taxable && r.Policy.TaxPercent > 0)</p>
-                            <div class="border-t border-base-300 pt-4">
-                                <p class="mb-3 text-sm">@L[r.PaysOnlineBeforeConfirmation ? "Public_Book_NextPay" : "Public_Book_NextConfirm"]</p>
-                                <button type="submit" name="b.Step" value="send" class="btn btn-primary btn-lg btn-block" disabled="@(r.Quote is null)">@L["Public_Book_Send"]</button>
-                            </div>
-                        </div>
-                    </section>
-                </aside>
-
-                <section class="card border border-base-300 bg-base-100 shadow-xs lg:col-start-1" aria-labelledby="busy-title">
-                    <div class="card-body gap-3 p-5">
-                        <h2 id="busy-title" class="flex items-center gap-2 font-semibold"><Icon Name="calendar-days" />@string.Format(L["Public_Book_Busy_Title"], BookingService.BusyPeriodDays)</h2>
-                        @if (r.BusyPeriods.Count == 0)
-                        {
-                            <p class="text-sm text-base-content/70">@L["Public_Book_Busy_None"]</p>
-                        }
-                        else
-                        {
-                            <ul class="space-y-1.5 text-sm">
-                                @foreach (var period in r.BusyPeriods)
-                                {
-                                    <li class="flex items-start gap-2"><span class="mt-1.5 size-2 shrink-0 rounded-full bg-warning" aria-hidden="true"></span>@string.Format(L["Public_Book_Busy_Range"], Local(period.FromLocal), Local(period.ToLocal))</li>
-                                }
-                            </ul>
-                            <p class="text-xs text-base-content/70">@L["Public_Book_Busy_Hint"]</p>
-                        }
-                    </div>
-                </section>
-
-                <section class="card border border-base-300 bg-base-100 shadow-xs lg:col-start-1" aria-labelledby="before-title">
-                    <div class="card-body gap-4 p-5">
-                        <h2 id="before-title" class="flex items-center gap-2 font-semibold"><Icon Name="info" />@L["Public_Book_Before_Title"]</h2>
-                        <div>
-                            <h3 class="mb-1 text-sm font-semibold">@L["Public_Book_Before_Confirmation"]</h3>
-                            <p class="text-sm text-base-content/80">@ConfirmationText(r)</p>
-                        </div>
-                        <div>
-                            <h3 class="mb-1 text-sm font-semibold">@L["Public_Book_Before_Cancellation"]</h3>
-                            <p class="text-sm text-base-content/80">@L.Policy(r.Policy.Mode, r.Policy.Value, r.Policy.FreeHours, r.Policy.Taxable && r.Policy.TaxPercent > 0)</p>
-                        </div>
-                        @if (r.Car.DepositAmount > 0)
-                        {
-                            <div>
-                                <h3 class="mb-1 text-sm font-semibold">@L["Bookings_Deposit"]</h3>
-                                <p class="text-sm text-base-content/80">@L["Public_Book_Before_Deposit"] <Money Value="r.Car.DepositAmount" /></p>
-                            </div>
-                        }
-                        @if (RentalTerms(r) is string terms)
-                        {
-                            <div>
-                                <h3 class="mb-1 text-sm font-semibold">@L["Public_Book_Before_Terms"]</h3>
-                                <p class="whitespace-pre-line break-words text-sm text-base-content/80">@terms</p>
-                            </div>
-                        }
-                    </div>
-                </section>
-            </div>
-        </div>
-    }
-</form>
+@if (Form!.CarId > 0)
+{
+    <BookingRequestForm CarId="Form!.CarId" Pickup="@Form!.Pickup" Return="@Form!.Return" />
+}
+else if (_posted)
+{
+    <ResultErrors Errors="[new CarRental.Core.Common.Error(BookingErrors.CarNotFound)]" />
+}
 
 @code {
-    private BookingReviewDto? _review;
-    private IReadOnlyList<CarRental.Core.Common.Error>? _errors;
+    private bool _posted;
 
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
 
     [SupplyParameterFromForm(FormName = "book", Name = "b")]
     private BookForm? Form { get; set; }
-
-    private string BackLink => LocalTimeParam.Parse(Form!.Pickup) is not null && LocalTimeParam.Parse(Form!.Return) is not null
-        ? $"cars?pickup={Uri.EscapeDataString(Form!.Pickup!)}&return={Uri.EscapeDataString(Form!.Return!)}"
-        : "cars";
 
     protected override void OnInitialized()
     {
@@ -249,98 +40,9 @@
         }
     }
 
-    private async Task SubmitAsync()
-    {
-        if (Form!.CarId <= 0)
-        {
-            _errors = [new CarRental.Core.Common.Error(BookingErrors.CarNotFound)];
-            return;
-        }
+    private void Received() => _posted = true;
 
-        // A date typed but not readable counts as an invalid time; an empty one is simply not chosen yet.
-        var pickup = LocalTimeParam.Parse(Form!.Pickup);
-        var ret = LocalTimeParam.Parse(Form!.Return);
-        var unreadable = (!string.IsNullOrWhiteSpace(Form!.Pickup) && pickup is null)
-            || (!string.IsNullOrWhiteSpace(Form!.Return) && ret is null);
-
-        IReadOnlyList<CarRental.Core.Common.Error> sendErrors = [];
-        if (Form!.Step == "send" && pickup is not null && ret is not null)
-        {
-            var created = await Bookings.CreateAsync(new BookingRequestDto
-            {
-                CarId = Form!.CarId,
-                PickupLocal = pickup.Value,
-                ReturnLocal = ret.Value,
-                WithDriver = Form!.WithDriver,
-                WithDelivery = Form!.WithDelivery,
-                DeliveryAddress = Form!.WithDelivery ? Form!.DeliveryAddress : null,
-                WithCollection = Form!.WithCollection,
-                CollectionAddress = Form!.WithCollection ? Form!.CollectionAddress : null,
-                Notes = Form!.Notes,
-            });
-            if (created.IsSuccess)
-            {
-                // One-time "request sent" message; nothing in the URL (D48).
-                SentBookingNotice.Set(HttpContext, created.Value.Number);
-                Navigation.NavigateTo("my/bookings");
-                return;
-            }
-
-            sendErrors = created.Errors;
-        }
-
-        var review = await Bookings.ReviewAsync(Form!.CarId, unreadable ? null : pickup, unreadable ? null : ret, Form!.WithDriver,
-            Form!.WithDelivery, Form!.WithCollection);
-        if (review.IsFailure)
-        {
-            _errors = review.Errors;
-            return;
-        }
-
-        _review = review.Value;
-        var shown = _review.DateErrors.Select(e => e.Code).ToHashSet();
-        var errors = sendErrors.Where(e => !shown.Contains(e.Code)).ToList();
-        if (unreadable)
-        {
-            errors.Add(new CarRental.Core.Common.Error(ClockErrors.InvalidLocalTime));
-        }
-
-        _errors = errors.Count > 0 ? errors : null;
-    }
-
-    private string PageHeading => _review is { } r ? string.Format(L["Public_Book_TitleCar"], CarName(r)) : L["Public_Book_Title"];
-
-    private static string CarName(BookingReviewDto r) => $"{r.Car.Make} {r.Car.Model} {r.Car.Year}";
-
-    /// <summary>The WhatsApp message, in the page language, with the car and the chosen dates when there are any.</summary>
-    private string WhatsAppMessage(BookingReviewDto r) =>
-        LocalTimeParam.Parse(Form!.Pickup) is DateTime pickup && LocalTimeParam.Parse(Form!.Return) is DateTime ret
-            ? string.Format(L["Public_Book_WhatsAppDates"], CarName(r), Local(pickup), Local(ret))
-            : string.Format(L["Public_Book_WhatsApp"], CarName(r));
-
-    /// <summary>How confirmation works with the current settings (D23, D44, D51).</summary>
-    private string ConfirmationText(BookingReviewDto r)
-    {
-        var t = r.Terms;
-        var amount = t.OnlinePaymentAmount == OnlinePaymentAmount.Advance
-            ? string.Format(L["Public_Book_AmountAdvance"], t.AdvancePercent.ToString("0.##", CultureInfo.CurrentCulture))
-            : L["Public_Book_AmountTotal"].Value;
-        return t.OnlinePaymentTiming switch
-        {
-            OnlinePaymentTiming.BeforeConfirmation when t.ConfirmationMode == ConfirmationMode.AutoOnPayment =>
-                string.Format(L["Public_Book_HowAutoOnPayment"], amount, r.PendingExpiryMinutes),
-            OnlinePaymentTiming.BeforeConfirmation => string.Format(L["Public_Book_HowPayThenConfirm"], amount, r.PendingExpiryMinutes),
-            OnlinePaymentTiming.AfterConfirmation => string.Format(L["Public_Book_HowConfirmThenPay"], amount),
-            _ => L["Public_Book_HowManual"],
-        };
-    }
-
-    private static string? RentalTerms(BookingReviewDto r) =>
-        AppCultures.CurrentLanguage == "en" ? r.Terms.RentalTermsEn ?? r.Terms.RentalTermsAr : r.Terms.RentalTermsAr ?? r.Terms.RentalTermsEn;
-
-    private static string Local(DateTime local) => local.ToString("ddd d MMM yyyy HH:mm", CultureInfo.CurrentCulture);
-
-    /// <summary>Posted fields (names "b.*"). Times are company-local "yyyy-MM-ddTHH:mm".</summary>
+    /// <summary>Posted by "Book" (names "b.*"). Times are company-local "yyyy-MM-ddTHH:mm".</summary>
     public sealed class BookForm
     {
         public int CarId { get; set; }
@@ -348,22 +50,5 @@
         public string? Pickup { get; set; }
 
         public string? Return { get; set; }
-
-        public bool WithDriver { get; set; }
-
-        public bool WithDelivery { get; set; }
-
-        [CarRental.Core.Common.Validation.TextLength(BookingRules.AddressMaxLength)]
-        public string? DeliveryAddress { get; set; }
-
-        public bool WithCollection { get; set; }
-
-        [CarRental.Core.Common.Validation.TextLength(BookingRules.AddressMaxLength)]
-        public string? CollectionAddress { get; set; }
-
-        [CarRental.Core.Common.Validation.TextLength(2000)]
-        public string? Notes { get; set; }
-
-        public string? Step { get; set; }
     }
 }

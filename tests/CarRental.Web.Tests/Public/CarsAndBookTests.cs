@@ -194,11 +194,13 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("/book", response.RequestMessage!.RequestUri!.AbsolutePath); // no id in the URL (D48)
         var page = await response.Content.ReadAsStringAsync();
-        Assert.Equal(pickup, InputValue(page, "b.Pickup"));
-        Assert.Equal(ret, InputValue(page, "b.Return"));
-        // D65: the dates are the interactive range picker (prerendered, then Interactive Server), hidden inputs for the form.
-        Assert.Matches("<button[^>]*id=\"b-dates\"", page);
+        // D1: the page body is Interactive Server (prerendered here); no posted form, no "Update price", no autosubmit.
         Assert.Contains("Blazor:{\"type\":\"server\"", page);
+        Assert.DoesNotContain("b.Step", page);
+        Assert.DoesNotContain("autosubmit", page);
+        Assert.DoesNotContain($"value=\"{car}\"", page); // the car id is not in the markup either (protected component state)
+        // D65: the dates are the range picker with the search dates.
+        Assert.Matches("<button[^>]*id=\"b-dates\"", page);
         Assert.DoesNotContain("datetime-local", page);
         Assert.Contains("openPanel", await browser.GetStringAsync("_content/BlazorKit/blazorkit.js")); // the floating panel script is served
         Assert.Contains(Money(3000m), page); // 3 days x 1000
@@ -226,60 +228,32 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
     }
 
     [Fact]
-    public async Task Book_from_cars_without_dates_lets_the_renter_pick_them_and_then_send()
+    public async Task Book_from_cars_without_dates_asks_for_them_and_send_waits()
     {
         var make = NewMake();
         var car = await _app.CarAsync(make, "Pick", 1000m);
-        var (browser, customerId) = await SignedInRenterWithIdAsync();
+        var browser = await SignedInRenterAsync();
 
         var cars = await browser.GetStringAsync($"cars?make={make}");
         var form = Form(cars, $"name=\"b.CarId\" value=\"{car}\"");
         Assert.DoesNotContain("b.Pickup", form);
         var first = await (await PostAsync(browser, "book", HiddenFields(form))).Content.ReadAsStringAsync();
 
-        Assert.Null(InputValue(first, "b.Pickup"));
-        Assert.Null(InputValue(first, "b.Return"));
         Assert.Contains(Text("Public_Book_PickDates"), first);
         Assert.Contains(Text("Public_Book_Busy_None"), first);
-        Assert.Matches("<button[^>]*value=\"send\"[^>]*disabled", first);
-
-        // The renter enters dates on the page: the price summary appears.
-        var fields = BookFields(first, _app.LocalAt(15, 10), _app.LocalAt(16, 10), "review");
-        var priced = await (await PostAsync(browser, "book", fields)).Content.ReadAsStringAsync();
-        Assert.Contains(Money(1000m), priced);
-        Assert.DoesNotMatch("<button[^>]*value=\"send\"[^>]*disabled", priced);
-
-        // Changing the dates updates the price.
-        var changed = await (await PostAsync(browser, "book", BookFields(priced, _app.LocalAt(15, 10), _app.LocalAt(17, 10), "review")))
-            .Content.ReadAsStringAsync();
-        Assert.Contains(Money(2000m), changed);
-
-        var sent = await PostAsync(browser, "book", BookFields(changed, _app.LocalAt(15, 10), _app.LocalAt(17, 10), "send"));
-        Assert.Equal(HttpStatusCode.Redirect, sent.StatusCode);
-        Assert.Equal("/my/bookings", new Uri(browser.BaseAddress!, sent.Headers.Location!).PathAndQuery); // nothing in the URL (D48)
-
-        await using var db = await _app.DbAsync();
-        var booking = await db.Bookings.SingleAsync(b => b.CustomerId == customerId);
-        Assert.Equal((car, BookingStatus.Pending, 2), (booking.CarId, booking.Status, booking.RentalDays));
-        Assert.DoesNotContain(booking.Number, sent.Headers.Location!.OriginalString);
+        Assert.Matches("<button[^>]*disabled[^>]*>\\s*" + System.Text.RegularExpressions.Regex.Escape(Text("Public_Book_Send")), first);
     }
 
     [Fact]
     public async Task After_send_the_request_sent_message_shows_once_and_not_after_a_reload()
     {
-        var make = NewMake();
-        var car = await _app.CarAsync(make, "Once", 1000m);
         var (browser, customerId) = await SignedInRenterWithIdAsync();
-        var cars = await browser.GetStringAsync($"cars?make={make}&pickup={Param(_app.LocalAt(30, 10))}&return={Param(_app.LocalAt(31, 10))}");
-        var page = await (await PostAsync(browser, "book", HiddenFields(Form(cars, $"name=\"b.CarId\" value=\"{car}\"")))).Content.ReadAsStringAsync();
-
-        var sent = await PostAsync(browser, "book", BookFields(page, _app.LocalAt(30, 10), _app.LocalAt(31, 10), "send"));
-        Assert.Equal(HttpStatusCode.Redirect, sent.StatusCode);
-        Assert.DoesNotContain("?", sent.Headers.Location!.OriginalString);
-
         await using var db = await _app.DbAsync();
-        var number = (await db.Bookings.SingleAsync(b => b.CustomerId == customerId)).Number;
-        var message = string.Format(Text("My_Bookings_Sent"), number);
+        var userId = (await db.Customers.SingleAsync(c => c.Id == customerId)).ApplicationUserId!.Value;
+
+        // What "Send request" leaves for /my/bookings after CreateAsync succeeds (nothing in the URL, D48).
+        _app.Services.GetRequiredService<SentBookingNotice>().Set(userId, "BK-TEST-000001");
+        var message = string.Format(Text("My_Bookings_Sent"), "BK-TEST-000001");
 
         var first = await browser.GetStringAsync("my/bookings");
         Assert.Contains(message, first);
@@ -289,29 +263,25 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
     }
 
     [Fact]
-    public async Task Book_with_conflicting_dates_keeps_the_page_with_a_message_and_send_creates_nothing()
+    public async Task Book_with_conflicting_dates_shows_a_message_and_the_busy_period()
     {
         var make = NewMake();
         var car = await _app.CarAsync(make, "Clash", 1000m);
-        var (browser, customerId) = await SignedInRenterWithIdAsync();
+        var browser = await SignedInRenterAsync();
         var cars = await browser.GetStringAsync($"cars?make={make}");
-        var first = await (await PostAsync(browser, "book", HiddenFields(Form(cars, $"name=\"b.CarId\" value=\"{car}\"")))).Content.ReadAsStringAsync();
+        var fields = HiddenFields(Form(cars, $"name=\"b.CarId\" value=\"{car}\""));
 
         // Someone else takes the car meanwhile; the chosen dates overlap it.
         await _app.BusyAsync(car, _app.LocalAt(25, 10), _app.LocalAt(26, 10));
-        var review = await PostAsync(browser, "book", BookFields(first, _app.LocalAt(24, 10), _app.LocalAt(25, 12), "review"));
-        var page = await review.Content.ReadAsStringAsync();
-        Assert.Equal(HttpStatusCode.OK, review.StatusCode);
-        Assert.Contains(Text("Error.Bookings.CarNotAvailable"), page);
-        Assert.Equal(Param(_app.LocalAt(24, 10)), InputValue(page, "b.Pickup")); // the dates stay to be changed
-        Assert.Contains(string.Format(Text("Public_Book_Busy_Range"), Local(_app.LocalAt(25, 9)), Local(_app.LocalAt(26, 11))), page);
+        fields["b.Pickup"] = Param(_app.LocalAt(24, 10));
+        fields["b.Return"] = Param(_app.LocalAt(25, 12));
+        var response = await PostAsync(browser, "book", fields);
+        var page = await response.Content.ReadAsStringAsync();
 
-        // Sending anyway is refused under the lock (D31) and the page stays.
-        var send = await PostAsync(browser, "book", BookFields(page, _app.LocalAt(24, 10), _app.LocalAt(25, 12), "send"));
-        Assert.Equal(HttpStatusCode.OK, send.StatusCode);
-        Assert.Contains(Text("Error.Bookings.CarNotAvailable"), await send.Content.ReadAsStringAsync());
-        await using var db = await _app.DbAsync();
-        Assert.False(await db.Bookings.AnyAsync(b => b.CustomerId == customerId));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains(Text("Error.Bookings.CarNotAvailable"), page);
+        Assert.Contains(string.Format(Text("Public_Book_Busy_Range"), Local(_app.LocalAt(25, 9)), Local(_app.LocalAt(26, 11))), page);
+        Assert.Matches("<button[^>]*disabled[^>]*>\\s*" + System.Text.RegularExpressions.Regex.Escape(Text("Public_Book_Send")), page);
     }
 
     [Fact]
@@ -339,7 +309,7 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
     private static string Money(decimal value) => value.ToString("N2", CultureInfo.InvariantCulture);
 
     [Fact]
-    public async Task Book_forces_the_driver_for_a_renter_whose_licence_would_block_and_sends_it()
+    public async Task Book_forces_the_driver_for_a_renter_whose_licence_would_block()
     {
         var db = await _app.DbAsync();
         await db.RentalSettings.ExecuteUpdateAsync(s => s.SetProperty(x => x.DriverEnabled, true).SetProperty(x => x.DriverDailyFee, 150m));
@@ -347,24 +317,18 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
         {
             var make = NewMake();
             var car = await _app.CarAsync(make, "Drive", 1000m);
-            var (browser, customerId) = await SignedInRenterWithIdAsync(); // no licence data (D16)
+            var browser = await SignedInRenterAsync(); // no licence data (D16)
             var pickup = _app.LocalAt(30, 10);
             var ret = _app.LocalAt(31, 10);
 
             var cars = await browser.GetStringAsync($"cars?make={make}&pickup={Param(pickup)}&return={Param(ret)}");
             var page = await (await PostAsync(browser, "book", HiddenFields(Form(cars, $"name=\"b.CarId\" value=\"{car}\"")))).Content.ReadAsStringAsync();
 
-            // D26: checked and locked, sent as a hidden field, explained; the licence warning card is not shown.
-            Assert.Matches("<input type=\"hidden\" name=\"b.WithDriver\" value=\"true\"", page);
+            // D26: checked and locked, explained; the licence warning card is not shown. CreateAsync forces it too (Core tests).
             Assert.Matches("<input id=\"b-driver\"[^>]*checked[^>]*disabled", page);
             Assert.Contains(Text("Public_Book_DriverForced"), page);
             Assert.DoesNotContain(Text("Public_Book_LicenseWarning"), page);
             Assert.Contains(Money(1150m), page); // 1 day + driver, before tax
-
-            var fields = BookFields(page, pickup, ret, "send");
-            Assert.Equal(HttpStatusCode.Found, (await PostAsync(browser, "book", fields)).StatusCode); // to /my/bookings
-            var booking = await (await _app.DbAsync()).Bookings.SingleAsync(b => b.CustomerId == customerId);
-            Assert.True(booking.WithDriver);
         }
         finally
         {
@@ -373,43 +337,33 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
     }
 
     [Fact]
-    public async Task Book_offers_delivery_when_the_service_is_on_and_sends_the_addresses()
+    public async Task Book_offers_delivery_only_when_the_service_is_on()
     {
         var make = NewMake();
         var car = await _app.CarAsync(make, "Deliver", 1000m);
-        var (browser, customerId) = await SignedInRenterWithIdAsync();
-        var pickup = _app.LocalAt(40, 10);
-        var ret = _app.LocalAt(41, 10);
-        var cars = await browser.GetStringAsync($"cars?make={make}&pickup={Param(pickup)}&return={Param(ret)}");
+        var browser = await SignedInRenterAsync();
+        var cars = await browser.GetStringAsync($"cars?make={make}&pickup={Param(_app.LocalAt(40, 10))}&return={Param(_app.LocalAt(41, 10))}");
         var bookForm = HiddenFields(Form(cars, $"name=\"b.CarId\" value=\"{car}\""));
 
         // Off (the default): nothing about delivery on the page.
         var off = await (await PostAsync(browser, "book", bookForm)).Content.ReadAsStringAsync();
-        Assert.DoesNotContain("b.WithDelivery", off);
+        Assert.DoesNotContain("b-delivery", off);
+        Assert.DoesNotContain(Text("Bookings_PickupMethod"), off);
 
         var db = await _app.DbAsync();
         await db.RentalSettings.ExecuteUpdateAsync(s => s.SetProperty(x => x.DeliveryEnabled, true)
             .SetProperty(x => x.DeliveryFee, 150m).SetProperty(x => x.CollectionFee, 100m));
         try
         {
+            // On: both options, unticked, no address field until one is ticked (D66); the price is the rental alone.
             var page = await (await PostAsync(browser, "book", bookForm)).Content.ReadAsStringAsync();
-            Assert.Contains("name=\"b.WithDelivery\"", page);
-            Assert.Contains("name=\"b.WithCollection\"", page);
-
-            var fields = BookFields(page, pickup, ret, "review");
-            fields["b.WithDelivery"] = "true";
-            fields["b.WithCollection"] = "true";
-            var priced = await (await PostAsync(browser, "book", fields)).Content.ReadAsStringAsync();
-            Assert.Contains("name=\"b.DeliveryAddress\"", priced);
-            Assert.Contains(Money(1250m), priced); // 1 day + delivery + collection, before tax
-
-            fields["b.Step"] = "send";
-            fields["b.DeliveryAddress"] = "12 Nile St";
-            fields["b.CollectionAddress"] = "5 Tahrir Sq";
-            Assert.Equal(HttpStatusCode.Found, (await PostAsync(browser, "book", fields)).StatusCode);
-            var booking = await (await _app.DbAsync()).Bookings.SingleAsync(b => b.CustomerId == customerId);
-            Assert.Equal((true, "12 Nile St", true, "5 Tahrir Sq", 1250m),
-                (booking.WithDelivery, booking.DeliveryAddress, booking.WithCollection, booking.CollectionAddress, booking.Subtotal));
+            Assert.Contains("id=\"b-delivery\"", page);
+            Assert.Contains("id=\"b-collection\"", page);
+            Assert.DoesNotContain("b-delivery-address", page);
+            Assert.DoesNotContain("b-collection-address", page);
+            Assert.Contains(Text("Public_Book_PickupAtOffice"), page);
+            Assert.Contains(Money(150m), page);
+            Assert.Contains(Money(1000m), page);
         }
         finally
         {
@@ -466,15 +420,6 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
             .Select(m => (System.Net.WebUtility.HtmlDecode(m.Groups[2].Value), System.Text.RegularExpressions.Regex.IsMatch(m.Groups[1].Value, @"\shidden\b")));
 
     /// <summary>The /book form fields (token, car) with new dates and the button pressed.</summary>
-    private static Dictionary<string, string> BookFields(string bookPage, DateTime pickup, DateTime ret, string step)
-    {
-        var fields = HiddenFields(Form(bookPage, "name=\"b.Pickup\""));
-        fields["b.Pickup"] = Param(pickup);
-        fields["b.Return"] = Param(ret);
-        fields["b.Step"] = step;
-        return fields;
-    }
-
     /// <summary>The option values of the color select, in page order (the "any" option has no value).</summary>
     private static string[] ColorOptions(string html)
     {

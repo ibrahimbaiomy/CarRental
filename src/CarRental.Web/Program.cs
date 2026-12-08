@@ -50,6 +50,7 @@ try
     builder.Services.AddScoped<ICurrentUser>(sp => sp.GetRequiredService<CurrentUser>());
     builder.Services.AddScoped<IActingUser>(sp => sp.GetRequiredService<CurrentUser>());
     builder.Services.AddScoped<CircuitHandler, CurrentUserCircuitHandler>();
+    builder.Services.AddSingleton<CarRental.Web.Infrastructure.Bookings.SentBookingNotice>();
 
     // D53: demo mode (time provider, photos, nightly reset) before AddCore; nothing when Demo:Seed is off.
     builder.AddDemo();

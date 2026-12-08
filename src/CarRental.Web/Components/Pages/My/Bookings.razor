@@ -11,6 +11,8 @@
 @inject OnlinePaymentService OnlinePayments
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
+@inject SentBookingNotice SentNotice
+@inject ICurrentUser CurrentUser
 
 @* The renter's own bookings (D14): the service filters by the signed-in customer. Cancel shows the fee first
    (D24) and sends the version shown (D55). The renter sees their own non-void invoices and can print them. *@
@@ -253,7 +255,7 @@
     {
         if (HttpContext is not null && Sent is null)
         {
-            Sent = SentBookingNotice.Take(HttpContext);
+            Sent = SentNotice.Take(CurrentUser.UserId);
         }
 
         if (HttpContext is not null && PaymentResult is null)

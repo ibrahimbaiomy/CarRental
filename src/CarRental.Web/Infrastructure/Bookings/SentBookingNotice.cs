@@ -1,55 +1,33 @@
-using Microsoft.AspNetCore.DataProtection;
+using System.Collections.Concurrent;
+using CarRental.Core.Common;
 
 namespace CarRental.Web.Infrastructure.Bookings;
 
 /// <summary>
-/// The one-time "request sent" message after /book (D48): nothing goes in the URL. /book stores the booking
-/// number in a short-lived, protected, HttpOnly cookie scoped to /my/bookings; that page takes it once on
-/// its server render (reads and deletes it), so a reload or a later visit shows no message.
+/// The one-time "request sent" message after /book (D48): nothing goes in the URL. /book is Interactive Server
+/// (D1), so it cannot set a cookie; it keeps the booking number here for the signed-in user (a few minutes,
+/// one deployment runs one app instance) and /my/bookings takes it once on its server render, so a reload or a
+/// later visit shows no message. Lost on a restart, which only loses the message.
 /// </summary>
-public static class SentBookingNotice
+public sealed class SentBookingNotice
 {
-    public const string CookieName = "CarRental.BookingSent";
+    /// <summary>The path of the one-time notice cookies (<see cref="PaymentResultNotice"/>).</summary>
     public const string CookiePath = "/my/bookings";
 
-    private const string Purpose = "CarRental.BookingSentNotice";
     private static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(5);
 
-    public static void Set(HttpContext context, string bookingNumber)
+    private readonly ConcurrentDictionary<int, (string Number, DateTimeOffset Until)> _notices = new();
+    private readonly IClock _clock;
+
+    public SentBookingNotice(IClock clock)
     {
-        var protector = Protector(context).ToTimeLimitedDataProtector();
-        context.Response.Cookies.Append(CookieName, protector.Protect(bookingNumber, Lifetime), Options(context));
+        _clock = clock;
     }
 
-    /// <summary>The booking number when the cookie is present and valid; the cookie is removed either way.</summary>
-    public static string? Take(HttpContext context)
-    {
-        if (!context.Request.Cookies.TryGetValue(CookieName, out var value))
-        {
-            return null;
-        }
+    public void Set(int userId, string bookingNumber) =>
+        _notices[userId] = (bookingNumber, _clock.UtcNow.Add(Lifetime));
 
-        context.Response.Cookies.Delete(CookieName, Options(context));
-        try
-        {
-            return Protector(context).ToTimeLimitedDataProtector().Unprotect(value);
-        }
-        catch (System.Security.Cryptography.CryptographicException)
-        {
-            return null; // expired, tampered or from old keys: no message
-        }
-    }
-
-    private static IDataProtector Protector(HttpContext context) =>
-        context.RequestServices.GetRequiredService<IDataProtectionProvider>().CreateProtector(Purpose);
-
-    private static CookieOptions Options(HttpContext context) => new()
-    {
-        Path = CookiePath,
-        MaxAge = Lifetime,
-        HttpOnly = true,
-        Secure = context.Request.IsHttps,
-        SameSite = SameSiteMode.Lax,
-        IsEssential = true,
-    };
+    /// <summary>The booking number when one is waiting and still fresh; removed either way.</summary>
+    public string? Take(int? userId) =>
+        userId is int id && _notices.TryRemove(id, out var notice) && notice.Until > _clock.UtcNow ? notice.Number : null;
 }

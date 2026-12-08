@@ -2275,9 +2275,6 @@
   <data name="Public_Book_TitleCar" xml:space="preserve">
     <value>احجز {0}</value>
   </data>
-  <data name="Public_Book_UpdatePrice" xml:space="preserve">
-    <value>تحديث السعر</value>
-  </data>
   <data name="Public_Book_WhatsApp" xml:space="preserve">
     <value>مرحباً، أود الاستفسار عن حجز {0}.</value>
   </data>
