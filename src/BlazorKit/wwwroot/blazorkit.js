@@ -1,0 +1,83 @@
+// BlazorKit (D65): floating panels in the browser's top layer (the popover attribute), so a panel is never cut off
+// by a scrolling popup and never pushes the page. Placed under its field (above it when there is more room there),
+// kept inside the screen; below 640 px a sheet along the bottom of the screen. A pointer down outside the panel and
+// its field asks the component to close (CloseFromOutside).
+const open = new Map();
+const margin = 8;
+
+export function openPanel(panel, anchor, component) {
+    closePanel(panel);
+    if (typeof panel.showPopover === "function") {
+        panel.showPopover();
+    }
+
+    const place = () => placePanel(panel, anchor);
+    const down = event => {
+        if (!panel.contains(event.target) && !anchor.contains(event.target)) {
+            component.invokeMethodAsync("CloseFromOutside");
+        }
+    };
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+    document.addEventListener("pointerdown", down, true);
+    open.set(panel, { place, down });
+    place();
+}
+
+export function closePanel(panel) {
+    const state = open.get(panel);
+    if (!state) {
+        return;
+    }
+
+    window.removeEventListener("scroll", state.place, true);
+    window.removeEventListener("resize", state.place);
+    document.removeEventListener("pointerdown", state.down, true);
+    open.delete(panel);
+    if (typeof panel.hidePopover === "function" && panel.isConnected) {
+        try { panel.hidePopover(); } catch { /* already hidden */ }
+    }
+}
+
+function placePanel(panel, anchor) {
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    const s = panel.style;
+    s.position = "fixed";
+    s.margin = "0";
+    s.zIndex = "1000";
+    s.overflowY = "auto";
+
+    if (vw < 640) {
+        s.inset = "auto " + margin + "px " + margin + "px " + margin + "px";
+        s.width = "auto";
+        s.maxHeight = (vh - 2 * margin) + "px";
+        return;
+    }
+
+    const r = anchor.getBoundingClientRect();
+    s.inset = "auto";
+    s.width = "";
+    s.maxHeight = "";
+    const width = Math.min(panel.offsetWidth, vw - 2 * margin);
+    const rtl = getComputedStyle(anchor).direction === "rtl";
+    const startEdge = rtl ? r.right - width : r.left;
+    s.left = Math.max(margin, Math.min(startEdge, vw - width - margin)) + "px";
+
+    const below = vh - r.bottom - margin - 4;
+    const above = r.top - margin - 4;
+    const height = panel.scrollHeight;
+    if (height <= below || below >= above) {
+        s.top = (r.bottom + 4) + "px";
+        s.maxHeight = Math.max(below, 160) + "px";
+    } else {
+        const shown = Math.min(height, above);
+        s.top = Math.max(margin, r.top - 4 - shown) + "px";
+        s.maxHeight = above + "px";
+    }
+}
+
+/** Places an open panel again (its content changed size). */
+export function placeOpenPanel(panel) {
+    open.get(panel)?.place();
+}

@@ -200,6 +200,7 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
         Assert.Matches("<button[^>]*id=\"b-dates\"", page);
         Assert.Contains("Blazor:{\"type\":\"server\"", page);
         Assert.DoesNotContain("datetime-local", page);
+        Assert.Contains("openPanel", await browser.GetStringAsync("_content/BlazorKit/blazorkit.js")); // the floating panel script is served
         Assert.Contains(Money(3000m), page); // 3 days x 1000
         Assert.Contains(string.Format(Text("Public_Book_Busy_Range"), Local(_app.LocalAt(20, 9)), Local(_app.LocalAt(21, 11))), page);
         Assert.DoesNotContain("Other", page); // no data of the other renter
