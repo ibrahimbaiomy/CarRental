@@ -68,8 +68,9 @@ public class CustomerService
             var document = Customer.NormalizeDocumentNumber(term) ?? term;
             var email = Customer.NormalizeEmail(term) ?? term;
             var phone = Customer.NormalizePhone(term);
+            var key = ArabicSearch.Normalize(term); // D68
             query = query.Where(c =>
-                c.FullName.Contains(term)
+                c.SearchName.Contains(key)
                 || c.NormalizedEmail!.Contains(email)
                 || c.NationalId!.Contains(document)
                 || c.LicenseNumber!.Contains(document)

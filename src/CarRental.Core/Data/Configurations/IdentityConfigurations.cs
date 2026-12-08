@@ -9,6 +9,7 @@ public class ApplicationUserConfiguration : IEntityTypeConfiguration<Application
     public void Configure(EntityTypeBuilder<ApplicationUser> builder)
     {
         builder.Property(x => x.FullName).HasMaxLength(200).IsRequired();
+        builder.Property(x => x.SearchName).HasMaxLength(200).IsRequired();
         builder.Property(x => x.IsActive).HasDefaultValue(true);
     }
 }

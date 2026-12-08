@@ -318,7 +318,8 @@ public class BillingService
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
             var term = filter.Search.Trim();
-            query = query.Where(i => i.Number.Contains(term) || i.Booking!.Number.Contains(term) || i.CustomerName.Contains(term));
+            var key = ArabicSearch.Normalize(term); // D68
+            query = query.Where(i => i.Number.Contains(term) || i.Booking!.Number.Contains(term) || i.SearchCustomerName.Contains(key));
         }
 
         var total = await query.CountAsync();

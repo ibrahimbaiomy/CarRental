@@ -12,6 +12,7 @@ public class NotificationConfiguration : IEntityTypeConfiguration<Notification>
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
         builder.Property(x => x.Recipient).HasMaxLength(256).IsRequired();
         builder.Property(x => x.Subject).HasMaxLength(300).IsRequired();
+        builder.Property(x => x.SearchSubject).HasMaxLength(300).IsRequired();
         builder.Property(x => x.Body).IsRequired();
         builder.Property(x => x.TemplateKey).HasMaxLength(100).IsUnicode(false).IsRequired();
         builder.Property(x => x.Language).HasMaxLength(2).IsUnicode(false).IsRequired();

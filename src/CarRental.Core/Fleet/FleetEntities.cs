@@ -53,9 +53,31 @@ public class Car : BaseEntity<int>
     /// <summary>Trimmed, spaces removed, upper-invariant; carries the filtered unique index.</summary>
     public string NormalizedPlate { get; private set; } = string.Empty;
 
-    public string Make { get; set; } = string.Empty;
+    private string _make = string.Empty;
+    private string _model = string.Empty;
 
-    public string Model { get; set; } = string.Empty;
+    public string Make
+    {
+        get => _make;
+        set
+        {
+            _make = value;
+            SearchText = CarRental.Core.Common.ArabicSearch.Normalize($"{_make} {_model}");
+        }
+    }
+
+    public string Model
+    {
+        get => _model;
+        set
+        {
+            _model = value;
+            SearchText = CarRental.Core.Common.ArabicSearch.Normalize($"{_make} {_model}");
+        }
+    }
+
+    /// <summary>Search key of "Make Model" (D68, <see cref="CarRental.Core.Common.ArabicSearch"/>), kept in step by the setter.</summary>
+    public string SearchText { get; private set; } = string.Empty;
 
     public int Year { get; set; }
 

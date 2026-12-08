@@ -14,6 +14,7 @@ public class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
         builder.Property(x => x.VoidCause).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
         builder.Property(x => x.VoidReason).HasMaxLength(500);
         builder.Property(x => x.CustomerName).HasMaxLength(200).IsRequired();
+        builder.Property(x => x.SearchCustomerName).HasMaxLength(200).IsRequired();
         builder.Property(x => x.CustomerPhone).HasMaxLength(30);
         builder.Property(x => x.CustomerNationalId).HasMaxLength(50);
         builder.Property(x => x.CompanyNameAr).HasMaxLength(200);

@@ -67,7 +67,8 @@ public class NotificationAdminService
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
             var term = filter.Search.Trim();
-            query = query.Where(n => n.Recipient.Contains(term) || n.Subject.Contains(term));
+            var key = ArabicSearch.Normalize(term); // D68
+            query = query.Where(n => n.Recipient.Contains(term) || n.SearchSubject.Contains(key));
         }
 
         var total = await query.CountAsync();

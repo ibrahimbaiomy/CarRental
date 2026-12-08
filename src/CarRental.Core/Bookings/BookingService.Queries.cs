@@ -47,9 +47,10 @@ public partial class BookingService
             var term = filter.Search.Trim();
             var plate = Car.NormalizePlate(term);
             var phone = Customers.Customer.NormalizePhone(term);
+            var key = ArabicSearch.Normalize(term); // D68
             query = query.Where(b =>
                 b.Number.Contains(term)
-                || b.Customer!.FullName.Contains(term)
+                || b.Customer!.SearchName.Contains(key)
                 || (phone.Length >= 3 && b.Customer!.Phone.Replace(" ", string.Empty).Replace("-", string.Empty).Contains(phone))
                 || (plate.Length >= 2 && b.Car!.NormalizedPlate.Contains(plate)));
         }

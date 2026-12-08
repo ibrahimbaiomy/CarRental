@@ -79,7 +79,8 @@ public class UserManagementService
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
             var term = filter.Search.Trim();
-            query = query.Where(x => x.User.FullName.Contains(term) || x.User.Email!.Contains(term));
+            var key = ArabicSearch.Normalize(term); // D68
+            query = query.Where(x => x.User.SearchName.Contains(key) || x.User.Email!.Contains(term));
         }
 
         return await query

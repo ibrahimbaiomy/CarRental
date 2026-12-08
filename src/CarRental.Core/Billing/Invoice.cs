@@ -71,7 +71,20 @@ public class Invoice : BaseEntity<int>
     public DateTimeOffset IssueDate { get; set; }
 
     // ---- customer snapshot (D11) ----
-    public string CustomerName { get; set; } = string.Empty;
+    private string _customerName = string.Empty;
+
+    public string CustomerName
+    {
+        get => _customerName;
+        set
+        {
+            _customerName = value;
+            SearchCustomerName = CarRental.Core.Common.ArabicSearch.Normalize(value);
+        }
+    }
+
+    /// <summary>Search key of <see cref="CustomerName"/> (D68, <see cref="CarRental.Core.Common.ArabicSearch"/>), kept in step by the setter.</summary>
+    public string SearchCustomerName { get; private set; } = string.Empty;
 
     public string? CustomerPhone { get; set; }
 

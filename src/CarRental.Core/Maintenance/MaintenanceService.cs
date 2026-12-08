@@ -75,7 +75,8 @@ public class MaintenanceService
         {
             var term = filter.Search.Trim();
             var plate = Fleet.Car.NormalizePlate(term);
-            query = query.Where(m => m.Car!.NormalizedPlate.Contains(plate) || m.Car.Make.Contains(term) || m.Car.Model.Contains(term));
+            var key = ArabicSearch.Normalize(term); // D68
+            query = query.Where(m => m.Car!.NormalizedPlate.Contains(plate) || m.Car.SearchText.Contains(key));
         }
 
         // Open records first, then the most recent.

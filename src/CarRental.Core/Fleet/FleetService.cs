@@ -248,7 +248,8 @@ public class FleetService
         {
             var term = filter.Search.Trim();
             var plate = Car.NormalizePlate(term);
-            query = query.Where(c => c.NormalizedPlate.Contains(plate) || c.Make.Contains(term) || c.Model.Contains(term));
+            var key = ArabicSearch.Normalize(term); // D68
+            query = query.Where(c => c.NormalizedPlate.Contains(plate) || c.SearchText.Contains(key));
         }
 
         return await query

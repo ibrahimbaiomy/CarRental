@@ -40,7 +40,20 @@ public class Incident : BaseEntity<int>
 
     public DateTimeOffset OccurredAt { get; set; }
 
-    public string? Location { get; set; }
+    private string? _location;
+
+    public string? Location
+    {
+        get => _location;
+        set
+        {
+            _location = value;
+            SearchLocation = CarRental.Core.Common.ArabicSearch.Normalize(value);
+        }
+    }
+
+    /// <summary>Search key of <see cref="Location"/> (empty when there is none) (D68, <see cref="CarRental.Core.Common.ArabicSearch"/>), kept in step by the setter.</summary>
+    public string SearchLocation { get; private set; } = string.Empty;
 
     public string Description { get; set; } = string.Empty;
 

@@ -101,11 +101,11 @@ public class IncidentService
         {
             var term = filter.Search.Trim();
             var plate = Car.NormalizePlate(term);
+            var key = ArabicSearch.Normalize(term); // D68
             query = query.Where(i => i.Number.Contains(term)
                 || i.Car!.NormalizedPlate.Contains(plate)
-                || i.Car.Make.Contains(term)
-                || i.Car.Model.Contains(term)
-                || (i.Location != null && i.Location.Contains(term)));
+                || i.Car.SearchText.Contains(key)
+                || i.SearchLocation.Contains(key));
         }
 
         // Incidents still being handled first, then the most recent.

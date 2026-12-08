@@ -8,7 +8,20 @@ namespace CarRental.Core.Users;
 /// </summary>
 public class ApplicationUser : IdentityUser<int>
 {
-    public string FullName { get; set; } = string.Empty;
+    private string _fullName = string.Empty;
+
+    public string FullName
+    {
+        get => _fullName;
+        set
+        {
+            _fullName = value;
+            SearchName = CarRental.Core.Common.ArabicSearch.Normalize(value);
+        }
+    }
+
+    /// <summary>Search key of <see cref="FullName"/> (D68, <see cref="CarRental.Core.Common.ArabicSearch"/>), kept in step by the setter.</summary>
+    public string SearchName { get; private set; } = string.Empty;
 
     public bool IsActive { get; set; } = true;
 }

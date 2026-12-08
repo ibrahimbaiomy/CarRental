@@ -13,6 +13,7 @@ public class IncidentConfiguration : IEntityTypeConfiguration<Incident>
         builder.Property(x => x.Number).HasMaxLength(30).IsUnicode(false).IsRequired();
         builder.Property(x => x.Description).HasMaxLength(2000).IsRequired();
         builder.Property(x => x.Location).HasMaxLength(200);
+        builder.Property(x => x.SearchLocation).HasMaxLength(200).IsRequired();
         builder.Property(x => x.PoliceReportNumber).HasMaxLength(50);
         builder.Property(x => x.Severity).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsUnicode(false);

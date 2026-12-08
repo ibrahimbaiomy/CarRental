@@ -27,7 +27,20 @@ public class Notification : BaseEntity<long>
 
     public string Recipient { get; set; } = string.Empty;
 
-    public string Subject { get; set; } = string.Empty;
+    private string _subject = string.Empty;
+
+    public string Subject
+    {
+        get => _subject;
+        set
+        {
+            _subject = value;
+            SearchSubject = CarRental.Core.Common.ArabicSearch.Normalize(value);
+        }
+    }
+
+    /// <summary>Search key of <see cref="Subject"/> (D68, <see cref="CarRental.Core.Common.ArabicSearch"/>), kept in step by the setter.</summary>
+    public string SearchSubject { get; private set; } = string.Empty;
 
     public string Body { get; set; } = string.Empty;
 
