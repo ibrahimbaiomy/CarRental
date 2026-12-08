@@ -77,7 +77,25 @@ public sealed record BookingReviewDto(
     LicenseStatusDto License,
     bool PaysOnlineBeforeConfirmation,
     int PendingExpiryMinutes,
-    DeliveryOfferDto Delivery);
+    DeliveryOfferDto Delivery,
+    IReadOnlyList<CarPhotoDto> Photos,
+    BookingTermsDto Terms);
+
+/// <summary>One photo of the car, primary first then in the staff's order.</summary>
+public sealed record CarPhotoDto(string Path, string ThumbnailPath);
+
+/// <summary>
+/// What the "Before you rent" card and the contact button need: how confirmation works (D23), the company
+/// phone (null when not set) and the rental terms in each language (null when empty).
+/// </summary>
+public sealed record BookingTermsDto(
+    ConfirmationMode ConfirmationMode,
+    OnlinePaymentTiming OnlinePaymentTiming,
+    OnlinePaymentAmount OnlinePaymentAmount,
+    decimal AdvancePercent,
+    string? CompanyPhone,
+    string? RentalTermsAr,
+    string? RentalTermsEn);
 
 /// <summary>D66: whether delivery and collection are offered, and their fixed fees per trip (before tax).</summary>
 public sealed record DeliveryOfferDto(bool Offered, decimal DeliveryFee, decimal CollectionFee);

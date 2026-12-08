@@ -1,0 +1,89 @@
+@using BlazorKit.Media
+@rendermode InteractiveServer
+
+@* The car's photos on /book: an Interactive Server part of the Static SSR page. The main photo takes half the
+   card and up to four more share the other half (2x2, fewer fill the space); one photo takes the whole card; on
+   phones only the main photo shows. Any photo or "View photos" opens BlazorKit's PhotoGallery. *@
+<section class="card overflow-hidden border border-base-300 bg-base-100 shadow-xs" aria-label="@L["Gallery_Title"]">
+    @if (Photos.Length == 0)
+    {
+        <div class="flex aspect-[16/9] items-center justify-center bg-base-200 text-base-content/70 sm:aspect-[3/1]"><Icon Name="car" Size="40" /></div>
+    }
+    else
+    {
+        <div class="relative grid gap-1 @(Photos.Length > 1 ? "sm:aspect-[2/1] sm:grid-cols-2" : "")">
+            <button type="button" class="block overflow-hidden bg-base-200 @(Photos.Length > 1 ? "aspect-[4/3] sm:aspect-auto" : "aspect-[16/9]")"
+                    @onclick="() => Open(0)" aria-label="@string.Format(L["Gallery_Counter"], 1, Photos.Length)">
+                <img src="@Photos[0]" alt="@Alt" class="size-full object-cover transition-transform duration-300 hover:scale-[1.02] motion-reduce:transition-none" width="800" height="600" />
+            </button>
+            @if (Others > 0)
+            {
+                <div class="hidden gap-1 sm:grid @SideGrid">
+                    @for (var i = 1; i <= Others; i++)
+                    {
+                        var at = i;
+                        <button type="button" class="block overflow-hidden bg-base-200 @(Others == 3 && at == 1 ? "row-span-2" : "")"
+                                @onclick="() => Open(at)" aria-label="@string.Format(L["Gallery_Counter"], at + 1, Photos.Length)">
+                            <img src="@Photos[at]" alt="" class="size-full object-cover transition-transform duration-300 hover:scale-[1.03] motion-reduce:transition-none" loading="lazy" width="400" height="300" />
+                        </button>
+                    }
+                </div>
+            }
+            <button type="button" class="btn btn-sm absolute bottom-3 end-3 gap-1 border-base-300 bg-base-100/90 shadow-sm" @onclick="() => Open(0)">
+                <Icon Name="images" />@string.Format(L["Gallery_View"], Photos.Length)
+            </button>
+        </div>
+    }
+</section>
+
+<PhotoGallery Photos="_photos" Texts="_texts" @bind-IsOpen="_open" StartIndex="_start" Rtl="AppCultures.IsRightToLeft" />
+
+@code {
+    private bool _open;
+    private int _start;
+    private IReadOnlyList<GalleryPhoto> _photos = [];
+    private GalleryTexts _texts = default!;
+
+    /// <summary>Photo URLs, the main photo first.</summary>
+    [Parameter, EditorRequired]
+    public string[] Photos { get; set; } = [];
+
+    /// <summary>Thumbnail URLs, in the same order.</summary>
+    [Parameter, EditorRequired]
+    public string[] Thumbnails { get; set; } = [];
+
+    /// <summary>Text alternative of the photos (the car's name).</summary>
+    [Parameter, EditorRequired]
+    public string Alt { get; set; } = string.Empty;
+
+    private int Others => Math.Min(4, Photos.Length - 1);
+
+    private string SideGrid => Others switch
+    {
+        1 => "grid-cols-1 grid-rows-1",
+        2 => "grid-cols-1 grid-rows-2",
+        _ => "grid-cols-2 grid-rows-2",
+    };
+
+    protected override void OnParametersSet()
+    {
+        _photos = Photos.Select((src, i) => new GalleryPhoto(src, i < Thumbnails.Length ? Thumbnails[i] : src,
+            $"{Alt} ({string.Format(L["Gallery_Counter"], i + 1, Photos.Length)})")).ToList();
+        _texts = new GalleryTexts
+        {
+            Title = $"{L["Gallery_Title"]}: {Alt}",
+            Previous = L["Gallery_Previous"],
+            Next = L["Gallery_Next"],
+            Close = L["Common_Close"],
+            Counter = L["Gallery_Counter"],
+            Thumbnails = L["Gallery_Thumbnails"],
+            StopSlideshow = L["Gallery_StopSlideshow"],
+        };
+    }
+
+    private void Open(int index)
+    {
+        _start = index;
+        _open = true;
+    }
+}

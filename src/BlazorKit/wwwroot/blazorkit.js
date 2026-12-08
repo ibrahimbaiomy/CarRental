@@ -81,3 +81,8 @@ function placePanel(panel, anchor) {
 export function placeOpenPanel(panel) {
     open.get(panel)?.place();
 }
+
+/** The user asked for less motion (no slideshow). */
+export function prefersReducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}

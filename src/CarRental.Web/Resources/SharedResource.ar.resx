@@ -1462,6 +1462,27 @@
   <data name="FuelLevel_ThreeQuarters" xml:space="preserve">
     <value>ثلاثة أرباع</value>
   </data>
+  <data name="Gallery_Counter" xml:space="preserve">
+    <value>{0} من {1}</value>
+  </data>
+  <data name="Gallery_Next" xml:space="preserve">
+    <value>الصورة التالية</value>
+  </data>
+  <data name="Gallery_Previous" xml:space="preserve">
+    <value>الصورة السابقة</value>
+  </data>
+  <data name="Gallery_StopSlideshow" xml:space="preserve">
+    <value>إيقاف العرض التلقائي</value>
+  </data>
+  <data name="Gallery_Thumbnails" xml:space="preserve">
+    <value>كل الصور</value>
+  </data>
+  <data name="Gallery_Title" xml:space="preserve">
+    <value>صور السيارة</value>
+  </data>
+  <data name="Gallery_View" xml:space="preserve">
+    <value>عرض الصور ({0})</value>
+  </data>
   <data name="Handovers_ActualReturn" xml:space="preserve">
     <value>وقت الإرجاع الفعلي</value>
   </data>
@@ -2164,8 +2185,29 @@
   <data name="Public_Book" xml:space="preserve">
     <value>احجز</value>
   </data>
+  <data name="Public_Book_AmountAdvance" xml:space="preserve">
+    <value>دفعة مقدمة {0}% من الإجمالي</value>
+  </data>
+  <data name="Public_Book_AmountTotal" xml:space="preserve">
+    <value>الإجمالي</value>
+  </data>
   <data name="Public_Book_Back" xml:space="preserve">
     <value>الرجوع إلى السيارات</value>
+  </data>
+  <data name="Public_Book_Before_Cancellation" xml:space="preserve">
+    <value>سياسة الإلغاء</value>
+  </data>
+  <data name="Public_Book_Before_Confirmation" xml:space="preserve">
+    <value>كيف يتم تأكيد الحجز</value>
+  </data>
+  <data name="Public_Book_Before_Deposit" xml:space="preserve">
+    <value>يستلم موظفونا مبلغ تأمين مسترد عند استلام السيارة، ولا يُدفع عبر الإنترنت:</value>
+  </data>
+  <data name="Public_Book_Before_Terms" xml:space="preserve">
+    <value>شروط الإيجار</value>
+  </data>
+  <data name="Public_Book_Before_Title" xml:space="preserve">
+    <value>قبل أن تستأجر</value>
   </data>
   <data name="Public_Book_Busy_Hint" xml:space="preserve">
     <value>تشمل وقت تجهيز السيارة بين الحجوزات. يمكنك التسليم عند بداية الفترة أو الاستلام عند نهايتها.</value>
@@ -2182,8 +2224,26 @@
   <data name="Public_Book_CollectionSameHint" xml:space="preserve">
     <value>عدّل العنوان إذا كان مختلفاً عن عنوان التوصيل.</value>
   </data>
+  <data name="Public_Book_ContactUs" xml:space="preserve">
+    <value>تواصل معنا</value>
+  </data>
+  <data name="Public_Book_Details" xml:space="preserve">
+    <value>تفاصيل الحجز</value>
+  </data>
   <data name="Public_Book_DriverForced" xml:space="preserve">
     <value>السائق مشمول في هذا الحجز لأن بيانات رخصتك ناقصة، أو تنتهي قبل الإرجاع، أو لأن عمرك أقل من الحد الأدنى. أكمل ملفك لتقود بنفسك.</value>
+  </data>
+  <data name="Public_Book_HowAutoOnPayment" xml:space="preserve">
+    <value>بعد إرسال الطلب ادفع {0} عبر الإنترنت خلال {1} دقيقة وإلا يلغى الطلب تلقائياً. يتأكد الحجز فور نجاح الدفع.</value>
+  </data>
+  <data name="Public_Book_HowConfirmThenPay" xml:space="preserve">
+    <value>يراجع فريقنا طلبك ويؤكده وتصلك رسالة بالبريد، ثم تدفع {0} عبر الإنترنت من صفحة حجوزاتي قبل الموعد الموضح فيها.</value>
+  </data>
+  <data name="Public_Book_HowManual" xml:space="preserve">
+    <value>يصل طلبك إلى فريقنا ليراجع السيارة وبياناتك ثم يؤكد الحجز، وتصلك رسالة بالبريد عند التأكيد. تدفع عند الاستلام.</value>
+  </data>
+  <data name="Public_Book_HowPayThenConfirm" xml:space="preserve">
+    <value>بعد إرسال الطلب ادفع {0} عبر الإنترنت خلال {1} دقيقة وإلا يلغى الطلب تلقائياً. بعد الدفع يؤكد فريقنا الحجز وتصلك رسالة بالبريد.</value>
   </data>
   <data name="Public_Book_LicenseWarning" xml:space="preserve">
     <value>بيانات الرخصة في ملفك غير مكتملة أو غير صالحة. يمكنك إرسال الطلب، لكن لا يمكن تأكيده قبل استكمالها.</value>
@@ -2212,8 +2272,17 @@
   <data name="Public_Book_Title" xml:space="preserve">
     <value>احجز السيارة</value>
   </data>
+  <data name="Public_Book_TitleCar" xml:space="preserve">
+    <value>احجز {0}</value>
+  </data>
   <data name="Public_Book_UpdatePrice" xml:space="preserve">
     <value>تحديث السعر</value>
+  </data>
+  <data name="Public_Book_WhatsApp" xml:space="preserve">
+    <value>مرحباً، أود الاستفسار عن حجز {0}.</value>
+  </data>
+  <data name="Public_Book_WhatsAppDates" xml:space="preserve">
+    <value>مرحباً، أود الاستفسار عن حجز {0} من {1} إلى {2}.</value>
   </data>
   <data name="Public_Cars_Browse" xml:space="preserve">
     <value>تصفح السيارات</value>
@@ -2650,6 +2719,15 @@
   <data name="Settings_PendingExpiryMinutes" xml:space="preserve">
     <value>مهلة الدفع قبل إلغاء الحجز المعلق (دقائق)</value>
   </data>
+  <data name="Settings_RentalTermsAr" xml:space="preserve">
+    <value>شروط الإيجار بالعربية</value>
+  </data>
+  <data name="Settings_RentalTermsEn" xml:space="preserve">
+    <value>شروط الإيجار بالإنجليزية</value>
+  </data>
+  <data name="Settings_RentalTermsHint" xml:space="preserve">
+    <value>نص عادي، كل سطر يظهر كما هو. تظهر الشروط في صفحة الحجز تحت "قبل أن تستأجر"؛ اتركها فارغة لإخفائها.</value>
+  </data>
   <data name="Settings_Section_Booking" xml:space="preserve">
     <value>الحجز والإرجاع</value>
   </data>
@@ -2670,6 +2748,9 @@
   </data>
   <data name="Settings_Section_Regional" xml:space="preserve">
     <value>المنطقة واللغة</value>
+  </data>
+  <data name="Settings_Section_RentalTerms" xml:space="preserve">
+    <value>شروط الإيجار</value>
   </data>
   <data name="Settings_TaxPercent" xml:space="preserve">
     <value>نسبة الضريبة %</value>

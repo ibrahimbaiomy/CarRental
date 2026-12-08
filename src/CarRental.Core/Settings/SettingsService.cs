@@ -204,6 +204,8 @@ public class SettingsService
         s.CompanyNameAr = Clean(d.CompanyNameAr);
         s.CompanyNameEn = Clean(d.CompanyNameEn);
         s.CompanyPhone = Clean(d.CompanyPhone);
+        s.RentalTermsAr = Clean(d.RentalTermsAr);
+        s.RentalTermsEn = Clean(d.RentalTermsEn);
         s.CompanyEmail = Clean(d.CompanyEmail);
         s.CompanyAddress = Clean(d.CompanyAddress);
         s.TaxRegistrationNumber = Clean(d.TaxRegistrationNumber);
@@ -243,6 +245,8 @@ public class SettingsService
         CompanyNameAr = s.CompanyNameAr,
         CompanyNameEn = s.CompanyNameEn,
         CompanyPhone = s.CompanyPhone,
+        RentalTermsAr = s.RentalTermsAr,
+        RentalTermsEn = s.RentalTermsEn,
         CompanyEmail = s.CompanyEmail,
         CompanyAddress = s.CompanyAddress,
         TaxRegistrationNumber = s.TaxRegistrationNumber,

@@ -10,15 +10,17 @@
 @inject NavigationManager Navigation
 
 @* Booking page (Static SSR, D1): reached by the "Book" form POST from /cars (carId in the body, D48), with
-   the search dates when they were set. The dates stay editable; "Update price" (sent by the page script
+   the search dates when they were set. Top to bottom: title, photos (BookPhotos, with the gallery), Details
+   (dates, driver, pickup method D66, contact on WhatsApp, notes) beside a sticky Summary, busy periods,
+   "Before you rent" (confirmation and cancellation from the settings, the rental terms). The dates stay editable; "Update price" (sent by the page script
    when a date or the driver option changes, D1) re-shows the page with the new price. The car's busy
    periods help pick a free time. A date problem or a conflict keeps the page with a message; "Send
    request" creates the Pending booking under the lock (D31), which decides, and redirects to /my/bookings
    with nothing in the URL (the "request sent" message is one-time, SentBookingNotice). A plain GET has nothing to show and goes back to /cars. *@
-<PageTitle>@L["Public_Book_Title"] - <CompanyName ShowLogo="false" /></PageTitle>
+<PageTitle>@PageHeading - <CompanyName ShowLogo="false" /></PageTitle>
 
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-2xl font-semibold leading-snug sm:text-3xl" tabindex="-1">@L["Public_Book_Title"]</h1>
+    <h1 class="text-2xl font-semibold leading-snug sm:text-3xl" tabindex="-1">@PageHeading</h1>
     <a class="btn btn-ghost btn-sm gap-1" href="@BackLink"><Icon Name="arrow-left" Mirror="true" />@L["Public_Book_Back"]</a>
 </div>
 
@@ -30,23 +32,18 @@
 
     @if (_review is { } r)
     {
-        <div class="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
-            <div class="space-y-6">
-                <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-xs sm:card-side">
-                    <figure class="aspect-[4/3] bg-base-200 sm:aspect-auto sm:w-56 sm:shrink-0">
-                        @if (r.Car.ThumbnailPath is not null)
-                        {
-                            <img src="@MediaUrl.For(r.Car.ThumbnailPath)" alt="@($"{r.Car.Make} {r.Car.Model}")" class="size-full object-cover" width="400" height="300" />
-                        }
-                        else
-                        {
-                            <span class="flex size-full min-h-32 items-center justify-center text-base-content/70"><Icon Name="car" Size="32" /></span>
-                        }
-                    </figure>
-                    <div class="card-body gap-4 p-5">
-                        <div>
-                            <h2 class="text-xl font-semibold">@r.Car.Make @r.Car.Model <span class="font-normal text-base-content/70">@r.Car.Year</span></h2>
-                            <p class="text-sm text-base-content/70">@(AppCultures.CurrentLanguage == "en" ? r.Car.CategoryNameEn : r.Car.CategoryNameAr)</p>
+        <div class="space-y-6">
+            <BookPhotos Photos="@r.Photos.Select(p => MediaUrl.For(p.Path)).ToArray()"
+                        Thumbnails="@r.Photos.Select(p => MediaUrl.For(p.ThumbnailPath)).ToArray()" Alt="@CarName(r)" />
+
+            @* Phones: details, summary, busy periods, before you rent. Wide screens: the summary sits beside the
+               other cards and stays in view (sticky). *@
+            <div class="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
+                <section class="card border border-base-300 bg-base-100 shadow-xs lg:col-start-1" aria-labelledby="details-title">
+                    <div class="card-body gap-5 p-5">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <h2 id="details-title" class="text-lg font-semibold">@L["Public_Book_Details"]</h2>
+                            <p class="text-sm text-base-content/70">@(AppCultures.CurrentLanguage == "en" ? r.Car.CategoryNameEn : r.Car.CategoryNameAr) · <Money Value="r.Car.DailyPrice" /> @L["Bookings_PerDay"]</p>
                         </div>
 
                         <div>
@@ -130,15 +127,54 @@
                             </fieldset>
                         }
 
-                        <div>
+                        <div class="flex flex-wrap items-center gap-2">
                             <button type="submit" name="b.Step" value="review" class="btn btn-sm btn-outline gap-1" data-autosubmit-button>
                                 <Icon Name="refresh-cw" />@L["Public_Book_UpdatePrice"]
                             </button>
+                            @if (WhatsAppLink.For(r.Terms.CompanyPhone, WhatsAppMessage(r)) is string whatsApp)
+                            {
+                                <a class="btn btn-sm btn-ghost gap-1" href="@whatsApp" target="_blank" rel="noopener noreferrer">
+                                    <Icon Name="message-circle" />@L["Public_Book_ContactUs"]
+                                </a>
+                            }
                         </div>
+
+                        <div>
+                            <label class="mb-1.5 block text-sm font-medium" for="b-notes">@L["Bookings_Notes"] <span class="ms-1 font-normal text-base-content/70">(@L["Common_Optional"])</span></label>
+                            <textarea id="b-notes" name="b.Notes" class="textarea w-full" rows="3" maxlength="2000">@Form!.Notes</textarea>
+                        </div>
+
+                        @if (!r.DriverForced && (!r.License.IsComplete || r.License.IsExpired || r.License.IsUnderMinimumAge))
+                        {
+                            <div class="alert alert-soft alert-warning items-start text-sm" role="status">
+                                <Icon Name="triangle-alert" Size="20" />
+                                <span>@L["Public_Book_LicenseWarning"] <a class="link font-medium" href="my/profile">@L["Profile_Complete"]</a></span>
+                            </div>
+                        }
                     </div>
                 </section>
 
-                <section class="card border border-base-300 bg-base-100 shadow-xs" aria-labelledby="busy-title">
+                <aside class="space-y-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+                    <section class="card border border-base-300 bg-base-100 shadow-xs">
+                        <div class="card-body gap-4 p-5">
+                            @if (r.Quote is { } quote)
+                            {
+                                <QuoteSummary Quote="quote" />
+                            }
+                            else
+                            {
+                                <p class="flex items-center gap-2 text-sm"><Icon Name="calendar" Class="text-base-content/70" />@L["Public_Book_PickDates"]</p>
+                            }
+                            <p class="text-xs text-base-content/70">@L.Policy(r.Policy.Mode, r.Policy.Value, r.Policy.FreeHours, r.Policy.Taxable && r.Policy.TaxPercent > 0)</p>
+                            <div class="border-t border-base-300 pt-4">
+                                <p class="mb-3 text-sm">@L[r.PaysOnlineBeforeConfirmation ? "Public_Book_NextPay" : "Public_Book_NextConfirm"]</p>
+                                <button type="submit" name="b.Step" value="send" class="btn btn-primary btn-lg btn-block" disabled="@(r.Quote is null)">@L["Public_Book_Send"]</button>
+                            </div>
+                        </div>
+                    </section>
+                </aside>
+
+                <section class="card border border-base-300 bg-base-100 shadow-xs lg:col-start-1" aria-labelledby="busy-title">
                     <div class="card-body gap-3 p-5">
                         <h2 id="busy-title" class="flex items-center gap-2 font-semibold"><Icon Name="calendar-days" />@string.Format(L["Public_Book_Busy_Title"], BookingService.BusyPeriodDays)</h2>
                         @if (r.BusyPeriods.Count == 0)
@@ -158,41 +194,34 @@
                     </div>
                 </section>
 
-                <section class="card border border-base-300 bg-base-100 shadow-xs">
-                    <div class="card-body gap-3 p-5">
-                        <label class="block text-sm font-medium" for="b-notes">@L["Bookings_Notes"] <span class="ms-1 font-normal text-base-content/70">(@L["Common_Optional"])</span></label>
-                        <textarea id="b-notes" name="b.Notes" class="textarea w-full" rows="3" maxlength="2000">@Form!.Notes</textarea>
-                    </div>
-                </section>
-
-                @if (!r.DriverForced && (!r.License.IsComplete || r.License.IsExpired || r.License.IsUnderMinimumAge))
-                {
-                    <div class="alert alert-soft alert-warning items-start text-sm" role="status">
-                        <Icon Name="triangle-alert" Size="20" />
-                        <span>@L["Public_Book_LicenseWarning"] <a class="link font-medium" href="my/profile">@L["Profile_Complete"]</a></span>
-                    </div>
-                }
-            </div>
-
-            <aside class="space-y-4 lg:sticky lg:top-24">
-                <section class="card border border-base-300 bg-base-100 shadow-xs">
+                <section class="card border border-base-300 bg-base-100 shadow-xs lg:col-start-1" aria-labelledby="before-title">
                     <div class="card-body gap-4 p-5">
-                        @if (r.Quote is { } quote)
-                        {
-                            <QuoteSummary Quote="quote" />
-                        }
-                        else
-                        {
-                            <p class="flex items-center gap-2 text-sm"><Icon Name="calendar" Class="text-base-content/70" />@L["Public_Book_PickDates"]</p>
-                        }
-                        <p class="text-xs text-base-content/70">@L.Policy(r.Policy.Mode, r.Policy.Value, r.Policy.FreeHours, r.Policy.Taxable && r.Policy.TaxPercent > 0)</p>
-                        <div class="border-t border-base-300 pt-4">
-                            <p class="mb-3 text-sm">@L[r.PaysOnlineBeforeConfirmation ? "Public_Book_NextPay" : "Public_Book_NextConfirm"]</p>
-                            <button type="submit" name="b.Step" value="send" class="btn btn-primary btn-lg btn-block" disabled="@(r.Quote is null)">@L["Public_Book_Send"]</button>
+                        <h2 id="before-title" class="flex items-center gap-2 font-semibold"><Icon Name="info" />@L["Public_Book_Before_Title"]</h2>
+                        <div>
+                            <h3 class="mb-1 text-sm font-semibold">@L["Public_Book_Before_Confirmation"]</h3>
+                            <p class="text-sm text-base-content/80">@ConfirmationText(r)</p>
                         </div>
+                        <div>
+                            <h3 class="mb-1 text-sm font-semibold">@L["Public_Book_Before_Cancellation"]</h3>
+                            <p class="text-sm text-base-content/80">@L.Policy(r.Policy.Mode, r.Policy.Value, r.Policy.FreeHours, r.Policy.Taxable && r.Policy.TaxPercent > 0)</p>
+                        </div>
+                        @if (r.Car.DepositAmount > 0)
+                        {
+                            <div>
+                                <h3 class="mb-1 text-sm font-semibold">@L["Bookings_Deposit"]</h3>
+                                <p class="text-sm text-base-content/80">@L["Public_Book_Before_Deposit"] <Money Value="r.Car.DepositAmount" /></p>
+                            </div>
+                        }
+                        @if (RentalTerms(r) is string terms)
+                        {
+                            <div>
+                                <h3 class="mb-1 text-sm font-semibold">@L["Public_Book_Before_Terms"]</h3>
+                                <p class="whitespace-pre-line break-words text-sm text-base-content/80">@terms</p>
+                            </div>
+                        }
                     </div>
                 </section>
-            </aside>
+            </div>
         </div>
     }
 </form>
@@ -278,6 +307,36 @@
 
         _errors = errors.Count > 0 ? errors : null;
     }
+
+    private string PageHeading => _review is { } r ? string.Format(L["Public_Book_TitleCar"], CarName(r)) : L["Public_Book_Title"];
+
+    private static string CarName(BookingReviewDto r) => $"{r.Car.Make} {r.Car.Model} {r.Car.Year}";
+
+    /// <summary>The WhatsApp message, in the page language, with the car and the chosen dates when there are any.</summary>
+    private string WhatsAppMessage(BookingReviewDto r) =>
+        LocalTimeParam.Parse(Form!.Pickup) is DateTime pickup && LocalTimeParam.Parse(Form!.Return) is DateTime ret
+            ? string.Format(L["Public_Book_WhatsAppDates"], CarName(r), Local(pickup), Local(ret))
+            : string.Format(L["Public_Book_WhatsApp"], CarName(r));
+
+    /// <summary>How confirmation works with the current settings (D23, D44, D51).</summary>
+    private string ConfirmationText(BookingReviewDto r)
+    {
+        var t = r.Terms;
+        var amount = t.OnlinePaymentAmount == OnlinePaymentAmount.Advance
+            ? string.Format(L["Public_Book_AmountAdvance"], t.AdvancePercent.ToString("0.##", CultureInfo.CurrentCulture))
+            : L["Public_Book_AmountTotal"].Value;
+        return t.OnlinePaymentTiming switch
+        {
+            OnlinePaymentTiming.BeforeConfirmation when t.ConfirmationMode == ConfirmationMode.AutoOnPayment =>
+                string.Format(L["Public_Book_HowAutoOnPayment"], amount, r.PendingExpiryMinutes),
+            OnlinePaymentTiming.BeforeConfirmation => string.Format(L["Public_Book_HowPayThenConfirm"], amount, r.PendingExpiryMinutes),
+            OnlinePaymentTiming.AfterConfirmation => string.Format(L["Public_Book_HowConfirmThenPay"], amount),
+            _ => L["Public_Book_HowManual"],
+        };
+    }
+
+    private static string? RentalTerms(BookingReviewDto r) =>
+        AppCultures.CurrentLanguage == "en" ? r.Terms.RentalTermsEn ?? r.Terms.RentalTermsAr : r.Terms.RentalTermsAr ?? r.Terms.RentalTermsEn;
 
     private static string Local(DateTime local) => local.ToString("ddd d MMM yyyy HH:mm", CultureInfo.CurrentCulture);
 

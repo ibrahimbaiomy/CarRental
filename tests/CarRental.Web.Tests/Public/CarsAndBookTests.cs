@@ -417,6 +417,39 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
         }
     }
 
+    [Fact]
+    public async Task Book_shows_the_car_title_photos_contact_link_and_before_you_rent()
+    {
+        var make = NewMake();
+        var car = await _app.CarAsync(make, "Terms", 1000m);
+        var (browser, _) = await SignedInRenterWithIdAsync();
+        var cars = await browser.GetStringAsync($"cars?make={make}");
+        var bookForm = HiddenFields(Form(cars, $"name=\"b.CarId\" value=\"{car}\""));
+
+        var plain = await (await PostAsync(browser, "book", bookForm)).Content.ReadAsStringAsync();
+        Assert.Contains(string.Format(CultureInfo.InvariantCulture, Text("Public_Book_TitleCar"), $"{make} Terms"), plain);
+        Assert.Contains(Text("Public_Book_Before_Title"), plain);
+        Assert.Contains(Text("Public_Book_HowManual"), plain);
+        Assert.DoesNotContain("wa.me", plain); // no company phone
+        Assert.DoesNotContain(Text("Public_Book_Before_Terms"), plain); // no terms
+
+        var db = await _app.DbAsync();
+        await db.RentalSettings.ExecuteUpdateAsync(s => s.SetProperty(x => x.CompanyPhone, "01001234567")
+            .SetProperty(x => x.RentalTermsAr, "السائق يجب أن يحمل رخصة سارية.\nممنوع التدخين."));
+        try
+        {
+            var page = await (await PostAsync(browser, "book", bookForm)).Content.ReadAsStringAsync();
+            Assert.Contains("href=\"https://wa.me/201001234567?text=", page);
+            Assert.Contains(Text("Public_Book_Before_Terms"), page);
+            Assert.Contains("ممنوع التدخين.", page);
+        }
+        finally
+        {
+            await (await _app.DbAsync()).RentalSettings.ExecuteUpdateAsync(s => s.SetProperty(x => x.CompanyPhone, (string?)null)
+                .SetProperty(x => x.RentalTermsAr, (string?)null));
+        }
+    }
+
     /// <summary>Model names of the listed car cards (card titles are "Make Model Year").</summary>
     private static List<string> Models(string html) =>
         System.Text.RegularExpressions.Regex.Matches(html, @"data-car-title>Mk\w+ (\w+) ")

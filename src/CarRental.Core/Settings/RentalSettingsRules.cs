@@ -20,6 +20,8 @@ public static class SettingsErrors
 /// <summary>Business rules for settings combinations (D22, D23, D24; Instructions §6). Pure: no database.</summary>
 public static class RentalSettingsRules
 {
+    public const int RentalTermsMaxLength = 4000;
+
     public static IReadOnlyList<Error> Validate(RentalSettingsDto dto)
     {
         var errors = new List<Error>();

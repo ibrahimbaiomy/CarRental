@@ -1462,6 +1462,27 @@
   <data name="FuelLevel_ThreeQuarters" xml:space="preserve">
     <value>3/4</value>
   </data>
+  <data name="Gallery_Counter" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Gallery_Next" xml:space="preserve">
+    <value>Next photo</value>
+  </data>
+  <data name="Gallery_Previous" xml:space="preserve">
+    <value>Previous photo</value>
+  </data>
+  <data name="Gallery_StopSlideshow" xml:space="preserve">
+    <value>Stop slideshow</value>
+  </data>
+  <data name="Gallery_Thumbnails" xml:space="preserve">
+    <value>All photos</value>
+  </data>
+  <data name="Gallery_Title" xml:space="preserve">
+    <value>Car photos</value>
+  </data>
+  <data name="Gallery_View" xml:space="preserve">
+    <value>View photos ({0})</value>
+  </data>
   <data name="Handovers_ActualReturn" xml:space="preserve">
     <value>Actual return time</value>
   </data>
@@ -2164,8 +2185,29 @@
   <data name="Public_Book" xml:space="preserve">
     <value>Book</value>
   </data>
+  <data name="Public_Book_AmountAdvance" xml:space="preserve">
+    <value>an advance of {0}% of the total</value>
+  </data>
+  <data name="Public_Book_AmountTotal" xml:space="preserve">
+    <value>the total</value>
+  </data>
   <data name="Public_Book_Back" xml:space="preserve">
     <value>Back to cars</value>
+  </data>
+  <data name="Public_Book_Before_Cancellation" xml:space="preserve">
+    <value>Cancellation policy</value>
+  </data>
+  <data name="Public_Book_Before_Confirmation" xml:space="preserve">
+    <value>How confirmation works</value>
+  </data>
+  <data name="Public_Book_Before_Deposit" xml:space="preserve">
+    <value>A refundable security deposit is collected by our staff at pickup, never online:</value>
+  </data>
+  <data name="Public_Book_Before_Terms" xml:space="preserve">
+    <value>Rental terms</value>
+  </data>
+  <data name="Public_Book_Before_Title" xml:space="preserve">
+    <value>Before you rent</value>
   </data>
   <data name="Public_Book_Busy_Hint" xml:space="preserve">
     <value>These include the time to prepare the car between rentals. You can return at the start of a period or pick up at its end.</value>
@@ -2182,8 +2224,26 @@
   <data name="Public_Book_CollectionSameHint" xml:space="preserve">
     <value>Change the address if it differs from the delivery address.</value>
   </data>
+  <data name="Public_Book_ContactUs" xml:space="preserve">
+    <value>Contact us</value>
+  </data>
+  <data name="Public_Book_Details" xml:space="preserve">
+    <value>Booking details</value>
+  </data>
   <data name="Public_Book_DriverForced" xml:space="preserve">
     <value>A driver is included in this booking because your licence data is incomplete, it expires before the return, or you are under the minimum age. Complete your profile to drive yourself.</value>
+  </data>
+  <data name="Public_Book_HowAutoOnPayment" xml:space="preserve">
+    <value>After sending, pay {0} online within {1} minutes, or the request expires. The booking is confirmed as soon as the payment succeeds.</value>
+  </data>
+  <data name="Public_Book_HowConfirmThenPay" xml:space="preserve">
+    <value>Our team reviews and confirms your request and you get an email; then you pay {0} online from My bookings by the deadline shown there.</value>
+  </data>
+  <data name="Public_Book_HowManual" xml:space="preserve">
+    <value>Your request goes to our team, who check the car and your details and confirm the booking; you get an email when it is confirmed. You pay at pickup.</value>
+  </data>
+  <data name="Public_Book_HowPayThenConfirm" xml:space="preserve">
+    <value>After sending, pay {0} online within {1} minutes, or the request expires. Our team then confirms the booking and you get an email.</value>
   </data>
   <data name="Public_Book_LicenseWarning" xml:space="preserve">
     <value>The license data in your profile is incomplete or not valid. You can send the request, but it cannot be confirmed until it is complete.</value>
@@ -2212,8 +2272,17 @@
   <data name="Public_Book_Title" xml:space="preserve">
     <value>Book this car</value>
   </data>
+  <data name="Public_Book_TitleCar" xml:space="preserve">
+    <value>Book {0}</value>
+  </data>
   <data name="Public_Book_UpdatePrice" xml:space="preserve">
     <value>Update price</value>
+  </data>
+  <data name="Public_Book_WhatsApp" xml:space="preserve">
+    <value>Hello, I would like to ask about booking the {0}.</value>
+  </data>
+  <data name="Public_Book_WhatsAppDates" xml:space="preserve">
+    <value>Hello, I would like to ask about booking the {0} from {1} to {2}.</value>
   </data>
   <data name="Public_Cars_Browse" xml:space="preserve">
     <value>Browse cars</value>
@@ -2650,6 +2719,15 @@
   <data name="Settings_PendingExpiryMinutes" xml:space="preserve">
     <value>Payment window for pending bookings (minutes)</value>
   </data>
+  <data name="Settings_RentalTermsAr" xml:space="preserve">
+    <value>Rental terms in Arabic</value>
+  </data>
+  <data name="Settings_RentalTermsEn" xml:space="preserve">
+    <value>Rental terms in English</value>
+  </data>
+  <data name="Settings_RentalTermsHint" xml:space="preserve">
+    <value>Plain text; line breaks are kept. Shown on the booking page under "Before you rent"; leave empty to hide.</value>
+  </data>
   <data name="Settings_Section_Booking" xml:space="preserve">
     <value>Booking and return</value>
   </data>
@@ -2670,6 +2748,9 @@
   </data>
   <data name="Settings_Section_Regional" xml:space="preserve">
     <value>Region and language</value>
+  </data>
+  <data name="Settings_Section_RentalTerms" xml:space="preserve">
+    <value>Rental terms</value>
   </data>
   <data name="Settings_TaxPercent" xml:space="preserve">
     <value>Tax %</value>

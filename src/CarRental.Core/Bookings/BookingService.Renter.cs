@@ -163,6 +163,12 @@ public partial class BookingService
             }
         }
 
+        var photos = await db.CarImages.AsNoTracking()
+            .Where(i => i.CarId == carId)
+            .OrderByDescending(i => i.IsPrimary).ThenBy(i => i.SortOrder).ThenBy(i => i.Id)
+            .Select(i => new CarPhotoDto(i.Path, i.ThumbnailPath))
+            .ToListAsync();
+
         var license = CustomerLicense.Status(customer.NationalId, customer.LicenseNumber, customer.LicenseExpiry, customer.DateOfBirth,
             _clock.Today, settings.MinRenterAge);
 
@@ -179,7 +185,10 @@ public partial class BookingService
             license,
             settings.OnlinePaymentTiming == OnlinePaymentTiming.BeforeConfirmation,
             settings.PendingExpiryMinutes,
-            new DeliveryOfferDto(settings.DeliveryEnabled, settings.DeliveryFee, settings.CollectionFee));
+            new DeliveryOfferDto(settings.DeliveryEnabled, settings.DeliveryFee, settings.CollectionFee),
+            photos,
+            new BookingTermsDto(settings.ConfirmationMode, settings.OnlinePaymentTiming, settings.OnlinePaymentAmount,
+                settings.AdvancePercent, settings.CompanyPhone, settings.RentalTermsAr, settings.RentalTermsEn));
     }
 
     /// <summary>

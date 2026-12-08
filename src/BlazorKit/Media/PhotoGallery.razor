@@ -1,0 +1,255 @@
+@namespace BlazorKit.Media
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@* A full-screen photo viewer (needs an interactive render mode). One photo at a time with previous / next
+   buttons (arrows mirrored in RTL), a counter and a strip of thumbnails. Keys: the arrows (mirrored in RTL),
+   Home, End, Escape closes. Swipe on touch screens. A slideshow moves every IntervalSeconds while open; it pauses
+   while the pointer is over the photo and stops for good on any action (button, key, swipe, thumbnail) or with
+   "Stop slideshow". With prefers-reduced-motion there is no slideshow. *@
+@if (IsOpen && Photos.Count > 0)
+{
+    <div @ref="_root" class="fixed inset-0 z-[1000] flex flex-col bg-neutral/95 text-neutral-content" role="dialog" aria-modal="true"
+         aria-label="@Texts.Title" tabindex="-1" @onkeydown="OnKeyDownAsync">
+        <div class="flex items-center justify-between gap-2 p-3">
+            <p class="text-sm tabular-nums" aria-live="polite">@string.Format(Texts.Counter, _index + 1, Photos.Count)</p>
+            <div class="flex items-center gap-1">
+                @if (_playing)
+                {
+                    <button type="button" class="btn btn-ghost btn-sm" @onclick="StopSlideshow">@Texts.StopSlideshow</button>
+                }
+                <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label="@Texts.Close" @onclick="CloseAsync">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="relative flex min-h-0 flex-1 items-center justify-center px-2 sm:px-16"
+             @onmouseenter="() => _hovered = true" @onmouseleave="() => _hovered = false"
+             @ontouchstart="OnTouchStart" @ontouchend="OnTouchEndAsync">
+            <img src="@Photos[_index].Src" alt="@Photos[_index].Alt" class="max-h-full max-w-full select-none object-contain" draggable="false" />
+            @if (Photos.Count > 1)
+            {
+                <button type="button" class="btn btn-circle absolute start-2 top-1/2 -translate-y-1/2 sm:start-4" aria-label="@Texts.Previous" @onclick="() => GoAsync(-1)">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-5 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+                </button>
+                <button type="button" class="btn btn-circle absolute end-2 top-1/2 -translate-y-1/2 sm:end-4" aria-label="@Texts.Next" @onclick="() => GoAsync(1)">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-5 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                </button>
+            }
+        </div>
+
+        @if (Photos.Count > 1)
+        {
+            <div class="flex justify-center gap-2 overflow-x-auto p-3" role="group" aria-label="@Texts.Thumbnails">
+                @for (var i = 0; i < Photos.Count; i++)
+                {
+                    var at = i;
+                    <button type="button" class="size-16 shrink-0 overflow-hidden rounded-field border-2 @(at == _index ? "border-primary" : "border-transparent opacity-70 hover:opacity-100")"
+                            aria-current="@(at == _index ? "true" : null)" aria-label="@string.Format(Texts.Counter, at + 1, Photos.Count)" @onclick="() => ShowAsync(at)">
+                        <img src="@Photos[at].ThumbnailSrc" alt="" class="size-full object-cover" loading="lazy" />
+                    </button>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private ElementReference _root;
+    private int _index;
+    private bool _playing;
+    private bool _hovered;
+    private bool _focusPending;
+    private bool _wasOpen;
+    private double? _touchX;
+    private CancellationTokenSource? _slideshow;
+    private IJSObjectReference? _module;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<GalleryPhoto> Photos { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public GalleryTexts Texts { get; set; } = default!;
+
+    [Parameter]
+    public bool IsOpen { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsOpenChanged { get; set; }
+
+    /// <summary>The photo shown first when the gallery opens.</summary>
+    [Parameter]
+    public int StartIndex { get; set; }
+
+    /// <summary>Right-to-left page: arrows, keys and swipes are mirrored.</summary>
+    [Parameter]
+    public bool Rtl { get; set; }
+
+    [Parameter]
+    public int IntervalSeconds { get; set; } = 5;
+
+    protected override void OnParametersSet()
+    {
+        if (IsOpen && !_wasOpen)
+        {
+            _index = Math.Clamp(StartIndex, 0, Math.Max(0, Photos.Count - 1));
+            _hovered = false;
+            _focusPending = true;
+        }
+        else if (!IsOpen && _wasOpen)
+        {
+            StopSlideshow();
+        }
+
+        _wasOpen = IsOpen;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusPending || !IsOpen || Photos.Count == 0)
+        {
+            return;
+        }
+
+        _focusPending = false;
+        await _root.FocusAsync();
+        if (Photos.Count > 1 && !await ReducedMotionAsync())
+        {
+            StartSlideshow();
+        }
+    }
+
+    private async Task<bool> ReducedMotionAsync()
+    {
+        try
+        {
+            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/BlazorKit/blazorkit.js");
+            return await _module.InvokeAsync<bool>("prefersReducedMotion");
+        }
+        catch (JSException)
+        {
+            return true; // unknown: no motion
+        }
+    }
+
+    private void StartSlideshow()
+    {
+        StopSlideshow();
+        var cts = new CancellationTokenSource();
+        _slideshow = cts;
+        _playing = true;
+        StateHasChanged();
+        _ = RunSlideshowAsync(cts.Token);
+    }
+
+    private async Task RunSlideshowAsync(CancellationToken token)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(Math.Max(1, IntervalSeconds)));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(token))
+            {
+                if (_hovered)
+                {
+                    continue;
+                }
+
+                await InvokeAsync(() =>
+                {
+                    _index = GalleryRules.Step(_index, Photos.Count, 1);
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Stopped by an action, closing or disposal.
+        }
+    }
+
+    private void StopSlideshow()
+    {
+        _slideshow?.Cancel();
+        _slideshow?.Dispose();
+        _slideshow = null;
+        _playing = false;
+    }
+
+    private Task GoAsync(int delta)
+    {
+        StopSlideshow();
+        _index = GalleryRules.Step(_index, Photos.Count, delta);
+        return Task.CompletedTask;
+    }
+
+    private Task ShowAsync(int index)
+    {
+        StopSlideshow();
+        _index = index;
+        return Task.CompletedTask;
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs e)
+    {
+        var delta = GalleryRules.KeyDelta(e.Key, Rtl);
+        if (delta != 0)
+        {
+            await GoAsync(delta);
+        }
+        else if (e.Key == "Home")
+        {
+            await ShowAsync(0);
+        }
+        else if (e.Key == "End")
+        {
+            await ShowAsync(Photos.Count - 1);
+        }
+        else if (e.Key == "Escape")
+        {
+            await CloseAsync();
+        }
+    }
+
+    private void OnTouchStart(TouchEventArgs e)
+    {
+        StopSlideshow(); // a touch is an action
+        _touchX = e.ChangedTouches.Length > 0 ? e.ChangedTouches[0].ClientX : null;
+    }
+
+    private async Task OnTouchEndAsync(TouchEventArgs e)
+    {
+        if (_touchX is double start && e.ChangedTouches.Length > 0)
+        {
+            var delta = GalleryRules.SwipeDelta(e.ChangedTouches[0].ClientX - start, Rtl);
+            if (delta != 0)
+            {
+                await GoAsync(delta);
+            }
+        }
+
+        _touchX = null;
+    }
+
+    private async Task CloseAsync()
+    {
+        StopSlideshow();
+        await IsOpenChanged.InvokeAsync(false);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        StopSlideshow();
+        if (_module is not null)
+        {
+            try
+            {
+                await _module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // The circuit is gone.
+            }
+        }
+    }
+}
