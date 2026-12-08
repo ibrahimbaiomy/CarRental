@@ -159,6 +159,16 @@ else
                         <label class="text-sm" for="switcher">@L["Settings_LanguageSwitcherVisible"]</label>
                     </div>
                 </div>
+                <div class="col-span-12 md:col-span-3">
+                    <label class="mb-1.5 block text-sm font-medium" for="page-size">@L["Settings_DefaultPageSize"]</label>
+                    <InputSelect id="page-size" TValue="int" class="select w-full" @bind-Value="_model.DefaultPageSize">
+                        @foreach (var size in PageRequest.PageSizes)
+                        {
+                            <option value="@size">@size</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => _model.DefaultPageSize" class="text-error" />
+                </div>
             </div>
         </section>
 

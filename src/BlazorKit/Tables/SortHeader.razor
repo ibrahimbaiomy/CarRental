@@ -1,0 +1,58 @@
+@namespace BlazorKit.Tables
+
+@* A sortable column header: the whole title is a button; the icon shows the column's direction, or a faint
+   up-down mark while another column sorts. aria-sort tells screen readers the state. *@
+<th class="@Class" aria-sort="@TableSort.AriaSort(Sort, Descending, Key)">
+    <button type="button" class="-mx-1 inline-flex items-center gap-1 rounded-field px-1 hover:text-base-content focus-visible:outline-2 focus-visible:outline-primary @(End ? "flex-row-reverse" : "")"
+            @onclick="() => OnSort.InvokeAsync(Key)">
+        <span>@Text</span>
+        @if (IsActive)
+        {
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                @if (Descending)
+                {
+                    <path d="M12 5v14M19 12l-7 7-7-7" />
+                }
+                else
+                {
+                    <path d="M12 19V5M5 12l7-7 7 7" />
+                }
+            </svg>
+        }
+        else
+        {
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5 opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m7 15 5 5 5-5M7 9l5-5 5 5" />
+            </svg>
+        }
+    </button>
+</th>
+
+@code {
+    /// <summary>The column's sort key (as the list service knows it).</summary>
+    [Parameter, EditorRequired]
+    public string Key { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    /// <summary>The sort applied now (null: the list's default order).</summary>
+    [Parameter]
+    public string? Sort { get; set; }
+
+    [Parameter]
+    public bool Descending { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnSort { get; set; }
+
+    /// <summary>Classes of the th (visibility, text-end).</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>Number columns aligned to the end: the icon goes before the title.</summary>
+    [Parameter]
+    public bool End { get; set; }
+
+    private bool IsActive => string.Equals(Sort, Key, StringComparison.OrdinalIgnoreCase);
+}

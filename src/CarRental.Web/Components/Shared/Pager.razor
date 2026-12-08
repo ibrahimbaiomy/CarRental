@@ -1,21 +1,39 @@
 @typeparam TItem
 @using CarRental.Core.Common
 
-@* Paging for PagedResult lists (interactive pages), in the TableCard footer: the position at the start,
-   previous / next at the end (UI guidelines §5). *@
-@if (Page.TotalPages > 1)
+@* Paging for PagedResult lists (interactive pages), in the TableCard footer: the position at the start, the
+   page-size selector and previous / next at the end (UI guidelines §5, D69). Shown once there is more than the
+   smallest page size, so a short list has no footer clutter. *@
+@if (Page.TotalPages > 1 || (OnPageSizeChanged.HasDelegate && Page.TotalCount > PageRequest.PageSizes[0]))
 {
     <nav aria-label="@L["Pager_Label"]" class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-sm text-base-content/70">@string.Format(L["Pager_Status"], Page.Page, Page.TotalPages, Page.TotalCount)</span>
-        <div class="join">
-            <button type="button" class="btn btn-sm join-item gap-1" disabled="@(!Page.HasPrevious)"
-                    @onclick="() => OnPageChanged.InvokeAsync(Page.Page - 1)">
-                <Icon Name="chevron-left" Mirror="true" />@L["Pager_Previous"]
-            </button>
-            <button type="button" class="btn btn-sm join-item gap-1" disabled="@(!Page.HasNext)"
-                    @onclick="() => OnPageChanged.InvokeAsync(Page.Page + 1)">
-                @L["Pager_Next"]<Icon Name="chevron-right" Mirror="true" />
-            </button>
+        <span class="text-sm text-base-content/70">@string.Format(L["Pager_Status"], Page.Page, Math.Max(1, Page.TotalPages), Page.TotalCount)</span>
+        <div class="flex flex-wrap items-center gap-3">
+            @if (OnPageSizeChanged.HasDelegate)
+            {
+                <label class="flex items-center gap-2 text-sm text-base-content/70">
+                    @L["Pager_PageSize"]
+                    <select class="select select-sm w-20" value="@Page.PageSize" @onchange="SizeChangedAsync">
+                        @foreach (var size in PageRequest.PageSizes)
+                        {
+                            <option value="@size" selected="@(size == Page.PageSize)">@size</option>
+                        }
+                    </select>
+                </label>
+            }
+            @if (Page.TotalPages > 1)
+            {
+                <div class="join">
+                    <button type="button" class="btn btn-sm join-item gap-1" disabled="@(!Page.HasPrevious)"
+                            @onclick="() => OnPageChanged.InvokeAsync(Page.Page - 1)">
+                        <Icon Name="chevron-left" Mirror="true" />@L["Pager_Previous"]
+                    </button>
+                    <button type="button" class="btn btn-sm join-item gap-1" disabled="@(!Page.HasNext)"
+                            @onclick="() => OnPageChanged.InvokeAsync(Page.Page + 1)">
+                        @L["Pager_Next"]<Icon Name="chevron-right" Mirror="true" />
+                    </button>
+                </div>
+            }
         </div>
     </nav>
 }
@@ -26,4 +44,11 @@
 
     [Parameter]
     public EventCallback<int> OnPageChanged { get; set; }
+
+    /// <summary>Set to show the page-size selector (10/25/50/100).</summary>
+    [Parameter]
+    public EventCallback<int> OnPageSizeChanged { get; set; }
+
+    private Task SizeChangedAsync(ChangeEventArgs e) =>
+        int.TryParse(e.Value?.ToString(), out var size) ? OnPageSizeChanged.InvokeAsync(size) : Task.CompletedTask;
 }

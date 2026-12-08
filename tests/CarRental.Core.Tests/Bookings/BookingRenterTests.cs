@@ -296,7 +296,7 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
         var foreign = await _data.RawBookingAsync(await _data.CarAsync(), otherCustomer, Now.AddDays(3), Now.AddDays(4), BookingStatus.Pending);
 
         _data.ActAsRenter(userId);
-        var mine = (await _data.Bookings().MyBookingsAsync()).Value;
+        var mine = (await _data.Bookings().MyBookingsAsync()).Value.Items;
 
         Assert.Equal(new[] { pending, confirmedAhead, confirmedStarted, cancelled }.Order(), mine.Select(b => b.Id).Order());
         Assert.DoesNotContain(mine, b => b.Id == foreign);

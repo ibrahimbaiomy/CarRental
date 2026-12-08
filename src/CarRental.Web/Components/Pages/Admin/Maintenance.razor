@@ -1,4 +1,5 @@
 @page "/admin/maintenance"
+@inherits ListPage
 @attribute [Authorize(Roles = AppRoles.Admin + "," + AppRoles.Operations + "," + AppRoles.Reception)]
 @using CarRental.Core.Common
 @using CarRental.Core.Maintenance
@@ -37,11 +38,11 @@
     <ChildContent>
         <thead>
             <tr>
-                <th>@L["Maintenance_Car"]</th>
-                <th>@L["Maintenance_Type"]</th>
-                <th>@L["Maintenance_Start"]</th>
-                <th>@L["Maintenance_End"]</th>
-                <th class="hidden text-end md:table-cell">@L["Maintenance_Cost"]</th>
+                <SortHeader Key="car" Text="@L["Maintenance_Car"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
+                <SortHeader Key="type" Text="@L["Maintenance_Type"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
+                <SortHeader Key="start" Text="@L["Maintenance_Start"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k, true)" />
+                <SortHeader Key="end" Text="@L["Maintenance_End"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k, true)" />
+                <SortHeader Key="cost" Text="@L["Maintenance_Cost"]" Class="hidden text-end md:table-cell" End="true" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k, true)" />
                 <th class="w-px"><span class="sr-only">@L["Common_MoreActions"]</span></th>
             </tr>
         </thead>
@@ -89,7 +90,7 @@
         </tbody>
     </ChildContent>
     <Footer>
-        <Pager Page="_page!" OnPageChanged="GoToPageAsync" />
+        <Pager Page="_page!" OnPageChanged="GoToPage" OnPageSizeChanged="ChangePageSize" />
     </Footer>
 </TableCard>
 
@@ -123,24 +124,13 @@
     private bool _confirmDelete;
     private bool _busy;
 
-    protected override Task OnInitializedAsync() => LoadAsync();
-
     private string Local(DateTimeOffset utc) => Clock.ToLocal(utc).ToString("g");
 
-    private Task SearchAsync()
-    {
-        _filter.Page = new PageRequest(1);
-        return LoadAsync();
-    }
+    private Task SearchAsync() => FiltersChangedAsync();
 
-    private Task GoToPageAsync(int page)
+    protected override async Task LoadAsync()
     {
-        _filter.Page = new PageRequest(page);
-        return LoadAsync();
-    }
-
-    private async Task LoadAsync()
-    {
+        _filter.Page = Paging;
         var result = await MaintenanceService.ListAsync(_filter);
         _page = result.IsSuccess ? result.Value : null;
         _listErrors = result.IsSuccess ? null : result.Errors;

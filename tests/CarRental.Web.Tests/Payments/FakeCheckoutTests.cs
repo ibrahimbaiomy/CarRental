@@ -93,7 +93,7 @@ public class FakeCheckoutTests : IClassFixture<DemoWebFactory>
     {
         await using var scope = _app.Services.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<IActingUser>().ActAs(await RenterIdAsync(), [AppRoles.Customer]);
-        var mine = (await scope.ServiceProvider.GetRequiredService<BookingService>().MyBookingsAsync()).Value;
+        var mine = (await scope.ServiceProvider.GetRequiredService<BookingService>().MyBookingsAsync()).Value.Items;
         return mine.Single(b => b.Id == bookingId).OnlinePaymentDue;
     }
 

@@ -217,7 +217,7 @@ public class DemoSeederTests : IClassFixture<DemoFixture>
 
         var renter = await users.FindByEmailAsync("demo-customer@example.com");
         _core.CurrentUser.ActAs(renter!.Id, [AppRoles.Customer]);
-        var mine = (await scope.ServiceProvider.GetRequiredService<BookingService>().MyBookingsAsync()).Value;
+        var mine = (await scope.ServiceProvider.GetRequiredService<BookingService>().MyBookingsAsync()).Value.Items;
         Assert.True(mine.Count >= 4);
         Assert.NotEmpty((await scope.ServiceProvider.GetRequiredService<BillingService>().MyInvoicesAsync()).Value);
     }

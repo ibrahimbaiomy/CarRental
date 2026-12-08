@@ -83,17 +83,20 @@ public class UserManagementService
             query = query.Where(x => x.User.SearchName.Contains(key) || x.User.Email!.Contains(term));
         }
 
-        return await query
-            .OrderByDescending(x => x.User.IsActive).ThenBy(x => x.User.FullName).ThenBy(x => x.User.Id)
-            .Select(x => new StaffListDto(
+        // Sortable columns (D69); by default active users first, then by name.
+        var sort = SortMap.For(query, q => q.OrderByDescending(x => x.User.IsActive).ThenBy(x => x.User.FullName).ThenBy(x => x.User.Id), q => q.ThenBy(x => x.User.Id))
+            .Add("name", x => x.User.FullName)
+            .Add("email", x => x.User.Email)
+            .Add("role", x => x.Role)
+            .Add("status", x => x.User.IsActive);
+        return await sort.PageAsync(query, filter.Page, x => new StaffListDto(
                 x.User.Id,
                 x.User.FullName,
                 x.User.Email!,
                 x.Role,
                 x.User.IsActive,
                 x.User.LockoutEnd != null && x.User.LockoutEnd > now,
-                x.User.PasswordHash != null))
-            .ToPagedResultAsync(filter.Page);
+                x.User.PasswordHash != null));
     }
 
     public async Task<Result<StaffEditDto>> GetStaffAsync(int userId)

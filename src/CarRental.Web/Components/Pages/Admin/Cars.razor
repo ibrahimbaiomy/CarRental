@@ -1,4 +1,5 @@
 @page "/admin/cars"
+@inherits ListPage
 @attribute [Authorize(Roles = AppRoles.Admin + "," + AppRoles.Operations + "," + AppRoles.Reception)]
 @using CarRental.Core.Common
 @using CarRental.Core.Fleet
@@ -54,11 +55,11 @@
         <thead>
             <tr>
                 <th class="hidden w-20 sm:table-cell"><span class="sr-only">@L["Fleet_Photo"]</span></th>
-                <th>@L["Fleet_Plate"]</th>
-                <th>@L["Fleet_Car"]</th>
+                <SortHeader Key="plate" Text="@L["Fleet_Plate"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
+                <SortHeader Key="car" Text="@L["Fleet_Car"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
                 <th class="hidden md:table-cell">@L["Fleet_Category"]</th>
-                <th class="text-end">@L["Fleet_DailyPrice"]</th>
-                <th>@L["Fleet_Status"]</th>
+                <SortHeader Key="price" Text="@L["Fleet_DailyPrice"]" Class="text-end" End="true" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
+                <SortHeader Key="status" Text="@L["Fleet_Status"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
                 <th class="w-px"><span class="sr-only">@L["Common_MoreActions"]</span></th>
             </tr>
         </thead>
@@ -103,7 +104,7 @@
         </tbody>
     </ChildContent>
     <Footer>
-        <Pager Page="_page!" OnPageChanged="GoToPageAsync" />
+        <Pager Page="_page!" OnPageChanged="GoToPage" OnPageSizeChanged="ChangePageSize" />
     </Footer>
 </TableCard>
 
@@ -140,25 +141,15 @@
     protected override async Task OnInitializedAsync()
     {
         _categories = await Fleet.CategoryOptionsAsync();
-        await LoadAsync();
     }
 
     private string CategoryName(string ar, string en) => AppCultures.CurrentLanguage == "en" ? en : ar;
 
-    private Task SearchAsync()
-    {
-        _filter.Page = new PageRequest(1);
-        return LoadAsync();
-    }
+    private Task SearchAsync() => FiltersChangedAsync();
 
-    private Task GoToPageAsync(int page)
+    protected override async Task LoadAsync()
     {
-        _filter.Page = new PageRequest(page);
-        return LoadAsync();
-    }
-
-    private async Task LoadAsync()
-    {
+        _filter.Page = Paging;
         _filter.CategoryId = _categoryFilter > 0 ? _categoryFilter : null;
         _filter.Status = Enum.TryParse<CarStatus>(_statusFilter, out var status) ? status : null;
         var result = await Fleet.ListCarsAsync(_filter);

@@ -23,6 +23,9 @@ public interface IRuntimeSettings
     /// <summary>Designed colour theme (D63).</summary>
     BrandTheme BrandTheme { get; }
 
+    /// <summary>Rows per page of the lists until the user picks another size (D69).</summary>
+    int DefaultPageSize => CarRental.Core.Common.PageRequest.DefaultPageSize;
+
     /// <summary>Public storage path of the company logo, or null.</summary>
     string? LogoPath { get; }
 
@@ -42,11 +45,12 @@ public sealed record RuntimeSettingsSnapshot(
     string? CompanyNameEn,
     string? LogoPath,
     BrandTheme BrandTheme = BrandThemes.Default,
-    CompanyContact? Contact = null)
+    CompanyContact? Contact = null,
+    int DefaultPageSize = CarRental.Core.Common.PageRequest.DefaultPageSize)
 {
     public static RuntimeSettingsSnapshot From(RentalSettings s) =>
         new(s.TimeZoneId, s.LanguageSwitcherVisible, Languages.OrDefault(s.DefaultLanguage), s.CompanyNameAr, s.CompanyNameEn, s.LogoPath, s.BrandTheme,
-            new CompanyContact(s.CompanyPhone, s.CompanyEmail, s.CompanyAddress));
+            new CompanyContact(s.CompanyPhone, s.CompanyEmail, s.CompanyAddress), s.DefaultPageSize);
 }
 
 /// <summary>Company contact details from the settings (D22).</summary>

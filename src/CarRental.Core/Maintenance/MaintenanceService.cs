@@ -79,10 +79,7 @@ public class MaintenanceService
             query = query.Where(m => m.Car!.NormalizedPlate.Contains(plate) || m.Car.SearchText.Contains(key));
         }
 
-        // Open records first, then the most recent.
-        return await query
-            .OrderBy(m => m.EndDate == null ? 0 : 1).ThenByDescending(m => m.StartDate).ThenByDescending(m => m.Id)
-            .Select(m => new MaintenanceListDto(
+        return await ListSort.PageAsync(query, filter.Page, m => new MaintenanceListDto(
                 m.Id,
                 m.Car!.Make + " " + m.Car.Model + " " + m.Car.Year,
                 m.Car.PlateNumber,
@@ -91,9 +88,19 @@ public class MaintenanceService
                 m.EndDate,
                 m.Cost,
                 m.Notes,
-                m.RowVersion))
-            .ToPagedResultAsync(filter.Page);
+                m.RowVersion));
     }
+
+    /// <summary>Sortable columns of the maintenance list (D69); by default open records first, then the most recent.</summary>
+    public static SortMap<MaintenanceRecord> ListSort { get; } =
+        new SortMap<MaintenanceRecord>(
+                q => q.OrderBy(m => m.EndDate == null ? 0 : 1).ThenByDescending(m => m.StartDate).ThenByDescending(m => m.Id),
+                q => q.ThenByDescending(m => m.Id))
+            .Add("car", m => m.Car!.Make + " " + m.Car.Model)
+            .Add("type", m => m.Type)
+            .Add("start", m => m.StartDate)
+            .Add("end", m => m.EndDate)
+            .Add("cost", m => m.Cost);
 
     /// <summary>Active cars for the create form (retired cars are hidden everywhere, D32).</summary>
     public async Task<Result<IReadOnlyList<MaintenanceCarOptionDto>>> CarOptionsAsync()

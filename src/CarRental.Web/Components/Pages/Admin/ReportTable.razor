@@ -46,7 +46,7 @@
         </tbody>
     </ChildContent>
     <Footer>
-        <Pager Page="Rows" OnPageChanged="OnPageChanged" />
+        <Pager Page="Rows" OnPageChanged="OnPageChanged" OnPageSizeChanged="OnPageSizeChanged" />
     </Footer>
 </TableCard>
 
@@ -66,4 +66,7 @@
 
     [Parameter]
     public EventCallback<int> OnPageChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnPageSizeChanged { get; set; }
 }

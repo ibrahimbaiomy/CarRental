@@ -1,4 +1,5 @@
 @page "/admin/bookings"
+@inherits ListPage
 @using CarRental.Core.Bookings
 @using CarRental.Core.Common
 @inject BookingService BookingService
@@ -51,13 +52,13 @@
         <ChildContent>
             <thead>
                 <tr>
-                    <th>@L["Bookings_Number"]</th>
-                    <th>@L["Bookings_Customer"]</th>
-                    <th class="hidden md:table-cell">@L["Bookings_Car"]</th>
-                    <th>@L["Bookings_Pickup"]</th>
-                    <th class="hidden lg:table-cell">@L["Bookings_Return"]</th>
-                    <th class="hidden text-end sm:table-cell">@L["Bookings_Total"]</th>
-                    <th>@L["Fleet_Status"]</th>
+                    <SortHeader Key="number" Text="@L["Bookings_Number"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
+                    <SortHeader Key="customer" Text="@L["Bookings_Customer"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
+                    <SortHeader Key="car" Text="@L["Bookings_Car"]" Class="hidden md:table-cell" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
+                    <SortHeader Key="pickup" Text="@L["Bookings_Pickup"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k, true)" />
+                    <SortHeader Key="return" Text="@L["Bookings_Return"]" Class="hidden lg:table-cell" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k, true)" />
+                    <SortHeader Key="total" Text="@L["Bookings_Total"]" Class="hidden text-end sm:table-cell" End="true" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k, true)" />
+                    <SortHeader Key="status" Text="@L["Fleet_Status"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
                     <th class="w-px"><span class="sr-only">@L["Common_MoreActions"]</span></th>
                 </tr>
             </thead>
@@ -88,7 +89,7 @@
             </tbody>
         </ChildContent>
         <Footer>
-            <Pager Page="_page!" OnPageChanged="GoToPageAsync" />
+            <Pager Page="_page!" OnPageChanged="GoToPage" OnPageSizeChanged="ChangePageSize" />
         </Footer>
     </TableCard>
 }
@@ -112,24 +113,13 @@
         set => _filter.Status = Enum.TryParse<BookingStatus>(value, out var s) ? s : null;
     }
 
-    protected override Task OnInitializedAsync() => LoadAsync();
-
     private string Local(DateTimeOffset utc) => Clock.ToLocal(utc).ToString("g");
 
-    private Task SearchAsync()
-    {
-        _filter.Page = new PageRequest(1);
-        return LoadAsync();
-    }
+    private Task SearchAsync() => FiltersChangedAsync();
 
-    private Task GoToPageAsync(int page)
+    protected override async Task LoadAsync()
     {
-        _filter.Page = new PageRequest(page);
-        return LoadAsync();
-    }
-
-    private async Task LoadAsync()
-    {
+        _filter.Page = Paging;
         var result = await BookingService.ListAsync(_filter);
         _page = result.IsSuccess ? result.Value : null;
         _listErrors = result.IsSuccess ? null : result.Errors;

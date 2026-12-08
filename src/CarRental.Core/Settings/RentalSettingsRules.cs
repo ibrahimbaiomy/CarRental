@@ -12,6 +12,7 @@ public static class SettingsErrors
     public const string UnknownTimeZone = "Settings.UnknownTimeZone";
     public const string InvalidLanguage = "Settings.InvalidLanguage";
     public const string UnknownBrandTheme = "Settings.UnknownBrandTheme";
+    public const string InvalidPageSize = "Settings.InvalidPageSize";
     public const string InvalidOpsEmail = "Settings.InvalidOpsEmail";
     public const string TimeZoneLockedByBookings = "Settings.TimeZoneLockedByBookings";
     public const string NoPaymentGateway = "Settings.NoPaymentGateway";
@@ -50,6 +51,11 @@ public static class RentalSettingsRules
         if (dto.DefaultLanguage is not (Languages.Arabic or Languages.English))
         {
             errors.Add(new Error(SettingsErrors.InvalidLanguage, nameof(dto.DefaultLanguage)));
+        }
+
+        if (!CarRental.Core.Common.PageRequest.PageSizes.Contains(dto.DefaultPageSize))
+        {
+            errors.Add(new Error(SettingsErrors.InvalidPageSize, nameof(dto.DefaultPageSize)));
         }
 
         if (!Enum.IsDefined(dto.BrandTheme))

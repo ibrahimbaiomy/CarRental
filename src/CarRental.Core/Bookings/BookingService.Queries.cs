@@ -55,12 +55,7 @@ public partial class BookingService
                 || (plate.Length >= 2 && b.Car!.NormalizedPlate.Contains(plate)));
         }
 
-        var total = await query.CountAsync();
-        var page = filter.Page;
-        var items = await query
-            .OrderByDescending(b => b.PickupDate).ThenByDescending(b => b.Id)
-            .Skip(page.Skip).Take(page.SafePageSize)
-            .Select(b => new BookingListDto(
+        return await ListSort.PageAsync(query, filter.Page, b => new BookingListDto(
                 b.Id,
                 b.Number,
                 b.Status,
@@ -72,11 +67,19 @@ public partial class BookingService
                 b.Car.PlateNumber,
                 b.PickupDate,
                 b.ReturnDate,
-                b.TotalAmount))
-            .ToListAsync();
-
-        return new PagedResult<BookingListDto>(items, total, page.SafePage, page.SafePageSize);
+                b.TotalAmount));
     }
+
+    /// <summary>Sortable columns of the bookings list (D69); latest pickup first by default.</summary>
+    public static SortMap<Booking> ListSort { get; } =
+        new SortMap<Booking>(q => q.OrderByDescending(b => b.PickupDate).ThenByDescending(b => b.Id), q => q.ThenByDescending(b => b.Id))
+            .Add("number", b => b.Number)
+            .Add("customer", b => b.Customer!.FullName)
+            .Add("car", b => b.Car!.Make + " " + b.Car.Model)
+            .Add("pickup", b => b.PickupDate)
+            .Add("return", b => b.ReturnDate)
+            .Add("total", b => b.TotalAmount)
+            .Add("status", b => b.Status);
 
     public async Task<Result<BookingDetailsDto>> GetAsync(int bookingId)
     {

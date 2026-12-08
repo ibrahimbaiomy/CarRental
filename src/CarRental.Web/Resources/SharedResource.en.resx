@@ -1174,6 +1174,9 @@
   <data name="Error.Settings.InvalidOpsEmail" xml:space="preserve">
     <value>One of the operations emails is not valid.</value>
   </data>
+  <data name="Error.Settings.InvalidPageSize" xml:space="preserve">
+    <value>Choose 10, 25, 50 or 100.</value>
+  </data>
   <data name="Error.Settings.NoPaymentGateway" xml:space="preserve">
     <value>No payment gateway is set up, so choose "No online payment".</value>
   </data>
@@ -2008,6 +2011,18 @@
   <data name="My_Bookings_Sent" xml:space="preserve">
     <value>Booking request {0} was sent.</value>
   </data>
+  <data name="My_Bookings_Sort" xml:space="preserve">
+    <value>Sort by</value>
+  </data>
+  <data name="My_Bookings_SortNumber" xml:space="preserve">
+    <value>Booking number</value>
+  </data>
+  <data name="My_Bookings_SortPickupNewest" xml:space="preserve">
+    <value>Pickup: newest first</value>
+  </data>
+  <data name="My_Bookings_SortPickupOldest" xml:space="preserve">
+    <value>Pickup: oldest first</value>
+  </data>
   <data name="My_Bookings_Title" xml:space="preserve">
     <value>My bookings</value>
   </data>
@@ -2127,6 +2142,9 @@
   </data>
   <data name="Pager_Next" xml:space="preserve">
     <value>Next</value>
+  </data>
+  <data name="Pager_PageSize" xml:space="preserve">
+    <value>Rows per page</value>
   </data>
   <data name="Pager_Previous" xml:space="preserve">
     <value>Previous</value>
@@ -2646,6 +2664,9 @@
   </data>
   <data name="Settings_DefaultLanguage" xml:space="preserve">
     <value>Default language</value>
+  </data>
+  <data name="Settings_DefaultPageSize" xml:space="preserve">
+    <value>Rows per page in lists</value>
   </data>
   <data name="Settings_DeliveryEnabled" xml:space="preserve">
     <value>Offer delivery and collection</value>

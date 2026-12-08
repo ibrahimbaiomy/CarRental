@@ -43,6 +43,7 @@ public class SettingsServiceTests : IClassFixture<CoreServicesFixture>
         Assert.Equal("ar", s.DefaultLanguage);
         Assert.True(s.LanguageSwitcherVisible);
         Assert.Equal(BrandTheme.Teal, s.BrandTheme);
+        Assert.Equal(10, s.DefaultPageSize);
     }
 
     [Fact]
@@ -91,6 +92,20 @@ public class SettingsServiceTests : IClassFixture<CoreServicesFixture>
     }
 
     [Fact]
+    public async Task Default_page_size_is_one_of_the_offered_sizes()
+    {
+        var dto = (await Service().GetAsync()).Value;
+        dto.DefaultPageSize = 30;
+        Assert.Equal(SettingsErrors.InvalidPageSize, (await Service().SaveAsync(dto)).Errors.Single().Code);
+
+        dto.DefaultPageSize = 25;
+        Assert.True((await Service().SaveAsync(dto)).IsSuccess);
+        Assert.Equal(25, _core.Services.GetRequiredService<IRuntimeSettings>().DefaultPageSize);
+
+        await RestoreDefaultsAsync();
+    }
+
+    [Fact]
     public async Task Stale_row_version_is_a_concurrency_conflict()
     {
         var first = (await Service().GetAsync()).Value;
@@ -129,6 +144,7 @@ public class SettingsServiceTests : IClassFixture<CoreServicesFixture>
         dto.DefaultLanguage = d.DefaultLanguage;
         dto.LanguageSwitcherVisible = d.LanguageSwitcherVisible;
         dto.BrandTheme = d.BrandTheme;
+        dto.DefaultPageSize = d.DefaultPageSize;
         dto.GraceMinutes = d.GraceMinutes;
         dto.TaxPercent = d.TaxPercent;
         dto.CompanyNameAr = null;

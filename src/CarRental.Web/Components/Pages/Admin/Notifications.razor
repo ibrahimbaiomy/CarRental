@@ -1,4 +1,5 @@
 @page "/admin/notifications"
+@inherits ListPage
 @attribute [Authorize(Roles = AppRoles.Admin)]
 @using CarRental.Core.Common
 @using CarRental.Core.Notifications
@@ -64,12 +65,12 @@
         <ChildContent>
             <thead>
                 <tr>
-                    <th>@L["Notifications_Created"]</th>
-                    <th>@L["Notifications_Template"]</th>
-                    <th>@L["Notifications_Recipient"]</th>
-                    <th class="hidden lg:table-cell">@L["Notifications_Subject"]</th>
-                    <th>@L["Notifications_Status"]</th>
-                    <th class="hidden text-end sm:table-cell">@L["Notifications_Attempts"]</th>
+                    <SortHeader Key="created" Text="@L["Notifications_Created"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k, true)" />
+                    <SortHeader Key="template" Text="@L["Notifications_Template"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
+                    <SortHeader Key="recipient" Text="@L["Notifications_Recipient"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
+                    <SortHeader Key="subject" Text="@L["Notifications_Subject"]" Class="hidden lg:table-cell" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
+                    <SortHeader Key="status" Text="@L["Notifications_Status"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
+                    <SortHeader Key="attempts" Text="@L["Notifications_Attempts"]" Class="hidden text-end sm:table-cell" End="true" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k, true)" />
                     <th class="hidden md:table-cell">@L["Notifications_LastError"]</th>
                     <th class="w-px"><span class="sr-only">@L["Common_MoreActions"]</span></th>
                 </tr>
@@ -119,7 +120,7 @@
             </tbody>
         </ChildContent>
         <Footer>
-            <Pager Page="_page!" OnPageChanged="GoToPageAsync" />
+            <Pager Page="_page!" OnPageChanged="GoToPage" OnPageSizeChanged="ChangePageSize" />
         </Footer>
     </TableCard>
 }
@@ -137,24 +138,13 @@
         set => _filter.Status = Enum.TryParse<NotificationStatus>(value, out var s) ? s : null;
     }
 
-    protected override Task OnInitializedAsync() => LoadAsync();
-
     private string TemplateName(string key) => L[$"Template_{key.Replace('.', '_')}"];
 
-    private Task SearchAsync()
-    {
-        _filter.Page = new PageRequest(1);
-        return LoadAsync();
-    }
+    private Task SearchAsync() => FiltersChangedAsync();
 
-    private Task GoToPageAsync(int page)
+    protected override async Task LoadAsync()
     {
-        _filter.Page = new PageRequest(page);
-        return LoadAsync();
-    }
-
-    private async Task LoadAsync()
-    {
+        _filter.Page = Paging;
         var result = await NotificationAdmin.ListAsync(_filter);
         _page = result.IsSuccess ? result.Value : null;
         _errors = result.IsSuccess ? null : result.Errors;

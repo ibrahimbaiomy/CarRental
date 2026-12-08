@@ -29,6 +29,8 @@ public sealed class CachedRuntimeSettings : IRuntimeSettings
 
     public BrandTheme BrandTheme => Current.BrandTheme;
 
+    public int DefaultPageSize => Current.DefaultPageSize;
+
     public CompanyContact Contact => Current.Contact ?? CompanyContact.None;
 
     private RuntimeSettingsSnapshot Current =>

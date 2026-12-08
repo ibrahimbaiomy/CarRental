@@ -1,4 +1,5 @@
 @page "/admin/customers"
+@inherits ListPage
 @attribute [Authorize(Roles = AppRoles.StaffCsv)]
 @using CarRental.Core.Common
 @using CarRental.Core.Customers
@@ -43,10 +44,10 @@
     <ChildContent>
         <thead>
             <tr>
-                <th>@L["Field_FullName"]</th>
-                <th>@L["Field_Phone"]</th>
-                <th class="hidden md:table-cell">@L["Field_Email"]</th>
-                <th class="hidden lg:table-cell">@L["Customers_NationalId"]</th>
+                <SortHeader Key="name" Text="@L["Field_FullName"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
+                <SortHeader Key="phone" Text="@L["Field_Phone"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
+                <SortHeader Key="email" Text="@L["Field_Email"]" Class="hidden md:table-cell" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
+                <SortHeader Key="nationalid" Text="@L["Customers_NationalId"]" Class="hidden lg:table-cell" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
                 <th>@L["Fleet_Status"]</th>
                 <th class="w-px"><span class="sr-only">@L["Common_MoreActions"]</span></th>
             </tr>
@@ -92,7 +93,7 @@
         </tbody>
     </ChildContent>
     <Footer>
-        <Pager Page="_page!" OnPageChanged="GoToPageAsync" />
+        <Pager Page="_page!" OnPageChanged="GoToPage" OnPageSizeChanged="ChangePageSize" />
     </Footer>
 </TableCard>
 
@@ -125,22 +126,11 @@
     private bool _blacklistOpen;
     private int _blacklistCustomerId;
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    private Task SearchAsync() => FiltersChangedAsync();
 
-    private Task SearchAsync()
+    protected override async Task LoadAsync()
     {
-        _filter.Page = new PageRequest(1);
-        return LoadAsync();
-    }
-
-    private Task GoToPageAsync(int page)
-    {
-        _filter.Page = new PageRequest(page);
-        return LoadAsync();
-    }
-
-    private async Task LoadAsync()
-    {
+        _filter.Page = Paging;
         var result = await CustomerService.ListAsync(_filter);
         _page = result.IsSuccess ? result.Value : null;
         _listErrors = result.IsSuccess ? null : result.Errors;

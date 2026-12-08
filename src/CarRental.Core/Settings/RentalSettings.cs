@@ -70,6 +70,9 @@ public class RentalSettings : BaseEntity<int>
     public string DefaultLanguage { get; set; } = "ar";
     public bool LanguageSwitcherVisible { get; set; } = true;
 
+    /// <summary>Rows per page of the lists until the user picks another size (D69); one of <see cref="CarRental.Core.Common.PageRequest.PageSizes"/>.</summary>
+    public int DefaultPageSize { get; set; } = CarRental.Core.Common.PageRequest.DefaultPageSize;
+
     /// <summary>Designed colour theme of the site and staff area (D63).</summary>
     public BrandTheme BrandTheme { get; set; } = BrandThemes.Default;
 

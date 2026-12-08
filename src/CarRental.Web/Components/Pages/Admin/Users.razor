@@ -1,4 +1,5 @@
 @page "/admin/users"
+@inherits ListPage
 @attribute [Authorize(Roles = AppRoles.Admin)]
 @using CarRental.Core.Common
 @inject UserManagementService UserManagement
@@ -33,10 +34,10 @@
     <ChildContent>
         <thead>
             <tr>
-                <th>@L["Field_FullName"]</th>
-                <th class="hidden md:table-cell">@L["Field_Email"]</th>
-                <th>@L["Users_Role"]</th>
-                <th>@L["Fleet_Status"]</th>
+                <SortHeader Key="name" Text="@L["Field_FullName"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
+                <SortHeader Key="email" Text="@L["Field_Email"]" Class="hidden md:table-cell" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
+                <SortHeader Key="role" Text="@L["Users_Role"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
+                <SortHeader Key="status" Text="@L["Fleet_Status"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
                 <th class="w-px"><span class="sr-only">@L["Common_MoreActions"]</span></th>
             </tr>
         </thead>
@@ -70,7 +71,7 @@
         </tbody>
     </ChildContent>
     <Footer>
-        <Pager Page="_page!" OnPageChanged="GoToPageAsync" />
+        <Pager Page="_page!" OnPageChanged="GoToPage" OnPageSizeChanged="ChangePageSize" />
     </Footer>
 </TableCard>
 
@@ -167,22 +168,11 @@
     private IReadOnlyList<Error>? _activeErrors;
     private bool _busy;
 
-    protected override Task OnInitializedAsync() => LoadAsync();
+    private Task SearchAsync() => FiltersChangedAsync();
 
-    private Task SearchAsync()
+    protected override async Task LoadAsync()
     {
-        _filter.Page = new PageRequest(1);
-        return LoadAsync();
-    }
-
-    private Task GoToPageAsync(int page)
-    {
-        _filter.Page = new PageRequest(page);
-        return LoadAsync();
-    }
-
-    private async Task LoadAsync()
-    {
+        _filter.Page = Paging;
         var result = await UserManagement.ListStaffAsync(_filter);
         _page = result.IsSuccess ? result.Value : null;
         _listErrors = result.IsSuccess ? null : result.Errors;

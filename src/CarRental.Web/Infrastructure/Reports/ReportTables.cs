@@ -161,8 +161,11 @@ public static class ReportQuery
 
     public static string Format(DateOnly? day) => day?.ToString(DateFormat, CultureInfo.InvariantCulture) ?? string.Empty;
 
-    public static string Url(string basePath, ReportKind kind, DateOnly? from, DateOnly? to, int page = 1) =>
-        $"{basePath}?report={kind.ToString().ToLowerInvariant()}&from={Format(from)}&to={Format(to)}" + (page > 1 ? $"&page={page}" : string.Empty);
+    /// <param name="size">Rows per page when not the DefaultPageSize setting (D69).</param>
+    public static string Url(string basePath, ReportKind kind, DateOnly? from, DateOnly? to, int page = 1, int? size = null) =>
+        $"{basePath}?report={kind.ToString().ToLowerInvariant()}&from={Format(from)}&to={Format(to)}"
+        + (page > 1 ? $"&page={page}" : string.Empty)
+        + (size is { } s ? $"&size={s}" : string.Empty);
 
     private static DateOnly? Day(string? value) =>
         DateOnly.TryParseExact(value, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day : null;

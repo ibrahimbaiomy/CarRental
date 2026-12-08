@@ -200,6 +200,7 @@ public class SettingsService
         s.MinRenterAge = d.MinRenterAge;
         s.DefaultLanguage = d.DefaultLanguage;
         s.LanguageSwitcherVisible = d.LanguageSwitcherVisible;
+        s.DefaultPageSize = d.DefaultPageSize;
         s.BrandTheme = d.BrandTheme;
         s.CompanyNameAr = Clean(d.CompanyNameAr);
         s.CompanyNameEn = Clean(d.CompanyNameEn);
@@ -241,6 +242,7 @@ public class SettingsService
         MinRenterAge = s.MinRenterAge,
         DefaultLanguage = s.DefaultLanguage,
         LanguageSwitcherVisible = s.LanguageSwitcherVisible,
+        DefaultPageSize = s.DefaultPageSize,
         BrandTheme = s.BrandTheme,
         CompanyNameAr = s.CompanyNameAr,
         CompanyNameEn = s.CompanyNameEn,

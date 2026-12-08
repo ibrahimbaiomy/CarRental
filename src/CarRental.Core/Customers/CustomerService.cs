@@ -77,9 +77,7 @@ public class CustomerService
                 || (phone.Length >= 3 && c.Phone.Replace(" ", string.Empty).Replace("-", string.Empty).Contains(phone)));
         }
 
-        return await query
-            .OrderBy(c => c.FullName).ThenBy(c => c.Id)
-            .Select(c => new CustomerListDto(
+        return await ListSort.PageAsync(query, filter.Page, c => new CustomerListDto(
                 c.Id,
                 c.FullName,
                 c.Phone,
@@ -87,9 +85,16 @@ public class CustomerService
                 c.NationalId,
                 c.ApplicationUserId != null,
                 c.IsBlacklisted,
-                c.NationalId != null && c.LicenseNumber != null && c.LicenseExpiry != null && c.DateOfBirth != null))
-            .ToPagedResultAsync(filter.Page);
+                c.NationalId != null && c.LicenseNumber != null && c.LicenseExpiry != null && c.DateOfBirth != null));
     }
+
+    /// <summary>Sortable columns of the customers list (D69); by name by default.</summary>
+    public static SortMap<Customer> ListSort { get; } =
+        new SortMap<Customer>(q => q.OrderBy(c => c.FullName).ThenBy(c => c.Id), q => q.ThenBy(c => c.Id))
+            .Add("name", c => c.FullName)
+            .Add("phone", c => c.Phone)
+            .Add("email", c => c.Email)
+            .Add("nationalid", c => c.NationalId);
 
     public async Task<Result<CustomerDetailsDto>> GetAsync(int id)
     {

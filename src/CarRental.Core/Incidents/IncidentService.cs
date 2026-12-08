@@ -108,13 +108,19 @@ public class IncidentService
                 || i.SearchLocation.Contains(key));
         }
 
-        // Incidents still being handled first, then the most recent.
-        return await Project(query
-                .OrderBy(i => i.Status == IncidentStatus.Closed ? 1 : 0)
-                .ThenByDescending(i => i.OccurredAt)
-                .ThenByDescending(i => i.Id))
-            .ToPagedResultAsync(filter.Page);
+        return await ListSort.PageAsync(query, filter.Page, Projection);
     }
+
+    /// <summary>Sortable columns of the incidents list (D69); by default those still being handled first, then the most recent.</summary>
+    public static SortMap<Incident> ListSort { get; } =
+        new SortMap<Incident>(
+                q => q.OrderBy(i => i.Status == IncidentStatus.Closed ? 1 : 0).ThenByDescending(i => i.OccurredAt).ThenByDescending(i => i.Id),
+                q => q.ThenByDescending(i => i.Id))
+            .Add("number", i => i.Number)
+            .Add("car", i => i.Car!.Make + " " + i.Car.Model)
+            .Add("occurred", i => i.OccurredAt)
+            .Add("status", i => i.Status)
+            .Add("booking", i => i.Booking != null ? i.Booking.Number : null);
 
     /// <summary>The incidents of one booking, for the booking details popup.</summary>
     public async Task<Result<IReadOnlyList<IncidentListDto>>> ForBookingAsync(int bookingId)
@@ -570,8 +576,10 @@ public class IncidentService
         _ => english ? "High" : "عالية",
     };
 
-    private static IQueryable<IncidentListDto> Project(IQueryable<Incident> query) =>
-        query.Select(i => new IncidentListDto(
+    private static IQueryable<IncidentListDto> Project(IQueryable<Incident> query) => query.Select(Projection);
+
+    private static readonly System.Linq.Expressions.Expression<Func<Incident, IncidentListDto>> Projection =
+        i => new IncidentListDto(
             i.Id,
             i.Number,
             i.Car!.Make + " " + i.Car.Model + " " + i.Car.Year,
@@ -582,7 +590,7 @@ public class IncidentService
             i.Status,
             i.Description,
             i.MaintenanceRecordId != null,
-            i.RowVersion));
+            i.RowVersion);
 
     private static string? Clean(string? value, int maxLength)
     {

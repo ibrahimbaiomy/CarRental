@@ -252,9 +252,7 @@ public class FleetService
             query = query.Where(c => c.NormalizedPlate.Contains(plate) || c.SearchText.Contains(key));
         }
 
-        return await query
-            .OrderBy(c => c.Make).ThenBy(c => c.Model).ThenBy(c => c.Id)
-            .Select(c => new CarListDto(
+        return await CarSort.PageAsync(query, filter.Page, c => new CarListDto(
                 c.Id,
                 c.PlateNumber,
                 c.Make,
@@ -266,9 +264,16 @@ public class FleetService
                 c.DailyPrice,
                 c.Status,
                 c.IsActive,
-                c.Images.Where(i => i.IsPrimary).Select(i => i.ThumbnailPath).FirstOrDefault()))
-            .ToPagedResultAsync(filter.Page);
+                c.Images.Where(i => i.IsPrimary).Select(i => i.ThumbnailPath).FirstOrDefault()));
     }
+
+    /// <summary>Sortable columns of the cars list (D69); by make and model by default.</summary>
+    public static SortMap<Car> CarSort { get; } =
+        new SortMap<Car>(q => q.OrderBy(c => c.Make).ThenBy(c => c.Model).ThenBy(c => c.Id), q => q.ThenBy(c => c.Id))
+            .Add("plate", c => c.PlateNumber)
+            .Add("car", c => c.Make + " " + c.Model)
+            .Add("price", c => c.DailyPrice)
+            .Add("status", c => c.Status);
 
     public async Task<Result<CarEditDto>> GetCarAsync(int id)
     {

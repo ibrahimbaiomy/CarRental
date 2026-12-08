@@ -146,8 +146,10 @@ card bg-base-100 border border-base-300 shadow-xs
   └ table table-sm md:table-md
      thead: bg-base-200, text-xs font-semibold text-base-content/70
      rows: hover:bg-base-200/60, no zebra
-└ card footer: pager (start: "1–20 of 134", end: previous / next)
+└ card footer: pager (start: "1–20 of 134", end: rows-per-page selector, previous / next)
 ```
+
+- Paged lists (D69) inherit `ListPage`: page, size and sort live in the address (`?page=&size=&sort=&dir=`, defaults left out) and load on the server. Sortable columns use BlazorKit `SortHeader` (the title is a button; arrow on the sorted column, faint up-down mark on the others, `aria-sort`); dates and amounts start newest/largest first. The `Pager` gets `OnPageSizeChanged` for the 10/25/50/100 selector; it shows once a list has more rows than the smallest size. Card lists (My bookings) use a small "Sort by" select instead of headers. Reports keep their fixed order (the same as the CSV) and only get the size selector.
 
 - First data column is the row's identifier (`font-medium`); secondary facts sit under it in `text-xs text-base-content/70`, so phones still see them when other columns are hidden.
 - Money and counts: `text-end tabular-nums`. Dates: `whitespace-nowrap`.

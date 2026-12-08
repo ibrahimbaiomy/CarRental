@@ -1610,6 +1610,9 @@ namespace CarRental.Core.Data.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(2)");
 
+                    b.Property<int>("DefaultPageSize")
+                        .HasColumnType("int");
+
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -1732,6 +1735,7 @@ namespace CarRental.Core.Data.Migrations
                             ConfirmedPaymentDueHours = 24,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DefaultLanguage = "ar",
+                            DefaultPageSize = 10,
                             DeliveryEnabled = false,
                             DeliveryFee = 0m,
                             DriverDailyFee = 0m,

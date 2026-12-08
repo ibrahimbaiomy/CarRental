@@ -256,19 +256,23 @@ public partial class BookingService
         return query;
     }
 
-    /// <summary>The signed-in renter's bookings, newest pickup first (D14). Nobody else's, ever.</summary>
-    public async Task<Result<IReadOnlyList<MyBookingDto>>> MyBookingsAsync()
+    /// <summary>
+    /// One page of the signed-in renter's bookings, newest pickup first unless sorted (D14, D69). Nobody else's, ever.
+    /// </summary>
+    public async Task<Result<PagedResult<MyBookingDto>>> MyBookingsAsync(PageRequest? page = null)
     {
         if (!_currentUser.IsInRole(AppRoles.Customer) || _currentUser.UserId is not int userId)
         {
-            return Result<IReadOnlyList<MyBookingDto>>.Failure(CommonErrors.Forbidden);
+            return Result<PagedResult<MyBookingDto>>.Failure(CommonErrors.Forbidden);
         }
 
+        page ??= new PageRequest();
         await using var db = await _contextFactory.CreateDbContextAsync();
         var now = _clock.UtcNow;
-        var rows = await db.Bookings.AsNoTracking()
-            .Where(b => b.Customer!.ApplicationUserId == userId)
-            .OrderByDescending(b => b.PickupDate).ThenByDescending(b => b.Id)
+        var mine = db.Bookings.AsNoTracking().Where(b => b.Customer!.ApplicationUserId == userId);
+        var total = await mine.CountAsync();
+        var rows = await MySort.Apply(mine, page)
+            .Skip(page.Skip).Take(page.SafePageSize)
             .Select(b => new
             {
                 b.Id,
@@ -300,7 +304,7 @@ public partial class BookingService
             .ToListAsync();
 
         var onlineDue = await OnlinePaymentDueAsync(db, rows.Where(b => b.Status is BookingStatus.Pending or BookingStatus.Confirmed).Select(b => b.Id).ToList(), now);
-        return rows.Select(b => new MyBookingDto(
+        var items = rows.Select(b => new MyBookingDto(
                 b.Id,
                 b.Number,
                 b.Status,
@@ -326,7 +330,15 @@ public partial class BookingService
                 b.DeliveryAddress,
                 b.CollectionAddress))
             .ToList();
+        var key = MySort.Resolve(page.Sort);
+        return new PagedResult<MyBookingDto>(items, total, page.SafePage, page.SafePageSize, key, key is not null && page.Descending);
     }
+
+    /// <summary>Sort choices of the renter's bookings (D69); newest pickup first by default.</summary>
+    public static SortMap<Booking> MySort { get; } =
+        new SortMap<Booking>(q => q.OrderByDescending(b => b.PickupDate).ThenByDescending(b => b.Id), q => q.ThenByDescending(b => b.Id))
+            .Add("pickup", b => b.PickupDate)
+            .Add("number", b => b.Number);
 
     /// <summary>What each booking can pay online now (D23, D51; <c>OnlinePaymentService.OnlineAmountDue</c>); absent = 0.</summary>
     private static async Task<Dictionary<int, decimal>> OnlinePaymentDueAsync(AppDbContext db, IReadOnlyList<int> bookingIds, DateTimeOffset now)

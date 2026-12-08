@@ -6,6 +6,7 @@
 @inject ReportService ReportService
 @inject IClock Clock
 @inject NavigationManager Navigation
+@inject CarRental.Core.Settings.IRuntimeSettings RuntimeSettings
 @inject IJSRuntime JS
 
 @* Basic reports (Instructions §5, D60). The report and its days are in the query string (no ids, D48), so a
@@ -66,7 +67,7 @@
         <p class="text-sm text-base-content/70">@L["Reports_BookingsHint"]</p>
         <CountList Items="Counts(r.Summary.ByStatus, skipZero: true)" />
         <CountList Items="Counts(r.Summary.BySource)" />
-        <ReportTable Columns="ReportTables.Bookings" Rows="r.Rows" BookingId="row => row.Id" OnOpen="Open" OnPageChanged="GoToPage" />
+        <ReportTable Columns="ReportTables.Bookings" Rows="r.Rows" BookingId="row => row.Id" OnOpen="Open" OnPageChanged="GoToPage" OnPageSizeChanged="ChangePageSize" />
         break;
 
     case ReportKind.Revenue when _revenue is { } r:
@@ -87,7 +88,7 @@
                 <RevenueChart Days="r.Summary.Daily" />
             </div>
         </section>
-        <ReportTable Columns="ReportTables.Revenue" Rows="r.Rows" BookingId="row => row.BookingId" OnOpen="Open" OnPageChanged="GoToPage" />
+        <ReportTable Columns="ReportTables.Revenue" Rows="r.Rows" BookingId="row => row.BookingId" OnOpen="Open" OnPageChanged="GoToPage" OnPageSizeChanged="ChangePageSize" />
         break;
 
     case ReportKind.Payments when _payments is { } r:
@@ -131,7 +132,7 @@
                 <text> · </text>@L["Reports_NeedsRefundGivenBack"]<text>: </text><Money Value="r.Summary.NeedsRefundGivenBack" />
             }
         </p>
-        <ReportTable Columns="ReportTables.Payments" Rows="r.Rows" BookingId="row => row.BookingId" OnOpen="Open" OnPageChanged="GoToPage" />
+        <ReportTable Columns="ReportTables.Payments" Rows="r.Rows" BookingId="row => row.BookingId" OnOpen="Open" OnPageChanged="GoToPage" OnPageSizeChanged="ChangePageSize" />
         break;
 
     case ReportKind.Utilization when _utilization is { } r:
@@ -142,7 +143,7 @@
             <Stat Label="@L["Reports_Col_MaintenanceHours"]">@r.Summary.MaintenanceHours.ToString("N0", CultureInfo.CurrentCulture)</Stat>
         </div>
         <p class="text-sm text-base-content/70">@string.Format(L["Reports_UtilizationHint"], r.Summary.MeasuredHours.ToString("N0", CultureInfo.CurrentCulture))</p>
-        <ReportTable Columns="ReportTables.Utilization" Rows="r.Rows" OnPageChanged="GoToPage" />
+        <ReportTable Columns="ReportTables.Utilization" Rows="r.Rows" OnPageChanged="GoToPage" OnPageSizeChanged="ChangePageSize" />
         break;
 
     case ReportKind.Incidents when _incidents is { } r:
@@ -167,7 +168,7 @@
             </div>
         }
         <p class="text-sm text-base-content/70">@L["Reports_IncidentsHint"]</p>
-        <ReportTable Columns="ReportTables.Incidents" Rows="r.Rows" OnPageChanged="GoToPage" />
+        <ReportTable Columns="ReportTables.Incidents" Rows="r.Rows" OnPageChanged="GoToPage" OnPageSizeChanged="ChangePageSize" />
         break;
 
     default:
@@ -181,7 +182,6 @@
 <BookingDetailsDialog @bind-IsOpen="_viewing" BookingId="_bookingId" OnChanged="LoadAsync" />
 
 @code {
-    private const int PageSize = 50;
 
     [SupplyParameterFromQuery(Name = "report")]
     public string? ReportName { get; set; }
@@ -194,6 +194,15 @@
 
     [SupplyParameterFromQuery(Name = "page")]
     public int? PageNumber { get; set; }
+
+    /// <summary>Rows per page (D69): one of 10/25/50/100, else the DefaultPageSize setting.</summary>
+    [SupplyParameterFromQuery(Name = "size")]
+    public int? SizeParam { get; set; }
+
+    private int PageSize => SizeParam is { } s && PageRequest.PageSizes.Contains(s) ? s : RuntimeSettings.DefaultPageSize;
+
+    /// <summary>The size for links: left out when it is the default.</summary>
+    private int? SizeInUrl => PageSize == RuntimeSettings.DefaultPageSize ? null : PageSize;
 
     private ReportKind? _kind;
     private DateOnly? _from;
@@ -265,7 +274,15 @@
     {
         if (_kind is { } kind)
         {
-            Navigation.NavigateTo(ReportQuery.Url("admin/reports", kind, _from, _to, page));
+            Navigation.NavigateTo(ReportQuery.Url("admin/reports", kind, _from, _to, page, SizeInUrl));
+        }
+    }
+
+    private void ChangePageSize(int size)
+    {
+        if (_kind is { } kind)
+        {
+            Navigation.NavigateTo(ReportQuery.Url("admin/reports", kind, _from, _to, 1, size == RuntimeSettings.DefaultPageSize ? null : size));
         }
     }
 

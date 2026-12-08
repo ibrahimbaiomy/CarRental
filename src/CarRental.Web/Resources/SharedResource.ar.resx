@@ -1174,6 +1174,9 @@
   <data name="Error.Settings.InvalidOpsEmail" xml:space="preserve">
     <value>أحد عناوين بريد العمليات غير صحيح.</value>
   </data>
+  <data name="Error.Settings.InvalidPageSize" xml:space="preserve">
+    <value>اختر 10 أو 25 أو 50 أو 100.</value>
+  </data>
   <data name="Error.Settings.NoPaymentGateway" xml:space="preserve">
     <value>لا توجد بوابة دفع مفعّلة، لذلك يجب اختيار «لا يوجد دفع إلكتروني».</value>
   </data>
@@ -2008,6 +2011,18 @@
   <data name="My_Bookings_Sent" xml:space="preserve">
     <value>تم إرسال طلب الحجز {0}.</value>
   </data>
+  <data name="My_Bookings_Sort" xml:space="preserve">
+    <value>الترتيب</value>
+  </data>
+  <data name="My_Bookings_SortNumber" xml:space="preserve">
+    <value>رقم الحجز</value>
+  </data>
+  <data name="My_Bookings_SortPickupNewest" xml:space="preserve">
+    <value>الاستلام: الأحدث أولاً</value>
+  </data>
+  <data name="My_Bookings_SortPickupOldest" xml:space="preserve">
+    <value>الاستلام: الأقدم أولاً</value>
+  </data>
   <data name="My_Bookings_Title" xml:space="preserve">
     <value>حجوزاتي</value>
   </data>
@@ -2127,6 +2142,9 @@
   </data>
   <data name="Pager_Next" xml:space="preserve">
     <value>التالي</value>
+  </data>
+  <data name="Pager_PageSize" xml:space="preserve">
+    <value>عدد الصفوف</value>
   </data>
   <data name="Pager_Previous" xml:space="preserve">
     <value>السابق</value>
@@ -2646,6 +2664,9 @@
   </data>
   <data name="Settings_DefaultLanguage" xml:space="preserve">
     <value>اللغة الافتراضية</value>
+  </data>
+  <data name="Settings_DefaultPageSize" xml:space="preserve">
+    <value>عدد الصفوف في القوائم</value>
   </data>
   <data name="Settings_DeliveryEnabled" xml:space="preserve">
     <value>تقديم خدمة التوصيل والاستلام من العميل</value>

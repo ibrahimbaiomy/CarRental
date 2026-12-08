@@ -76,6 +76,9 @@ public class RentalSettingsDto
 
     public bool LanguageSwitcherVisible { get; set; }
 
+    /// <summary>One of PageRequest.PageSizes (D69); checked in RentalSettingsRules.</summary>
+    public int DefaultPageSize { get; set; } = CarRental.Core.Common.PageRequest.DefaultPageSize;
+
     public BrandTheme BrandTheme { get; set; } = BrandThemes.Default;
 
     [TextLength(200)]

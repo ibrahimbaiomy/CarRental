@@ -71,17 +71,19 @@ public class NotificationAdminService
             query = query.Where(n => n.Recipient.Contains(term) || n.SearchSubject.Contains(key));
         }
 
-        var total = await query.CountAsync();
-        var page = filter.Page;
-        var items = await query
-            .OrderByDescending(n => n.Id)
-            .Skip(page.Skip).Take(page.SafePageSize)
-            .Select(n => new NotificationListDto(n.Id, n.CreatedAt, n.Channel, n.TemplateKey, n.Language, n.Recipient, n.Subject,
-                n.Status, n.Attempts, n.NextAttemptAt, n.SentAt, n.Error, n.IsDemoSeed, n.RowVersion))
-            .ToListAsync();
-
-        return new PagedResult<NotificationListDto>(items, total, page.SafePage, page.SafePageSize);
+        return await ListSort.PageAsync(query, filter.Page, n => new NotificationListDto(n.Id, n.CreatedAt, n.Channel, n.TemplateKey, n.Language, n.Recipient, n.Subject,
+            n.Status, n.Attempts, n.NextAttemptAt, n.SentAt, n.Error, n.IsDemoSeed, n.RowVersion));
     }
+
+    /// <summary>Sortable columns of the email log (D69); newest first by default.</summary>
+    public static SortMap<Notification> ListSort { get; } =
+        new SortMap<Notification>(q => q.OrderByDescending(n => n.Id), q => q.ThenByDescending(n => n.Id))
+            .Add("created", n => n.CreatedAt)
+            .Add("template", n => n.TemplateKey)
+            .Add("recipient", n => n.Recipient)
+            .Add("subject", n => n.Subject)
+            .Add("status", n => n.Status)
+            .Add("attempts", n => n.Attempts);
 
     public async Task<Result<NotificationCountsDto>> CountsAsync()
     {

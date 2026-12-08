@@ -322,18 +322,21 @@ public class BillingService
             query = query.Where(i => i.Number.Contains(term) || i.Booking!.Number.Contains(term) || i.SearchCustomerName.Contains(key));
         }
 
-        var total = await query.CountAsync();
-        var page = filter.Page;
-        var items = await query
-            .OrderByDescending(i => i.IssueDate).ThenByDescending(i => i.Id)
-            .Skip(page.Skip).Take(page.SafePageSize)
-            .Select(i => new InvoiceListDto(i.Id, i.Number, i.Type, i.Status, i.IssueDate, i.Booking!.Number, i.CustomerName, i.Total,
-                db.Payments.Where(p => p.InvoiceId == i.Id && p.Status == PaymentStatus.Succeeded)
-                    .Sum(p => p.Kind == PaymentKind.Refund ? -p.Amount : p.Amount)))
-            .ToListAsync();
-
-        return new PagedResult<InvoiceListDto>(items, total, page.SafePage, page.SafePageSize);
+        return await InvoiceSort.PageAsync(query, filter.Page, i => new InvoiceListDto(i.Id, i.Number, i.Type, i.Status, i.IssueDate, i.Booking!.Number, i.CustomerName, i.Total,
+            db.Payments.Where(p => p.InvoiceId == i.Id && p.Status == PaymentStatus.Succeeded)
+                .Sum(p => p.Kind == PaymentKind.Refund ? -p.Amount : p.Amount)));
     }
+
+    /// <summary>Sortable columns of the invoices list (D69); newest first by default.</summary>
+    public static SortMap<Invoice> InvoiceSort { get; } =
+        new SortMap<Invoice>(q => q.OrderByDescending(i => i.IssueDate).ThenByDescending(i => i.Id), q => q.ThenByDescending(i => i.Id))
+            .Add("number", i => i.Number)
+            .Add("booking", i => i.Booking!.Number)
+            .Add("customer", i => i.CustomerName)
+            .Add("issued", i => i.IssueDate)
+            .Add("type", i => i.Type)
+            .Add("total", i => i.Total)
+            .Add("status", i => i.Status);
 
     /// <summary>The signed-in renter's invoices, non-void only (D14): never another customer's.</summary>
     public async Task<Result<IReadOnlyList<MyInvoiceDto>>> MyInvoicesAsync()
