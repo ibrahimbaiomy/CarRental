@@ -6,8 +6,16 @@
 <div class="@CssClass">
     <label class="mb-1.5 block text-sm font-medium" for="@_id">@Label</label>
     <label class="input w-full">
-        <InputNumber id="@_id" class="grow" dir="ltr" TValue="TValue" Value="Value" ValueChanged="ValueChanged"
-                     ValueExpression="For" disabled="@Disabled" />
+        @if (Live)
+        {
+            <LiveInputNumber id="@_id" class="grow" dir="ltr" TValue="TValue" Value="Value" ValueChanged="ValueChanged"
+                             ValueExpression="For" disabled="@Disabled" />
+        }
+        else
+        {
+            <InputNumber id="@_id" class="grow" dir="ltr" TValue="TValue" Value="Value" ValueChanged="ValueChanged"
+                         ValueExpression="For" disabled="@Disabled" />
+        }
         @if (Suffix is not null)
         {
             <span class="text-sm text-base-content/70">@Suffix</span>
@@ -16,6 +24,10 @@
     @if (!string.IsNullOrEmpty(Hint))
     {
         <p class="mt-1 text-xs text-base-content/70">@Hint</p>
+    }
+    @if (!string.IsNullOrEmpty(Note))
+    {
+        <p class="mt-1 text-xs text-info" role="status">@Note</p>
     }
     <ValidationMessage For="For" />
 </div>
@@ -43,6 +55,14 @@
 
     [Parameter]
     public string? Suffix { get; set; }
+
+    /// <summary>Update the value on every key (settings auto-save), not on leaving the field.</summary>
+    [Parameter]
+    public bool Live { get; set; }
+
+    /// <summary>A short note under the field (an automatic change, or why an option is off).</summary>
+    [Parameter]
+    public string? Note { get; set; }
 
     /// <summary>Placement in the form's 12-column grid (the settings and fleet forms); ignored outside a grid.</summary>
     [Parameter]

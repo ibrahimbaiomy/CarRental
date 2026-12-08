@@ -2620,6 +2620,9 @@
   <data name="Settings_Amount_Total" xml:space="preserve">
     <value>Booking total</value>
   </data>
+  <data name="Settings_AutoSave_Hint" xml:space="preserve">
+    <value>Each change saves on its own</value>
+  </data>
   <data name="Settings_BrandTheme" xml:space="preserve">
     <value>Colour theme</value>
   </data>
@@ -2695,6 +2698,18 @@
   <data name="Settings_GraceMinutes" xml:space="preserve">
     <value>Grace period (minutes)</value>
   </data>
+  <data name="Settings_Hint_AdvanceNeedsPercent" xml:space="preserve">
+    <value>Enter the advance percent (1–100) to choose an advance.</value>
+  </data>
+  <data name="Settings_Hint_AutoNeedsBefore" xml:space="preserve">
+    <value>Automatic confirmation needs payment before confirmation.</value>
+  </data>
+  <data name="Settings_Hint_NoGateway" xml:space="preserve">
+    <value>Online payment needs a payment gateway to be set up.</value>
+  </data>
+  <data name="Settings_Hint_PercentFeeOver100" xml:space="preserve">
+    <value>Lower the fee to 100 or less to use a percentage.</value>
+  </data>
   <data name="Settings_LanguageSwitcherVisible" xml:space="preserve">
     <value>Show the language switcher</value>
   </data>
@@ -2721,6 +2736,9 @@
   </data>
   <data name="Settings_MinRenterAge" xml:space="preserve">
     <value>Minimum renter age</value>
+  </data>
+  <data name="Settings_Note_ConfirmationMode" xml:space="preserve">
+    <value>Confirmation set to manual: automatic confirmation needs payment before confirmation.</value>
   </data>
   <data name="Settings_OnlinePayment_Note" xml:space="preserve">
     <value>These settings are saved now and take effect when online payments are added (Session 7).</value>
@@ -2773,6 +2791,15 @@
   <data name="Settings_Section_RentalTerms" xml:space="preserve">
     <value>Rental terms</value>
   </data>
+  <data name="Settings_Status_NotSaved" xml:space="preserve">
+    <value>Not saved</value>
+  </data>
+  <data name="Settings_Status_Saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="Settings_Status_Saving" xml:space="preserve">
+    <value>Saving…</value>
+  </data>
   <data name="Settings_TaxPercent" xml:space="preserve">
     <value>Tax %</value>
   </data>
@@ -2781,6 +2808,15 @@
   </data>
   <data name="Settings_TimeZone" xml:space="preserve">
     <value>Time zone</value>
+  </data>
+  <data name="Settings_TimeZone_ConfirmAction" xml:space="preserve">
+    <value>Change time zone</value>
+  </data>
+  <data name="Settings_TimeZone_ConfirmMessage" xml:space="preserve">
+    <value>All times will be shown and calculated in {0}. It cannot be changed once bookings exist.</value>
+  </data>
+  <data name="Settings_TimeZone_ConfirmTitle" xml:space="preserve">
+    <value>Change the time zone?</value>
   </data>
   <data name="Settings_TimeZone_Warning" xml:space="preserve">
     <value>The time zone cannot be changed once bookings exist: pickup and return times and rental days are computed in it.</value>

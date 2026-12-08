@@ -5,6 +5,9 @@ namespace CarRental.Core.Settings;
 /// <summary>Settings screen model (D22). Shape checks here; combination rules in <see cref="RentalSettingsRules"/>.</summary>
 public class RentalSettingsDto
 {
+    /// <summary>A copy (the settings screen keeps the last saved values beside the edited ones).</summary>
+    public RentalSettingsDto Clone() => (RentalSettingsDto)MemberwiseClone();
+
     [RangeField(0, 1439)]
     public int GraceMinutes { get; set; }
 

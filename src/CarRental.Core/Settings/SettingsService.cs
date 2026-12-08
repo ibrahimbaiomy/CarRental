@@ -38,6 +38,9 @@ public class SettingsService
         _uploadOptions = uploadOptions.Value;
     }
 
+    /// <summary>A payment gateway is configured (D34); without one the online payment options stay off.</summary>
+    public bool HasPaymentGateway => _hasPaymentGateway;
+
     /// <summary>Replaces the company logo (Admin only): validated, re-encoded to webp at most 600 px, public (D17, D22).</summary>
     /// <param name="content">Seekable stream with the whole upload.</param>
     public async Task<Result<string>> UploadLogoAsync(Stream content, CancellationToken cancellationToken = default)

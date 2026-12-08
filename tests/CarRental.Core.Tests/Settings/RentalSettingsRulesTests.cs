@@ -136,6 +136,62 @@ public class RentalSettingsRulesTests
     }
 
     /// <summary>The defaults of Instructions §6.</summary>
+    [Theory]
+    [InlineData(OnlinePaymentTiming.None)]
+    [InlineData(OnlinePaymentTiming.AfterConfirmation)]
+    public void Leaving_payment_before_confirmation_turns_automatic_confirmation_to_manual(OnlinePaymentTiming timing)
+    {
+        var dto = Valid();
+        dto.ConfirmationMode = ConfirmationMode.AutoOnPayment;
+        dto.OnlinePaymentTiming = timing;
+
+        var adjusted = RentalSettingsRules.Adjust(dto, nameof(RentalSettingsDto.OnlinePaymentTiming));
+
+        Assert.Equal([nameof(RentalSettingsDto.ConfirmationMode)], adjusted);
+        Assert.Equal(ConfirmationMode.Manual, dto.ConfirmationMode);
+        Assert.Empty(RentalSettingsRules.Validate(dto)); // the adjusted combination saves
+    }
+
+    [Fact]
+    public void Other_changes_adjust_nothing()
+    {
+        var dto = Valid();
+        dto.ConfirmationMode = ConfirmationMode.AutoOnPayment;
+        dto.OnlinePaymentTiming = OnlinePaymentTiming.BeforeConfirmation;
+
+        Assert.Empty(RentalSettingsRules.Adjust(dto, nameof(RentalSettingsDto.OnlinePaymentTiming)));
+        Assert.Empty(RentalSettingsRules.Adjust(dto, nameof(RentalSettingsDto.GraceMinutes)));
+        Assert.Equal(ConfirmationMode.AutoOnPayment, dto.ConfirmationMode);
+    }
+
+    [Fact]
+    public void Options_that_would_be_invalid_are_off()
+    {
+        var dto = Valid();
+        dto.OnlinePaymentTiming = OnlinePaymentTiming.AfterConfirmation;
+        dto.AdvancePercent = 0;
+        dto.CancellationFeeValue = 150;
+        Assert.False(RentalSettingsRules.AutoConfirmationAllowed(dto));
+        Assert.False(RentalSettingsRules.AdvanceAllowed(dto));
+        Assert.False(RentalSettingsRules.PercentFeeAllowed(dto));
+
+        dto.OnlinePaymentTiming = OnlinePaymentTiming.BeforeConfirmation;
+        dto.AdvancePercent = 30;
+        dto.CancellationFeeValue = 100;
+        Assert.True(RentalSettingsRules.AutoConfirmationAllowed(dto));
+        Assert.True(RentalSettingsRules.AdvanceAllowed(dto));
+        Assert.True(RentalSettingsRules.PercentFeeAllowed(dto));
+    }
+
+    [Fact]
+    public void Clone_is_a_separate_copy()
+    {
+        var dto = Valid();
+        var copy = dto.Clone();
+        copy.GraceMinutes = dto.GraceMinutes + 5;
+        Assert.NotEqual(dto.GraceMinutes, copy.GraceMinutes);
+    }
+
     private static RentalSettingsDto Valid()
     {
         var s = new RentalSettings();

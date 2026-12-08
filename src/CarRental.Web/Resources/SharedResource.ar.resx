@@ -2620,6 +2620,9 @@
   <data name="Settings_Amount_Total" xml:space="preserve">
     <value>كامل قيمة الحجز</value>
   </data>
+  <data name="Settings_AutoSave_Hint" xml:space="preserve">
+    <value>يُحفظ كل تغيير تلقائيًا</value>
+  </data>
   <data name="Settings_BrandTheme" xml:space="preserve">
     <value>سمة الألوان</value>
   </data>
@@ -2695,6 +2698,18 @@
   <data name="Settings_GraceMinutes" xml:space="preserve">
     <value>فترة السماح (دقائق)</value>
   </data>
+  <data name="Settings_Hint_AdvanceNeedsPercent" xml:space="preserve">
+    <value>أدخل نسبة الدفعة المقدمة (1–100) لاختيار الدفعة المقدمة.</value>
+  </data>
+  <data name="Settings_Hint_AutoNeedsBefore" xml:space="preserve">
+    <value>التأكيد التلقائي يتطلب الدفع قبل التأكيد.</value>
+  </data>
+  <data name="Settings_Hint_NoGateway" xml:space="preserve">
+    <value>الدفع الإلكتروني يتطلب إعداد بوابة دفع.</value>
+  </data>
+  <data name="Settings_Hint_PercentFeeOver100" xml:space="preserve">
+    <value>اجعل الرسوم 100 أو أقل لاستخدام النسبة المئوية.</value>
+  </data>
   <data name="Settings_LanguageSwitcherVisible" xml:space="preserve">
     <value>إظهار زر تغيير اللغة</value>
   </data>
@@ -2721,6 +2736,9 @@
   </data>
   <data name="Settings_MinRenterAge" xml:space="preserve">
     <value>أقل عمر للمستأجر</value>
+  </data>
+  <data name="Settings_Note_ConfirmationMode" xml:space="preserve">
+    <value>أصبح التأكيد يدويًا: التأكيد التلقائي يتطلب الدفع قبل التأكيد.</value>
   </data>
   <data name="Settings_OnlinePayment_Note" xml:space="preserve">
     <value>هذه الإعدادات تُحفظ الآن وتعمل عند إضافة الدفع الإلكتروني (الجلسة 7).</value>
@@ -2773,6 +2791,15 @@
   <data name="Settings_Section_RentalTerms" xml:space="preserve">
     <value>شروط الإيجار</value>
   </data>
+  <data name="Settings_Status_NotSaved" xml:space="preserve">
+    <value>لم يُحفظ</value>
+  </data>
+  <data name="Settings_Status_Saved" xml:space="preserve">
+    <value>تم الحفظ</value>
+  </data>
+  <data name="Settings_Status_Saving" xml:space="preserve">
+    <value>جارٍ الحفظ…</value>
+  </data>
   <data name="Settings_TaxPercent" xml:space="preserve">
     <value>نسبة الضريبة %</value>
   </data>
@@ -2781,6 +2808,15 @@
   </data>
   <data name="Settings_TimeZone" xml:space="preserve">
     <value>المنطقة الزمنية</value>
+  </data>
+  <data name="Settings_TimeZone_ConfirmAction" xml:space="preserve">
+    <value>تغيير المنطقة الزمنية</value>
+  </data>
+  <data name="Settings_TimeZone_ConfirmMessage" xml:space="preserve">
+    <value>ستُعرض كل الأوقات وتُحسب بتوقيت {0}. لا يمكن تغييرها بعد وجود حجوزات.</value>
+  </data>
+  <data name="Settings_TimeZone_ConfirmTitle" xml:space="preserve">
+    <value>تغيير المنطقة الزمنية؟</value>
   </data>
   <data name="Settings_TimeZone_Warning" xml:space="preserve">
     <value>لا يمكن تغيير المنطقة الزمنية بعد وجود حجوزات: أوقات الاستلام والإرجاع وعدد الأيام تُحسب بها.</value>

@@ -5,10 +5,32 @@
 @inject SettingsService SettingsService
 @inject NavigationManager Navigation
 @inject Microsoft.Extensions.Options.IOptions<CarRental.Core.Attachments.UploadOptions> UploadOptions
+@implements IDisposable
 
 <PageTitle>@L["Settings_Title"]</PageTitle>
 
-<PageHeader Title="@L["Settings_Title"]" />
+<PageHeader Title="@L["Settings_Title"]">
+    <Actions>
+        @* Settings save on their own as they change (no Save button); this says how the last save went. *@
+        <span class="flex min-h-8 items-center gap-1.5 text-sm" role="status" aria-live="polite">
+            @switch (_status)
+            {
+                case SaveStatus.Saving:
+                    <span class="loading loading-spinner loading-xs" aria-hidden="true"></span><span class="text-base-content/70">@L["Settings_Status_Saving"]</span>
+                    break;
+                case SaveStatus.Saved:
+                    <span class="flex items-center gap-1.5 text-base-content/70"><Icon Name="circle-check" />@L["Settings_Status_Saved"]</span>
+                    break;
+                case SaveStatus.NotSaved:
+                    <Icon Name="circle-alert" Class="text-error" /><span class="text-error">@L["Settings_Status_NotSaved"]</span>
+                    break;
+                default:
+                    <span class="text-base-content/70">@L["Settings_AutoSave_Hint"]</span>
+                    break;
+            }
+        </span>
+    </Actions>
+</PageHeader>
 
 @if (_model is null)
 {
@@ -35,50 +57,52 @@ else
         </div>
     </section>
 
-    <EditForm Model="_model" OnValidSubmit="SaveAsync" FormName="settings">
+    <EditForm EditContext="_editContext" OnSubmit="FlushAsync">
         <DataAnnotationsValidator />
-        <ResultErrors Errors="_errors" />
-        @if (_saved)
-        {
-            <div class="alert alert-soft alert-success mb-4 text-sm" role="status"><Icon Name="circle-check" Size="20" />@L["Common_Saved"]</div>
-        }
+        <div class="mb-4 space-y-2 empty:hidden">
+            <ResultErrors Errors="_errors" />
+            @if (_conflict)
+            {
+                <button type="button" class="btn btn-sm gap-2" @onclick="LoadAsync"><Icon Name="rotate-ccw" />@L["Common_Reload"]</button>
+            }
+        </div>
 
         <section class="card mb-4 border border-base-300 bg-base-100 shadow-xs">
             <div class="border-b border-base-300 px-5 py-3 font-semibold">@L["Settings_Section_Company"]</div>
             <div class="card-body grid grid-cols-12 gap-4">
                 <div class="col-span-12 md:col-span-6">
                     <label class="mb-1.5 block text-sm font-medium" for="nameAr">@L["Settings_CompanyNameAr"]</label>
-                    <InputText id="nameAr" class="input w-full" dir="rtl" @bind-Value="_model.CompanyNameAr" />
+                    <LiveInputText id="nameAr" class="input w-full" dir="rtl" @bind-Value="_model.CompanyNameAr" />
                     <ValidationMessage For="() => _model.CompanyNameAr" class="text-error" />
                 </div>
                 <div class="col-span-12 md:col-span-6">
                     <label class="mb-1.5 block text-sm font-medium" for="nameEn">@L["Settings_CompanyNameEn"]</label>
-                    <InputText id="nameEn" class="input w-full" dir="ltr" @bind-Value="_model.CompanyNameEn" />
+                    <LiveInputText id="nameEn" class="input w-full" dir="ltr" @bind-Value="_model.CompanyNameEn" />
                     <ValidationMessage For="() => _model.CompanyNameEn" class="text-error" />
                 </div>
                 <div class="col-span-12 md:col-span-4">
                     <label class="mb-1.5 block text-sm font-medium" for="phone">@L["Field_Phone"]</label>
-                    <InputText id="phone" type="tel" class="input w-full" dir="ltr" @bind-Value="_model.CompanyPhone" />
+                    <LiveInputText id="phone" type="tel" class="input w-full" dir="ltr" @bind-Value="_model.CompanyPhone" />
                     <ValidationMessage For="() => _model.CompanyPhone" class="text-error" />
                 </div>
                 <div class="col-span-12 md:col-span-4">
                     <label class="mb-1.5 block text-sm font-medium" for="email">@L["Field_Email"]</label>
-                    <InputText id="email" type="email" class="input w-full" dir="ltr" @bind-Value="_model.CompanyEmail" />
+                    <LiveInputText id="email" type="email" class="input w-full" dir="ltr" @bind-Value="_model.CompanyEmail" />
                     <ValidationMessage For="() => _model.CompanyEmail" class="text-error" />
                 </div>
                 <div class="col-span-12 md:col-span-4">
                     <label class="mb-1.5 block text-sm font-medium" for="trn">@L["Settings_TaxRegistrationNumber"]</label>
-                    <InputText id="trn" class="input w-full" dir="ltr" @bind-Value="_model.TaxRegistrationNumber" />
+                    <LiveInputText id="trn" class="input w-full" dir="ltr" @bind-Value="_model.TaxRegistrationNumber" />
                     <ValidationMessage For="() => _model.TaxRegistrationNumber" class="text-error" />
                 </div>
                 <div class="col-span-12">
                     <label class="mb-1.5 block text-sm font-medium" for="address">@L["Settings_CompanyAddress"]</label>
-                    <InputText id="address" class="input w-full" @bind-Value="_model.CompanyAddress" />
+                    <LiveInputText id="address" class="input w-full" @bind-Value="_model.CompanyAddress" />
                     <ValidationMessage For="() => _model.CompanyAddress" class="text-error" />
                 </div>
                 <div class="col-span-12">
                     <label class="mb-1.5 block text-sm font-medium" for="ops">@L["Settings_OpsEmails"]</label>
-                    <InputText id="ops" class="input w-full" dir="ltr" @bind-Value="_model.OpsEmails" />
+                    <LiveInputText id="ops" class="input w-full" dir="ltr" @bind-Value="_model.OpsEmails" />
                     <div class="mt-1 text-xs text-base-content/70">@L["Settings_OpsEmails_Hint"]</div>
                     <ValidationMessage For="() => _model.OpsEmails" class="text-error" />
                 </div>
@@ -91,12 +115,12 @@ else
             <div class="card-body grid grid-cols-12 gap-4">
                 <div class="col-span-12 lg:col-span-6">
                     <label class="mb-1.5 block text-sm font-medium" for="terms-ar">@L["Settings_RentalTermsAr"]</label>
-                    <InputTextArea id="terms-ar" class="textarea w-full" rows="6" dir="rtl" maxlength="@RentalSettingsRules.RentalTermsMaxLength" @bind-Value="_model.RentalTermsAr" />
+                    <LiveInputTextArea id="terms-ar" class="textarea w-full" rows="6" dir="rtl" maxlength="@RentalSettingsRules.RentalTermsMaxLength" @bind-Value="_model.RentalTermsAr" />
                     <ValidationMessage For="() => _model.RentalTermsAr" class="text-error" />
                 </div>
                 <div class="col-span-12 lg:col-span-6">
                     <label class="mb-1.5 block text-sm font-medium" for="terms-en">@L["Settings_RentalTermsEn"]</label>
-                    <InputTextArea id="terms-en" class="textarea w-full" rows="6" dir="ltr" maxlength="@RentalSettingsRules.RentalTermsMaxLength" @bind-Value="_model.RentalTermsEn" />
+                    <LiveInputTextArea id="terms-en" class="textarea w-full" rows="6" dir="ltr" maxlength="@RentalSettingsRules.RentalTermsMaxLength" @bind-Value="_model.RentalTermsEn" />
                     <ValidationMessage For="() => _model.RentalTermsEn" class="text-error" />
                 </div>
                 <p class="col-span-12 text-xs text-base-content/70">@L["Settings_RentalTermsHint"]</p>
@@ -120,7 +144,7 @@ else
                     @foreach (var theme in BrandThemes.All)
                     {
                         <button type="button" class="flex flex-col gap-1.5 rounded-box p-1.5 text-sm @(IsChosen(theme) ? "ring-2 ring-primary" : "ring-1 ring-base-300 hover:ring-base-content/30")"
-                                aria-pressed="@(IsChosen(theme) ? "true" : "false")" @onclick="() => _model.BrandTheme = theme">
+                                aria-pressed="@(IsChosen(theme) ? "true" : "false")" @onclick="() => ChooseTheme(theme)">
                             <ThemePreview Theme="theme" />
                             <span class="@(IsChosen(theme) ? "font-semibold" : null)">@L[$"BrandTheme_{theme}"]</span>
                         </button>
@@ -145,6 +169,7 @@ else
                         }
                     </InputSelect>
                     <div class="mt-1 text-xs text-base-content/70 text-warning">@L["Settings_TimeZone_Warning"]</div>
+                    <ValidationMessage For="() => _model.TimeZoneId" class="text-error" />
                 </div>
                 <div class="col-span-12 md:col-span-3">
                     <label class="mb-1.5 block text-sm font-medium" for="lang">@L["Settings_DefaultLanguage"]</label>
@@ -175,35 +200,35 @@ else
         <section class="card mb-4 border border-base-300 bg-base-100 shadow-xs">
             <div class="border-b border-base-300 px-5 py-3 font-semibold">@L["Settings_Section_Booking"]</div>
             <div class="card-body grid grid-cols-12 gap-4">
-                <NumberField Label="@L["Settings_MinRentalHours"]" @bind-Value="_model.MinRentalHours" For="() => _model.MinRentalHours" />
-                <NumberField Label="@L["Settings_GraceMinutes"]" @bind-Value="_model.GraceMinutes" For="() => _model.GraceMinutes" />
-                <NumberField Label="@L["Settings_TurnaroundMinutes"]" @bind-Value="_model.TurnaroundMinutes" For="() => _model.TurnaroundMinutes" />
-                <NumberField Label="@L["Settings_MinLeadTimeMinutes"]" @bind-Value="_model.MinLeadTimeMinutes" For="() => _model.MinLeadTimeMinutes" />
-                <NumberField Label="@L["Settings_MaxPendingPerCustomer"]" @bind-Value="_model.MaxPendingPerCustomer" For="() => _model.MaxPendingPerCustomer" Hint="@L["Settings_MaxPendingPerCustomer_Hint"]" />
-                <NumberField Label="@L["Settings_MinRenterAge"]" @bind-Value="_model.MinRenterAge" For="() => _model.MinRenterAge" />
-                <NumberField Label="@L["Settings_LateFeePerHour"]" @bind-Value="_model.LateFeePerHour" For="() => _model.LateFeePerHour" />
+                <NumberField Live="true" Label="@L["Settings_MinRentalHours"]" @bind-Value="_model.MinRentalHours" For="() => _model.MinRentalHours" />
+                <NumberField Live="true" Label="@L["Settings_GraceMinutes"]" @bind-Value="_model.GraceMinutes" For="() => _model.GraceMinutes" />
+                <NumberField Live="true" Label="@L["Settings_TurnaroundMinutes"]" @bind-Value="_model.TurnaroundMinutes" For="() => _model.TurnaroundMinutes" />
+                <NumberField Live="true" Label="@L["Settings_MinLeadTimeMinutes"]" @bind-Value="_model.MinLeadTimeMinutes" For="() => _model.MinLeadTimeMinutes" />
+                <NumberField Live="true" Label="@L["Settings_MaxPendingPerCustomer"]" @bind-Value="_model.MaxPendingPerCustomer" For="() => _model.MaxPendingPerCustomer" Hint="@L["Settings_MaxPendingPerCustomer_Hint"]" />
+                <NumberField Live="true" Label="@L["Settings_MinRenterAge"]" @bind-Value="_model.MinRenterAge" For="() => _model.MinRenterAge" />
+                <NumberField Live="true" Label="@L["Settings_LateFeePerHour"]" @bind-Value="_model.LateFeePerHour" For="() => _model.LateFeePerHour" />
             </div>
         </section>
 
         <section class="card mb-4 border border-base-300 bg-base-100 shadow-xs">
             <div class="border-b border-base-300 px-5 py-3 font-semibold">@L["Settings_Section_Pricing"]</div>
             <div class="card-body grid grid-cols-12 gap-4">
-                <NumberField Label="@L["Settings_TaxPercent"]" @bind-Value="_model.TaxPercent" For="() => _model.TaxPercent" />
+                <NumberField Live="true" Label="@L["Settings_TaxPercent"]" @bind-Value="_model.TaxPercent" For="() => _model.TaxPercent" />
                 <div class="col-span-12 sm:col-span-6 lg:col-span-4 flex items-end">
                     <div class="flex items-center gap-2">
                         <InputCheckbox id="driver" class="checkbox checkbox-sm" @bind-Value="_model.DriverEnabled" />
                         <label class="text-sm" for="driver">@L["Settings_DriverEnabled"]</label>
                     </div>
                 </div>
-                <NumberField Label="@L["Settings_DriverDailyFee"]" @bind-Value="_model.DriverDailyFee" For="() => _model.DriverDailyFee" Disabled="!_model.DriverEnabled" />
+                <NumberField Live="true" Label="@L["Settings_DriverDailyFee"]" @bind-Value="_model.DriverDailyFee" For="() => _model.DriverDailyFee" Disabled="!_model.DriverEnabled" />
                 <div class="col-span-12 sm:col-span-6 lg:col-span-4 flex items-end">
                     <div class="flex items-center gap-2">
                         <InputCheckbox id="delivery" class="checkbox checkbox-sm" @bind-Value="_model.DeliveryEnabled" />
                         <label class="text-sm" for="delivery">@L["Settings_DeliveryEnabled"]</label>
                     </div>
                 </div>
-                <NumberField Label="@L["Settings_DeliveryFee"]" @bind-Value="_model.DeliveryFee" For="() => _model.DeliveryFee" Disabled="!_model.DeliveryEnabled" />
-                <NumberField Label="@L["Settings_CollectionFee"]" @bind-Value="_model.CollectionFee" For="() => _model.CollectionFee" Disabled="!_model.DeliveryEnabled" />
+                <NumberField Live="true" Label="@L["Settings_DeliveryFee"]" @bind-Value="_model.DeliveryFee" For="() => _model.DeliveryFee" Disabled="!_model.DeliveryEnabled" />
+                <NumberField Live="true" Label="@L["Settings_CollectionFee"]" @bind-Value="_model.CollectionFee" For="() => _model.CollectionFee" Disabled="!_model.DeliveryEnabled" />
                 <p class="col-span-12 text-xs text-base-content/70">@L["Settings_DeliveryHint"]</p>
             </div>
         </section>
@@ -211,15 +236,19 @@ else
         <section class="card mb-4 border border-base-300 bg-base-100 shadow-xs">
             <div class="border-b border-base-300 px-5 py-3 font-semibold">@L["Settings_Section_Cancellation"]</div>
             <div class="card-body grid grid-cols-12 gap-4">
-                <NumberField Label="@L["Settings_FreeCancellationHours"]" @bind-Value="_model.FreeCancellationHours" For="() => _model.FreeCancellationHours" />
+                <NumberField Live="true" Label="@L["Settings_FreeCancellationHours"]" @bind-Value="_model.FreeCancellationHours" For="() => _model.FreeCancellationHours" />
                 <div class="col-span-12 sm:col-span-6 lg:col-span-4">
                     <label class="mb-1.5 block text-sm font-medium" for="feeMode">@L["Settings_CancellationFeeMode"]</label>
                     <InputSelect id="feeMode" class="select w-full" @bind-Value="_model.CancellationFeeMode">
-                        <option value="@CancellationFeeMode.Percent">@L["Settings_FeeMode_Percent"]</option>
+                        <option value="@CancellationFeeMode.Percent" disabled="@(!PercentFeeOk)">@L["Settings_FeeMode_Percent"]</option>
                         <option value="@CancellationFeeMode.Fixed">@L["Settings_FeeMode_Fixed"]</option>
                     </InputSelect>
+                    @if (!PercentFeeOk)
+                    {
+                        <p class="mt-1 text-xs text-base-content/70">@L["Settings_Hint_PercentFeeOver100"]</p>
+                    }
                 </div>
-                <NumberField Label="@L["Settings_CancellationFeeValue"]" @bind-Value="_model.CancellationFeeValue" For="() => _model.CancellationFeeValue" />
+                <NumberField Live="true" Label="@L["Settings_CancellationFeeValue"]" @bind-Value="_model.CancellationFeeValue" For="() => _model.CancellationFeeValue" />
                 <div class="col-span-12">
                     <div class="flex items-center gap-2">
                         <InputCheckbox id="feeTax" class="checkbox checkbox-sm" @bind-Value="_model.CancellationFeeTaxable" />
@@ -237,78 +266,333 @@ else
                     <label class="mb-1.5 block text-sm font-medium" for="confirm">@L["Settings_ConfirmationMode"]</label>
                     <InputSelect id="confirm" class="select w-full" @bind-Value="_model.ConfirmationMode">
                         <option value="@ConfirmationMode.Manual">@L["Settings_Confirmation_Manual"]</option>
-                        <option value="@ConfirmationMode.AutoOnPayment">@L["Settings_Confirmation_AutoOnPayment"]</option>
+                        <option value="@ConfirmationMode.AutoOnPayment" disabled="@(!AutoConfirmationOk)">@L["Settings_Confirmation_AutoOnPayment"]</option>
                     </InputSelect>
+                    @if (Note(nameof(RentalSettingsDto.ConfirmationMode)) is { } confirmNote)
+                    {
+                        <p class="mt-1 text-xs text-info" role="status">@confirmNote</p>
+                    }
+                    else if (!AutoConfirmationOk)
+                    {
+                        <p class="mt-1 text-xs text-base-content/70">@L["Settings_Hint_AutoNeedsBefore"]</p>
+                    }
+                    <ValidationMessage For="() => _model.ConfirmationMode" class="text-error" />
                 </div>
                 <div class="col-span-12 sm:col-span-6 lg:col-span-4">
                     <label class="mb-1.5 block text-sm font-medium" for="timing">@L["Settings_OnlinePaymentTiming"]</label>
                     <InputSelect id="timing" class="select w-full" @bind-Value="_model.OnlinePaymentTiming">
                         <option value="@OnlinePaymentTiming.None">@L["Settings_Timing_None"]</option>
-                        <option value="@OnlinePaymentTiming.BeforeConfirmation">@L["Settings_Timing_BeforeConfirmation"]</option>
-                        <option value="@OnlinePaymentTiming.AfterConfirmation">@L["Settings_Timing_AfterConfirmation"]</option>
+                        <option value="@OnlinePaymentTiming.BeforeConfirmation" disabled="@(!SettingsService.HasPaymentGateway)">@L["Settings_Timing_BeforeConfirmation"]</option>
+                        <option value="@OnlinePaymentTiming.AfterConfirmation" disabled="@(!SettingsService.HasPaymentGateway)">@L["Settings_Timing_AfterConfirmation"]</option>
                     </InputSelect>
+                    @if (!SettingsService.HasPaymentGateway)
+                    {
+                        <p class="mt-1 text-xs text-base-content/70">@L["Settings_Hint_NoGateway"]</p>
+                    }
+                    <ValidationMessage For="() => _model.OnlinePaymentTiming" class="text-error" />
                 </div>
                 <div class="col-span-12 sm:col-span-6 lg:col-span-4">
                     <label class="mb-1.5 block text-sm font-medium" for="amount">@L["Settings_OnlinePaymentAmount"]</label>
                     <InputSelect id="amount" class="select w-full" @bind-Value="_model.OnlinePaymentAmount">
                         <option value="@OnlinePaymentAmount.Total">@L["Settings_Amount_Total"]</option>
-                        <option value="@OnlinePaymentAmount.Advance">@L["Settings_Amount_Advance"]</option>
+                        <option value="@OnlinePaymentAmount.Advance" disabled="@(!AdvanceOk)">@L["Settings_Amount_Advance"]</option>
                     </InputSelect>
+                    @if (!AdvanceOk)
+                    {
+                        <p class="mt-1 text-xs text-base-content/70">@L["Settings_Hint_AdvanceNeedsPercent"]</p>
+                    }
                 </div>
-                <NumberField Label="@L["Settings_AdvancePercent"]" @bind-Value="_model.AdvancePercent" For="() => _model.AdvancePercent"
-                             Disabled="_model.OnlinePaymentAmount != OnlinePaymentAmount.Advance" />
-                <NumberField Label="@L["Settings_PendingExpiryMinutes"]" @bind-Value="_model.PendingExpiryMinutes" For="() => _model.PendingExpiryMinutes"
+                <NumberField Live="true" Label="@L["Settings_AdvancePercent"]" @bind-Value="_model.AdvancePercent" For="() => _model.AdvancePercent" Suffix="%" />
+                <NumberField Live="true" Label="@L["Settings_PendingExpiryMinutes"]" @bind-Value="_model.PendingExpiryMinutes" For="() => _model.PendingExpiryMinutes"
                              Disabled="_model.OnlinePaymentTiming != OnlinePaymentTiming.BeforeConfirmation" />
-                <NumberField Label="@L["Settings_ConfirmedPaymentDueHours"]" @bind-Value="_model.ConfirmedPaymentDueHours" For="() => _model.ConfirmedPaymentDueHours"
+                <NumberField Live="true" Label="@L["Settings_ConfirmedPaymentDueHours"]" @bind-Value="_model.ConfirmedPaymentDueHours" For="() => _model.ConfirmedPaymentDueHours"
                              Disabled="_model.OnlinePaymentTiming != OnlinePaymentTiming.AfterConfirmation" Hint="@L["Settings_ConfirmedPaymentDueHours_Hint"]" />
             </div>
         </section>
-
-        @* The save bar stays in view at the bottom of this long form. *@
-        <div class="sticky bottom-0 z-10 -mx-4 flex justify-end gap-2 border-t border-base-300 bg-base-200/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-            <button type="button" class="btn btn-ghost gap-2" @onclick="LoadAsync" disabled="@_saving"><Icon Name="rotate-ccw" />@L["Common_Reload"]</button>
-            <button type="submit" class="btn btn-primary" disabled="@_saving">
-                @if (_saving)
-                {
-                    <span class="loading loading-spinner loading-sm"></span>
-                }
-                @L["Common_Save"]
-            </button>
-        </div>
     </EditForm>
+
+    <ConfirmDialog IsOpen="_confirmTimeZone" IsOpenChanged="TimeZoneDialogChanged" Title="@L["Settings_TimeZone_ConfirmTitle"]"
+                   Message="@string.Format(L["Settings_TimeZone_ConfirmMessage"], _model.TimeZoneId)" ConfirmText="@L["Settings_TimeZone_ConfirmAction"]"
+                   Tone="ConfirmTone.Primary" OnConfirm="ConfirmTimeZoneAsync" />
 }
 
 @code {
-    private bool IsChosen(BrandTheme theme) => _model?.BrandTheme == theme;
+    // Settings auto-save (F): each setting saves on its own as soon as it changes (typed text and numbers after a
+    // short pause), with the version check (D46e). A value the rules refuse shows its error and is not saved; typed
+    // text keeps what was typed, a choice goes back to the saved value. Options that would make an invalid
+    // combination are off (with a short reason) or moved automatically (with a note), so an invalid state is never
+    // saved. The time zone asks first; a new theme reloads the page so its colours apply.
+    private const int PauseMilliseconds = 700;
 
+    /// <summary>Choices that save at once; everything else is typed and waits for a pause.</summary>
+    private static readonly HashSet<string> Choices =
+    [
+        nameof(RentalSettingsDto.TimeZoneId), nameof(RentalSettingsDto.DefaultLanguage), nameof(RentalSettingsDto.LanguageSwitcherVisible),
+        nameof(RentalSettingsDto.DefaultPageSize), nameof(RentalSettingsDto.BrandTheme), nameof(RentalSettingsDto.DriverEnabled),
+        nameof(RentalSettingsDto.DeliveryEnabled), nameof(RentalSettingsDto.CancellationFeeMode), nameof(RentalSettingsDto.CancellationFeeTaxable),
+        nameof(RentalSettingsDto.ConfirmationMode), nameof(RentalSettingsDto.OnlinePaymentTiming), nameof(RentalSettingsDto.OnlinePaymentAmount),
+    ];
+
+    private enum SaveStatus
+    {
+        Idle,
+        Saving,
+        Saved,
+        NotSaved,
+    }
+
+    private readonly Dictionary<string, CancellationTokenSource> _pending = [];
+    private readonly Dictionary<string, string> _notes = [];
+    private readonly SemaphoreSlim _gate = new(1, 1);
     private RentalSettingsDto? _model;
+    private RentalSettingsDto? _lastSaved;
+    private EditContext? _editContext;
+    private ValidationMessageStore? _serverMessages;
     private IReadOnlyList<Error>? _loadErrors;
     private IReadOnlyList<Error>? _errors;
+    private SaveStatus _status;
+    private bool _conflict;
     private bool _saving;
-    private bool _saved;
+    private bool _confirmTimeZone;
 
     [SupplyParameterFromQuery(Name = "saved")]
     private int? SavedFlag { get; set; }
 
+    private bool IsChosen(BrandTheme theme) => _model?.BrandTheme == theme;
+
+    // An option stays on while it is the current value, so a saved state always shows (D23 and the rest).
+    private bool AutoConfirmationOk => RentalSettingsRules.AutoConfirmationAllowed(_model!) || _model!.ConfirmationMode == ConfirmationMode.AutoOnPayment;
+
+    private bool AdvanceOk => RentalSettingsRules.AdvanceAllowed(_model!) || _model!.OnlinePaymentAmount == OnlinePaymentAmount.Advance;
+
+    private bool PercentFeeOk => RentalSettingsRules.PercentFeeAllowed(_model!) || _model!.CancellationFeeMode == CancellationFeeMode.Percent;
+
+    private string? Note(string field) => _notes.GetValueOrDefault(field);
+
     protected override async Task OnInitializedAsync()
     {
         await LoadAsync();
-        _saved = SavedFlag == 1;
+        if (SavedFlag == 1)
+        {
+            _status = SaveStatus.Saved;
+        }
     }
 
     private async Task LoadAsync()
     {
+        CancelPending();
         _errors = null;
-        _saved = false;
+        _conflict = false;
+        _notes.Clear();
+        _status = SaveStatus.Idle;
         var result = await SettingsService.GetAsync();
-        if (result.IsSuccess)
-        {
-            _model = result.Value;
-        }
-        else
+        if (!result.IsSuccess)
         {
             _loadErrors = result.Errors;
+            return;
         }
+
+        if (_editContext is not null)
+        {
+            _editContext.OnFieldChanged -= FieldChanged;
+        }
+
+        _model = result.Value;
+        _lastSaved = _model.Clone();
+        _editContext = new EditContext(_model);
+        _editContext.OnFieldChanged += FieldChanged;
+        _serverMessages = new ValidationMessageStore(_editContext);
+    }
+
+    private void FieldChanged(object? sender, FieldChangedEventArgs e)
+    {
+        var name = e.FieldIdentifier.FieldName;
+        _serverMessages?.Clear(e.FieldIdentifier);
+        _notes.Remove(name);
+        if (_pending.Remove(name, out var previous))
+        {
+            previous.Cancel();
+        }
+
+        if (name == nameof(RentalSettingsDto.TimeZoneId))
+        {
+            // D22: the time zone is asked for first (and refused by the service once bookings exist).
+            _confirmTimeZone = !string.Equals(_model!.TimeZoneId, _lastSaved!.TimeZoneId, StringComparison.Ordinal);
+            return;
+        }
+
+        if (Choices.Contains(name))
+        {
+            _ = InvokeAsync(() => SaveFieldAsync(name));
+            return;
+        }
+
+        var pause = new CancellationTokenSource();
+        _pending[name] = pause;
+        _ = SaveAfterPauseAsync(name, pause.Token);
+    }
+
+    private async Task SaveAfterPauseAsync(string name, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(PauseMilliseconds, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return; // typed again, or the page went away
+        }
+
+        await InvokeAsync(async () =>
+        {
+            _pending.Remove(name);
+            await SaveFieldAsync(name);
+        });
+    }
+
+    /// <summary>Enter in a field: save what is waiting for its pause now.</summary>
+    private async Task FlushAsync()
+    {
+        foreach (var name in _pending.Keys.ToList())
+        {
+            _pending.Remove(name, out var pause);
+            pause?.Cancel();
+            await SaveFieldAsync(name);
+        }
+    }
+
+    private async Task SaveFieldAsync(string name)
+    {
+        if (_model is null || _editContext is null)
+        {
+            return;
+        }
+
+        try
+        {
+            // Shape first (DataAnnotations); a value that does not pass stays as typed and is not saved.
+            var property = typeof(RentalSettingsDto).GetProperty(name)!;
+            var shape = new List<System.ComponentModel.DataAnnotations.ValidationResult>();
+            if (!System.ComponentModel.DataAnnotations.Validator.TryValidateProperty(
+                    property.GetValue(_model), new System.ComponentModel.DataAnnotations.ValidationContext(_model) { MemberName = name }, shape))
+            {
+                _status = SaveStatus.NotSaved;
+                StateHasChanged();
+                return;
+            }
+
+            await _gate.WaitAsync();
+            try
+            {
+                var adjusted = RentalSettingsRules.Adjust(_model, name);
+                var fields = adjusted.Prepend(name).ToList();
+
+                // The last saved values plus this change only: another field still showing an error is not sent.
+                var candidate = _lastSaved!.Clone();
+                foreach (var field in fields)
+                {
+                    Copy(field, _model, candidate);
+                }
+
+                _status = SaveStatus.Saving;
+                StateHasChanged();
+                var result = await SettingsService.SaveAsync(candidate);
+                if (result.IsSuccess)
+                {
+                    _lastSaved = result.Value.Clone();
+                    _model.RowVersion = result.Value.RowVersion;
+                    foreach (var field in adjusted)
+                    {
+                        _notes[field] = L[$"Settings_Note_{field}"];
+                    }
+
+                    _status = SaveStatus.Saved;
+                    if (name == nameof(RentalSettingsDto.BrandTheme))
+                    {
+                        Navigation.NavigateTo("admin/settings?saved=1", forceLoad: true); // D63: the new colours apply at once
+                    }
+
+                    return;
+                }
+
+                ShowErrors(result.Errors);
+                foreach (var field in fields.Where(f => f != name || Choices.Contains(f)))
+                {
+                    Copy(field, _lastSaved!, _model); // a choice (and anything moved with it) goes back; typed text stays
+                }
+
+                _status = SaveStatus.NotSaved;
+            }
+            finally
+            {
+                _gate.Release();
+            }
+        }
+        catch (Exception exception)
+        {
+            await DispatchExceptionAsync(exception);
+        }
+        finally
+        {
+            StateHasChanged();
+        }
+    }
+
+    private void ShowErrors(IReadOnlyList<Error> errors)
+    {
+        var general = new List<Error>();
+        foreach (var error in errors)
+        {
+            if (error.Field is { } field && typeof(RentalSettingsDto).GetProperty(field) is not null)
+            {
+                _serverMessages!.Add(_editContext!.Field(field), L.ErrorText(error));
+            }
+            else
+            {
+                general.Add(error);
+            }
+        }
+
+        _conflict = errors.Any(e => e.Code == CommonErrors.ConcurrencyConflict);
+        _errors = general.Count > 0 ? general : null;
+        _editContext!.NotifyValidationStateChanged();
+    }
+
+    private static void Copy(string field, RentalSettingsDto from, RentalSettingsDto to)
+    {
+        var property = typeof(RentalSettingsDto).GetProperty(field)!;
+        property.SetValue(to, property.GetValue(from));
+    }
+
+    private void ChooseTheme(BrandTheme theme)
+    {
+        _model!.BrandTheme = theme;
+        _editContext!.NotifyFieldChanged(_editContext.Field(nameof(RentalSettingsDto.BrandTheme)));
+    }
+
+    private async Task ConfirmTimeZoneAsync()
+    {
+        _confirmTimeZone = false;
+        await SaveFieldAsync(nameof(RentalSettingsDto.TimeZoneId));
+    }
+
+    private void TimeZoneDialogChanged(bool open)
+    {
+        if (!open && _confirmTimeZone)
+        {
+            _confirmTimeZone = false;
+            _model!.TimeZoneId = _lastSaved!.TimeZoneId; // not confirmed: nothing changes
+        }
+    }
+
+    private void CancelPending()
+    {
+        foreach (var pause in _pending.Values)
+        {
+            pause.Cancel();
+        }
+
+        _pending.Clear();
     }
 
     private async Task UploadLogoAsync(InputFileChangeEventArgs e)
@@ -355,27 +639,14 @@ else
         _errors = result.Errors;
     }
 
-    private async Task SaveAsync()
+    public void Dispose()
     {
-        _saving = true;
-        _saved = false;
-        try
+        CancelPending();
+        if (_editContext is not null)
         {
-            var result = await SettingsService.SaveAsync(_model!);
-            if (result.IsSuccess)
-            {
-                // Full reload so the layout picks up the new company name, language and switcher (D21, D22).
-                Navigation.NavigateTo("admin/settings?saved=1", forceLoad: true);
-                return;
-            }
-            else
-            {
-                _errors = result.Errors;
-            }
+            _editContext.OnFieldChanged -= FieldChanged;
         }
-        finally
-        {
-            _saving = false;
-        }
+
+        _gate.Dispose();
     }
 }

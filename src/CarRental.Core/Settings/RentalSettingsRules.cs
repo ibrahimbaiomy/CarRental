@@ -72,6 +72,34 @@ public static class RentalSettingsRules
         return errors;
     }
 
+    /// <summary>D23: automatic confirmation only with the payment before confirmation (the option is disabled otherwise).</summary>
+    public static bool AutoConfirmationAllowed(RentalSettingsDto dto) => dto.OnlinePaymentTiming == OnlinePaymentTiming.BeforeConfirmation;
+
+    /// <summary>Paying an advance needs a percent of 1 to 100 first (the option is disabled otherwise).</summary>
+    public static bool AdvanceAllowed(RentalSettingsDto dto) => dto.AdvancePercent is >= 1 and <= 100;
+
+    /// <summary>A percent cancellation fee cannot be over 100 (the option is disabled while the value is).</summary>
+    public static bool PercentFeeAllowed(RentalSettingsDto dto) => dto.CancellationFeeValue <= 100;
+
+    /// <summary>
+    /// Settings auto-save (F): after <paramref name="changedField"/> changed, moves dependent settings so the combination
+    /// stays valid, and returns the names of the settings it changed (the screen notes each and saves them together).
+    /// Leaving the payment before confirmation turns automatic confirmation back to manual (D23).
+    /// </summary>
+    public static IReadOnlyList<string> Adjust(RentalSettingsDto dto, string changedField)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+        if (changedField == nameof(RentalSettingsDto.OnlinePaymentTiming)
+            && dto.ConfirmationMode == ConfirmationMode.AutoOnPayment
+            && !AutoConfirmationAllowed(dto))
+        {
+            dto.ConfirmationMode = ConfirmationMode.Manual;
+            return [nameof(RentalSettingsDto.ConfirmationMode)];
+        }
+
+        return [];
+    }
+
     public static bool IsKnownTimeZone(string? id) =>
         !string.IsNullOrWhiteSpace(id) && TimeZoneInfo.TryFindSystemTimeZoneById(id, out _);
 
