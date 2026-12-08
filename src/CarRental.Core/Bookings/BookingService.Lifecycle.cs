@@ -348,7 +348,10 @@ public partial class BookingService
 
     // ---------- helpers ----------
 
-    /// <summary>D16/D31 customer rules for confirmation (all errors at once).</summary>
+    /// <summary>
+    /// D16/D31 customer rules for confirm and pickup (all errors at once): never blacklisted; the licence rules
+    /// (<see cref="DriverRule.LicenseErrors"/>) only when the booking has no driver (D26).
+    /// </summary>
     internal async Task<List<Error>> ConfirmRuleErrorsAsync(AppDbContext db, Booking booking, RentalSettings settings)
     {
         var errors = new List<Error>();
@@ -359,28 +362,14 @@ public partial class BookingService
             errors.Add(new Error(BookingErrors.CustomerBlacklisted));
         }
 
-        var license = CustomerLicense.Status(customer.NationalId, customer.LicenseNumber, customer.LicenseExpiry, customer.DateOfBirth,
-            _clock.Today, settings.MinRenterAge);
-        if (!license.IsComplete)
+        if (!booking.WithDriver)
         {
-            errors.Add(new Error(BookingErrors.LicenseIncomplete));
-            return errors;
-        }
-
-        var returnDay = DateOnly.FromDateTime(_clock.ToLocal(booking.ReturnDate).DateTime);
-        if (customer.LicenseExpiry < returnDay)
-        {
-            errors.Add(new Error(BookingErrors.LicenseExpiresBeforeReturn));
-        }
-
-        var pickupDay = DateOnly.FromDateTime(_clock.ToLocal(booking.PickupDate).DateTime);
-        if (CustomerLicense.AgeOn(customer.DateOfBirth!.Value, pickupDay) < settings.MinRenterAge)
-        {
-            errors.Add(new Error(BookingErrors.UnderMinimumAge));
+            errors.AddRange(DriverRule.LicenseErrors(customer, LocalDay(booking.PickupDate), LocalDay(booking.ReturnDate), settings.MinRenterAge));
         }
 
         return errors;
     }
+
 
     /// <summary>
     /// D51: with payment after confirmation and a positive due time, the payment deadline is

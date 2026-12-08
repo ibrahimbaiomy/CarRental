@@ -281,14 +281,14 @@ UI redesign notes:
 
 ## Changes from the user's browser check (before the Session 11 full browser check)
 
-Order agreed with the user: step 1, then A, B, DataPicker, D and F, one commit each.
+Order agreed with the user: step 1; then B; then the `/book` redesign with delivery (items 1-5, stop for the user's test); then A, DataPicker, D, and F last. One commit each.
 
 | Step | Status | Notes |
 |---|---|---|
 | 0. Return date (and pickup) did not change on the staff new-booking popup | replaced | Not investigated, by the user's choice: the `datetime-local` pair is replaced by the range picker (step 1); the user tests it there. |
 | 1. `src/BlazorKit` and its `DateRangePicker` on staff new booking, Extend and `/book` | done, waiting for the user's test | D65, D1 updated. Razor Class Library (no reference to CarRental) in the solution, the Tailwind sources, the Dockerfile restore layer and the UI guard tests. Day states from `BookingService.CarCalendarAsync` (pure rules `CarCalendar`; `CarAvailability.BusyPeriodsAsync` gained a start and a booking to leave out). `/book` stays Static SSR with the picker as an Interactive Server part (`BookDatesField`) that writes `b.Pickup` / `b.Return` as hidden fields and sends "Update price" when its panel closes with new dates (`autosubmit.send`). Tests: `CarCalendarTests` (Core), `DateRangeRulesTests`, the `/book` page renders the picker. |
 | A. Arabic search normalization | pending | |
-| B. Driver rule (forced driver when the licence would block: incomplete, expires before return, under age) | pending | D16, D26 to be rewritten. |
+| B. Driver rule (forced driver when the licence would block: incomplete, expires before return, under age) | done | D16 and D26 rewritten. `DriverRule` (Core) holds the licence checks for given days and the forced rule; `CreateAsync` forces the driver, `ConfirmRuleErrorsAsync` (confirm, confirm now, pickup, paid-online confirm) skips the licence for a booking with driver, `DriverOptionAsync` and `BookingReviewDto.DriverForced` drive the staff popup and `/book` (checked, locked, reason; the licence warning card hides when forced). Tests: `DriverRuleTests`, the `/book` forced-driver flow; two older tests now book with the driver off or a blacklisted customer to keep testing a failing confirm rule. |
 | DataPicker (customer picker on staff new booking) | pending | BlazorKit. |
 | D. Server-side sorting and paging on every list, `DefaultPageSize` setting (10) | pending | Admin lists and My/Bookings, not `/cars`; sizes 10/25/50/100. |
 | F. Settings save on change | pending | Invalid text: error shown, not saved, typed value kept. |

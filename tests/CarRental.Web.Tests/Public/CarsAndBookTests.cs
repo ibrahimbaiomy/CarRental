@@ -337,6 +337,40 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
     // D21: Western digits and punctuation on Arabic pages too (1,000.00).
     private static string Money(decimal value) => value.ToString("N2", CultureInfo.InvariantCulture);
 
+    [Fact]
+    public async Task Book_forces_the_driver_for_a_renter_whose_licence_would_block_and_sends_it()
+    {
+        var db = await _app.DbAsync();
+        await db.RentalSettings.ExecuteUpdateAsync(s => s.SetProperty(x => x.DriverEnabled, true).SetProperty(x => x.DriverDailyFee, 150m));
+        try
+        {
+            var make = NewMake();
+            var car = await _app.CarAsync(make, "Drive", 1000m);
+            var (browser, customerId) = await SignedInRenterWithIdAsync(); // no licence data (D16)
+            var pickup = _app.LocalAt(30, 10);
+            var ret = _app.LocalAt(31, 10);
+
+            var cars = await browser.GetStringAsync($"cars?make={make}&pickup={Param(pickup)}&return={Param(ret)}");
+            var page = await (await PostAsync(browser, "book", HiddenFields(Form(cars, $"name=\"b.CarId\" value=\"{car}\"")))).Content.ReadAsStringAsync();
+
+            // D26: checked and locked, sent as a hidden field, explained; the licence warning card is not shown.
+            Assert.Matches("<input type=\"hidden\" name=\"b.WithDriver\" value=\"true\"", page);
+            Assert.Matches("<input id=\"b-driver\"[^>]*checked[^>]*disabled", page);
+            Assert.Contains(Text("Public_Book_DriverForced"), page);
+            Assert.DoesNotContain(Text("Public_Book_LicenseWarning"), page);
+            Assert.Contains(Money(1150m), page); // 1 day + driver, before tax
+
+            var fields = BookFields(page, pickup, ret, "send");
+            Assert.Equal(HttpStatusCode.Found, (await PostAsync(browser, "book", fields)).StatusCode); // to /my/bookings
+            var booking = await (await _app.DbAsync()).Bookings.SingleAsync(b => b.CustomerId == customerId);
+            Assert.True(booking.WithDriver);
+        }
+        finally
+        {
+            await (await _app.DbAsync()).RentalSettings.ExecuteUpdateAsync(s => s.SetProperty(x => x.DriverEnabled, false).SetProperty(x => x.DriverDailyFee, 0m));
+        }
+    }
+
     /// <summary>Model names of the listed car cards (card titles are "Make Model Year").</summary>
     private static List<string> Models(string html) =>
         System.Text.RegularExpressions.Regex.Matches(html, @"data-car-title>Mk\w+ (\w+) ")

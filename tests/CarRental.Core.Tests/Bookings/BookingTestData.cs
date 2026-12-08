@@ -83,8 +83,8 @@ public sealed class BookingTestData
         return customer.Id;
     }
 
-    /// <summary>A renter with a login (role Customer) and a linked customer record.</summary>
-    public async Task<(int CustomerId, int UserId)> RenterAsync()
+    /// <summary>A renter with a login (role Customer) and a linked customer record; licensed: with licence data that passes D16.</summary>
+    public async Task<(int CustomerId, int UserId)> RenterAsync(bool licensed = false)
     {
         var email = $"renter.{Guid.NewGuid():N}@test.local";
         await using var scope = _core.CreateScope();
@@ -95,6 +95,14 @@ public sealed class BookingTestData
 
         await using var db = await _core.CreateDbContextAsync();
         var customer = new Customer { FullName = "Renter", Phone = "0111" + user.Id, ApplicationUserId = user.Id };
+        if (licensed)
+        {
+            customer.NationalId = "29001012" + Interlocked.Increment(ref _nationalIdCounter).ToString("D6");
+            customer.LicenseNumber = "L-" + Random.Shared.Next(100_000, 999_999);
+            customer.LicenseExpiry = Clock.Today.AddYears(3);
+            customer.DateOfBirth = new DateOnly(1990, 1, 1);
+        }
+
         customer.SetEmail(email);
         db.Customers.Add(customer);
         await db.SaveChangesAsync();

@@ -67,7 +67,19 @@
                             </div>
                         }
 
-                        @if (r.DriverOffered)
+                        @if (r.DriverForced)
+                        {
+                            @* D26: the licence would block these dates, so the driver is included and locked. *@
+                            <input type="hidden" name="b.WithDriver" value="true" />
+                            <div>
+                                <label class="flex items-center gap-3 rounded-field border border-base-300 px-4 py-3" for="b-driver">
+                                    <input id="b-driver" type="checkbox" class="toggle toggle-primary" checked disabled aria-describedby="b-driver-forced" />
+                                    <span class="text-sm">@L["Bookings_WithDriver"] (<Money Value="r.DriverDailyFee" /> @L["Bookings_PerDay"])</span>
+                                </label>
+                                <p id="b-driver-forced" class="mt-1.5 text-xs text-base-content/70">@L["Public_Book_DriverForced"] <a class="link font-medium" href="my/profile">@L["Profile_Complete"]</a></p>
+                            </div>
+                        }
+                        else if (r.DriverOffered)
                         {
                             <label class="flex cursor-pointer items-center gap-3 rounded-field border border-base-300 px-4 py-3" for="b-driver">
                                 <input id="b-driver" name="b.WithDriver" type="checkbox" class="toggle toggle-primary" value="true"
@@ -111,7 +123,7 @@
                     </div>
                 </section>
 
-                @if (!r.License.IsComplete || r.License.IsExpired || r.License.IsUnderMinimumAge)
+                @if (!r.DriverForced && (!r.License.IsComplete || r.License.IsExpired || r.License.IsUnderMinimumAge))
                 {
                     <div class="alert alert-soft alert-warning items-start text-sm" role="status">
                         <Icon Name="triangle-alert" Size="20" />

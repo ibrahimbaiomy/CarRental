@@ -118,7 +118,13 @@ public partial class BookingService
             .Select(p => new BusyPeriodDto(_clock.ToLocal(p.From).DateTime, _clock.ToLocal(p.To).DateTime))
             .ToList();
 
-        var driver = withDriver && settings.DriverEnabled;
+        // D26: forced when the licence would block these dates (today's when none are chosen yet).
+        var licenseErrors = DriverRule.LicenseErrors(customer,
+            pickupLocal is DateTime chosenPickup ? DateOnly.FromDateTime(chosenPickup) : _clock.Today,
+            returnLocal is DateTime chosenReturn ? DateOnly.FromDateTime(chosenReturn) : _clock.Today,
+            settings.MinRenterAge);
+        var driverForced = DriverRule.IsForced(settings.DriverEnabled, licenseErrors);
+        var driver = (withDriver || driverForced) && settings.DriverEnabled;
         IReadOnlyList<Error> dateErrors = [];
         BookingQuoteDto? quote = null;
         if (pickupLocal is null != returnLocal is null)
@@ -163,6 +169,7 @@ public partial class BookingService
             dateErrors,
             busy,
             settings.DriverEnabled,
+            driverForced,
             settings.DriverDailyFee,
             new CancellationPolicyDto(settings.CancellationFeeMode, settings.CancellationFeeValue, settings.FreeCancellationHours,
                 settings.CancellationFeeTaxable, settings.TaxPercent),

@@ -55,7 +55,7 @@ All entities, including child tables, inherit the base entity (D9) and are soft 
 - `Customer`: `FullName`, `Phone` (required for every customer), `Email` (optional), `NormalizedEmail` (trimmed, upper-invariant; unique when present, filtered on `IsDeleted = 0`, D49), `NationalId`, `LicenseNumber`, `LicenseExpiry`, `DateOfBirth`, `PreferredLanguage` (ar/en), `IsBlacklisted`, `BlacklistReason`, `BlacklistedAt`, `Notes` (internal), `ApplicationUserId` (nullable). `NationalId` (national ID or passport) and `LicenseNumber` are stored normalized and unique when present (D49)
 - Created at registration together with the account, or an existing unlinked staff-created customer with the same normalized email is linked instead (D15, D49); license fields stay empty until the renter completes them
 - Staff creation and edit block duplicate email, national ID and license number; duplicate phone is a warning only; the renter gets a generic "please contact us" message (D49)
-- License data is complete when national ID, license number, license expiry and date of birth are filled in; an expired license and an age below `MinRenterAge` are warnings until confirmation (D16)
+- License data is complete when national ID, license number, license expiry and date of birth are filled in; an expired license and an age below `MinRenterAge` are warnings until confirmation, or force a driver when the driver service is on (D16, D26)
 - Blacklist: Admin and Operations, from its own row button and popup on the customers table (not the edit window); reason required when blacklisting, the popup shows reason and date when blacklisted; the row shows a blacklisted badge; never shown to the renter; it blocks confirmation (D16)
 - Date of birth is filled from an Egyptian national ID (14 digits, D16) and stays editable; passports need it typed
 - Delete is a soft delete together with the customer's documents, blocked while the customer has a login account
@@ -109,7 +109,8 @@ All entities, including child tables, inherit the base entity (D9) and are soft 
 | Confirmed | NoShow | Staff, after pickup time + the booking's saved `GraceMinutes` (D25); charged like a late cancellation (D24) |
 
 Rules:
-- Confirm requires: customer not blacklisted, license data complete and valid through the return date, minimum age met, car active and not OutOfService, car still available (re-check overlap) (D31).
+- Confirm requires: customer not blacklisted, license data complete and valid through the return date and minimum age met (skipped for a booking with driver, D26), car active and not OutOfService, car still available (re-check overlap) (D31).
+- Driver (D16, D26): with the service on, a booking whose renter would fail the license rules for its dates is made with a driver (forced, locked in the forms); the choice is fixed at creation.
 - Create, extend and reassign use D31 (transaction + lock + overlap check including the turnaround buffer).
 - Limits (D42): pickup not in the past, `MinRentalHours`, return after pickup, `MinLeadTimeMinutes` for online bookings (staff exempt).
 - Extension (D28): staff only, from Confirmed or PickedUp; `ReturnDate` can only move later, on a 30-minute step and into the future; recalculates days (with the booking's saved `GraceMinutes`, D25) and totals using the booking's saved `DailyPrice` and driver fee; blocked on overlap with another booking or maintenance.

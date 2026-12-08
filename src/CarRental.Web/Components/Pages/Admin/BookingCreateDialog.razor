@@ -49,16 +49,22 @@
         <fieldset class="mb-4">
             <legend class="mb-1.5 text-base font-semibold">@L["Bookings_Dates"]</legend>
             @* Dates come before the car here, so no busy days: only past days are greyed out (D65). *@
-            <DateRangePicker Id="bk-dates" @bind-Value="_dates" @bind-Value:after="ClearCar" Texts="DatePickers.Texts(L)"
+            <DateRangePicker Id="bk-dates" @bind-Value="_dates" @bind-Value:after="DatesChangedAsync" Texts="DatePickers.Texts(L)"
                              MinDate="Clock.Today" Today="Clock.Today" StepMinutes="_step" />
             @if (_options?.DriverEnabled == true)
             {
+                @* D26: forced (checked and locked) when the customer licence would block these dates. *@
                 <div class="flex items-center gap-2 mt-2">
-                    <input id="bk-driver" type="checkbox" class="checkbox checkbox-sm" @bind="_withDriver" @bind:after="QuoteAsync" />
+                    <input id="bk-driver" type="checkbox" class="checkbox checkbox-sm" @bind="_withDriver" @bind:after="QuoteAsync"
+                           disabled="@DriverForced" aria-describedby="@(DriverForced ? "bk-driver-forced" : null)" />
                     <label class="text-sm" for="bk-driver">
                         @L["Bookings_WithDriver"] (<Money Value="_options.DriverDailyFee" /> @L["Bookings_PerDay"])
                     </label>
                 </div>
+                @if (DriverForced)
+                {
+                    <p id="bk-driver-forced" class="mt-1 text-xs text-base-content/70">@L["Bookings_DriverForced"]</p>
+                }
             }
             <button type="button" class="btn btn-outline btn-primary mt-2" @onclick="FindCarsAsync" disabled="@(_busy || !_dates.IsComplete)">@L["Bookings_FindCars"]</button>
         </fieldset>
@@ -108,6 +114,7 @@
     private IReadOnlyList<CustomerListDto>? _customers;
     private CustomerListDto? _customer;
     private DateRange _dates;
+    private DriverOptionDto? _driver;
     private bool _withDriver;
     private IReadOnlyList<AvailableCarDto>? _cars;
     private int _carId;
@@ -129,6 +136,8 @@
     public EventCallback<int> OnCreated { get; set; }
 
     private bool CanCreate => _customer is not null && _carId > 0 && _quote is not null && _dates.IsComplete;
+
+    private bool DriverForced => _driver?.Forced == true;
 
     private DateTime Pickup => _dates.Start!.Value;
 
@@ -155,6 +164,7 @@
         _customers = null;
         _customer = null;
         _withDriver = false;
+        _driver = null;
         _notes = null;
         _confirmNow = false;
         _errors = null;
@@ -174,13 +184,50 @@
         _errors = result.IsSuccess ? null : result.Errors;
     }
 
-    private void ChooseCustomer(CustomerListDto customer)
+    private async Task ChooseCustomer(CustomerListDto customer)
     {
         _customer = customer;
         _customers = null;
+        await RefreshDriverAsync();
     }
 
-    private void ClearCustomer() => _customer = null;
+    private async Task ClearCustomer()
+    {
+        _customer = null;
+        await RefreshDriverAsync();
+    }
+
+    private async Task DatesChangedAsync()
+    {
+        ClearCar();
+        await RefreshDriverAsync();
+    }
+
+    /// <summary>
+    /// D26: with a customer and dates, the driver is forced (checked, locked) when the licence would block them;
+    /// when it stops being forced it goes back to unchecked. The quote follows.
+    /// </summary>
+    private async Task RefreshDriverAsync()
+    {
+        var wasForced = DriverForced;
+        _driver = null;
+        if (_customer is not null && _dates.IsComplete)
+        {
+            var result = await BookingService.DriverOptionAsync(_customer.Id, Pickup, Return);
+            _driver = result.IsSuccess ? result.Value : null;
+        }
+
+        if (DriverForced)
+        {
+            _withDriver = true;
+        }
+        else if (wasForced)
+        {
+            _withDriver = false;
+        }
+
+        await QuoteAsync();
+    }
 
     private void ClearCar()
     {

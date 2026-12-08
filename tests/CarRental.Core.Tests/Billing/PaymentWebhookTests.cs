@@ -123,11 +123,21 @@ public class PaymentWebhookTests : IClassFixture<BookingFixture>, IAsyncLifetime
         var manual = await _kit.RequestAsync(userId);
         Assert.Equal(WebhookOutcome.Accepted, await _kit.WebhookAsync(_kit.Transaction(await _kit.StartAsync(userId, manual))));
 
-        // AutoOnPayment, but the renter has no license data: paid Pending too, for staff to decide (D50).
+        // AutoOnPayment, but the renter has no license data and the driver service is off (with it on, the booking would
+        // get a driver and pass, D26): paid Pending too, for staff to decide (D50).
         await _kit.SettingsAsync(OnlinePaymentTiming.BeforeConfirmation, mode: ConfirmationMode.AutoOnPayment);
-        var (_, unlicensed) = await _kit.RenterAsync(licensed: false);
-        var blocked = await _kit.RequestAsync(unlicensed);
-        Assert.Equal(WebhookOutcome.Accepted, await _kit.WebhookAsync(_kit.Transaction(await _kit.StartAsync(unlicensed, blocked))));
+        await _data.UpdateSettingsAsync(s => s.DriverEnabled = false);
+        int blocked;
+        try
+        {
+            var (_, unlicensed) = await _kit.RenterAsync(licensed: false);
+            blocked = await _kit.RequestAsync(unlicensed);
+            Assert.Equal(WebhookOutcome.Accepted, await _kit.WebhookAsync(_kit.Transaction(await _kit.StartAsync(unlicensed, blocked))));
+        }
+        finally
+        {
+            await _data.UpdateSettingsAsync(s => s.DriverEnabled = true);
+        }
 
         await using var db = await _data.DbAsync();
         foreach (var id in new[] { manual, blocked })

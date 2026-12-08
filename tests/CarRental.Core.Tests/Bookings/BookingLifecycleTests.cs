@@ -275,12 +275,13 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
     public async Task Confirm_now_creates_nothing_when_a_confirm_rule_fails()
     {
         var car = await _data.CarAsync();
-        var request = Request(car, await _data.CustomerAsync(), _data.LocalAt(3, 10), _data.LocalAt(4, 10));
+        var blacklisted = await _data.LicensedCustomerAsync(change: c => c.IsBlacklisted = true);
+        var request = Request(car, blacklisted, _data.LocalAt(3, 10), _data.LocalAt(4, 10));
         request.ConfirmNow = true;
 
         var created = await _data.Bookings().CreateAsync(request);
 
-        Assert.Equal(BookingErrors.LicenseIncomplete, created.Errors.Single().Code);
+        Assert.Equal(BookingErrors.CustomerBlacklisted, created.Errors.Single().Code);
         await using var db = await _data.DbAsync();
         Assert.False(await db.Bookings.AnyAsync(b => b.CarId == car));
     }

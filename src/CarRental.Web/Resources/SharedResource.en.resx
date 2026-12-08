@@ -283,6 +283,9 @@
   <data name="Bookings_DriverDailyFee" xml:space="preserve">
     <value>Driver per day</value>
   </data>
+  <data name="Bookings_DriverForced" xml:space="preserve">
+    <value>A driver is required: the customer's licence data is incomplete, it expires before the return, or the customer is under the minimum age.</value>
+  </data>
   <data name="Bookings_ExpiresAt" xml:space="preserve">
     <value>Payment deadline</value>
   </data>
@@ -2121,6 +2124,9 @@
   </data>
   <data name="Public_Book_Busy_Title" xml:space="preserve">
     <value>Booked times in the next {0} days</value>
+  </data>
+  <data name="Public_Book_DriverForced" xml:space="preserve">
+    <value>A driver is included in this booking because your licence data is incomplete, it expires before the return, or you are under the minimum age. Complete your profile to drive yourself.</value>
   </data>
   <data name="Public_Book_LicenseWarning" xml:space="preserve">
     <value>The license data in your profile is incomplete or not valid. You can send the request, but it cannot be confirmed until it is complete.</value>

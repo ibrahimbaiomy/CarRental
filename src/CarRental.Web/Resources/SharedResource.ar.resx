@@ -283,6 +283,9 @@
   <data name="Bookings_DriverDailyFee" xml:space="preserve">
     <value>أجر السائق اليومي</value>
   </data>
+  <data name="Bookings_DriverForced" xml:space="preserve">
+    <value>السائق مطلوب: بيانات رخصة العميل ناقصة، أو تنتهي قبل الإرجاع، أو عمره أقل من الحد الأدنى.</value>
+  </data>
   <data name="Bookings_ExpiresAt" xml:space="preserve">
     <value>مهلة الدفع</value>
   </data>
@@ -2121,6 +2124,9 @@
   </data>
   <data name="Public_Book_Busy_Title" xml:space="preserve">
     <value>أوقات محجوزة خلال الـ {0} يوماً القادمة</value>
+  </data>
+  <data name="Public_Book_DriverForced" xml:space="preserve">
+    <value>السائق مشمول في هذا الحجز لأن بيانات رخصتك ناقصة، أو تنتهي قبل الإرجاع، أو لأن عمرك أقل من الحد الأدنى. أكمل ملفك لتقود بنفسك.</value>
   </data>
   <data name="Public_Book_LicenseWarning" xml:space="preserve">
     <value>بيانات الرخصة في ملفك غير مكتملة أو غير صالحة. يمكنك إرسال الطلب، لكن لا يمكن تأكيده قبل استكمالها.</value>

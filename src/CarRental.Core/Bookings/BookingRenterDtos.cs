@@ -62,7 +62,8 @@ public sealed record CancellationPolicyDto(CancellationFeeMode Mode, decimal Val
 /// <summary>
 /// The booking page before sending (renter only). Values come from current settings (D11). The dates are
 /// editable on the page: <see cref="Quote"/> is null until both dates are chosen and valid, and
-/// <see cref="DateErrors"/> says why they are not (limits, D42, or a conflict, D31).
+/// <see cref="DateErrors"/> says why they are not (limits, D42, or a conflict, D31). <see cref="DriverForced"/>: the
+/// licence would block the rental, so the driver is included and cannot be removed (D26).
 /// </summary>
 public sealed record BookingReviewDto(
     PublicCarDto Car,
@@ -70,6 +71,7 @@ public sealed record BookingReviewDto(
     IReadOnlyList<Error> DateErrors,
     IReadOnlyList<BusyPeriodDto> BusyPeriods,
     bool DriverOffered,
+    bool DriverForced,
     decimal DriverDailyFee,
     CancellationPolicyDto Policy,
     LicenseStatusDto License,

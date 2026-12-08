@@ -129,29 +129,21 @@ public partial class BookingService
             return Result<BookingCreatedDto>.Failure(errors);
         }
 
-        int customerId;
-        if (staff)
+        var customer = staff
+            ? await db.Customers.AsNoTracking().SingleOrDefaultAsync(c => c.Id == dto.CustomerId, cancellationToken)
+            : await db.Customers.AsNoTracking().FirstOrDefaultAsync(c => c.ApplicationUserId == _currentUser.UserId, cancellationToken);
+        if (customer is null)
         {
-            if (!await db.Customers.AnyAsync(c => c.Id == dto.CustomerId, cancellationToken))
-            {
-                return Result<BookingCreatedDto>.Failure(BookingErrors.CustomerNotFound, nameof(dto.CustomerId));
-            }
-
-            customerId = dto.CustomerId;
+            return staff
+                ? Result<BookingCreatedDto>.Failure(BookingErrors.CustomerNotFound, nameof(dto.CustomerId))
+                : Result<BookingCreatedDto>.Failure(BookingErrors.NoCustomerProfile);
         }
-        else
-        {
-            var own = await db.Customers
-                .Where(c => c.ApplicationUserId == _currentUser.UserId)
-                .Select(c => (int?)c.Id)
-                .FirstOrDefaultAsync(cancellationToken);
-            if (own is null)
-            {
-                return Result<BookingCreatedDto>.Failure(BookingErrors.NoCustomerProfile);
-            }
 
-            customerId = own.Value;
-        }
+        var customerId = customer.Id;
+
+        // D26: with the service on, a renter whose licence would block this rental gets a driver.
+        var withDriver = dto.WithDriver || DriverRule.IsForced(settings.DriverEnabled,
+            DriverRule.LicenseErrors(customer, DateOnly.FromDateTime(dto.PickupLocal), DateOnly.FromDateTime(dto.ReturnLocal), settings.MinRenterAge));
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
@@ -187,7 +179,7 @@ public partial class BookingService
 
         var deposit = await db.CarCategories.Where(c => c.Id == car.CategoryId).Select(c => c.DepositAmount).SingleAsync(cancellationToken);
         var days = BookingPricing.RentalDays(dto.PickupLocal, dto.ReturnLocal, settings.GraceMinutes);
-        var quote = BookingPricing.Quote(days, car.DailyPrice, dto.WithDriver, settings.DriverDailyFee, settings.TaxPercent);
+        var quote = BookingPricing.Quote(days, car.DailyPrice, withDriver, settings.DriverDailyFee, settings.TaxPercent);
 
         var booking = new Booking
         {
@@ -196,8 +188,8 @@ public partial class BookingService
             PickupDate = pickup.Value,
             ReturnDate = ret.Value,
             DailyPrice = car.DailyPrice,
-            WithDriver = dto.WithDriver,
-            DriverDailyFee = dto.WithDriver ? settings.DriverDailyFee : 0m,
+            WithDriver = withDriver,
+            DriverDailyFee = withDriver ? settings.DriverDailyFee : 0m,
             RentalDays = days,
             Subtotal = quote.Subtotal,
             TaxPercent = settings.TaxPercent,
