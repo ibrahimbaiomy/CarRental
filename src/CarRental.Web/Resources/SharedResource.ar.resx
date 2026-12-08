@@ -2377,6 +2377,21 @@
   <data name="Public_Search_TotalFor" xml:space="preserve">
     <value>الإجمالي لمدة {0} يوم شامل الضريبة</value>
   </data>
+  <data name="Public_Sort" xml:space="preserve">
+    <value>الترتيب</value>
+  </data>
+  <data name="Public_Sort_Apply" xml:space="preserve">
+    <value>ترتيب</value>
+  </data>
+  <data name="Public_Sort_Newest" xml:space="preserve">
+    <value>الأحدث</value>
+  </data>
+  <data name="Public_Sort_PriceHigh" xml:space="preserve">
+    <value>السعر: من الأعلى للأقل</value>
+  </data>
+  <data name="Public_Sort_PriceLow" xml:space="preserve">
+    <value>السعر: من الأقل للأعلى</value>
+  </data>
   <data name="Reconnect_Failed" xml:space="preserve">
     <value>تعذرت إعادة الاتصال. أعد المحاولة أو حدّث الصفحة.</value>
   </data>

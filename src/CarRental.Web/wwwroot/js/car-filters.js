@@ -1,6 +1,6 @@
 // /cars filter panel (D1), progressive enhancement: when makes are ticked, show only the models of the
 // selected makes (all models when no make is ticked) and untick models that no longer match. Without
-// JavaScript the server does the same after "Search". Document-level listener, so it keeps working
+// JavaScript the server does the same after "Search". The "Sort by" select reloads the list on change. Document-level listeners, so they keep working
 // after Blazor enhanced navigation replaces the page content.
 (function () {
     function update(form) {
@@ -27,6 +27,20 @@
             }
         });
     }
+
+    document.addEventListener("change", function (event) {
+        const sort = event.target;
+        if (sort && sort.hasAttribute && sort.hasAttribute("data-car-sort") && sort.form) {
+            // Same as sending the form, but the default order is left out of the address.
+            const query = new URLSearchParams(new FormData(sort.form));
+            if (sort.value === "") {
+                query.delete("sort");
+            }
+
+            const text = query.toString();
+            window.location.href = sort.form.action + (text ? "?" + text : "");
+        }
+    });
 
     document.addEventListener("change", function (event) {
         const input = event.target;

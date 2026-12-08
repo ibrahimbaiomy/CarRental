@@ -5,6 +5,14 @@ using CarRental.Core.Settings;
 
 namespace CarRental.Core.Bookings;
 
+/// <summary>Order of the public car list (D1): renters choose it; cheapest first unless they do.</summary>
+public enum CarSearchSort
+{
+    PriceLowToHigh,
+    PriceHighToLow,
+    Newest,
+}
+
 /// <summary>
 /// Public car search (D1): every filter is optional. Category, make and model take several values (any of
 /// them matches; empty = all). Models that do not belong to the selected makes are dropped. Pickup and
@@ -39,6 +47,8 @@ public sealed class CarSearchDto
     public DateTime? ReturnLocal { get; set; }
 
     public int Page { get; set; } = 1;
+
+    public CarSearchSort Sort { get; set; }
 
     public bool HasDates => PickupLocal is not null && ReturnLocal is not null;
 }

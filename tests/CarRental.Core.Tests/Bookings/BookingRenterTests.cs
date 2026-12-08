@@ -53,7 +53,7 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
         ActAsVisitor();
         var page = (await _data.Bookings().SearchAsync(new CarSearchDto { Categories = [category] })).Value;
 
-        Assert.Equal([booked, free], page.Items.Select(o => o.Car.Id)); // newest car first (D1)
+        Assert.Equal([free, booked], page.Items.Select(o => o.Car.Id)); // cheapest first
         Assert.All(page.Items, o => Assert.Null(o.TotalAmount));
         Assert.All(page.Items, o => Assert.Null(o.RentalDays));
     }
@@ -343,7 +343,7 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
     {
         var result = await _data.Bookings().SearchAsync(filter);
         Assert.True(result.IsSuccess, string.Join(",", result.Errors.Select(e => e.Code)));
-        return result.Value.Items.Select(o => o.Car.Id).Order().ToArray(); // which cars, not their order (newest first, D1)
+        return result.Value.Items.Select(o => o.Car.Id).ToArray();
     }
 
     private async Task<int> CarWithAsync(string make, string model, int year, CarColor? color, int mileage, decimal price, string? categorySlug = null)

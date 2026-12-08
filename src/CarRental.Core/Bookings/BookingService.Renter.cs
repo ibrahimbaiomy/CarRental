@@ -60,8 +60,14 @@ public partial class BookingService
             days = BookingPricing.RentalDays(pickupLocal, returnLocal, settings.GraceMinutes);
         }
 
-        var cars = await query
-            .OrderByDescending(c => c.CreatedAt).ThenByDescending(c => c.Id) // newest cars first (D1)
+        // The renter's choice (D1); equal prices show the newest car first.
+        var ordered = filter.Sort switch
+        {
+            CarSearchSort.PriceHighToLow => query.OrderByDescending(c => c.DailyPrice).ThenByDescending(c => c.CreatedAt),
+            CarSearchSort.Newest => query.OrderByDescending(c => c.CreatedAt),
+            _ => query.OrderBy(c => c.DailyPrice).ThenByDescending(c => c.CreatedAt),
+        };
+        var cars = await ordered.ThenByDescending(c => c.Id)
             .Select(PublicCar)
             .ToPagedResultAsync(new PageRequest(filter.Page, SearchPageSize));
 

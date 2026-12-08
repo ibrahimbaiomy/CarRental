@@ -16,7 +16,8 @@ namespace CarRental.Core.Tests.Common;
 /// <summary>
 /// The default order of every list (UI guidelines §5, D69): newest created first when no sort is chosen. In each
 /// test the first record gets a later CreatedAt than the second, so the list must follow CreatedAt, not the id.
-/// Exceptions, not tested here: reports (fixed order, as the CSV) and dashboard lists (by urgency).
+/// Exceptions, not tested here: reports (fixed order, as the CSV), dashboard lists (by urgency) and the public /cars
+/// (the renter's "Sort by", cheapest first by default: CarSearchSortTests).
 /// </summary>
 public class DefaultOrderTests : IClassFixture<BookingFixture>
 {
@@ -57,7 +58,7 @@ public class DefaultOrderTests : IClassFixture<BookingFixture>
     }
 
     [Fact]
-    public async Task Cars_staff_and_public()
+    public async Task Cars_staff_and_public_newest_choice()
     {
         var tag = Tag();
         var first = await _data.CarAsync();
@@ -76,7 +77,8 @@ public class DefaultOrderTests : IClassFixture<BookingFixture>
 
         var staff = await Service<FleetService>().ListCarsAsync(new CarFilterDto { Search = tag });
         Assert.Equal([first, second], staff.Value.Items.Select(c => c.Id));
-        var visitors = await _data.Bookings().SearchAsync(new CarSearchDto { Makes = [tag] }); // /cars (D1)
+        // /cars is customer-facing (D1): cheapest first by default, "Newest" when the renter chooses it.
+        var visitors = await _data.Bookings().SearchAsync(new CarSearchDto { Makes = [tag], Sort = CarSearchSort.Newest });
         Assert.Equal([first, second], visitors.Value.Items.Select(o => o.Car.Id));
     }
 

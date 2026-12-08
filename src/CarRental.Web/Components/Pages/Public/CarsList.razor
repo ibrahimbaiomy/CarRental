@@ -33,10 +33,23 @@
                     <p class="mt-1 text-sm text-base-content/70">@string.Format(L["Public_Search_Summary"], summary.TotalCount, summary.Items.FirstOrDefault()?.RentalDays ?? 0)</p>
                 }
             </div>
-            <label for="car-filters-toggle" class="btn btn-outline gap-2 lg:hidden">
-                <Icon Name="sliders-horizontal" />
-                @(ActiveFilterCount > 0 ? string.Format(L["Public_Filter_ButtonCount"], ActiveFilterCount) : L["Public_Filter_Title"])
-            </label>
+            <div class="flex flex-wrap items-center gap-2">
+                @* Sort (D1): part of the filter form (form attribute), so it goes with every search and keeps the filters;
+                   car-filters.js sends the form on change, and without JavaScript the button sends it. *@
+                <div class="flex items-center gap-2">
+                    <label class="text-sm text-base-content/70" for="s-sort">@L["Public_Sort"]</label>
+                    <select id="s-sort" name="sort" form="car-filters-form" class="select select-sm w-auto" data-car-sort>
+                        <option value="" selected="@(_filter.Sort == CarSearchSort.PriceLowToHigh)">@L["Public_Sort_PriceLow"]</option>
+                        <option value="@SortPriceHigh" selected="@(_filter.Sort == CarSearchSort.PriceHighToLow)">@L["Public_Sort_PriceHigh"]</option>
+                        <option value="@SortNewest" selected="@(_filter.Sort == CarSearchSort.Newest)">@L["Public_Sort_Newest"]</option>
+                    </select>
+                    <noscript><button type="submit" form="car-filters-form" class="btn btn-sm btn-ghost">@L["Public_Sort_Apply"]</button></noscript>
+                </div>
+                <label for="car-filters-toggle" class="btn btn-outline gap-2 lg:hidden">
+                    <Icon Name="sliders-horizontal" />
+                    @(ActiveFilterCount > 0 ? string.Format(L["Public_Filter_ButtonCount"], ActiveFilterCount) : L["Public_Filter_Title"])
+                </label>
+            </div>
         </div>
 
         <ResultErrors Errors="_errors" />
@@ -99,7 +112,7 @@
                 <label for="car-filters-toggle" class="btn btn-ghost btn-sm btn-square lg:hidden" aria-label="@L["Common_Close"]"><Icon Name="x" Size="18" /></label>
             </div>
 
-            <form method="get" action="cars" class="flex flex-1 flex-col gap-5 px-5 py-5" data-car-filters>
+            <form id="car-filters-form" method="get" action="cars" class="flex flex-1 flex-col gap-5 px-5 py-5" data-car-filters>
                 <fieldset class="space-y-3">
                     <legend class="sr-only">@L["Public_Filter_Title"]</legend>
                     <div>
@@ -265,6 +278,21 @@
     [SupplyParameterFromQuery(Name = "page")]
     private string? PageParam { get; set; }
 
+    /// <summary>Order (D1): empty = price low to high, "price-desc", "newest"; anything else = the default.</summary>
+    [SupplyParameterFromQuery(Name = "sort")]
+    private string? SortParam { get; set; }
+
+    private const string SortPriceHigh = "price-desc";
+    private const string SortNewest = "newest";
+
+    private static CarSearchSort ParseSort(string? value) => value?.Trim().ToLowerInvariant() switch
+    {
+        SortPriceHigh => CarSearchSort.PriceHighToLow,
+        SortNewest => CarSearchSort.Newest,
+        _ => CarSearchSort.PriceLowToHigh,
+    };
+
+
     /// <summary>Back to this search after signing in (local URL, filters kept).</summary>
     private string CurrentUrl => "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
 
@@ -300,6 +328,7 @@
             PickupLocal = LocalTimeParam.Parse(PickupParam),
             ReturnLocal = LocalTimeParam.Parse(ReturnParam),
             Page = Math.Max(ParseInt(PageParam) ?? 1, 1),
+            Sort = ParseSort(SortParam),
         };
 
         if ((!string.IsNullOrWhiteSpace(PickupParam) && _filter.PickupLocal is null)

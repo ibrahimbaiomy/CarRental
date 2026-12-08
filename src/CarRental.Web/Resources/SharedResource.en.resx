@@ -2377,6 +2377,21 @@
   <data name="Public_Search_TotalFor" xml:space="preserve">
     <value>total for {0} days incl. tax</value>
   </data>
+  <data name="Public_Sort" xml:space="preserve">
+    <value>Sort by</value>
+  </data>
+  <data name="Public_Sort_Apply" xml:space="preserve">
+    <value>Sort</value>
+  </data>
+  <data name="Public_Sort_Newest" xml:space="preserve">
+    <value>Newest</value>
+  </data>
+  <data name="Public_Sort_PriceHigh" xml:space="preserve">
+    <value>Price: high to low</value>
+  </data>
+  <data name="Public_Sort_PriceLow" xml:space="preserve">
+    <value>Price: low to high</value>
+  </data>
   <data name="Reconnect_Failed" xml:space="preserve">
     <value>Failed to rejoin. Retry or reload the page.</value>
   </data>

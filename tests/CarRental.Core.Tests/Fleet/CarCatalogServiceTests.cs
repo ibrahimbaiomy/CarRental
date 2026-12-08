@@ -36,7 +36,7 @@ public class CarCatalogServiceTests : IClassFixture<CoreServicesFixture>
         Assert.Equal(1500, eco1.DepositAmount);
         Assert.Equal((CarColor.White, 12_000), (eco1.Color, eco1.Mileage));
         Assert.NotNull(eco1.ThumbnailPath);
-        Assert.Equal(all.Items.OrderByDescending(i => i.Car.Id).Select(i => i.Car.Id), all.Items.Select(i => i.Car.Id)); // newest first (D1)
+        Assert.Equal(all.Items.OrderBy(i => i.Car.DailyPrice).Select(i => i.Car.Id), all.Items.Select(i => i.Car.Id));
 
         var categories = await Catalog().CategoriesAsync();
         Assert.Equal(2, categories.Single(c => c.Slug == economy).CarCount);
