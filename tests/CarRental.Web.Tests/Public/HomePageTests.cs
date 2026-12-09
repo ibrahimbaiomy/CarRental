@@ -20,9 +20,11 @@ public class HomePageTests : IClassFixture<CarRentalWebFactory>
         var browser = _app.CreateBrowser();
 
         var before = await browser.GetStringAsync("");
-        Assert.Contains("<form method=\"get\" action=\"cars\"", before); // plain GET, works without JavaScript
-        Assert.Contains("name=\"pickup\"", before);
-        Assert.Contains("name=\"return\"", before);
+        Assert.Contains("<form method=\"get\" action=\"cars\"", before); // plain GET to the cars page
+        Assert.Contains("id=\"h-dates\"", before); // the range picker (D65) fills the hidden inputs
+        Assert.Contains("type=\"hidden\" name=\"pickup\"", before);
+        Assert.Contains("type=\"hidden\" name=\"return\"", before);
+        Assert.DoesNotContain("datetime-local", before);
         Assert.DoesNotContain("data-home-section=\"home-featured\"", before);
 
         var make = $"Hm{Guid.NewGuid():N}"[..10];

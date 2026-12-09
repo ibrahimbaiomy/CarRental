@@ -65,10 +65,22 @@ public partial class BookingService
                 .Select(p => (_clock.ToLocal(p.From).DateTime, _clock.ToLocal(p.To).DateTime))
                 .ToList();
 
-        var firstSelectable = staff
-            ? _clock.Today
-            : DateOnly.FromDateTime(_clock.ToLocal(now.AddMinutes(settings.MinLeadTimeMinutes)).DateTime);
+        var firstSelectable = staff ? _clock.Today : FirstOnlineDay(settings);
 
         return Result<IReadOnlyDictionary<DateOnly, CalendarDayState>>.Success(CarCalendar.Days(busy, fromLocal, toLocal, firstSelectable));
     }
+
+    /// <summary>
+    /// The first company-local day a renter can pick up online: today, or later when the lead time (D42) reaches
+    /// into the next day. For pickers with no car chosen (the home page search, anonymous allowed): earlier days
+    /// show greyed out. A hint: the search and the send check the exact time.
+    /// </summary>
+    public async Task<DateOnly> FirstOnlineDayAsync()
+    {
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        return FirstOnlineDay(await SettingsAsync(db));
+    }
+
+    private DateOnly FirstOnlineDay(Settings.RentalSettings settings) =>
+        DateOnly.FromDateTime(_clock.ToLocal(_clock.UtcNow.AddMinutes(settings.MinLeadTimeMinutes)).DateTime);
 }

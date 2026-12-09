@@ -126,6 +126,24 @@ public class CarCalendarTests : IClassFixture<BookingFixture>
     }
 
     [Fact]
+    public async Task The_first_online_day_follows_the_lead_time_for_anyone()
+    {
+        var lead = await LeadTimeMinutesAsync();
+        var expected = DateOnly.FromDateTime(_data.Clock.ToLocal(_core.Time.GetUtcNow().AddMinutes(lead)).DateTime);
+
+        _core.CurrentUser.UserId = null;
+        _core.CurrentUser.SetRoles(); // the home page search: visitors too
+        try
+        {
+            Assert.Equal(expected, await _data.Bookings().FirstOnlineDayAsync());
+        }
+        finally
+        {
+            _data.ActAsStaff();
+        }
+    }
+
+    [Fact]
     public async Task A_long_range_is_cut_to_the_maximum()
     {
         var car = await _data.CarAsync();

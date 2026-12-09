@@ -1,6 +1,7 @@
 ﻿@page "/"
 @using CarRental.Core.Fleet
 @inject CarCatalogService Catalog
+@inject CarRental.Core.Bookings.BookingService Bookings
 
 @* Public home page (Static SSR, D1; UI guidelines §10): hero with the date search (a plain GET to /cars with
    the same query names, D48), the car sections of D64 (each hidden when empty), how booking works, and a call
@@ -29,12 +30,8 @@
                 <div class="card-body gap-4 p-6">
                     <h2 id="home-search-title" class="flex items-center gap-2 text-lg font-semibold"><Icon Name="search" Size="20" />@L["Home_Search_Title"]</h2>
                     <div>
-                        <label class="mb-1.5 block text-sm font-medium" for="h-pickup">@L["Bookings_Pickup"]</label>
-                        <input id="h-pickup" name="pickup" type="datetime-local" class="input w-full" step="1800" required />
-                    </div>
-                    <div>
-                        <label class="mb-1.5 block text-sm font-medium" for="h-return">@L["Bookings_Return"]</label>
-                        <input id="h-return" name="return" type="datetime-local" class="input w-full" step="1800" required />
+                        <label class="mb-1.5 block text-sm font-medium" for="h-dates">@L["Bookings_Dates"]</label>
+                        <SearchDates Id="h-dates" MinDate="_firstDay" />
                     </div>
                     @if (_categories.Count > 0)
                     {
@@ -50,7 +47,6 @@
                         </div>
                     }
                     <button type="submit" class="btn btn-primary btn-block mt-1 gap-2"><Icon Name="search" />@L["Public_Search_Submit"]</button>
-                    <p class="text-xs text-base-content/70">@L["Bookings_TimeStepHint"]</p>
                 </div>
             </form>
         </div>
@@ -106,11 +102,13 @@
 
     private HomeCarsDto _home = new([], [], []);
     private IReadOnlyList<PublicCategoryDto> _categories = [];
+    private DateOnly _firstDay;
 
     protected override async Task OnInitializedAsync()
     {
         _home = await Catalog.HomeCarsAsync();
         _categories = await Catalog.CategoriesAsync();
+        _firstDay = await Bookings.FirstOnlineDayAsync();
     }
 
     private static string Name(string ar, string en) => AppCultures.CurrentLanguage == "en" ? en : ar;

@@ -1,0 +1,21 @@
+@using CarRental.Core.Common
+@rendermode InteractiveServer
+@inject IClock Clock
+
+@* The pickup and return of a plain GET search form (home page, D64) as BlazorKit's DateRangePicker (D65): an
+   Interactive Server island inside the Static SSR form, writing hidden "pickup" / "return" inputs
+   ("yyyy-MM-ddTHH:mm") that the form sends. No car is chosen yet, so no busy days: only days before MinDate
+   (today plus the lead time, D42) are greyed out. *@
+<DateRangePicker Id="@Id" @bind-Value="_dates" Texts="DatePickers.Texts(L)" MinDate="MinDate" Today="Clock.Today"
+                 StartName="pickup" EndName="return" />
+
+@code {
+    private DateRange _dates;
+
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = string.Empty;
+
+    /// <summary>The first day a renter can pick up online (BookingService.FirstOnlineDayAsync).</summary>
+    [Parameter, EditorRequired]
+    public DateOnly MinDate { get; set; }
+}
