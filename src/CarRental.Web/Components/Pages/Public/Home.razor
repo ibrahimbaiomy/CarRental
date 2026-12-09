@@ -1,7 +1,6 @@
 ﻿@page "/"
 @using CarRental.Core.Fleet
 @inject CarCatalogService Catalog
-@inject CarRental.Core.Bookings.BookingService Bookings
 
 @* Public home page (Static SSR, D1; UI guidelines §10): hero with the date search (a plain GET to /cars with
    the same query names, D48), the car sections of D64 (each hidden when empty), how booking works, and a call
@@ -31,7 +30,7 @@
                     <h2 id="home-search-title" class="flex items-center gap-2 text-lg font-semibold"><Icon Name="search" Size="20" />@L["Home_Search_Title"]</h2>
                     <div>
                         <label class="mb-1.5 block text-sm font-medium" for="h-dates">@L["Bookings_Dates"]</label>
-                        <SearchDates Id="h-dates" MinDate="_firstDay" />
+                        <SearchDates Id="h-dates" />
                     </div>
                     @if (_categories.Count > 0)
                     {
@@ -102,13 +101,11 @@
 
     private HomeCarsDto _home = new([], [], []);
     private IReadOnlyList<PublicCategoryDto> _categories = [];
-    private DateOnly _firstDay;
 
     protected override async Task OnInitializedAsync()
     {
         _home = await Catalog.HomeCarsAsync();
         _categories = await Catalog.CategoriesAsync();
-        _firstDay = await Bookings.FirstOnlineDayAsync();
     }
 
     private static string Name(string ar, string en) => AppCultures.CurrentLanguage == "en" ? en : ar;

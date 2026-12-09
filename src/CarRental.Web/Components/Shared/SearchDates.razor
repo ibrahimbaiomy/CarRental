@@ -1,21 +1,24 @@
+@using CarRental.Core.Bookings
 @using CarRental.Core.Common
 @rendermode InteractiveServer
 @inject IClock Clock
+@inject BookingService Bookings
 
 @* The pickup and return of a plain GET search form (home page, D64) as BlazorKit's DateRangePicker (D65): an
    Interactive Server island inside the Static SSR form, writing hidden "pickup" / "return" inputs
-   ("yyyy-MM-ddTHH:mm") that the form sends. No car is chosen yet, so no busy days: only days before MinDate
-   (today plus the lead time, D42) are greyed out. *@
-<DateRangePicker Id="@Id" @bind-Value="_dates" Texts="DatePickers.Texts(L)" MinDate="MinDate" Today="Clock.Today"
+   ("yyyy-MM-ddTHH:mm") that the form sends. No car is chosen yet, so no busy days: past days, pickups inside the
+   online lead time and returns shorter than the minimum rental are disabled (D42, company-local time). /cars
+   checks the limits again. *@
+<DateRangePicker Id="@Id" @bind-Value="_dates" Texts="DatePickers.Texts(L)" MinDate="Clock.Today" Today="Clock.Today"
+                 Now="DatePickers.Now(Clock)" LeadTime="DatePickers.LeadTime(_limits)" MinDuration="DatePickers.MinDuration(_limits)"
                  StartName="pickup" EndName="return" />
 
 @code {
     private DateRange _dates;
+    private BookingTimeLimitsDto? _limits;
 
     [Parameter, EditorRequired]
     public string Id { get; set; } = string.Empty;
 
-    /// <summary>The first day a renter can pick up online (BookingService.FirstOnlineDayAsync).</summary>
-    [Parameter, EditorRequired]
-    public DateOnly MinDate { get; set; }
+    protected override async Task OnInitializedAsync() => _limits = await Bookings.TimeLimitsAsync();
 }

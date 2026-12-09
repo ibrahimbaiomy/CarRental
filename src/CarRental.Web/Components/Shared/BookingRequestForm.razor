@@ -47,7 +47,8 @@
                     <div>
                         <label class="mb-1.5 block text-sm font-medium" for="b-dates">@L["Bookings_Dates"]</label>
                         <DateRangePicker Id="b-dates" Value="_dates" ValueChanged="DatesChangedAsync" Texts="DatePickers.Texts(L)"
-                                         MinDate="Clock.Today" Today="Clock.Today" LoadDays="LoadDaysAsync" />
+                                         MinDate="Clock.Today" Today="Clock.Today" LoadDays="LoadDaysAsync" Now="DatePickers.Now(Clock)"
+                                         LeadTime="DatePickers.LeadTime(_limits)" MinDuration="DatePickers.MinDuration(_limits)" />
                     </div>
 
                     @if (r.DateErrors.Count > 0)
@@ -274,6 +275,7 @@
     private bool _busy;
     private int _reviewVersion;
     private bool _draftRead;
+    private BookingTimeLimitsDto? _limits;
 
     /// <summary>The visible car of the slug, found by the page (never in the URL or the markup, D48).</summary>
     [Parameter, EditorRequired]
@@ -306,6 +308,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        _limits = await Bookings.TimeLimitsAsync(); // lead time for visitors and renters, not for staff (D42)
         var pickup = LocalTimeParam.Parse(Pickup);
         var ret = LocalTimeParam.Parse(Return);
         if (pickup is not null && ret is not null)

@@ -8,6 +8,15 @@ namespace CarRental.Web.Components.Shared;
 /// <summary>The app's side of BlazorKit's <see cref="DateRangePicker"/> (D65): localized texts and Core day states.</summary>
 public static class DatePickers
 {
+    /// <summary>The picker's "now": company-local time from the IClock (D52), never the browser's clock.</summary>
+    public static Func<DateTime> Now(IClock clock) => () => clock.ToLocal(clock.UtcNow).DateTime;
+
+    /// <summary>The lead time a picker gives the start (D42: 0 for staff).</summary>
+    public static TimeSpan LeadTime(BookingTimeLimitsDto? limits) => TimeSpan.FromMinutes(limits?.LeadTimeMinutes ?? 0);
+
+    /// <summary>The shortest rental a picker allows (MinRentalHours, D42).</summary>
+    public static TimeSpan MinDuration(BookingTimeLimitsDto? limits) => TimeSpan.FromHours(limits?.MinRentalHours ?? 0);
+
     public static DateRangePickerTexts Texts(IStringLocalizer L) => new()
     {
         Placeholder = L["DatePicker_Placeholder"],

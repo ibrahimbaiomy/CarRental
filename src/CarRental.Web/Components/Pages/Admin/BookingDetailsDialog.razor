@@ -185,7 +185,7 @@
                     <label class="mb-1.5 block text-sm font-medium" for="bk-new-return">@L["Bookings_NewReturn"]</label>
                     @* Pickup stays; only the return moves. This booking is left out of the car's busy days (D65). *@
                     <DateRangePicker Id="bk-new-return" FixedStart="true" Value="ExtendRange" ValueChanged="ExtendRangeChanged"
-                                     Texts="DatePickers.Texts(L)" MinDate="ExtendMinDate" Today="Clock.Today"
+                                     Texts="DatePickers.Texts(L)" MinDate="ExtendMinDate" Today="Clock.Today" Now="DatePickers.Now(Clock)"
                                      LoadDays="ExtendDaysAsync" StepMinutes="BookingRules.TimeStepMinutes" />
                     <div class="mt-1 text-xs text-base-content/70">@L["Bookings_ExtendHint"]</div>
                     break;

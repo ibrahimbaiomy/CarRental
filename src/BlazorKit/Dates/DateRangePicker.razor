@@ -6,8 +6,11 @@
    browser top layer, placed by blazorkit.js): under the field, or above it when there is more room, inside the
    screen, a sheet along the bottom below 640 px; it never pushes or resizes the card or popup around it, and a
    click outside closes it. Two months side by side from sm, one on phones; day states from LoadDays
-   (unavailable red and not selectable, partly busy amber and selectable, disabled grey); the end cannot be before
-   the start or across an unavailable day; time selects on StepMinutes steps under the months. Arrow keys move
+   (unavailable red and not selectable, partly busy amber and selectable, disabled grey and crossed out); the end
+   cannot be before the start or across an unavailable day; time selects on StepMinutes steps under the months. With
+   Now (the host's clock, not the browser's): days before today are disabled, start times before Now + LeadTime and end
+   times before start + MinDuration (or before Now) are disabled options, and a day with no allowed time left cannot
+   be chosen. The host still checks everything when it saves. Arrow keys move
    between days (mirrored in RTL), Page Up / Page Down change month, Escape closes. Texts come from the host.
    StartName / EndName also render hidden inputs ("yyyy-MM-ddTHH:mm") for a plain form post. *@
 
@@ -109,9 +112,11 @@
                     <div>
                         <label class="mb-1.5 block text-sm font-medium" for="@($"{_panelId}-start")">@Texts.StartTime</label>
                         <select id="@($"{_panelId}-start")" class="select w-full" @onchange="StartTimeChangedAsync">
+                            @{ var earliestStart = EarliestStart; }
                             @foreach (var time in _times)
                             {
-                                <option value="@time.ToString("HH:mm", CultureInfo.InvariantCulture)" selected="@(time == _startTime)">@time.ToString("HH:mm", CultureInfo.InvariantCulture)</option>
+                                <option value="@time.ToString("HH:mm", CultureInfo.InvariantCulture)" selected="@(time == _startTime)"
+                                        disabled="@(_startDate is DateOnly startDay && !DateRangeRules.IsTimeAllowed(startDay, time, earliestStart))">@time.ToString("HH:mm", CultureInfo.InvariantCulture)</option>
                             }
                         </select>
                     </div>
@@ -119,10 +124,11 @@
                 <div>
                     <label class="mb-1.5 block text-sm font-medium" for="@($"{_panelId}-end")">@Texts.EndTime</label>
                     <select id="@($"{_panelId}-end")" class="select w-full" @onchange="EndTimeChangedAsync">
+                        @{ var earliestEnd = EarliestEnd; }
                         @foreach (var time in _times)
                         {
                             <option value="@time.ToString("HH:mm", CultureInfo.InvariantCulture)" selected="@(time == _endTime)"
-                                    disabled="@(SameDay && time <= _startTime)">@time.ToString("HH:mm", CultureInfo.InvariantCulture)</option>
+                                    disabled="@(_endDate is DateOnly endDay && !DateRangeRules.IsTimeAllowed(endDay, time, earliestEnd))">@time.ToString("HH:mm", CultureInfo.InvariantCulture)</option>
                         }
                     </select>
                 </div>
@@ -192,6 +198,21 @@
     [Parameter]
     public DateOnly? MinDate { get; set; }
 
+    /// <summary>
+    /// The current time in the host's time zone (not the browser's), asked whenever it is needed: days before its day
+    /// are disabled, and times before it (plus <see cref="LeadTime"/> for the start) cannot be chosen.
+    /// </summary>
+    [Parameter]
+    public Func<DateTime>? Now { get; set; }
+
+    /// <summary>How long after <see cref="Now"/> the start can be at the earliest (a booking lead time; zero by default).</summary>
+    [Parameter]
+    public TimeSpan LeadTime { get; set; }
+
+    /// <summary>The shortest range: end times closer to the start are disabled (at least one step in any case).</summary>
+    [Parameter]
+    public TimeSpan MinDuration { get; set; }
+
     /// <summary>Marked in the calendar and the month shown first when nothing is chosen.</summary>
     [Parameter]
     public DateOnly? Today { get; set; }
@@ -239,11 +260,30 @@
 
     private bool PickingEnd => FixedStart || (_startDate is not null && _endDate is null);
 
-    private bool SameDay => _startDate is not null && _startDate == _endDate;
 
     private DateOnly TodayOrMin => Today ?? MinDate ?? DateOnly.FromDateTime(DateTime.Today);
 
-    private bool CanGoBack => MinDate is not DateOnly min || _month > FirstOfMonth(min);
+    private bool CanGoBack => EffectiveMinDate is not DateOnly min || _month > FirstOfMonth(min);
+
+    private DateTime? NowLocal => Now?.Invoke();
+
+    /// <summary>The earliest start: now plus the lead time; null without <see cref="Now"/>.</summary>
+    private DateTime? EarliestStart => NowLocal is DateTime now ? now + LeadTime : null;
+
+    /// <summary>The earliest end for the chosen start (one step, the minimum duration, never before now).</summary>
+    private DateTime? EarliestEnd => _startDate is DateOnly start
+        ? DateRangeRules.EarliestEnd(start.ToDateTime(_startTime), StepMinutes, MinDuration, NowLocal)
+        : null;
+
+    /// <summary><see cref="MinDate"/>, and never a day before today (<see cref="Now"/>).</summary>
+    private DateOnly? EffectiveMinDate
+    {
+        get
+        {
+            DateOnly? today = NowLocal is DateTime now ? DateOnly.FromDateTime(now) : null;
+            return MinDate is DateOnly min && (today is not DateOnly t || min > t) ? min : today;
+        }
+    }
 
     protected override void OnParametersSet()
     {
@@ -304,8 +344,8 @@
         _open = true;
         _days.Clear();
         _loadedMonths.Clear();
-        var shown = (FixedStart ? _endDate ?? MinDate : _startDate) ?? TodayOrMin;
-        if (MinDate is DateOnly min && shown < min)
+        var shown = (FixedStart ? _endDate ?? EffectiveMinDate : _startDate) ?? TodayOrMin;
+        if (EffectiveMinDate is DateOnly min && shown < min)
         {
             shown = min;
         }
@@ -395,16 +435,17 @@
         }
     }
 
-    private DayState State(DateOnly day) => DateRangeRules.StateOf(day, _days, MinDate);
+    private DayState State(DateOnly day) => DateRangeRules.StateOf(day, _days, EffectiveMinDate);
 
+    /// <summary>An end: CanEnd with the earliest end. A start: a selectable day with a start time left after the lead time.</summary>
     private bool CanClick(DateOnly day)
     {
         if (PickingEnd && _startDate is DateOnly start && (FixedStart || day >= start))
         {
-            return DateRangeRules.CanEnd(start, _startTime, day, _days, MinDate, StepMinutes);
+            return DateRangeRules.CanEnd(start, _startTime, day, _days, EffectiveMinDate, StepMinutes, EarliestEnd);
         }
 
-        return DateRangeRules.IsSelectable(State(day));
+        return DateRangeRules.IsSelectable(State(day)) && DateRangeRules.HasTimeFrom(day, EarliestStart, StepMinutes);
     }
 
     private bool IsEndpoint(DateOnly day) => day == _startDate || day == _endDate;
@@ -417,12 +458,19 @@
             return;
         }
 
-        var (start, end) = DateRangeRules.Click(_startDate, _endDate, _startTime, day, FixedStart, _days, MinDate, StepMinutes);
+        var (start, end) = DateRangeRules.Click(_startDate, _endDate, _startTime, day, FixedStart, _days, EffectiveMinDate, StepMinutes, EarliestEnd);
+        if (!FixedStart && start is DateOnly newStart && end is null)
+        {
+            // A new start keeps its time when allowed, else takes the first one after now and the lead time.
+            _startTime = DateRangeRules.TimeFor(newStart, _startTime, EarliestStart, StepMinutes) ?? _startTime;
+        }
+
         _startDate = start;
         _endDate = end;
-        if (start is DateOnly s && end is DateOnly e)
+        if (end is DateOnly e)
         {
-            _endTime = DateRangeRules.EndTimeAfter(s, _startTime, e, _endTime, StepMinutes);
+            // The end keeps its time when allowed, else the first one after the start plus the minimum duration.
+            _endTime = DateRangeRules.TimeFor(e, _endTime, EarliestEnd, StepMinutes) ?? _endTime;
         }
 
         await EmitAsync();
@@ -435,13 +483,21 @@
             return;
         }
 
-        _startTime = time;
-        if (_startDate is DateOnly start && _endDate is DateOnly end)
+        if (_startDate is DateOnly startDay && !DateRangeRules.IsTimeAllowed(startDay, time, EarliestStart))
         {
-            _endTime = DateRangeRules.EndTimeAfter(start, _startTime, end, _endTime, StepMinutes);
-            if (start == end && _endTime <= _startTime)
+            return; // passed, or inside the lead time
+        }
+
+        _startTime = time;
+        if (_endDate is DateOnly end)
+        {
+            if (DateRangeRules.TimeFor(end, _endTime, EarliestEnd, StepMinutes) is TimeOnly endTime)
             {
-                _endDate = null; // no later time that day: choose the end again
+                _endTime = endTime;
+            }
+            else
+            {
+                _endDate = null; // no allowed end time that day any more: choose the end again
             }
         }
 
@@ -451,7 +507,7 @@
     private async Task EndTimeChangedAsync(ChangeEventArgs e)
     {
         if (TimeOnly.TryParseExact(e.Value?.ToString(), "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time)
-            && !(SameDay && time <= _startTime))
+            && !(_endDate is DateOnly endDay && !DateRangeRules.IsTimeAllowed(endDay, time, EarliestEnd)))
         {
             _endTime = time;
             await EmitAsync();
@@ -516,6 +572,7 @@
         var tone = endpoint ? "bg-primary text-primary-content font-semibold"
             : inRange ? "bg-primary/15"
             : state == DayState.Unavailable ? "bg-error/10 text-error line-through cursor-not-allowed"
+            : state == DayState.Disabled ? "text-base-content/30 line-through cursor-not-allowed"
             : !clickable ? "text-base-content/30 cursor-not-allowed"
             : state == DayState.PartlyBusy ? "bg-warning/20 hover:bg-warning/30"
             : "hover:bg-base-200";

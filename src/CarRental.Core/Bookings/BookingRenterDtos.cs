@@ -136,3 +136,6 @@ public sealed record MyBookingDto(
     decimal OnlinePaymentDue = 0m,
     string? DeliveryAddress = null,
     string? CollectionAddress = null);
+
+/// <summary>The time limits a date picker shows as disabled (D42): pickup lead time in minutes (0 for staff) and the minimum rental in hours.</summary>
+public sealed record BookingTimeLimitsDto(int LeadTimeMinutes, int MinRentalHours);

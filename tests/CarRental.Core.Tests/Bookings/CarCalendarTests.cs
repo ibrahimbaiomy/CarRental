@@ -127,20 +127,24 @@ public class CarCalendarTests : IClassFixture<BookingFixture>
     }
 
     [Fact]
-    public async Task The_first_online_day_follows_the_lead_time_for_anyone()
+    public async Task Picker_time_limits_give_visitors_and_renters_the_lead_time_and_staff_none()
     {
         var lead = await LeadTimeMinutesAsync();
-        var expected = DateOnly.FromDateTime(_data.Clock.ToLocal(_core.Time.GetUtcNow().AddMinutes(lead)).DateTime);
+        await using (var db = await _data.DbAsync())
+        {
+            var minHours = await db.RentalSettings.Select(s => s.MinRentalHours).SingleAsync();
+            Assert.Equal(new BookingTimeLimitsDto(0, minHours), await _data.Bookings().TimeLimitsAsync()); // staff (D42)
 
-        _core.CurrentUser.UserId = null;
-        _core.CurrentUser.SetRoles(); // the home page search: visitors too
-        try
-        {
-            Assert.Equal(expected, await _data.Bookings().FirstOnlineDayAsync());
-        }
-        finally
-        {
-            _data.ActAsStaff();
+            _core.CurrentUser.UserId = null;
+            _core.CurrentUser.SetRoles(); // the home page search and /book: visitors too
+            try
+            {
+                Assert.Equal(new BookingTimeLimitsDto(lead, minHours), await _data.Bookings().TimeLimitsAsync());
+            }
+            finally
+            {
+                _data.ActAsStaff();
+            }
         }
     }
 

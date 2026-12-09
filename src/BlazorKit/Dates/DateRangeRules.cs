@@ -29,10 +29,11 @@ public static class DateRangeRules
 
     /// <summary>
     /// Whether <paramref name="day"/> can be the end for <paramref name="start"/> at <paramref name="startTime"/>: selectable,
-    /// not before the start, not across an unavailable day, and on the start day only when a later time exists.
+    /// not before the start, not across an unavailable day, and holding a time at or after <paramref name="earliestEnd"/>
+    /// (default: one step after the start, so on the start day only when a later time exists; see <see cref="EarliestEnd"/>).
     /// </summary>
     public static bool CanEnd(DateOnly start, TimeOnly startTime, DateOnly day, IReadOnlyDictionary<DateOnly, DayState> days,
-        DateOnly? minDate, int stepMinutes)
+        DateOnly? minDate, int stepMinutes, DateTime? earliestEnd = null)
     {
         if (day < start || !IsSelectable(StateOf(day, days, minDate)))
         {
@@ -44,8 +45,42 @@ public static class DateRangeRules
             return false;
         }
 
-        return day > start || startTime < LastTime(stepMinutes);
+        return HasTimeFrom(day, earliestEnd ?? EarliestEnd(start.ToDateTime(startTime), stepMinutes, TimeSpan.Zero, null), stepMinutes);
     }
+
+    /// <summary>
+    /// The earliest end for a start: one step after it, or <paramref name="minDuration"/> after it when longer (a minimum
+    /// rental), and never before <paramref name="now"/> (an end in the past).
+    /// </summary>
+    public static DateTime EarliestEnd(DateTime start, int stepMinutes, TimeSpan minDuration, DateTime? now)
+    {
+        var step = TimeSpan.FromMinutes(Math.Clamp(stepMinutes, 1, 24 * 60));
+        var earliest = start + (minDuration > step ? minDuration : step);
+        return now is DateTime n && n > earliest ? n : earliest;
+    }
+
+    /// <summary>Whether <paramref name="time"/> on <paramref name="day"/> is at or after <paramref name="earliest"/> (always, when there is none).</summary>
+    public static bool IsTimeAllowed(DateOnly day, TimeOnly time, DateTime? earliest) => earliest is not DateTime e || day.ToDateTime(time) >= e;
+
+    /// <summary>The first step time of <paramref name="day"/> at or after <paramref name="earliest"/>; null when the day has none left.</summary>
+    public static TimeOnly? FirstTimeFrom(DateOnly day, DateTime? earliest, int stepMinutes)
+    {
+        foreach (var time in Times(stepMinutes))
+        {
+            if (IsTimeAllowed(day, time, earliest))
+            {
+                return time;
+            }
+        }
+
+        return null;
+    }
+
+    public static bool HasTimeFrom(DateOnly day, DateTime? earliest, int stepMinutes) => FirstTimeFrom(day, earliest, stepMinutes) is not null;
+
+    /// <summary>A time for <paramref name="day"/>: <paramref name="wanted"/> when allowed, else the first allowed one (null: none left that day).</summary>
+    public static TimeOnly? TimeFor(DateOnly day, TimeOnly wanted, DateTime? earliest, int stepMinutes) =>
+        IsTimeAllowed(day, wanted, earliest) ? wanted : FirstTimeFrom(day, earliest, stepMinutes);
 
     /// <summary>
     /// A click on <paramref name="day"/> (already known to be selectable). With a fixed start the day becomes the end.
@@ -53,11 +88,11 @@ public static class DateRangeRules
     /// the start becomes the end; a day the end cannot reach (across an unavailable day) starts again.
     /// </summary>
     public static (DateOnly? Start, DateOnly? End) Click(DateOnly? start, DateOnly? end, TimeOnly startTime, DateOnly day,
-        bool fixedStart, IReadOnlyDictionary<DateOnly, DayState> days, DateOnly? minDate, int stepMinutes)
+        bool fixedStart, IReadOnlyDictionary<DateOnly, DayState> days, DateOnly? minDate, int stepMinutes, DateTime? earliestEnd = null)
     {
         if (fixedStart)
         {
-            return start is DateOnly s && CanEnd(s, startTime, day, days, minDate, stepMinutes) ? (start, day) : (start, end);
+            return start is DateOnly s && CanEnd(s, startTime, day, days, minDate, stepMinutes, earliestEnd) ? (start, day) : (start, end);
         }
 
         if (start is not DateOnly current || end is not null || day < current)
@@ -65,7 +100,7 @@ public static class DateRangeRules
             return (day, null);
         }
 
-        return CanEnd(current, startTime, day, days, minDate, stepMinutes) ? (start, day) : (day, null);
+        return CanEnd(current, startTime, day, days, minDate, stepMinutes, earliestEnd) ? (start, day) : (day, null);
     }
 
     /// <summary>The month as weeks of 7 cells starting on <paramref name="firstDay"/>; empty cells are null.</summary>
@@ -103,15 +138,4 @@ public static class DateRangeRules
     }
 
     public static TimeOnly LastTime(int stepMinutes) => Times(stepMinutes)[^1];
-
-    /// <summary>The time put on the end when the start moves: kept if still after the start on the same day, else the next step.</summary>
-    public static TimeOnly EndTimeAfter(DateOnly start, TimeOnly startTime, DateOnly end, TimeOnly endTime, int stepMinutes)
-    {
-        if (end > start || endTime > startTime)
-        {
-            return endTime;
-        }
-
-        return Times(stepMinutes).FirstOrDefault(t => t > startTime, endTime);
-    }
 }

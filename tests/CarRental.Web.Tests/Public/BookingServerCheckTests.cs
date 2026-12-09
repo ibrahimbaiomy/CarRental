@@ -67,6 +67,73 @@ public class BookingServerCheckTests : IClassFixture<CarRentalWebFactory>
         Assert.Equal(extendReturn, await db.Bookings.Where(b => b.Id == extendId).Select(b => b.ReturnDate).SingleAsync());
     }
 
+    [Fact]
+    public async Task A_past_pickup_a_pickup_inside_the_lead_time_and_a_too_short_rental_are_refused_and_nothing_is_saved()
+    {
+        var car = await _app.CarAsync("Mk" + Guid.NewGuid().ToString("N")[..8], "Past", 1000m);
+        var (renterEmail, customerId) = await _app.RenterAsync();
+        var renterId = await UserIdAsync(renterEmail);
+        var staffId = await UserIdAsync(await _app.StaffAsync(AppRoles.Reception));
+        int leadMinutes, minHours;
+        await using (var db = await _app.DbAsync())
+        {
+            (leadMinutes, minHours) = await db.RentalSettings.Select(s => new ValueTuple<int, int>(s.MinLeadTimeMinutes, s.MinRentalHours)).SingleAsync();
+        }
+
+        var before = await BookingsOfCarAsync(car);
+        var yesterday = _app.LocalAt(-1, 10);
+
+        // A past pickup, as the picker would never send it: refused for the renter ("Send request") and for staff.
+        var renterPast = await AsUserAsync(renterId, AppRoles.Customer, bookings => bookings.CreateAsync(new BookingRequestDto
+        {
+            CarId = car,
+            PickupLocal = yesterday,
+            ReturnLocal = yesterday.AddDays(3),
+        }));
+        Assert.Contains(renterPast.Errors, e => e.Code == BookingErrors.PickupInPast);
+
+        var staffPast = await AsUserAsync(staffId, AppRoles.Reception, bookings => bookings.CreateAsync(new BookingRequestDto
+        {
+            CarId = car,
+            CustomerId = customerId,
+            PickupLocal = yesterday,
+            ReturnLocal = yesterday.AddDays(3),
+        }));
+        Assert.Contains(staffPast.Errors, e => e.Code == BookingErrors.PickupInPast);
+
+        // Inside the online lead time (renters only, D42): the first step after now, when the lead time is longer.
+        if (leadMinutes > BookingRules.TimeStepMinutes)
+        {
+            var soon = NextStep(_app.Clock.ToLocal(_app.Clock.UtcNow).DateTime);
+            var renterSoon = await AsUserAsync(renterId, AppRoles.Customer, bookings => bookings.CreateAsync(new BookingRequestDto
+            {
+                CarId = car,
+                PickupLocal = soon,
+                ReturnLocal = soon.AddDays(3),
+            }));
+            Assert.Contains(renterSoon.Errors, e => e.Code == BookingErrors.TooSoon);
+        }
+
+        // Shorter than MinRentalHours.
+        var later = _app.LocalAt(20, 10);
+        var tooShort = await AsUserAsync(renterId, AppRoles.Customer, bookings => bookings.CreateAsync(new BookingRequestDto
+        {
+            CarId = car,
+            PickupLocal = later,
+            ReturnLocal = later.AddHours(minHours).AddMinutes(-BookingRules.TimeStepMinutes),
+        }));
+        Assert.Contains(tooShort.Errors, e => e.Code == BookingErrors.TooShort);
+
+        Assert.Equal(before, await BookingsOfCarAsync(car));
+    }
+
+    private static DateTime NextStep(DateTime local)
+    {
+        var step = BookingRules.TimeStepMinutes;
+        var floored = new DateTime(local.Year, local.Month, local.Day, local.Hour, local.Minute / step * step, 0);
+        return floored.AddMinutes(step);
+    }
+
     /// <summary>Runs a call on the app's BookingService in its own scope, signed in as the user (as a circuit is).</summary>
     private async Task<T> AsUserAsync<T>(int userId, string role, Func<BookingService, Task<T>> call)
     {

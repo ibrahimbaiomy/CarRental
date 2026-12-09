@@ -34,7 +34,8 @@ On **every** screen below, check:
 - [ ] `/not-found` for an unknown address, in both languages.
 - [ ] Home (D64): hero with the date search; "Search" opens `/cars` with the dates (and category) in the query string.
 - [ ] Featured, Lowest price and Most requested sections: only visible cars with a photo, up to 6 each, each section hidden when empty; a car ticked "Featured on the home page" in the car editor appears in Featured.
-- [ ] Home date search: the range picker (no car: only past days and days before the lead time greyed out); "Search" carries the dates.
+- [ ] Home date search: the range picker (no car: past days and days before the lead time disabled and crossed out); "Search" carries the dates.
+- [ ] Every picker (home, `/book`, staff new booking, Extend): days before today are disabled; with today as the pickup, passed times are disabled, and on the home search and `/book` also times inside the lead time (staff: past times only); return times shorter than `MinRentalHours` are disabled; times follow the company time zone even with the computer clock or time zone changed.
 - [ ] A home card (anywhere on it, or Tab + Enter: one focus ring on the card) opens `/book/{slug}`; staff see the hint on the card.
 - [ ] Footer: company phone, email and address from Settings (only those set), links, language switcher.
 - [ ] Theme: each of the six themes in Settings → Branding (header, buttons, hero, sidebar) in both languages.

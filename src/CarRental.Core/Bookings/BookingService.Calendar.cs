@@ -66,14 +66,16 @@ public partial class BookingService
     }
 
     /// <summary>
-    /// The first company-local day a renter can pick up online: today, or later when the lead time (D42) reaches
-    /// into the next day. For pickers with no car chosen (the home page search, anonymous allowed): earlier days
-    /// show greyed out. A hint: the search and the send check the exact time.
+    /// What the date pickers disable for the current user (D42, D65), anonymous allowed: pickups inside the online
+    /// lead time (visitors and renters; staff are exempt, so 0 for them) and returns that make the rental shorter
+    /// than <c>MinRentalHours</c>. The pickers add the company-local now (IClock) themselves. A hint only: sending
+    /// checks every limit again (<see cref="BookingRules.CheckLimits"/>).
     /// </summary>
-    public async Task<DateOnly> FirstOnlineDayAsync()
+    public async Task<BookingTimeLimitsDto> TimeLimitsAsync()
     {
         await using var db = await _contextFactory.CreateDbContextAsync();
-        return FirstOnlineDay(await SettingsAsync(db));
+        var settings = await SettingsAsync(db);
+        return new BookingTimeLimitsDto(IsStaff ? 0 : settings.MinLeadTimeMinutes, settings.MinRentalHours);
     }
 
     private DateOnly FirstOnlineDay(Settings.RentalSettings settings) =>

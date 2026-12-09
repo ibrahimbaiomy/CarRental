@@ -63,9 +63,47 @@ public class DateRangeRulesTests
     [Fact]
     public void The_end_time_moves_after_the_start_time_on_the_same_day()
     {
-        Assert.Equal(new TimeOnly(12, 30), DateRangeRules.EndTimeAfter(D, new TimeOnly(12, 0), D, Ten, 30));
-        Assert.Equal(Ten, DateRangeRules.EndTimeAfter(D, new TimeOnly(12, 0), D.AddDays(1), Ten, 30));
-        Assert.Equal(new TimeOnly(14, 0), DateRangeRules.EndTimeAfter(D, new TimeOnly(12, 0), D, new TimeOnly(14, 0), 30));
+        var earliest = DateRangeRules.EarliestEnd(D.ToDateTime(new TimeOnly(12, 0)), 30, TimeSpan.Zero, null);
+        Assert.Equal(new TimeOnly(12, 30), DateRangeRules.TimeFor(D, Ten, earliest, 30));
+        Assert.Equal(Ten, DateRangeRules.TimeFor(D.AddDays(1), Ten, earliest, 30));
+        Assert.Equal(new TimeOnly(14, 0), DateRangeRules.TimeFor(D, new TimeOnly(14, 0), earliest, 30));
+    }
+
+    [Fact]
+    public void Past_times_and_times_inside_the_lead_time_cannot_start_and_a_day_with_none_left_cannot_be_the_start()
+    {
+        var now = D.ToDateTime(new TimeOnly(9, 10));
+        var earliestStart = now.AddMinutes(120); // lead time (renters); staff pass none, so only "now"
+
+        Assert.False(DateRangeRules.IsTimeAllowed(D, new TimeOnly(9, 0), now)); // passed
+        Assert.True(DateRangeRules.IsTimeAllowed(D, new TimeOnly(9, 30), now));
+        Assert.False(DateRangeRules.IsTimeAllowed(D, new TimeOnly(11, 0), earliestStart)); // inside the lead time
+        Assert.Equal(new TimeOnly(11, 30), DateRangeRules.FirstTimeFrom(D, earliestStart, 30));
+        Assert.Equal(new TimeOnly(11, 30), DateRangeRules.TimeFor(D, Ten, earliestStart, 30)); // a default 10:00 moves on
+        Assert.Equal(Ten, DateRangeRules.TimeFor(D.AddDays(1), Ten, earliestStart, 30)); // later days keep it
+        Assert.False(DateRangeRules.HasTimeFrom(D.AddDays(-1), now, 30)); // a past day
+        Assert.False(DateRangeRules.HasTimeFrom(D, D.ToDateTime(new TimeOnly(23, 40)), 30)); // nothing left today
+        Assert.True(DateRangeRules.HasTimeFrom(D, null, 30)); // no "now": no limit
+    }
+
+    [Fact]
+    public void Returns_shorter_than_the_minimum_or_in_the_past_cannot_be_chosen()
+    {
+        var start = D.ToDateTime(Ten);
+        var earliest = DateRangeRules.EarliestEnd(start, 30, TimeSpan.FromHours(24), null);
+        Assert.Equal(start.AddHours(24), earliest);
+        Assert.False(DateRangeRules.CanEnd(D, Ten, D, None, null, 30, earliest)); // same day: shorter than 24 h
+        Assert.True(DateRangeRules.CanEnd(D, Ten, D.AddDays(1), None, null, 30, earliest));
+        Assert.False(DateRangeRules.IsTimeAllowed(D.AddDays(1), new TimeOnly(9, 30), earliest));
+        Assert.True(DateRangeRules.IsTimeAllowed(D.AddDays(1), Ten, earliest));
+        Assert.Equal((D, D.AddDays(1)), DateRangeRules.Click(D, null, Ten, D.AddDays(1), false, None, null, 30, earliest));
+
+        // A fixed start in the past (Extend): never an end before now; at least one step after the start in any case.
+        var now = D.AddDays(3).ToDateTime(new TimeOnly(15, 5));
+        Assert.Equal(now, DateRangeRules.EarliestEnd(start, 30, TimeSpan.Zero, now));
+        Assert.False(DateRangeRules.CanEnd(D, Ten, D.AddDays(2), None, null, 30, now));
+        Assert.Equal(new TimeOnly(15, 30), DateRangeRules.FirstTimeFrom(D.AddDays(3), now, 30));
+        Assert.Equal(start.AddMinutes(30), DateRangeRules.EarliestEnd(start, 30, TimeSpan.FromMinutes(10), null));
     }
 
     [Fact]

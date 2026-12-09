@@ -29,7 +29,8 @@
             <legend class="mb-1.5 text-base font-semibold">@L["Bookings_Dates"]</legend>
             @* Dates come before the car here, so no busy days: only past days are greyed out (D65). *@
             <DateRangePicker Id="bk-dates" @bind-Value="_dates" @bind-Value:after="DatesChangedAsync" Texts="DatePickers.Texts(L)"
-                             MinDate="Clock.Today" Today="Clock.Today" StepMinutes="_step" />
+                             MinDate="Clock.Today" Today="Clock.Today" StepMinutes="_step" Now="DatePickers.Now(Clock)"
+                             LeadTime="DatePickers.LeadTime(_limits)" MinDuration="DatePickers.MinDuration(_limits)" />
             @if (_options?.DriverEnabled == true)
             {
                 @* D26: forced (checked and locked) when the customer licence would block these dates. *@
@@ -120,6 +121,7 @@
 
 @code {
     private BookingFormOptionsDto? _options;
+    private BookingTimeLimitsDto? _limits;
     private int _step = BookingRules.TimeStepMinutes;
     private CustomerListDto? _customer;
     private IReadOnlyList<DataPickerColumn<CustomerListDto>> _customerColumns = [];
@@ -171,6 +173,7 @@
     private async Task ResetAsync()
     {
         _options = await BookingService.FormOptionsAsync();
+        _limits = await BookingService.TimeLimitsAsync(); // staff: past times only, no lead time (D42)
         _step = _options.TimeStepMinutes;
         var tomorrow = Clock.Today.AddDays(1).ToDateTime(new TimeOnly(10, 0));
         _dates = new DateRange(tomorrow, tomorrow.AddDays(1));
