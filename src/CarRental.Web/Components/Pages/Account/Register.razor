@@ -45,7 +45,7 @@
 </EditForm>
 
 <p class="border-t border-base-300 pt-4 text-center text-sm">
-    @L["Account_Register_HaveAccount"] <a class="link font-medium" href="Account/Login">@L["Account_Login_Submit"]</a>
+    @L["Account_Register_HaveAccount"] <a class="link font-medium" href="@WithReturnUrl("Account/Login")">@L["Account_Login_Submit"]</a>
 </p>
 
 @code {
@@ -57,6 +57,13 @@
     [SupplyParameterFromQuery(Name = RateLimitPolicies.RejectedQueryFlag)]
     private int? RateLimited { get; set; }
 
+    /// <summary>Where to go after signing in (e.g. the booking page a visitor came from); kept through the confirmation page.</summary>
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private string WithReturnUrl(string page) =>
+        LocalUrl.OrEmpty(ReturnUrl) is { Length: > 0 } url ? $"{page}?ReturnUrl={Uri.EscapeDataString(url)}" : page;
+
     protected override void OnInitialized() => Input ??= new();
 
     private async Task RegisterAsync()
@@ -65,7 +72,7 @@
         var result = await Registration.RegisterAsync(Input, AppCultures.CurrentLanguage);
         if (result.IsSuccess)
         {
-            Navigation.NavigateTo("Account/RegisterConfirmation");
+            Navigation.NavigateTo(WithReturnUrl("Account/RegisterConfirmation"));
             return;
         }
 

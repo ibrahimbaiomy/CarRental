@@ -903,6 +903,12 @@ namespace CarRental.Core.Data.Migrations
                         .HasMaxLength(101)
                         .HasColumnType("nvarchar(101)");
 
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -923,6 +929,10 @@ namespace CarRental.Core.Data.Migrations
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("NormalizedPlate")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.HasIndex("Slug")
                         .IsUnique()
                         .HasFilter("[IsDeleted] = 0");
 

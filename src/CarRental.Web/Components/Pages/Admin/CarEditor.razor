@@ -38,6 +38,13 @@
             <ValidationMessage For="() => Model.Model" class="text-error" />
         </div>
         <NumberField Label="@L["Fleet_Year"]" @bind-Value="Model.Year" For="() => Model.Year" CssClass="col-span-12 sm:col-span-4" />
+        @* D48: the car's public link name (/book/{slug}), generated once, editable like a category slug. *@
+        <div class="col-span-12 sm:col-span-8">
+            <label class="mb-1.5 block text-sm font-medium" for="car-slug">@L["Fleet_Slug"]</label>
+            <InputText id="car-slug" class="input w-full" dir="ltr" @bind-Value="Model.Slug" placeholder="@L["Cars_SlugPlaceholder"]" />
+            <div class="mt-1 text-xs text-base-content/70">@L["Fleet_CarSlug_Hint"]</div>
+            <ValidationMessage For="() => Model.Slug" class="text-error" />
+        </div>
         <div class="col-span-12 sm:col-span-4">
             <label class="mb-1.5 block text-sm font-medium" for="color">@L["Fleet_Color"]</label>
             <InputSelect id="color" class="select w-full" @bind-Value="Model.Color">

@@ -52,7 +52,7 @@
 </EditForm>
 
 <p class="border-t border-base-300 pt-4 text-center text-sm">
-    @L["Account_Login_NoAccount"] <a class="link font-medium" href="Account/Register">@L["Account_Register_Title"]</a>
+    @L["Account_Login_NoAccount"] <a class="link font-medium" href="@WithReturnUrl("Account/Register")">@L["Account_Register_Title"]</a>
 </p>
 
 @code {
@@ -110,6 +110,10 @@
             _errorKey = "Account_Login_Failed";
         }
     }
+
+    /// <summary>Another account page that keeps the safe local return URL (e.g. back to /book after registering).</summary>
+    private string WithReturnUrl(string page) =>
+        LocalUrl.OrEmpty(ReturnUrl) is { Length: > 0 } url ? $"{page}?ReturnUrl={Uri.EscapeDataString(url)}" : page;
 
     /// <summary>A safe local return URL wins; otherwise staff go to the admin area and renters to their account.</summary>
     private string Landing(IList<string> roles)

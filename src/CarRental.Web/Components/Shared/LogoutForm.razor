@@ -1,5 +1,6 @@
-@* Sign-out is a POST with antiforgery; works in Static SSR and interactive pages (full form post). *@
-<form action="Account/Logout" method="post" class="@CssClass">
+@* Sign-out is a POST with antiforgery; works in Static SSR and interactive pages (full form post). It also clears
+   the booking page drafts kept in this browser (data-clear-book-drafts, js/book-draft.js). *@
+<form action="Account/Logout" method="post" class="@CssClass" data-clear-book-drafts>
     <AntiforgeryToken />
     <input type="hidden" name="returnUrl" value="" />
     <button type="submit" class="@ButtonClass">

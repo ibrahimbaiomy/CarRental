@@ -87,27 +87,27 @@ public partial class BookingService
     }
 
     /// <summary>
-    /// The booking page before sending (renter only): the car, its busy periods for the next
+    /// The booking page before sending (anonymous allowed, D1: only sending needs a renter): the car, its busy periods for the next
     /// <see cref="BusyPeriodDays"/> days, the policy that would be saved and the renter's license status
     /// (missing data does not block the request; confirmation checks it, D16). The dates are optional and
     /// editable: when both are given, they are checked with the same rules as sending (except the pending
     /// limit and the lock) and, if they pass, priced. Date problems come back in
     /// <see cref="BookingReviewDto.DateErrors"/> so the page stays; only a missing profile or a car that
-    /// cannot be booked at all fails the call.
+    /// cannot be booked at all fails the call. Visitors and staff get no licence status and no forced driver
+    /// (the licence is checked when a renter sends, D26).
     /// </summary>
     public async Task<Result<BookingReviewDto>> ReviewAsync(int carId, DateTime? pickupLocal, DateTime? returnLocal, bool withDriver,
         bool withDelivery = false, bool withCollection = false)
     {
-        if (!_currentUser.IsInRole(AppRoles.Customer))
-        {
-            return Result<BookingReviewDto>.Failure(CommonErrors.Forbidden);
-        }
-
         await using var db = await _contextFactory.CreateDbContextAsync();
-        var customer = await db.Customers.AsNoTracking().FirstOrDefaultAsync(c => c.ApplicationUserId == _currentUser.UserId);
-        if (customer is null)
+        Customer? customer = null;
+        if (_currentUser.IsInRole(AppRoles.Customer))
         {
-            return Result<BookingReviewDto>.Failure(BookingErrors.NoCustomerProfile);
+            customer = await db.Customers.AsNoTracking().FirstOrDefaultAsync(c => c.ApplicationUserId == _currentUser.UserId);
+            if (customer is null)
+            {
+                return Result<BookingReviewDto>.Failure(BookingErrors.NoCustomerProfile);
+            }
         }
 
         var car = await db.Cars.AsNoTracking()
@@ -126,11 +126,10 @@ public partial class BookingService
             .ToList();
 
         // D26: forced when the licence would block these dates (today's when none are chosen yet).
-        var licenseErrors = DriverRule.LicenseErrors(customer,
+        var driverForced = customer is not null && DriverRule.IsForced(settings.DriverEnabled, DriverRule.LicenseErrors(customer,
             pickupLocal is DateTime chosenPickup ? DateOnly.FromDateTime(chosenPickup) : _clock.Today,
             returnLocal is DateTime chosenReturn ? DateOnly.FromDateTime(chosenReturn) : _clock.Today,
-            settings.MinRenterAge);
-        var driverForced = DriverRule.IsForced(settings.DriverEnabled, licenseErrors);
+            settings.MinRenterAge));
         var driver = (withDriver || driverForced) && settings.DriverEnabled;
         IReadOnlyList<Error> dateErrors = [];
         BookingQuoteDto? quote = null;
@@ -175,8 +174,10 @@ public partial class BookingService
             .Select(i => new CarPhotoDto(i.Path, i.ThumbnailPath))
             .ToListAsync();
 
-        var license = CustomerLicense.Status(customer.NationalId, customer.LicenseNumber, customer.LicenseExpiry, customer.DateOfBirth,
-            _clock.Today, settings.MinRenterAge);
+        var license = customer is null
+            ? null
+            : CustomerLicense.Status(customer.NationalId, customer.LicenseNumber, customer.LicenseExpiry, customer.DateOfBirth,
+                _clock.Today, settings.MinRenterAge);
 
         return new BookingReviewDto(
             car,

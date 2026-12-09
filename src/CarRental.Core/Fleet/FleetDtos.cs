@@ -96,6 +96,10 @@ public class CarEditDto
     /// <summary>On the public home page (D64).</summary>
     public bool IsFeatured { get; set; }
 
+    /// <summary>Public link name (<c>/book/{slug}</c>, D48). Empty = generated from make, model and year on create, kept unchanged on edit.</summary>
+    [TextLength(100)]
+    public string? Slug { get; set; }
+
     public byte[] RowVersion { get; set; } = [];
 
     /// <summary>Read only on the form; managed by the image actions.</summary>
@@ -116,4 +120,5 @@ public sealed record PublicCarDto(
     decimal DepositAmount,
     string? ThumbnailPath,
     CarColor? Color,
-    int Mileage);
+    int Mileage,
+    string Slug);

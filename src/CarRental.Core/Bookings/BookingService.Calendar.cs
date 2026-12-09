@@ -11,8 +11,8 @@ public partial class BookingService
     /// <summary>
     /// Day states of a car from <paramref name="fromLocal"/> to <paramref name="toLocal"/> (company-local days, at
     /// most <see cref="CarCalendar.MaxDays"/>; a longer range is cut). Staff see every car and only past days are
-    /// disabled; <paramref name="excludeBookingId"/> leaves out the booking being extended. Renters see visible cars
-    /// only (D32), and days before the lead time are disabled too (D42). Busy periods follow D31 with the
+    /// disabled; <paramref name="excludeBookingId"/> leaves out the booking being extended. Everyone else (renters and
+    /// visitors on <c>/book</c>, D1) sees visible cars only (D32), and days before the lead time are disabled too (D42). Busy periods follow D31 with the
     /// turnaround (D41). A hint: sending decides under the lock.
     /// </summary>
     public async Task<Result<IReadOnlyDictionary<DateOnly, CalendarDayState>>> CarCalendarAsync(
@@ -22,11 +22,6 @@ public partial class BookingService
         int excludeBookingId = 0)
     {
         var staff = IsStaff;
-        if (!staff && !_currentUser.IsInRole(AppRoles.Customer))
-        {
-            return Result<IReadOnlyDictionary<DateOnly, CalendarDayState>>.Failure(CommonErrors.Forbidden);
-        }
-
         await using var db = await _contextFactory.CreateDbContextAsync();
         var cars = db.Cars.AsNoTracking().Where(c => c.Id == carId);
         if (!staff)

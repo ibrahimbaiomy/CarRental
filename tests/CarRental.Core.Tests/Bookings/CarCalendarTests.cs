@@ -119,8 +119,9 @@ public class CarCalendarTests : IClassFixture<BookingFixture>
         Assert.Equal(BookingErrors.CarNotBookable, (await _data.Bookings().CarCalendarAsync(hidden, today, today.AddDays(5))).Errors.Single().Code);
 
         _core.CurrentUser.UserId = null;
-        _core.CurrentUser.SetRoles();
-        Assert.Equal(CommonErrors.Forbidden, (await _data.Bookings().CarCalendarAsync(visible, today, today.AddDays(5))).Errors.Single().Code);
+        _core.CurrentUser.SetRoles(); // a visitor on /book (D1): the same days as a renter
+        Assert.Equal(days, (await _data.Bookings().CarCalendarAsync(visible, today, today.AddDays(5))).Value);
+        Assert.Equal(BookingErrors.CarNotBookable, (await _data.Bookings().CarCalendarAsync(hidden, today, today.AddDays(5))).Errors.Single().Code);
         _data.ActAsStaff();
         Assert.True((await _data.Bookings().CarCalendarAsync(hidden, today, today.AddDays(5))).IsSuccess); // staff see every car
     }

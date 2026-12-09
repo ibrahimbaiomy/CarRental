@@ -74,12 +74,8 @@
                 <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                     @foreach (var offer in offers.Items)
                     {
-                        <CarCard Car="offer.Car" TotalAmount="offer.TotalAmount" RentalDays="offer.RentalDays">
-                            <Action>
-                                <BookCarAction CarId="offer.Car.Id" Pickup="@(_filter.HasDates ? PickupParam : null)"
-                                               Return="@(_filter.HasDates ? ReturnParam : null)" ReturnUrl="@CurrentUrl" />
-                            </Action>
-                        </CarCard>
+                        <CarCard Car="offer.Car" TotalAmount="offer.TotalAmount" RentalDays="offer.RentalDays"
+                                 Pickup="@(_filter.HasDates ? PickupParam : null)" Return="@(_filter.HasDates ? ReturnParam : null)" />
                     }
                 </div>
 
@@ -291,10 +287,6 @@
         SortNewest => CarSearchSort.Newest,
         _ => CarSearchSort.PriceLowToHigh,
     };
-
-
-    /// <summary>Back to this search after signing in (local URL, filters kept).</summary>
-    private string CurrentUrl => "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
 
     /// <summary>Filters in use, shown on the phone "Filter" button.</summary>
     private int ActiveFilterCount =>

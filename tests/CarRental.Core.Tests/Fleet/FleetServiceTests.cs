@@ -67,6 +67,56 @@ public class FleetServiceTests : IClassFixture<FleetFixture>
     }
 
     [Fact]
+    public async Task Car_slug_is_generated_once_unique_editable_and_validated()
+    {
+        var category = await NewCategoryAsync();
+        var make = "Sl" + Guid.NewGuid().ToString("N")[..8];
+        var first = Car(category, "SLUG 1");
+        first.Make = $" {make} ";
+        first.Model = "Corolla Cross";
+        var firstId = (await Service().SaveCarAsync(first)).Value;
+        var slug = $"{make.ToLowerInvariant()}-corolla-cross-2024";
+        Assert.Equal(slug, (await Service().GetCarAsync(firstId)).Value.Slug);
+
+        // Same make, model and year: a suffix keeps it unique (D48).
+        var second = Car(category, "SLUG 2");
+        second.Make = make;
+        second.Model = "Corolla Cross";
+        var secondId = (await Service().SaveCarAsync(second)).Value;
+        Assert.Equal($"{slug}-2", (await Service().GetCarAsync(secondId)).Value.Slug);
+
+        // Generated once: renaming the car with an empty slug keeps the link.
+        var edit = (await Service().GetCarAsync(firstId)).Value;
+        edit.Model = "Camry";
+        edit.Slug = null;
+        Assert.True((await Service().SaveCarAsync(edit)).IsSuccess);
+        Assert.Equal(slug, (await Service().GetCarAsync(firstId)).Value.Slug);
+
+        // Editable, lowercased; invalid and taken slugs are refused on the field.
+        edit = (await Service().GetCarAsync(firstId)).Value;
+        edit.Slug = $" {make}-Camry ";
+        Assert.True((await Service().SaveCarAsync(edit)).IsSuccess);
+        Assert.Equal($"{make.ToLowerInvariant()}-camry", (await Service().GetCarAsync(firstId)).Value.Slug);
+
+        var bad = (await Service().GetCarAsync(secondId)).Value;
+        bad.Slug = "not a slug!";
+        Assert.Equal((FleetErrors.InvalidSlug, nameof(CarEditDto.Slug)), (await Service().SaveCarAsync(bad)).Errors.Select(e => (e.Code, e.Field)).Single());
+        bad.Slug = $"{make}-camry";
+        Assert.Equal((FleetErrors.DuplicateSlug, nameof(CarEditDto.Slug)), (await Service().SaveCarAsync(bad)).Errors.Select(e => (e.Code, e.Field)).Single());
+
+        // Free again once the car is deleted (filtered unique index, D8).
+        Assert.True((await Service().DeleteCarAsync(firstId)).IsSuccess);
+        Assert.True((await Service().SaveCarAsync(bad)).IsSuccess);
+    }
+
+    [Theory]
+    [InlineData("Toyota", "Corolla", 2024, "toyota-corolla-2024")]
+    [InlineData("Mercedes-Benz", "C 200", 2023, "mercedes-benz-c-200-2023")]
+    [InlineData("تويوتا", "كورولا", 2022, "car-2022")]
+    public void Car_slug_comes_from_make_model_and_year(string make, string model, int year, string expected) =>
+        Assert.Equal(expected, FleetService.CarSlug(make, model, year));
+
+    [Fact]
     public async Task Featured_toggle_is_saved_and_loaded()
     {
         var category = await NewCategoryAsync();

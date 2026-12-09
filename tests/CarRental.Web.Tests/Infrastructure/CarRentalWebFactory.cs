@@ -108,6 +108,7 @@ public class CarRentalWebFactory : WebApplicationFactory<Program>, IAsyncLifetim
             DailyPrice = dailyPrice,
             IsActive = true,
             Status = CarStatus.Available,
+            Slug = $"{FleetService.CarSlug(make, model, year)}-{Guid.NewGuid():N}",
         };
         car.SetPlate($"W {Guid.NewGuid():N}"[..18]);
         db.Cars.Add(car);

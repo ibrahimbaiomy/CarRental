@@ -186,10 +186,18 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
     }
 
     [Fact]
-    public async Task Review_is_for_renters_and_shows_price_policy_and_license_status()
+    public async Task Review_is_open_to_visitors_and_shows_renters_their_price_policy_and_license_status()
     {
         var car = await _data.CarAsync(dailyPrice: 1000m, deposit: 2500m);
-        Assert.Equal(CommonErrors.Forbidden, (await _data.Bookings().ReviewAsync(car, _data.LocalAt(3, 10), _data.LocalAt(5, 10), false)).Errors.Single().Code);
+
+        // D1: a visitor sees the page and the price; no licence status and no forced driver (checked when a renter sends).
+        _core.CurrentUser.UserId = null;
+        _core.CurrentUser.SetRoles();
+        var visitor = await _data.Bookings().ReviewAsync(car, _data.LocalAt(3, 10), _data.LocalAt(5, 10), withDriver: true);
+        Assert.True(visitor.IsSuccess, string.Join(",", visitor.Errors.Select(e => e.Code)));
+        Assert.Null(visitor.Value.License);
+        Assert.False(visitor.Value.DriverForced);
+        Assert.Equal(2736m, visitor.Value.Quote!.TotalAmount);
 
         var (_, userId) = await _data.RenterAsync(); // a new renter has no license data yet
         _data.ActAsRenter(userId);
@@ -202,7 +210,7 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
         Assert.Equal((2, 200m, 2400m, 336m, 2736m, 2500m),
             (quote.RentalDays, quote.DriverDailyFee, quote.Subtotal, quote.TaxAmount, quote.TotalAmount, quote.DepositAmount));
         Assert.Equal((10m, 48, true), (r.Policy.Value, r.Policy.FreeHours, r.Policy.Taxable));
-        Assert.False(r.License.IsComplete);
+        Assert.False(r.License!.IsComplete);
         Assert.False(r.PaysOnlineBeforeConfirmation);
     }
 
@@ -330,7 +338,7 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
     {
         await using var db = await _data.DbAsync();
         var category = await db.CarCategories.SingleAsync(c => c.Slug == slug);
-        var car = new Car { Make = "Kia", Model = "Rio", Year = 2023, CategoryId = category.Id, DailyPrice = price, IsActive = isActive, Status = status };
+        var car = new Car { Make = "Kia", Model = "Rio", Year = 2023, CategoryId = category.Id, DailyPrice = price, IsActive = isActive, Status = status, Slug = $"s-{Guid.NewGuid():N}" };
         car.SetPlate($"S {Guid.NewGuid():N}"[..18]);
         db.Cars.Add(car);
         await db.SaveChangesAsync();
@@ -363,6 +371,7 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
             DailyPrice = price,
             IsActive = true,
             Status = CarStatus.Available,
+            Slug = $"f-{Guid.NewGuid():N}",
         };
         car.SetPlate($"F {Guid.NewGuid():N}"[..18]);
         db.Cars.Add(car);

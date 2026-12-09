@@ -496,6 +496,9 @@
   <data name="CarColor_White" xml:space="preserve">
     <value>White</value>
   </data>
+  <data name="Cars_SlugPlaceholder" xml:space="preserve">
+    <value>toyota-corolla-2024</value>
+  </data>
   <data name="CarStatus_Available" xml:space="preserve">
     <value>Available</value>
   </data>
@@ -1332,6 +1335,9 @@
   </data>
   <data name="Fleet_Cars" xml:space="preserve">
     <value>Cars</value>
+  </data>
+  <data name="Fleet_CarSlug_Hint" xml:space="preserve">
+    <value>The car's public booking link: lowercase letters, digits and hyphens, e.g. toyota-corolla-2024. Leave empty to generate it from the make, model and year. It does not change when the car is edited.</value>
   </data>
   <data name="Fleet_Categories" xml:space="preserve">
     <value>Categories</value>
@@ -2209,9 +2215,6 @@
   <data name="Profile_Title" xml:space="preserve">
     <value>My profile</value>
   </data>
-  <data name="Public_Book" xml:space="preserve">
-    <value>Book</value>
-  </data>
   <data name="Public_Book_AmountAdvance" xml:space="preserve">
     <value>an advance of {0}% of the total</value>
   </data>
@@ -2290,8 +2293,8 @@
   <data name="Public_Book_Send" xml:space="preserve">
     <value>Send booking request</value>
   </data>
-  <data name="Public_Book_SignIn" xml:space="preserve">
-    <value>Sign in to book</value>
+  <data name="Public_Book_SignInToSend" xml:space="preserve">
+    <value>Sending the request asks you to sign in or create an account; your choices stay saved on this device for 24 hours.</value>
   </data>
   <data name="Public_Book_StaffHint" xml:space="preserve">
     <value>Staff book from the admin area.</value>

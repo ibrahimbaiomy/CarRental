@@ -1,10 +1,14 @@
 @using System.Globalization
 @using CarRental.Core.Fleet
+@using CarRental.Core.Users
 
 @* One car on the public pages (UI guidelines §8): photo, title, category, colour and mileage, the daily price
-   (and the total for the searched dates), the deposit, then the Action (usually BookCarAction).
+   (and the total for the searched dates), the deposit. The whole card opens the booking page: one link,
+   /book/{slug} with the searched dates in the query string (D48: a slug, never the id), on the title and
+   stretched over the card (after:absolute), so there is one tab stop, the focus ring and the hover state are
+   on the card, and nothing interactive sits inside it. Staff see the hint to book from the admin area.
    HeadingLevel 2 under the page title (/cars), 3 under a section title (home). data-car-title is for tests. *@
-<article class="card h-full overflow-hidden border border-base-300 bg-base-100 shadow-xs transition-shadow hover:shadow-md">
+<article class="card relative h-full overflow-hidden border border-base-300 bg-base-100 shadow-xs transition hover:border-primary/40 hover:shadow-md has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
     <figure class="relative aspect-[4/3] bg-base-200">
         @if (Car.ThumbnailPath is not null)
         {
@@ -22,11 +26,11 @@
     <div class="card-body gap-3 p-5">
         @if (HeadingLevel == 3)
         {
-            <h3 class="text-lg font-semibold leading-snug" data-car-title>@Car.Make @Car.Model <span class="font-normal text-base-content/70">@Car.Year</span></h3>
+            <h3 class="text-lg font-semibold leading-snug">@Title</h3>
         }
         else
         {
-            <h2 class="text-lg font-semibold leading-snug" data-car-title>@Car.Make @Car.Model <span class="font-normal text-base-content/70">@Car.Year</span></h2>
+            <h2 class="text-lg font-semibold leading-snug">@Title</h2>
         }
         <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-base-content/70">
             @if (Car.Color is CarColor color)
@@ -51,10 +55,9 @@
                 <p class="text-xs text-base-content/70">@L["Public_Cars_Deposit"] <Money Value="Car.DepositAmount" /></p>
             }
         </div>
-        @if (Action is not null)
-        {
-            <div class="pt-1">@Action</div>
-        }
+        <AuthorizeView Roles="@AppRoles.StaffCsv">
+            <p class="text-xs text-base-content/70">@L["Public_Book_StaffHint"]</p>
+        </AuthorizeView>
     </div>
 </article>
 
@@ -72,8 +75,19 @@
     [Parameter]
     public int HeadingLevel { get; set; } = 2;
 
+    /// <summary>Searched pickup and return as sent in the query string (both or neither), carried to /book.</summary>
     [Parameter]
-    public RenderFragment? Action { get; set; }
+    public string? Pickup { get; set; }
+
+    [Parameter]
+    public string? Return { get; set; }
+
+    /// <summary>The booking page of this car, with the searched dates when both are set.</summary>
+    private string Href => string.IsNullOrEmpty(Pickup) || string.IsNullOrEmpty(Return)
+        ? $"book/{Car.Slug}"
+        : $"book/{Car.Slug}?pickup={Uri.EscapeDataString(Pickup)}&return={Uri.EscapeDataString(Return)}";
+
+    private RenderFragment Title => @<a href="@Href" class="outline-hidden after:absolute after:inset-0" data-car-title>@Car.Make @Car.Model <span class="font-normal text-base-content/70">@Car.Year</span></a>;
 
     private string CategoryName => AppCultures.CurrentLanguage == "en" ? Car.CategoryNameEn : Car.CategoryNameAr;
 

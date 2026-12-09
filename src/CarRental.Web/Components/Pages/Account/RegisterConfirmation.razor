@@ -4,5 +4,16 @@
 
 <h1 class="text-2xl font-semibold" tabindex="-1">@L["Account_RegisterConfirmation_Title"]</h1>
 <div class="alert alert-soft alert-info items-start text-sm" role="status"><Icon Name="mail" Size="20" /><div>@L["Account_RegisterConfirmation_Message"]</div></div>
-<a class="btn btn-primary btn-block" href="Account/Login">@L["Account_Login_Submit"]</a>
+@* Sign in, then back to the page the visitor came from (ReturnUrl, e.g. /book), else to the newest booking page
+   draft kept in this browser (js/book-draft.js). *@
+<a class="btn btn-primary btn-block" href="@LoginLink" data-book-resume="@(HasReturnUrl ? null : "Account/Login")">@L["Account_Login_Submit"]</a>
 <p class="text-center text-sm"><a class="link" href="Account/ResendEmailConfirmation">@L["Account_Resend_Link"]</a></p>
+
+@code {
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private bool HasReturnUrl => LocalUrl.OrEmpty(ReturnUrl).Length > 0;
+
+    private string LoginLink => HasReturnUrl ? $"Account/Login?ReturnUrl={Uri.EscapeDataString(LocalUrl.OrEmpty(ReturnUrl))}" : "Account/Login";
+}

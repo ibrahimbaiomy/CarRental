@@ -34,7 +34,8 @@ On **every** screen below, check:
 - [ ] `/not-found` for an unknown address, in both languages.
 - [ ] Home (D64): hero with the date search; "Search" opens `/cars` with the dates (and category) in the query string.
 - [ ] Featured, Lowest price and Most requested sections: only visible cars with a photo, up to 6 each, each section hidden when empty; a car ticked "Featured on the home page" in the car editor appears in Featured.
-- [ ] "Book" on a home card: renters go to `/book`; visitors sign in and come back to the home page; staff see the hint.
+- [ ] Home date search: the range picker (no car: only past days and days before the lead time greyed out); "Search" carries the dates.
+- [ ] A home card (anywhere on it, or Tab + Enter: one focus ring on the card) opens `/book/{slug}`; staff see the hint on the card.
 - [ ] Footer: company phone, email and address from Settings (only those set), links, language switcher.
 - [ ] Theme: each of the six themes in Settings → Branding (header, buttons, hero, sidebar) in both languages.
 
@@ -47,10 +48,13 @@ On **every** screen below, check:
 - [ ] All filters show in the query string (repeated keys for category/make/model, color by name); paging keeps every filter.
 - [ ] Both dates: only free cars, each with the total; one date alone: a message; turnaround respected (D41).
 - [ ] A car with a maintenance record over the dates is not listed (D31).
-- [ ] Visitor: "Sign in to book" returns to the same search after sign-in.
-- [ ] Renter: "Book" posts the car and the dates (nothing in the URL) and opens `/book`.
+- [ ] The whole card is clickable (hover state, one focus ring, no button inside) and opens `/book/{slug}?pickup=...&return=...` with the searched dates; the car editor's slug field changes the link.
 
-### `/book` (renter, D1, D42)
+### `/book/{slug}` (D1, D42)
+- [ ] Visitor: dates, driver, delivery, price and busy periods all work; "Send request" goes to sign in, then back to the same page with every choice restored.
+- [ ] Visitor who registers: open the confirmation email in a new tab, confirm, sign in: back on the same `/book` page with every choice restored.
+- [ ] The kept choices are gone after "Send request" succeeds, after sign-out, and after 24 hours; nothing personal in the URL.
+- [ ] Staff: the page shows the hint instead of "Send request"; an unknown slug shows "not found".
 - [ ] Dates editable (picked here when the search had none); price updates on change; "Update price" without JS.
 - [ ] Busy periods for the next 60 days, turnaround included, merged, no customer data; a maintenance period is shown.
 - [ ] Past pickup, too short a rental, inside the online lead time, conflicting dates: the page stays with a clear message.

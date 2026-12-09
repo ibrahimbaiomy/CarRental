@@ -143,7 +143,7 @@ public class FleetService
         if (string.IsNullOrEmpty(requested))
         {
             slug = dto.Id == 0
-                ? await UniqueSlugAsync(db, Slugs.FromName(dto.NameEn, "category"))
+                ? await UniqueSlugAsync(db.CarCategories.Select(c => c.Slug), Slugs.FromName(dto.NameEn, "category"))
                 : category.Slug;
         }
         else
@@ -169,12 +169,11 @@ public class FleetService
         return await SaveAsync(db, () => category.Id, onUniqueViolation: FleetErrors.DuplicateSlug);
     }
 
-    /// <summary>"economy", then "economy-2", "economy-3"... among non-deleted categories.</summary>
-    private static async Task<string> UniqueSlugAsync(AppDbContext db, string baseSlug)
+    /// <summary>"economy", then "economy-2", "economy-3"... among the non-deleted rows' slugs.</summary>
+    private static async Task<string> UniqueSlugAsync(IQueryable<string> slugs, string baseSlug)
     {
-        var taken = await db.CarCategories
-            .Where(c => c.Slug == baseSlug || c.Slug.StartsWith(baseSlug + "-"))
-            .Select(c => c.Slug)
+        var taken = await slugs
+            .Where(s => s == baseSlug || s.StartsWith(baseSlug + "-"))
             .ToListAsync();
 
         if (!taken.Contains(baseSlug))
@@ -299,6 +298,7 @@ public class FleetService
                 Status = c.Status,
                 IsActive = c.IsActive,
                 IsFeatured = c.IsFeatured,
+                Slug = c.Slug,
                 RowVersion = c.RowVersion,
                 Images = c.Images
                     .OrderBy(i => i.SortOrder).ThenBy(i => i.Id)
@@ -362,11 +362,35 @@ public class FleetService
             errors.Add(new Error(FleetErrors.StatusNotEditable, nameof(dto.Status)));
         }
 
+        // D48: stable public slug. Empty on create = generated from make, model and year (made unique); empty on
+        // edit = unchanged, so editing a car never breaks shared links.
+        var requestedSlug = dto.Slug?.Trim().ToLowerInvariant();
+        string? slug = null;
+        if (!string.IsNullOrEmpty(requestedSlug))
+        {
+            if (!Slugs.IsValid(requestedSlug))
+            {
+                errors.Add(new Error(FleetErrors.InvalidSlug, nameof(dto.Slug)));
+            }
+            else if (await db.Cars.AnyAsync(c => c.Slug == requestedSlug && c.Id != dto.Id))
+            {
+                errors.Add(new Error(FleetErrors.DuplicateSlug, nameof(dto.Slug)));
+            }
+            else
+            {
+                slug = requestedSlug;
+            }
+        }
+
         if (errors.Count > 0)
         {
             return Result<int>.Failure(errors);
         }
 
+        car.Slug = slug
+            ?? (dto.Id == 0 || car.Slug.Length == 0
+                ? await UniqueSlugAsync(db.Cars.Select(c => c.Slug), CarSlug(dto.Make, dto.Model, dto.Year))
+                : car.Slug);
         car.SetPlate(dto.PlateNumber);
         car.Make = dto.Make.Trim();
         car.Model = dto.Model.Trim();
@@ -379,7 +403,16 @@ public class FleetService
         car.IsActive = dto.IsActive;
         car.IsFeatured = dto.IsFeatured;
 
-        var saved = await SaveAsync(db, () => car.Id, onUniqueViolation: FleetErrors.DuplicatePlate);
+        Result<int> saved;
+        try
+        {
+            saved = await SaveAsync(db, () => car.Id, onUniqueViolation: FleetErrors.DuplicatePlate);
+        }
+        catch (DbUpdateException ex) when (SqlErrors.IsUniqueViolation(ex, CarSlugIndex))
+        {
+            saved = Result<int>.Failure(FleetErrors.DuplicateSlug, nameof(dto.Slug)); // raced past the check above
+        }
+
         if (saved.IsSuccess && statusChanged && dto.Status == CarStatus.Available)
         {
             // Back from OutOfService: the display status follows bookings and maintenance again (D32).
@@ -388,6 +421,20 @@ public class FleetService
 
         return saved;
     }
+
+    /// <summary>"toyota-corolla-2024"; "car-2024" when the make and model have no Latin letters or digits.</summary>
+    public static string CarSlug(string make, string model, int year)
+    {
+        var name = Slugs.FromName($"{make} {model}", "car");
+        if (name.Length > Slugs.MaxLength - 12)
+        {
+            name = name[..(Slugs.MaxLength - 12)].TrimEnd('-'); // room for the year and a "-n" suffix
+        }
+
+        return $"{name}-{year}";
+    }
+
+    private const string CarSlugIndex = "IX_Cars_Slug";
 
     /// <summary>Soft delete with the images (D8); blocked when the car has any booking or maintenance record.</summary>
     public async Task<Result> DeleteCarAsync(int id)
@@ -586,7 +633,7 @@ public class FleetService
         {
             return Result<int>.Failure(CommonErrors.ConcurrencyConflict);
         }
-        catch (DbUpdateException ex) when (onUniqueViolation is not null && SqlErrors.IsUniqueViolation(ex))
+        catch (DbUpdateException ex) when (onUniqueViolation is not null && SqlErrors.IsUniqueViolation(ex) && !SqlErrors.IsUniqueViolation(ex, CarSlugIndex))
         {
             // Two saves raced past the duplicate check; the filtered unique index caught it.
             return Result<int>.Failure(onUniqueViolation);

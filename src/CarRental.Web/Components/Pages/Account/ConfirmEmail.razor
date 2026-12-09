@@ -13,7 +13,9 @@
 else if (_result.IsSuccess)
 {
     <div class="alert alert-soft alert-success items-start text-sm" role="status"><Icon Name="circle-check" Size="20" /><div>@L["Account_ConfirmEmail_Success"]</div></div>
-    <a class="btn btn-primary btn-block" href="Account/Login">@L["Account_Login_Submit"]</a>
+    @* The link often opens in a new tab: the booking page draft kept in this browser (js/book-draft.js) becomes the
+       sign-in ReturnUrl, so a visitor who registered from /book comes back to it. *@
+    <a class="btn btn-primary btn-block" href="Account/Login" data-book-resume="Account/Login">@L["Account_Login_Submit"]</a>
 }
 else
 {

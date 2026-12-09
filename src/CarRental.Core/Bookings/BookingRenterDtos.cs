@@ -70,10 +70,11 @@ public sealed record BusyPeriodDto(DateTime FromLocal, DateTime ToLocal);
 public sealed record CancellationPolicyDto(CancellationFeeMode Mode, decimal Value, int FreeHours, bool Taxable, decimal TaxPercent);
 
 /// <summary>
-/// The booking page before sending (renter only). Values come from current settings (D11). The dates are
+/// The booking page before sending (anyone may look; only a renter can send, D1). Values come from current settings (D11). The dates are
 /// editable on the page: <see cref="Quote"/> is null until both dates are chosen and valid, and
 /// <see cref="DateErrors"/> says why they are not (limits, D42, or a conflict, D31). <see cref="DriverForced"/>: the
-/// licence would block the rental, so the driver is included and cannot be removed (D26).
+/// licence would block the rental, so the driver is included and cannot be removed (D26). <see cref="License"/> is the
+/// signed-in renter's licence status, null for visitors and staff (no customer record to check).
 /// </summary>
 public sealed record BookingReviewDto(
     PublicCarDto Car,
@@ -84,7 +85,7 @@ public sealed record BookingReviewDto(
     bool DriverForced,
     decimal DriverDailyFee,
     CancellationPolicyDto Policy,
-    LicenseStatusDto License,
+    LicenseStatusDto? License,
     bool PaysOnlineBeforeConfirmation,
     int PendingExpiryMinutes,
     DeliveryOfferDto Delivery,

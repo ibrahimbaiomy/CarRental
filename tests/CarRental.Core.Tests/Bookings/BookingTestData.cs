@@ -47,7 +47,7 @@ public sealed class BookingTestData
     {
         await using var db = await _core.CreateDbContextAsync();
         var category = new CarCategory { NameAr = "فئة", NameEn = "Category", Slug = $"cat-{Guid.NewGuid():N}", DepositAmount = deposit };
-        var car = new Car { Make = "Toyota", Model = "Corolla", Year = 2024, Category = category, DailyPrice = dailyPrice, IsActive = isActive, Status = status };
+        var car = new Car { Make = "Toyota", Model = "Corolla", Year = 2024, Category = category, DailyPrice = dailyPrice, IsActive = isActive, Status = status, Slug = $"t-{Guid.NewGuid():N}" };
         car.SetPlate($"T {Guid.NewGuid():N}"[..18]);
         db.Cars.Add(car);
         await db.SaveChangesAsync();

@@ -39,7 +39,7 @@ public class HomePageTests : IClassFixture<CarRentalWebFactory>
         Assert.DoesNotContain("data-home-section=\"home-popular\"", after); // no confirmed bookings
         Assert.Contains($"data-car-title>{make} Shown ", after);
         Assert.DoesNotContain($"data-car-title>{make} NoPhoto ", after); // sections need a photo
-        Assert.Contains("Account/Login?ReturnUrl=%2F", after); // visitors sign in to book, then come back home
+        Assert.Matches("<a href=\"book/[a-z0-9-]+\"[^>]*data-car-title>" + make + " Shown ", after); // the whole card opens /book/{slug} (D48)
     }
 
     private async Task FeatureAsync(int carId, bool photo)

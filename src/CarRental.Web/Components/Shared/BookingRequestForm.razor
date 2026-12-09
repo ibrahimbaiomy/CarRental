@@ -2,6 +2,7 @@
 @using CarRental.Core.Bookings
 @using CarRental.Core.Common
 @using CarRental.Core.Settings
+@using CarRental.Core.Users
 @using CarRental.Web.Infrastructure.Bookings
 @rendermode InteractiveServer
 @inject BookingService Bookings
@@ -9,12 +10,17 @@
 @inject NavigationManager Navigation
 @inject SentBookingNotice SentNotice
 @inject ICurrentUser CurrentUser
+@inject IJSRuntime JS
 
-@* The booking page body (D1, D67): Interactive Server, so a change never reloads the page. The car id comes from
-   the "Book" POST as a parameter (kept in the protected component state, never in the URL, D48). Every change of
-   the dates, driver, delivery or collection asks ReviewAsync again and the summary follows. "Send request" calls
-   CreateAsync, which decides under the D31 lock with all the limits (D42); success keeps the "request sent"
-   message for /my/bookings (SentBookingNotice) and goes there. *@
+@* The booking page body (D1, D67): Interactive Server, so a change never reloads the page. Open to everyone. The
+   car comes from /book/{slug} (the id stays in the protected component state, never in the URL or the markup,
+   D48). Every change of the dates, driver, delivery or collection asks ReviewAsync again and the summary follows.
+   Every choice is also kept in localStorage per slug for 24 hours (BookingDraft, js/book-draft.js) and restored
+   here, so it survives signing in or registering; dates in the URL (the card link) win over the kept ones.
+   "Send request": a visitor goes to sign in (or register from there) and comes back to this page; a renter calls
+   CreateAsync, which decides under the D31 lock with all the limits (D42), and success clears the draft, keeps the
+   "request sent" message for /my/bookings (SentBookingNotice) and goes there; staff see the hint to book from the
+   admin area. *@
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-2xl font-semibold leading-snug sm:text-3xl" tabindex="-1">@Heading</h1>
     <a class="btn btn-ghost btn-sm gap-1" href="@BackLink"><Icon Name="arrow-left" Mirror="true" />@L["Public_Book_Back"]</a>
@@ -71,7 +77,7 @@
                     else if (r.DriverOffered)
                     {
                         <label class="flex cursor-pointer items-center gap-3 rounded-field border border-base-300 px-4 py-3" for="b-driver">
-                            <input id="b-driver" type="checkbox" class="toggle toggle-primary" @bind="_withDriver" @bind:after="ReviewAsync" />
+                            <input id="b-driver" type="checkbox" class="toggle toggle-primary" @bind="_withDriver" @bind:after="DriverChangedAsync" />
                             <span class="text-sm">@L["Bookings_WithDriver"] (<Money Value="r.DriverDailyFee" /> @L["Bookings_PerDay"])</span>
                         </label>
                     }
@@ -92,7 +98,7 @@
                                     <textarea id="b-delivery-address" class="textarea w-full @(FieldError(DeliveryField) is null ? "" : "textarea-error")" rows="2"
                                               maxlength="@BookingRules.AddressMaxLength" aria-invalid="@(FieldError(DeliveryField) is null ? null : "true")"
                                               aria-describedby="@(FieldError(DeliveryField) is null ? null : "b-delivery-address-error")"
-                                              @bind="_deliveryAddress" @bind:event="oninput" @bind:after="() => ClearFieldError(DeliveryField)"></textarea>
+                                              @bind="_deliveryAddress" @bind:event="oninput" @bind:after="() => FieldChangedAsync(DeliveryField)"></textarea>
                                     @if (FieldError(DeliveryField) is { } deliveryError)
                                     {
                                         <p id="b-delivery-address-error" class="mt-1 text-sm text-error">@L.ErrorText(deliveryError)</p>
@@ -120,7 +126,7 @@
                                     <textarea id="b-collection-address" class="textarea w-full @(FieldError(CollectionField) is null ? "" : "textarea-error")" rows="2"
                                               maxlength="@BookingRules.AddressMaxLength" aria-invalid="@(FieldError(CollectionField) is null ? null : "true")"
                                               aria-describedby="@(FieldError(CollectionField) is null ? null : "b-collection-address-error")"
-                                              @bind="_collectionAddress" @bind:event="oninput" @bind:after="() => ClearFieldError(CollectionField)"></textarea>
+                                              @bind="_collectionAddress" @bind:event="oninput" @bind:after="() => FieldChangedAsync(CollectionField)"></textarea>
                                     @if (FieldError(CollectionField) is { } collectionError)
                                     {
                                         <p id="b-collection-address-error" class="mt-1 text-sm text-error">@L.ErrorText(collectionError)</p>
@@ -141,10 +147,10 @@
 
                     <div>
                         <label class="mb-1.5 block text-sm font-medium" for="b-notes">@L["Bookings_Notes"] <span class="ms-1 font-normal text-base-content/70">(@L["Common_Optional"])</span></label>
-                        <textarea id="b-notes" class="textarea w-full" rows="3" maxlength="2000" @bind="_notes"></textarea>
+                        <textarea id="b-notes" class="textarea w-full" rows="3" maxlength="@BookingDraft.NotesMaxLength" @bind="_notes" @bind:after="SaveDraftAsync"></textarea>
                     </div>
 
-                    @if (!r.DriverForced && (!r.License.IsComplete || r.License.IsExpired || r.License.IsUnderMinimumAge))
+                    @if (!r.DriverForced && r.License is { } license && (!license.IsComplete || license.IsExpired || license.IsUnderMinimumAge))
                     {
                         <div class="alert alert-soft alert-warning items-start text-sm" role="status">
                             <Icon Name="triangle-alert" Size="20" />
@@ -172,13 +178,29 @@
                             {
                                 <div class="mb-3"><ResultErrors Errors="sendErrors" /></div>
                             }
-                            <button type="button" class="btn btn-primary btn-lg btn-block" disabled="@(r.Quote is null || _busy)" @onclick="SendAsync">
-                                @if (_busy)
+                            @if (IsStaff)
+                            {
+                                <p class="text-sm text-base-content/70">@L["Public_Book_StaffHint"]</p>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-primary btn-lg btn-block" disabled="@(r.Quote is null || _busy)" @onclick="SendAsync"
+                                        aria-describedby="@(CurrentUser.IsAuthenticated ? null : "b-send-signin")">
+                                    @if (_busy)
+                                    {
+                                        <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
+                                    }
+                                    @L["Public_Book_Send"]
+                                </button>
+                                @if (!CurrentUser.IsAuthenticated)
                                 {
-                                    <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
+                                    @* Only sending needs an account (D1); the choices wait in this browser meanwhile. *@
+                                    <p id="b-send-signin" class="mt-2 text-xs text-base-content/70">
+                                        @L["Public_Book_SignInToSend"]
+                                        <a class="link font-medium" href="@AccountLink("Account/Register")">@L["Account_Register_Title"]</a>
+                                    </p>
                                 }
-                                @L["Public_Book_Send"]
-                            </button>
+                            }
                         </div>
                     </div>
                 </section>
@@ -251,17 +273,30 @@
     private string? _notes;
     private bool _busy;
     private int _reviewVersion;
+    private bool _draftRead;
 
-    /// <summary>The car from the "Book" POST (never in the URL, D48).</summary>
+    /// <summary>The visible car of the slug, found by the page (never in the URL or the markup, D48).</summary>
     [Parameter, EditorRequired]
     public int CarId { get; set; }
 
-    /// <summary>Search dates from /cars, company-local "yyyy-MM-ddTHH:mm"; empty when none were set.</summary>
+    /// <summary>The car's public slug from the URL (lowercase): the draft key and the page to come back to.</summary>
+    [Parameter, EditorRequired]
+    public string Slug { get; set; } = string.Empty;
+
+    /// <summary>Search dates from the card link, company-local "yyyy-MM-ddTHH:mm"; empty when none were set.</summary>
     [Parameter]
     public string? Pickup { get; set; }
 
     [Parameter]
     public string? Return { get; set; }
+
+    /// <summary>Signed in without the renter role: staff book from the admin area.</summary>
+    private bool IsStaff => CurrentUser.IsAuthenticated && !CurrentUser.IsInRole(AppRoles.Customer);
+
+    /// <summary>This page with the chosen dates (nothing personal), to come back to after signing in or registering.</summary>
+    private string PagePath => BookingDraft.PagePath(Slug, _dates.IsComplete ? _dates.Start : null, _dates.IsComplete ? _dates.End : null);
+
+    private string AccountLink(string page) => $"{page}?ReturnUrl={Uri.EscapeDataString(PagePath)}";
 
     private string Heading => _review is { } r ? string.Format(L["Public_Book_TitleCar"], CarName(r)) : L["Public_Book_Title"];
 
@@ -283,6 +318,74 @@
         }
 
         await ReviewAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        // The kept choices (js/book-draft.js drops them after 24 hours); dates from the URL win.
+        var draft = BookingDraft.Parse(await JS.InvokeAsync<string?>("bookDraft.load", Slug));
+        _draftRead = true;
+        if (draft is null)
+        {
+            await SaveDraftAsync(); // the URL dates are the choice now
+            return;
+        }
+
+        if (!_dates.IsComplete && LocalTimeParam.Parse(draft.Pickup) is DateTime pickup && LocalTimeParam.Parse(draft.Return) is DateTime ret)
+        {
+            _dates = new DateRange(pickup, ret);
+            _errors.RemoveAll(e => e.Code == ClockErrors.InvalidLocalTime);
+        }
+
+        _withDriver = draft.WithDriver;
+        _withDelivery = draft.WithDelivery;
+        _deliveryAddress = draft.DeliveryAddress;
+        _withCollection = draft.WithCollection;
+        _collectionAddress = draft.CollectionAddress;
+        _notes = draft.Notes;
+        await ReviewAsync();
+        StateHasChanged();
+        await SaveDraftAsync();
+    }
+
+    /// <summary>Keeps the current choices in this browser (BookingDraft). Not before the kept ones were read.</summary>
+    private async Task SaveDraftAsync()
+    {
+        if (!_draftRead)
+        {
+            return;
+        }
+
+        var draft = new BookingDraft
+        {
+            Pickup = _dates.IsComplete ? LocalTimeParam.ToParam(_dates.Start!.Value) : null,
+            Return = _dates.IsComplete ? LocalTimeParam.ToParam(_dates.End!.Value) : null,
+            WithDriver = _withDriver,
+            WithDelivery = _withDelivery,
+            DeliveryAddress = _deliveryAddress,
+            WithCollection = _withCollection,
+            CollectionAddress = _collectionAddress,
+            Notes = _notes,
+        };
+        try
+        {
+            await JS.InvokeVoidAsync("bookDraft.save", Slug, PagePath, draft);
+        }
+        catch (JSDisconnectedException)
+        {
+            // the page is closing
+        }
+    }
+
+    private Task FieldChangedAsync(string field)
+    {
+        ClearFieldError(field);
+        return SaveDraftAsync();
     }
 
     /// <summary>The page data and price for the current choices; an answer overtaken by a newer change is dropped.</summary>
@@ -310,33 +413,42 @@
         {
             _errors.RemoveAll(e => e.Code == ClockErrors.InvalidLocalTime);
             await ReviewAsync();
+            await SaveDraftAsync();
         }
     }
 
-    private Task DeliveryChangedAsync()
+    private async Task DriverChangedAsync()
+    {
+        await ReviewAsync();
+        await SaveDraftAsync();
+    }
+
+    private async Task DeliveryChangedAsync()
     {
         if (!_withDelivery)
         {
             ClearFieldError(DeliveryField);
         }
 
-        return ReviewAsync();
+        await ReviewAsync();
+        await SaveDraftAsync();
     }
 
-    private Task CollectionChangedAsync()
+    private async Task CollectionChangedAsync()
     {
         if (!_withCollection)
         {
             ClearFieldError(CollectionField);
         }
 
-        return ReviewAsync();
+        await ReviewAsync();
+        await SaveDraftAsync();
     }
 
-    private void CopyDeliveryAddress()
+    private Task CopyDeliveryAddress()
     {
         _collectionAddress = _deliveryAddress;
-        ClearFieldError(CollectionField);
+        return FieldChangedAsync(CollectionField);
     }
 
     private Error? FieldError(string field) => _errors.FirstOrDefault(e => e.Field == field);
@@ -352,8 +464,17 @@
 
     private async Task SendAsync()
     {
-        if (!_dates.IsComplete || _busy)
+        if (!_dates.IsComplete || _busy || IsStaff)
         {
+            return;
+        }
+
+        if (!CurrentUser.IsAuthenticated)
+        {
+            // D1: only sending needs an account. Sign in (or register from there) and come back here; the choices
+            // wait in this browser (BookingDraft), nothing personal goes in the URL.
+            await SaveDraftAsync();
+            Navigation.NavigateTo(AccountLink("Account/Login"), forceLoad: true);
             return;
         }
 
@@ -378,6 +499,8 @@
                 {
                     SentNotice.Set(userId, created.Value.Number);
                 }
+
+                await JS.InvokeVoidAsync("bookDraft.clear", Slug); // sent: nothing left to restore
 
                 Navigation.NavigateTo("my/bookings", forceLoad: true);
                 return;

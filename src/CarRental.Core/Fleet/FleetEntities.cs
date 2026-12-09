@@ -98,6 +98,12 @@ public class Car : BaseEntity<int>
     /// <summary>Shown in the "Featured" section of the public home page (D64).</summary>
     public bool IsFeatured { get; set; }
 
+    /// <summary>
+    /// Stable public name of the car in links (<c>/book/toyota-corolla-2024</c>, D48): generated once from make, model
+    /// and year, unique among non-deleted cars, editable by staff; never the id.
+    /// </summary>
+    public string Slug { get; set; } = string.Empty;
+
     public List<CarImage> Images { get; set; } = [];
 
     public void SetPlate(string plate)

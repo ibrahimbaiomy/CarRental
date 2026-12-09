@@ -100,7 +100,25 @@ public class CarCatalogService
         c.Category.DepositAmount,
         c.Images.Where(i => i.IsPrimary).Select(i => i.ThumbnailPath).FirstOrDefault(),
         c.Color,
-        c.Mileage);
+        c.Mileage,
+        c.Slug);
+
+    /// <summary>
+    /// The visible car (D32) with this public slug (D48), any case; null when there is none. The booking page
+    /// (<c>/book/{slug}</c>) finds its car with it; anonymous allowed.
+    /// </summary>
+    public async Task<int?> BookableCarIdAsync(string? slug)
+    {
+        var clean = slug?.Trim().ToLowerInvariant();
+        if (!Slugs.IsValid(clean))
+        {
+            return null;
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var ids = await Visible(db).Where(c => c.Slug == clean).Select(c => c.Id).Take(1).ToListAsync();
+        return ids.Count == 0 ? null : ids[0];
+    }
 
     /// <summary>Categories that have at least one visible car.</summary>
     public async Task<IReadOnlyList<PublicCategoryDto>> CategoriesAsync()

@@ -32,6 +32,10 @@ public class CarConfiguration : IEntityTypeConfiguration<Car>
         // D32: one non-deleted car per plate. Filter syntax is SQL Server specific (D7).
         builder.HasIndex(x => x.NormalizedPlate).IsUnique().HasFilter("[IsDeleted] = 0");
 
+        // D48: the public booking link uses the slug. Unique among non-deleted cars (D8).
+        builder.Property(x => x.Slug).HasMaxLength(100).IsUnicode(false).IsRequired();
+        builder.HasIndex(x => x.Slug).IsUnique().HasFilter("[IsDeleted] = 0");
+
         builder.HasOne(x => x.Category)
             .WithMany(c => c.Cars)
             .HasForeignKey(x => x.CategoryId);

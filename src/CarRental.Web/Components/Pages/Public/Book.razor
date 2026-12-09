@@ -1,54 +1,46 @@
 @page "/book"
-@using CarRental.Core.Bookings
-@using CarRental.Core.Users
-@attribute [Authorize(Roles = AppRoles.Customer)]
+@page "/book/{Slug}"
+@using CarRental.Core.Fleet
+@inject CarCatalogService Catalog
 @inject NavigationManager Navigation
 
-@* Booking page (D1, D67). The "Book" buttons on /cars and the home page POST here (form name "book") with the
-   car id in the body (D48) and the search dates when they were set; this Static SSR shell only receives that
-   POST (the empty form below names the handler) and hands the values to BookingRequestForm, the Interactive
-   Server part that holds the whole page, so no change reloads it. A plain GET has nothing to show and goes back
-   to /cars. *@
+@* Booking page (D1, D67), open to everyone: /book/{slug} (D48: the car's public slug, never its id), with the
+   search dates in the query string when the card link carried them. This Static SSR shell finds the visible car
+   and hands it to BookingRequestForm, the Interactive Server part that holds the whole page, so no change reloads
+   it; only "Send request" needs a signed-in renter. An unknown or hidden car is the site's "not found" page;
+   /book alone goes to /cars. *@
 <PageTitle>@L["Public_Book_Title"] - <CompanyName ShowLogo="false" /></PageTitle>
 
-<form method="post" @formname="book" @onsubmit="Received" hidden></form>
-
-@if (Form!.CarId > 0)
+@if (_carId is int carId)
 {
-    <BookingRequestForm CarId="Form!.CarId" Pickup="@Form!.Pickup" Return="@Form!.Return" />
-}
-else if (_posted)
-{
-    <ResultErrors Errors="[new CarRental.Core.Common.Error(BookingErrors.CarNotFound)]" />
+    <BookingRequestForm CarId="carId" Slug="@Slug!.ToLowerInvariant()" Pickup="@Pickup" Return="@Return" />
 }
 
 @code {
-    private bool _posted;
+    private int? _carId;
 
-    [CascadingParameter]
-    private HttpContext HttpContext { get; set; } = default!;
+    [Parameter]
+    public string? Slug { get; set; }
 
-    [SupplyParameterFromForm(FormName = "book", Name = "b")]
-    private BookForm? Form { get; set; }
+    /// <summary>Search dates from the card link, company-local "yyyy-MM-ddTHH:mm" (both or neither).</summary>
+    [SupplyParameterFromQuery(Name = "pickup")]
+    private string? Pickup { get; set; }
 
-    protected override void OnInitialized()
+    [SupplyParameterFromQuery(Name = "return")]
+    private string? Return { get; set; }
+
+    protected override async Task OnInitializedAsync()
     {
-        Form ??= new();
-        if (HttpMethods.IsGet(HttpContext.Request.Method))
+        if (Slug is null)
         {
             Navigation.NavigateTo("cars");
+            return;
         }
-    }
 
-    private void Received() => _posted = true;
-
-    /// <summary>Posted by "Book" (names "b.*"). Times are company-local "yyyy-MM-ddTHH:mm".</summary>
-    public sealed class BookForm
-    {
-        public int CarId { get; set; }
-
-        public string? Pickup { get; set; }
-
-        public string? Return { get; set; }
+        _carId = await Catalog.BookableCarIdAsync(Slug);
+        if (_carId is null)
+        {
+            Navigation.NotFound();
+        }
     }
 }
