@@ -88,6 +88,10 @@
         </AppErrorBoundary>
     </main>
 
+    @* Success toasts after saves (BlazorKit ToastService), as in the staff layout. They appear on the interactive
+       pages (customer account area, /book); a Static SSR page only renders the empty live region. *@
+    <div class="print:hidden"><ToastHost CloseLabel="@L["Common_Close"]" /></div>
+
     <footer class="bg-neutral text-neutral-content print:hidden">
         <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3">
             <div class="space-y-3">

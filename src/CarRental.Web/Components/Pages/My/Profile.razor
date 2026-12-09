@@ -5,6 +5,7 @@
 @using Microsoft.Extensions.Options
 @inject CustomerSelfService SelfService
 @inject IOptions<UploadOptions> UploadOptions
+@inject ToastService Toasts
 
 @* The renter completes license data and uploads documents (D15, D16). Their own record only (D14). *@
 <PageTitle>@L["Profile_Title"]</PageTitle>
@@ -35,10 +36,6 @@ else
                 <EditForm Model="_view.Form" OnValidSubmit="SaveAsync" FormName="profile" class="space-y-4">
                     <DataAnnotationsValidator />
                     <ResultErrors Errors="_errors" />
-                    @if (_saved)
-                    {
-                        <div class="alert alert-soft alert-success text-sm" role="status"><Icon Name="circle-check" Size="20" />@L["Common_Saved"]</div>
-                    }
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <Field Label="@L["Field_FullName"]" Id="p-name" For="() => _view.Form.FullName">
@@ -100,7 +97,6 @@ else
     private IReadOnlyList<Error>? _errors;
     private IReadOnlyList<Error>? _deleteErrors;
     private bool _busy;
-    private bool _saved;
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
@@ -123,14 +119,13 @@ else
     private async Task SaveAsync()
     {
         _busy = true;
-        _saved = false;
         try
         {
             var result = await SelfService.UpdateAsync(_view!.Form);
             _errors = result.IsSuccess ? null : result.Errors;
             if (result.IsSuccess)
             {
-                _saved = true;
+                Toasts.Show(L["Common_Saved"]);
                 await LoadAsync(); // fresh license status and row version
             }
         }
