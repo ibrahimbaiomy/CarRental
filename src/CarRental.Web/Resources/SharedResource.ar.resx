@@ -448,23 +448,14 @@
   <data name="BookingStatus_PickedUp" xml:space="preserve">
     <value>تم الاستلام</value>
   </data>
-  <data name="BrandTheme_Burgundy" xml:space="preserve">
-    <value>عنابي</value>
+  <data name="BrandTheme_Asphalt" xml:space="preserve">
+    <value>أسفلت</value>
   </data>
-  <data name="BrandTheme_CharcoalAmber" xml:space="preserve">
-    <value>فحمي وكهرماني</value>
+  <data name="BrandTheme_EgyptianBlue" xml:space="preserve">
+    <value>الأزرق المصري</value>
   </data>
-  <data name="BrandTheme_Emerald" xml:space="preserve">
-    <value>زمردي</value>
-  </data>
-  <data name="BrandTheme_Navy" xml:space="preserve">
-    <value>كحلي</value>
-  </data>
-  <data name="BrandTheme_RoyalBlue" xml:space="preserve">
-    <value>أزرق ملكي</value>
-  </data>
-  <data name="BrandTheme_Teal" xml:space="preserve">
-    <value>فيروزي</value>
+  <data name="BrandTheme_Sinai" xml:space="preserve">
+    <value>سيناء</value>
   </data>
   <data name="CarColor_Beige" xml:space="preserve">
     <value>بيج</value>

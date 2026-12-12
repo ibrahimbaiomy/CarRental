@@ -1,21 +1,27 @@
 namespace CarRental.Core.Settings;
 
-/// <summary>The designed colour themes an Admin chooses from in Settings → Branding (D63). Stored by name.</summary>
+/// <summary>
+/// The designed themes an Admin chooses from in Settings → Branding (D63, D71). Stored by name; the
+/// migration <c>ThreeBrandThemes</c> moved the six earlier themes to the nearest of these.
+/// </summary>
 public enum BrandTheme
 {
-    Teal,
-    Navy,
-    RoyalBlue,
-    Emerald,
-    Burgundy,
-    CharcoalAmber,
+    /// <summary>The road: asphalt layers, concrete page, black controls with road-marking yellow.</summary>
+    Asphalt,
+
+    /// <summary>The ancient pigment: lapis sidebar with a gold active item, blue-grey page, Egyptian blue controls.</summary>
+    EgyptianBlue,
+
+    /// <summary>Desert and Red Sea: basalt-brown sidebar, warm off-white page, deep sea-teal controls, coral accent.</summary>
+    Sinai,
 }
 
 /// <summary>
-/// Colours of one theme (D63), as <c>#RRGGBB</c>. The page renders them as daisyUI theme variables; the
-/// base and status colours are the same in every theme. Primary is for filled controls, the active item and
-/// focus, never for text on the page (UI guidelines §1.1). The sidebar has its own layers: band (logo strip),
-/// body, muted section titles and the active item.
+/// Every colour of one theme (D71), as <c>#RRGGBB</c>, plus its corner radii. The page renders them as daisyUI
+/// theme variables. Layers, darkest to lightest in the staff area: sidebar band, sidebar body, then the page
+/// (<see cref="Base200"/>), raised panels and borders (<see cref="Base300"/>) and cards and inputs
+/// (<see cref="Base100"/>). Primary is for filled controls, the active item and focus, never for text on the
+/// page (UI guidelines §1.1).
 /// </summary>
 public sealed record BrandPalette(
     string Primary,
@@ -29,70 +35,59 @@ public sealed record BrandPalette(
     string SidebarContent,
     string SidebarMuted,
     string SidebarActive,
-    string SidebarActiveContent);
-
-/// <summary>Colours shared by every theme: surfaces, text and statuses (UI guidelines §1.1, §2).</summary>
-public static class BrandBaseColors
+    string SidebarActiveContent,
+    string Base100,
+    string Base200,
+    string Base300,
+    string BaseContent,
+    string Info,
+    string Success,
+    string Warning,
+    string Error,
+    string RadiusBox,
+    string RadiusField,
+    string RadiusSelector)
 {
-    public const string Base100 = "#FFFFFF";
-    public const string Base200 = "#F4F6F8";
-    public const string Base300 = "#E3E7EC";
-    public const string BaseContent = "#1B2430";
+    /// <summary>Text on the filled status colours, the same in every theme.</summary>
+    public const string StatusContent = "#FFFFFF";
 
     /// <summary>Muted text is <see cref="BaseContent"/> at this opacity (<c>text-base-content/70</c>).</summary>
     public const double MutedOpacity = 0.70;
-
-    public const string Info = "#1D4ED8";
-    public const string Success = "#166534";
-    public const string Warning = "#A04A0C";
-    public const string Error = "#B91C1C";
-
-    /// <summary>Text on the filled status colours.</summary>
-    public const string StatusContent = "#FFFFFF";
 }
 
 public static class BrandThemes
 {
-    public const BrandTheme Default = BrandTheme.Teal;
+    public const BrandTheme Default = BrandTheme.Asphalt;
 
     private static readonly IReadOnlyDictionary<BrandTheme, BrandPalette> Palettes = new Dictionary<BrandTheme, BrandPalette>
     {
-        [BrandTheme.Teal] = new(
-            Primary: "#0F766E", PrimaryContent: "#FFFFFF",
-            Secondary: "#334155", SecondaryContent: "#FFFFFF",
-            Accent: "#6D28D9", AccentContent: "#FFFFFF",
-            Sidebar: "#0F2A2C", SidebarBand: "#0A1E20", SidebarContent: "#E2EFEE", SidebarMuted: "#8FB3B0",
-            SidebarActive: "#2DD4BF", SidebarActiveContent: "#042F2E"),
-        [BrandTheme.Navy] = new(
-            Primary: "#1E40AF", PrimaryContent: "#FFFFFF",
-            Secondary: "#475569", SecondaryContent: "#FFFFFF",
-            Accent: "#A21CAF", AccentContent: "#FFFFFF",
-            Sidebar: "#0F1A36", SidebarBand: "#0A1228", SidebarContent: "#E2E8F4", SidebarMuted: "#94A3C4",
-            SidebarActive: "#60A5FA", SidebarActiveContent: "#0B1B3A"),
-        [BrandTheme.RoyalBlue] = new(
-            Primary: "#2563EB", PrimaryContent: "#FFFFFF",
-            Secondary: "#334155", SecondaryContent: "#FFFFFF",
-            Accent: "#BE185D", AccentContent: "#FFFFFF",
-            Sidebar: "#111C44", SidebarBand: "#0B1433", SidebarContent: "#E3E8F8", SidebarMuted: "#9AA6CF",
-            SidebarActive: "#93C5FD", SidebarActiveContent: "#0B1433"),
-        [BrandTheme.Emerald] = new(
-            Primary: "#047857", PrimaryContent: "#FFFFFF",
-            Secondary: "#374151", SecondaryContent: "#FFFFFF",
-            Accent: "#6D28D9", AccentContent: "#FFFFFF",
-            Sidebar: "#0B2A22", SidebarBand: "#071E18", SidebarContent: "#DFF1EA", SidebarMuted: "#8DB8A9",
-            SidebarActive: "#34D399", SidebarActiveContent: "#052E22"),
-        [BrandTheme.Burgundy] = new(
-            Primary: "#9F1239", PrimaryContent: "#FFFFFF",
-            Secondary: "#44403C", SecondaryContent: "#FFFFFF",
-            Accent: "#4338CA", AccentContent: "#FFFFFF",
-            Sidebar: "#2B0D17", SidebarBand: "#1F0810", SidebarContent: "#F5E6EA", SidebarMuted: "#C29AA6",
-            SidebarActive: "#FB7185", SidebarActiveContent: "#3B0714"),
-        [BrandTheme.CharcoalAmber] = new(
-            Primary: "#C97208", PrimaryContent: "#1C1917",
-            Secondary: "#3F3F46", SecondaryContent: "#FFFFFF",
-            Accent: "#6D28D9", AccentContent: "#FFFFFF",
-            Sidebar: "#1F2328", SidebarBand: "#16191D", SidebarContent: "#E7E5E4", SidebarMuted: "#A8A29E",
-            SidebarActive: "#F59E0B", SidebarActiveContent: "#1C1917"),
+        [BrandTheme.Asphalt] = new(
+            Primary: "#1E2227", PrimaryContent: "#FFD23F",
+            Secondary: "#4A525C", SecondaryContent: "#FFFFFF",
+            Accent: "#6A1BB0", AccentContent: "#FFFFFF",
+            Sidebar: "#313842", SidebarBand: "#0A0B0D", SidebarContent: "#EEF0F2", SidebarMuted: "#AEB6C0",
+            SidebarActive: "#FFD23F", SidebarActiveContent: "#111316",
+            Base100: "#FFFFFF", Base200: "#D9DCE0", Base300: "#BCC2C9", BaseContent: "#14171B",
+            Info: "#1A3FA8", Success: "#11592B", Warning: "#8A3B07", Error: "#A11616",
+            RadiusBox: "0.375rem", RadiusField: "0.25rem", RadiusSelector: "0.25rem"),
+        [BrandTheme.EgyptianBlue] = new(
+            Primary: "#1E3FAE", PrimaryContent: "#FFFFFF",
+            Secondary: "#2D3557", SecondaryContent: "#FFFFFF",
+            Accent: "#0A5A70", AccentContent: "#FFFFFF",
+            Sidebar: "#22348A", SidebarBand: "#070E33", SidebarContent: "#EEF1FC", SidebarMuted: "#B9C3EC",
+            SidebarActive: "#FFC930", SidebarActiveContent: "#0A1440",
+            Base100: "#FFFFFF", Base200: "#E2E7F5", Base300: "#C3CCE6", BaseContent: "#111936",
+            Info: "#1D4ED8", Success: "#12643A", Warning: "#934708", Error: "#B42318",
+            RadiusBox: "0.75rem", RadiusField: "0.5rem", RadiusSelector: "0.5rem"),
+        [BrandTheme.Sinai] = new(
+            Primary: "#0B6E7A", PrimaryContent: "#FFFFFF",
+            Secondary: "#5A4030", SecondaryContent: "#FFFFFF",
+            Accent: "#931A4D", AccentContent: "#FFFFFF",
+            Sidebar: "#4A3426", SidebarBand: "#1C110A", SidebarContent: "#F8EEE2", SidebarMuted: "#D8C2AA",
+            SidebarActive: "#3FD0D2", SidebarActiveContent: "#0C2526",
+            Base100: "#FFFDF9", Base200: "#F3EBDF", Base300: "#DCCAAE", BaseContent: "#2A1D14",
+            Info: "#1A47A8", Success: "#1F5E1F", Warning: "#8A3E04", Error: "#9E1F18",
+            RadiusBox: "1.25rem", RadiusField: "0.75rem", RadiusSelector: "1rem"),
     };
 
     public static IReadOnlyList<BrandTheme> All { get; } = Enum.GetValues<BrandTheme>();
@@ -101,7 +96,6 @@ public static class BrandThemes
     public static BrandPalette Get(BrandTheme theme) =>
         Palettes.TryGetValue(theme, out var palette) ? palette : Palettes[Default];
 }
-
 /// <summary>WCAG 2 contrast for <c>#RRGGBB</c> colours (D63).</summary>
 public static class ColorContrast
 {

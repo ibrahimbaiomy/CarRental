@@ -93,7 +93,7 @@ public class BookingRulesTests
 
         public string? LogoPath => null;
 
-        public BrandTheme BrandTheme => BrandTheme.Teal;
+        public BrandTheme BrandTheme => BrandThemes.Default;
 
         public CompanyContact Contact => CompanyContact.None;
 

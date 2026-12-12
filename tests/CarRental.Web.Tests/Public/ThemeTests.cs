@@ -36,22 +36,22 @@ public class ThemeTests : IClassFixture<CarRentalWebFactory>
     public async Task Pages_carry_the_saved_theme_colours()
     {
         var browser = _app.CreateBrowser();
-        var teal = BrandThemes.Get(BrandTheme.Teal);
-        var burgundy = BrandThemes.Get(BrandTheme.Burgundy);
+        var standard = BrandThemes.Get(BrandThemes.Default);
+        var egyptianBlue = BrandThemes.Get(BrandTheme.EgyptianBlue);
 
-        Assert.Contains($"--color-primary:{teal.Primary};", await browser.GetStringAsync("cars"));
+        Assert.Contains($"--color-primary:{standard.Primary};", await browser.GetStringAsync("cars"));
 
         try
         {
-            await SetThemeAsync(BrandTheme.Burgundy);
+            await SetThemeAsync(BrandTheme.EgyptianBlue);
             var html = await browser.GetStringAsync("Account/Login");
-            Assert.Contains($"--color-primary:{burgundy.Primary};", html);
-            Assert.Contains($"--color-sidebar:{burgundy.Sidebar};", html);
-            Assert.DoesNotContain(teal.Primary, html);
+            Assert.Contains($"--color-primary:{egyptianBlue.Primary};", html);
+            Assert.Contains($"--color-sidebar:{egyptianBlue.Sidebar};", html);
+            Assert.DoesNotContain(standard.Primary, html);
         }
         finally
         {
-            await SetThemeAsync(BrandTheme.Teal);
+            await SetThemeAsync(BrandThemes.Default);
         }
     }
 

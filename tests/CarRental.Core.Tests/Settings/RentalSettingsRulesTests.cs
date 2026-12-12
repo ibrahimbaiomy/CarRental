@@ -76,8 +76,8 @@ public class RentalSettingsRulesTests
     }
 
     [Theory]
-    [InlineData(BrandTheme.Teal, true)]
-    [InlineData(BrandTheme.CharcoalAmber, true)]
+    [InlineData(BrandTheme.Sinai, true)]
+    [InlineData(BrandTheme.Asphalt, true)]
     [InlineData((BrandTheme)99, false)]
     public void Brand_theme_must_be_one_of_the_designed_themes(BrandTheme theme, bool valid)
     {

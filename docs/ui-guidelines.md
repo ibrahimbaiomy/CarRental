@@ -8,23 +8,33 @@ Stack: Tailwind CSS 4.3 + daisyUI 5.8.3, no Bootstrap, no Node at build time. Ar
 
 ## 1. Foundations
 
-### 1.1 Theme `carrental` and the six brand themes (D63)
+### 1.1 Theme `carrental` and the three brand themes (D63)
 
-One daisyUI theme, `carrental`, holds the shape tokens; its colours come from the brand theme chosen in Settings → Branding (Teal, Navy, Royal blue, Emerald, Burgundy, Charcoal & amber; default Teal). The palettes live in Core (`BrandThemes`); `ThemeCss` writes the chosen one as CSS variables on `:root`. Never write a theme colour as a hex value in markup or CSS.
+One daisyUI theme, `carrental`, holds the fixed shape tokens (sizes, border, depth); every colour and the corner radii come from the brand theme chosen in Settings → Branding. The palettes live in Core (`BrandThemes`); `ThemeCss` writes the chosen one as CSS variables on `:root`. Never write a theme colour as a hex value in markup or CSS.
 
-| Token | Per theme or shared | Use |
-|---|---|---|
-| `primary` / `primary-content` | per theme | filled main action (one per view), focus ring, selected state; **never as text colour on the page** (`text-primary` is not allowed; icons and borders may use it, they need only 3:1) |
-| `secondary` / `-content` | per theme (dark slate family) | rarely: a second filled weight |
-| `accent` / `-content` | per theme | the "in use" status tone only (§2) and small decorative highlights |
-| `neutral` / `-content` | per theme = sidebar body | tooltips, public footer, hero |
-| `sidebar`, `sidebar-band`, `sidebar-content`, `sidebar-muted`, `sidebar-active`, `sidebar-active-content` | per theme | staff sidebar layers (§3.1), Tailwind colours (`bg-sidebar`, `text-sidebar-muted`, …) |
-| `base-100` `#FFFFFF` / `base-200` `#F4F6F8` / `base-300` `#E3E7EC` / `base-content` `#1B2430` | shared | cards and inputs / page background, table header, hover / borders / text |
-| `info` `#1D4ED8` / `success` `#166534` / `warning` `#A04A0C` / `error` `#B91C1C` (white content) | shared | statuses and alerts only |
-| radius selector / field / box | `0.5rem` / `0.5rem` / `1rem` | |
-| size selector / field, border, depth, noise | `0.25rem`, `1px`, `0`, `0` | flat controls; depth comes from our shadows below |
+| Theme | Idea | Sidebar band / body / active | Page / cards / raised | Primary | Accent | Corners (box / field) |
+|---|---|---|---|---|---|---|
+| **Asphalt** (default) | the road at night: black, concrete, road-marking yellow | `#0A0B0D` / `#313842` / yellow `#FFD23F` | concrete `#D9DCE0` / `#FFFFFF` / `#BCC2C9` | asphalt `#1E2227` with yellow text | violet | `0.375rem` / `0.25rem` (sharp) |
+| **Egyptian blue** | the ancient pigment: lapis and gold | `#070E33` / `#22348A` / gold `#FFC930` | blue-grey `#E2E7F5` / `#FFFFFF` / `#C3CCE6` | Egyptian blue `#1E3FAE` | faience turquoise | `0.75rem` / `0.5rem` |
+| **Sinai** | desert and the Red Sea | `#1C110A` / `#4A3426` / turquoise `#3FD0D2` | warm off-white `#F3EBDF` / `#FFFDF9` / `#DCCAAE` | sea teal `#0B6E7A` | coral | `1.25rem` / `0.75rem` (soft) |
 
-Every theme passes the Core contrast test (`BrandThemeTests`): 4.5:1 for text (content on fills, soft badge text on its tint, sidebar text and titles, hero text), 3:1 for controls (primary, secondary and accent against the page and cards, the active sidebar item against the sidebar). A new or changed theme must pass it.
+The hex values are for reading only; the source is `BrandThemes`.
+
+| Token (all per theme) | Use |
+|---|---|
+| `primary` / `primary-content` | filled main action (one per view), focus ring, selected state; **never as text colour on the page** (`text-primary` is not allowed; icons and borders may use it, they need only 3:1). In Asphalt it is near-black with yellow content: do not assume primary is a light or a saturated colour |
+| `secondary` / `-content` | rarely: a second filled weight |
+| `accent` / `-content` | the "in use" status tone only (§2) and small decorative highlights |
+| `neutral` / `-content` (= sidebar body) | tooltips, public footer, hero |
+| `sidebar`, `sidebar-band`, `sidebar-content`, `sidebar-muted`, `sidebar-active`, `sidebar-active-content` | staff sidebar layers (§3.1), Tailwind colours (`bg-sidebar`, `text-sidebar-muted`, …); the active colour is the theme's highlight (yellow, gold, turquoise) |
+| `base-100` / `base-200` / `base-300` / `base-content` | cards, inputs, top bars / page background, table header, panels inside cards / borders and raised panels / text |
+| `info` / `success` / `warning` / `error` (white content) | statuses and alerts only, tuned per theme to read on its surfaces |
+| radius `box` / `field` / `selector` | per theme (above); cards, panels, controls and tiles use `rounded-box`, `rounded-field`, `rounded-selector` so they follow the theme (fixed `rounded-sm`…`rounded-2xl` only for tiny marks such as preview bars) |
+| size selector / field, border, depth, noise | fixed: `0.25rem`, `1px`, `0`, `0`; flat controls, depth comes from our shadows below |
+
+**Layering.** The layers are meant to be seen: page `base-200` is clearly darker than cards `base-100`; `base-300` is clearly darker again; the sidebar band, body and active item are three distinct tones. Put content on cards, not straight on the page; status badges may sit on either (both are tested).
+
+Every theme passes the Core contrast test (`BrandThemeTests`): 4.5:1 for text (text and muted text on each surface, content on fills, soft status and accent badges on cards and on the page, sidebar text and titles, hero text), 3:1 for controls (primary, secondary and accent against the page and cards), and minimum contrasts between neighbouring layers (card on page 1.15, raised on page 1.2, sidebar band on body 1.5, active item on body 4.5). A new or changed theme must pass it.
 
 Shadows: cards `shadow-xs`, dropdowns and the sticky top bar `shadow-sm`, popups `shadow-xl`. Nothing else has a shadow.
 

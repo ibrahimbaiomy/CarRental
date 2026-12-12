@@ -448,23 +448,14 @@
   <data name="BookingStatus_PickedUp" xml:space="preserve">
     <value>Picked up</value>
   </data>
-  <data name="BrandTheme_Burgundy" xml:space="preserve">
-    <value>Burgundy</value>
+  <data name="BrandTheme_Asphalt" xml:space="preserve">
+    <value>Asphalt</value>
   </data>
-  <data name="BrandTheme_CharcoalAmber" xml:space="preserve">
-    <value>Charcoal &amp; amber</value>
+  <data name="BrandTheme_EgyptianBlue" xml:space="preserve">
+    <value>Egyptian blue</value>
   </data>
-  <data name="BrandTheme_Emerald" xml:space="preserve">
-    <value>Emerald</value>
-  </data>
-  <data name="BrandTheme_Navy" xml:space="preserve">
-    <value>Navy</value>
-  </data>
-  <data name="BrandTheme_RoyalBlue" xml:space="preserve">
-    <value>Royal blue</value>
-  </data>
-  <data name="BrandTheme_Teal" xml:space="preserve">
-    <value>Teal</value>
+  <data name="BrandTheme_Sinai" xml:space="preserve">
+    <value>Sinai</value>
   </data>
   <data name="CarColor_Beige" xml:space="preserve">
     <value>Beige</value>

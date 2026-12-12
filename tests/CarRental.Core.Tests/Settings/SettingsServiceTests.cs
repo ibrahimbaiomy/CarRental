@@ -42,7 +42,7 @@ public class SettingsServiceTests : IClassFixture<CoreServicesFixture>
         Assert.Equal(21, s.MinRenterAge);
         Assert.Equal("ar", s.DefaultLanguage);
         Assert.True(s.LanguageSwitcherVisible);
-        Assert.Equal(BrandTheme.Teal, s.BrandTheme);
+        Assert.Equal(BrandThemes.Default, s.BrandTheme);
         Assert.Equal(10, s.DefaultPageSize);
     }
 
@@ -53,7 +53,7 @@ public class SettingsServiceTests : IClassFixture<CoreServicesFixture>
         dto.TimeZoneId = "Europe/Berlin";
         dto.DefaultLanguage = "en";
         dto.LanguageSwitcherVisible = false;
-        dto.BrandTheme = BrandTheme.Burgundy;
+        dto.BrandTheme = BrandTheme.EgyptianBlue;
         dto.CompanyPhone = " 0222000000 ";
         dto.CompanyNameAr = " شركة النيل ";
         dto.CompanyNameEn = null;
@@ -70,7 +70,7 @@ public class SettingsServiceTests : IClassFixture<CoreServicesFixture>
         Assert.Equal("Europe/Berlin", runtime.TimeZoneId);
         Assert.Equal("en", runtime.DefaultLanguage);
         Assert.False(runtime.LanguageSwitcherVisible);
-        Assert.Equal(BrandTheme.Burgundy, runtime.BrandTheme);
+        Assert.Equal(BrandTheme.EgyptianBlue, runtime.BrandTheme);
         Assert.Equal(new CompanyContact("0222000000", null, null), runtime.Contact);
         Assert.Equal("شركة النيل", runtime.CompanyName("en")); // falls back to the other language
         Assert.Equal("Europe/Berlin", _core.Services.GetRequiredService<IClock>().TimeZone.Id);

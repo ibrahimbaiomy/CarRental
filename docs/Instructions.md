@@ -186,7 +186,7 @@ Single row, created by the migration with the defaults below. The deposit amount
 | `MinRenterAge` (D16) | 21 | 18 – 99 |
 | `DefaultLanguage` (D21) | ar | ar \| en |
 | `LanguageSwitcherVisible` (D21) | true | |
-| `BrandTheme` (D63) | Teal | one of the six designed themes |
+| `BrandTheme` (D63) | Asphalt | one of the three designed themes (Asphalt, Egyptian blue, Sinai) |
 | Company: `CompanyNameAr`, `CompanyNameEn`, `CompanyPhone`, `CompanyEmail`, `CompanyAddress`, `TaxRegistrationNumber`, `LogoPath` | empty | email format; logo is a public image (D17) |
 | `RentalTermsAr`, `RentalTermsEn` (D67) | empty | plain text, up to 4000 characters each; shown on `/book` |
 

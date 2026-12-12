@@ -1736,7 +1736,7 @@ namespace CarRental.Core.Data.Migrations
                         {
                             Id = 1,
                             AdvancePercent = 0m,
-                            BrandTheme = "Teal",
+                            BrandTheme = "Asphalt",
                             CancellationFeeMode = "Percent",
                             CancellationFeeTaxable = true,
                             CancellationFeeValue = 0m,
