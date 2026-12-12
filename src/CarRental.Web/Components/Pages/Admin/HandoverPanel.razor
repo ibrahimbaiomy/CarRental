@@ -14,7 +14,7 @@
 <div class="border rounded p-2 mb-2">
     <div class="flex flex-wrap items-center gap-2 mb-1">
         <span class="font-semibold">@L[$"Handovers_Type_{Handover.Type}"]</span>
-        <span class="text-sm text-base-content/70">@Clock.ToLocal(Handover.HandledAt).ToString("g")</span>
+        <span class="text-sm text-base-content/70"><bdi dir="ltr">@Clock.ToLocal(Handover.HandledAt).ToString("g")</bdi></span>
         @if (Handover.HandledByName is not null)
         {
             <span class="text-sm text-base-content/70">· @Handover.HandledByName</span>

@@ -59,7 +59,7 @@ else
                     <option value="">@L["Incidents_NoBooking"]</option>
                     @foreach (var b in _bookings)
                     {
-                        <option value="@b.Id">@b.Number — @b.CustomerName (@Local(b.FromUtc) → @Local(b.ToUtc))</option>
+                        <option value="@b.Id">@b.Number — @b.CustomerName (@Bidi.LtrText(Local(b.FromUtc)) → @Bidi.LtrText(Local(b.ToUtc)))</option>
                     }
                 </select>
                 <div class="mt-1 text-xs text-base-content/70">@L["Incidents_BookingHint"]</div>

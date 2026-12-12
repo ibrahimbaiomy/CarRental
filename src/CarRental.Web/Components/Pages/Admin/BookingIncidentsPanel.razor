@@ -29,7 +29,7 @@
                 {
                     <li class="px-4 py-3 flex flex-wrap items-center gap-2">
                         <span dir="ltr">@i.Number</span>
-                        <span class="text-sm text-base-content/70">@Clock.ToLocal(i.OccurredAt).ToString("g")</span>
+                        <span class="text-sm text-base-content/70"><bdi dir="ltr">@Clock.ToLocal(i.OccurredAt).ToString("g")</bdi></span>
                         <IncidentBadges Severity="i.Severity" Status="i.Status" />
                         <button type="button" class="btn btn-sm btn-ghost ms-auto" @onclick="() => OpenIncident.InvokeAsync(i.Id)">
                             @(Incidents.CanEdit(i.Status) ? L["Common_Edit"] : L["Common_View"])

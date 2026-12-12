@@ -1,9 +1,9 @@
 @using CarRental.Core.Reports
 
 @* Detail line of a Pending request on the dashboard: dates, when it was sent, what is paid. *@
-<div>@Local(Request.Booking.PickupDate) – @Local(Request.Booking.ReturnDate)</div>
+<div><bdi dir="ltr">@Local(Request.Booking.PickupDate)</bdi> – <bdi dir="ltr">@Local(Request.Booking.ReturnDate)</bdi></div>
 <div class="text-base-content/70">
-    @string.Format(L["Dashboard_RequestedAt"], Local(Request.CreatedAt))
+    @Bidi.Format(L["Dashboard_RequestedAt"], Local(Request.CreatedAt))
     @if (Request.Paid > 0)
     {
         <span> · @L["Dashboard_Paid"]: <Money Value="Request.Paid" /></span>

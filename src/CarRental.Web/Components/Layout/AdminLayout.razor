@@ -25,7 +25,9 @@
         <div class="print:hidden"><ToastHost CloseLabel="@L["Common_Close"]" /></div>
     </div>
 
-    <div class="drawer-side z-40 print:hidden" @onkeydown="OnSideKeyDown">
+    @* From lg the side column runs the full page height in the sidebar colour and the menu sticks to the top at screen
+       height, scrolling on its own when it is taller (UI guidelines §3.1). *@
+    <div class="drawer-side z-40 lg:static! lg:h-auto! lg:overflow-visible! lg:bg-sidebar print:hidden" @onkeydown="OnSideKeyDown">
         <label for="admin-nav" class="drawer-overlay" aria-label="@L["Common_Close"]"></label>
         <AdminNavMenu OnNavigate="CloseNav" />
     </div>

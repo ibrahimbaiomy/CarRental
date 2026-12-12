@@ -66,13 +66,16 @@ else
                     @foreach (var o in overdue)
                     {
                         <DashboardBookingItem Booking="o.Booking" Highlight="o.AtRisk" OnOpen="Open">
-                            <div>@string.Format(L["Dashboard_WasDueBack"], Local(o.Booking.ReturnDate))</div>
+                            <div>@Bidi.Format(L["Dashboard_WasDueBack"], Local(o.Booking.ReturnDate))</div>
                             @if (o.NextBooking is { } next)
                             {
-                                <div class="@(o.AtRisk ? "font-semibold" : "text-base-content/70")">
-                                    @(o.AtRisk ? L["Dashboard_AtRisk"] : L["Dashboard_NextBooking"]):
-                                    <span dir="ltr">@next.Number</span>, @Local(next.PickupDate)
-                                    <button type="button" class="btn btn-link btn-sm p-0 align-baseline" @onclick="() => Open(next.Id)">@L["Common_View"]</button>
+                                @* The next booking on its own line with its own View (the date never runs into the link). *@
+                                <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 @(o.AtRisk ? "font-semibold" : "text-base-content/70")">
+                                    <span>@(o.AtRisk ? L["Dashboard_AtRisk"] : L["Dashboard_NextBooking"]):</span>
+                                    <bdi dir="ltr">@next.Number</bdi>
+                                    <span aria-hidden="true">·</span>
+                                    <bdi dir="ltr">@Local(next.PickupDate)</bdi>
+                                    <button type="button" class="btn btn-ghost btn-xs" @onclick="() => Open(next.Id)">@L["Common_View"]</button>
                                 </div>
                             }
                         </DashboardBookingItem>
@@ -87,10 +90,10 @@ else
                     @foreach (var m in overlaps)
                     {
                         <DashboardBookingItem Booking="m.Booking" OnOpen="Open">
-                            <div>@Local(m.Booking.PickupDate) – @Local(m.Booking.ReturnDate)</div>
+                            <div><bdi dir="ltr">@Local(m.Booking.PickupDate)</bdi> – <bdi dir="ltr">@Local(m.Booking.ReturnDate)</bdi></div>
                             <div class="text-base-content/70">
                                 @L[$"MaintenanceType_{m.MaintenanceType}"]:
-                                @Local(m.MaintenanceStart) – @(m.MaintenanceEnd is { } end ? Local(end) : L["Dashboard_UntilClosed"])
+                                <bdi dir="ltr">@Local(m.MaintenanceStart)</bdi> – @if (m.MaintenanceEnd is { } end) { <bdi dir="ltr">@Local(end)</bdi> } else { @L["Dashboard_UntilClosed"] }
                             </div>
                         </DashboardBookingItem>
                     }
@@ -132,7 +135,7 @@ else
                         <li class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-2.5 text-sm md:flex-nowrap">
                             <span dir="ltr" class="whitespace-nowrap font-medium md:w-36">@r.BookingNumber</span>
                             <span class="min-w-0 md:w-56">@r.CustomerName</span>
-                            <span class="min-w-0 flex-1"><Money Value="r.Amount" /> · @Local(r.PaidAt)</span>
+                            <span class="min-w-0 flex-1"><Money Value="r.Amount" /> · <bdi dir="ltr">@Local(r.PaidAt)</bdi></span>
                             <button type="button" class="btn btn-ghost btn-sm ms-auto" @onclick="() => Open(r.BookingId)">@L["Common_View"]</button>
                         </li>
                     }

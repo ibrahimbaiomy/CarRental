@@ -34,7 +34,7 @@
         <div class="space-y-0.5 text-end">
             <div class="text-2xl font-semibold">@L[Invoice.Type == InvoiceType.Rental ? "Invoice_Title" : "Invoice_TitleCancellationFee"]</div>
             <div class="font-medium" dir="ltr">@Invoice.Number</div>
-            <div class="text-base-content/70">@L["Invoice_IssueDate"]: @Clock.ToLocal(Invoice.IssueDate).ToString("d")</div>
+            <div class="text-base-content/70">@L["Invoice_IssueDate"]: <bdi dir="ltr">@Clock.ToLocal(Invoice.IssueDate).ToString("d")</bdi></div>
             <div class="pt-1"><InvoiceStatusBadge Status="Invoice.Status" /></div>
         </div>
     </div>
@@ -42,7 +42,7 @@
     @if (Invoice.Status == InvoiceStatus.Void)
     {
         <div class="rounded-field bg-base-200 px-4 py-2.5">
-            @L["InvoiceStatus_Void"]@(Invoice.VoidedAt is { } at ? $" · {Clock.ToLocal(at):g}" : null)
+            @L["InvoiceStatus_Void"]@if (Invoice.VoidedAt is { } at) { <text> · </text><bdi dir="ltr">@Clock.ToLocal(at).ToString("g")</bdi> }
             @if (Invoice.VoidCause is { } cause)
             {
                 <span> · @L[$"InvoiceVoidCause_{cause}"]</span>
@@ -70,8 +70,8 @@
         <div class="space-y-0.5">
             <div class="font-semibold">@L["Bookings_Booking"] <span dir="ltr">@Invoice.BookingNumber</span></div>
             <div>@Invoice.CarName @if (Invoice.PlateNumber is not null) { <span dir="ltr">(@Invoice.PlateNumber)</span> }</div>
-            <div>@L["Bookings_Pickup"]: @Clock.ToLocal(Invoice.PickupDate).ToString("g")</div>
-            <div>@L["Bookings_Return"]: @Clock.ToLocal(Invoice.ReturnDate).ToString("g")</div>
+            <div>@L["Bookings_Pickup"]: <bdi dir="ltr">@Clock.ToLocal(Invoice.PickupDate).ToString("g")</bdi></div>
+            <div>@L["Bookings_Return"]: <bdi dir="ltr">@Clock.ToLocal(Invoice.ReturnDate).ToString("g")</bdi></div>
         </div>
     </div>
 
@@ -138,7 +138,7 @@
                 @foreach (var p in Invoice.Payments)
                 {
                     <li>
-                        @Clock.ToLocal(p.PaidAt).ToString("g") · @L[$"PaymentKind_{p.Kind}"] · @L[$"PaymentMethod_{p.Method}"] ·
+                        <bdi dir="ltr">@Clock.ToLocal(p.PaidAt).ToString("g")</bdi> · @L[$"PaymentKind_{p.Kind}"] · @L[$"PaymentMethod_{p.Method}"] ·
                         <Money Value="p.Kind == PaymentKind.Refund ? -p.Amount : p.Amount" />
                     </li>
                 }

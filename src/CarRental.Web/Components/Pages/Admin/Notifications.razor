@@ -93,7 +93,7 @@
                             }
                             else if (n.Status == NotificationStatus.Pending && n.NextAttemptAt is { } next)
                             {
-                                <div class="whitespace-nowrap text-xs text-base-content/70">@L["Notifications_NextAttempt", Clock.ToLocal(next).ToString("g")]</div>
+                                <div class="whitespace-nowrap text-xs text-base-content/70">@Bidi.Format(L["Notifications_NextAttempt"], Clock.ToLocal(next).ToString("g"))</div>
                             }
                         </td>
                         <td class="hidden text-end tabular-nums sm:table-cell">@n.Attempts</td>

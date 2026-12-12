@@ -232,7 +232,7 @@
                         <ul class="space-y-1.5 text-sm">
                             @foreach (var period in r.BusyPeriods)
                             {
-                                <li class="flex items-start gap-2"><span class="mt-1.5 size-2 shrink-0 rounded-full bg-warning" aria-hidden="true"></span>@string.Format(L["Public_Book_Busy_Range"], Local(period.FromLocal), Local(period.ToLocal))</li>
+                                <li class="flex items-start gap-2"><span class="mt-1.5 size-2 shrink-0 rounded-full bg-warning" aria-hidden="true"></span>@Bidi.Format(L["Public_Book_Busy_Range"], Local(period.FromLocal), Local(period.ToLocal))</li>
                             }
                         </ul>
                         <p class="text-xs text-base-content/70">@L["Public_Book_Busy_Hint"]</p>

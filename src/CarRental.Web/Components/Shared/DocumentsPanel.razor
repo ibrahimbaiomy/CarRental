@@ -87,7 +87,7 @@ else if (Documents.Count > 0)
                     <StatusBadge Text="@L[$"Documents_Kind_{doc.Kind}"]" Tone="StatusTone.Ghost" Status="@doc.Kind.ToString()" />
                 }
                 <a href="@Tokens.CreateUrl(doc.Id)" target="_blank" rel="noopener" dir="ltr" class="link min-w-0 break-all">@doc.FileName</a>
-                <span class="text-xs text-base-content/70">@BrowserFiles.FormatSize(doc.Size) · @Clock.ToLocal(doc.UploadedAt).ToString("g")</span>
+                <span class="text-xs text-base-content/70">@BrowserFiles.FormatSize(doc.Size) · <bdi dir="ltr">@Clock.ToLocal(doc.UploadedAt).ToString("g")</bdi></span>
                 @if (CanDelete ?? CanEdit)
                 {
                     <div class="tooltip tooltip-end ms-auto" data-tip="@L["Common_Delete"]">

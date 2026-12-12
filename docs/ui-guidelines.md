@@ -66,6 +66,7 @@ Never use raw Tailwind palette colours (`bg-blue-500`, `text-gray-600`); use the
 - **Banned** (a web test fails on them in `.razor`/`.cs` class strings): `ml-* mr-* pl-* pr-* left-* right-* text-left text-right border-l border-r rounded-l rounded-r float-left float-right`, inline `style` with `left`, `right`, `margin-left` etc., and every Bootstrap class or `data-bs-*` attribute.
 - Directional icons (arrows, chevrons, "back", "next page", "log out") get `rtl:-scale-x-100`. Non-directional icons (plus, search, check, clock, car) never mirror.
 - Charts already mirror (D60); keep it.
+- **Dates, times and numbers inside running text** are direction-isolated left-to-right runs, so an Arabic sentence never reorders "18/12/2026 10:00 ص" or splits it around a link: `<bdi dir="ltr">` in markup, `Bidi.Format(L["Key"], date)` for a localized sentence with a date in it, and `Bidi.LtrText` (the LRI/PDI isolates) where markup is not possible (an `<option>`, SVG text such as the chart's "-5,000"). A date alone in its own cell or `<dd>` needs nothing. A link or button never shares a line with a date in the middle of a sentence: give it its own line or place.
 
 ### 1.5 Icons
 
@@ -98,7 +99,7 @@ Severity **Medium** is `badge-warning`. Labels that are not a status (category n
 
 ### 3.1 Staff area (`AdminLayout`)
 
-daisyUI `drawer lg:drawer-open`. The sidebar is on the start side (right in Arabic), `w-64`, always open from `lg`; below `lg` it is an overlay opened by the menu button in the top bar and closed by the overlay, Escape, or choosing an item.
+daisyUI `drawer lg:drawer-open`. The sidebar is on the start side (right in Arabic), `w-64`, always open from `lg`; below `lg` it is an overlay opened by the menu button in the top bar and closed by the overlay, Escape, or choosing an item. From `lg` the side column runs the whole page height in the sidebar colour and the menu is sticky at screen height (`h-dvh lg:sticky lg:top-0`), its item list scrolling on its own when it is taller than the screen.
 
 Sidebar, top to bottom, in layered colours:
 1. **Brand band** (`bg-sidebar-band text-sidebar-content`, `h-16`): company logo (32 px, rounded) + company name, links to `/admin`.

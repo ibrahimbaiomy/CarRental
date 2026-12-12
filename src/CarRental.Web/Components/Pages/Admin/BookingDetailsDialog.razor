@@ -28,7 +28,7 @@
                 <StatusBadge Text="@L[$"BookingSource_{_b.Source}"]" Tone="StatusTone.Ghost" Status="@_b.Source.ToString()" />
                 @if (_b.ExpiresAt is { } deadline && _b.Status is BookingStatus.Pending or BookingStatus.Confirmed)
                 {
-                    <span class="text-sm text-base-content/70">@L["Bookings_ExpiresAt"]: @Local(deadline)</span>
+                    <span class="text-sm text-base-content/70">@L["Bookings_ExpiresAt"]: <bdi dir="ltr">@Local(deadline)</bdi></span>
                 }
             </div>
 
@@ -54,8 +54,8 @@
                 <div class="col-span-12 md:col-span-6">
                     <h3 class="mb-1.5 text-sm font-semibold text-base-content/70">@L["Bookings_Dates"]</h3>
                     <dl class="kv-list">
-                        <div><dt>@L["Bookings_Pickup"]</dt><dd>@Local(_b.PickupDate)</dd></div>
-                        <div><dt>@L["Bookings_Return"]</dt><dd>@Local(_b.ReturnDate)</dd></div>
+                        <div><dt>@L["Bookings_Pickup"]</dt><dd><bdi dir="ltr">@Local(_b.PickupDate)</bdi></dd></div>
+                        <div><dt>@L["Bookings_Return"]</dt><dd><bdi dir="ltr">@Local(_b.ReturnDate)</bdi></dd></div>
                         <div><dt>@L["Bookings_RentalDays"]</dt><dd>@_b.RentalDays</dd></div>
                     </dl>
                 </div>
@@ -104,7 +104,7 @@
                 {
                     <div class="col-span-12">
                         <div class="alert alert-soft text-sm mb-0">
-                            <div>@L[$"BookingStatus_{_b.Status}"]: @Local(cancelledAt)</div>
+                            <div>@L[$"BookingStatus_{_b.Status}"]: <bdi dir="ltr">@Local(cancelledAt)</bdi></div>
                             @if (_b.CancellationReason is not null)
                             {
                                 <div class="break-words">@_b.CancellationReason</div>

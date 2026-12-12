@@ -150,7 +150,7 @@
                                 {
                                     @if (b.ExpiresAt is { } deadline)
                                     {
-                                        <p class="w-full text-xs text-base-content/70">@string.Format(L["My_Bookings_PayBy"], Local(deadline))</p>
+                                        <p class="w-full text-xs text-base-content/70">@Bidi.Format(L["My_Bookings_PayBy"], Local(deadline))</p>
                                     }
                                     <button type="button" class="btn btn-primary btn-sm gap-2" disabled="@_busy" @onclick="() => PayAsync(b)">
                                         <Icon Name="credit-card" />@string.Format(L["My_Bookings_PayOnline"], b.OnlinePaymentDue.ToString("N2", CultureInfo.CurrentCulture))

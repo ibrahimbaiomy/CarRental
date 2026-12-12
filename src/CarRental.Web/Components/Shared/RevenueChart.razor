@@ -16,7 +16,7 @@
         {
             var y = Y(tick);
             <line x1="@F(PlotStart)" x2="@F(PlotEnd)" y1="@F(y)" y2="@F(y)" class="@(tick == 0 ? "revenue-chart-zero" : "revenue-chart-grid")" />
-            <g><text x="@F(AxisLabelX)" y="@F(y + 4)" text-anchor="end" class="revenue-chart-label">@tick.ToString("N0", CultureInfo.CurrentCulture)</text></g>
+            <g><text x="@F(AxisLabelX)" y="@F(y + 4)" text-anchor="end" class="revenue-chart-label">@Bidi.LtrText(tick.ToString("N0", CultureInfo.CurrentCulture))</text></g>
         }
         @for (var i = 0; i < Days.Count; i++)
         {

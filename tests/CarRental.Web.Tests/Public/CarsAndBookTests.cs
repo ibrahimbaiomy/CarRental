@@ -228,7 +228,7 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
         Assert.DoesNotContain("datetime-local", page);
         Assert.Contains("openPanel", await browser.GetStringAsync("_content/BlazorKit/blazorkit.js")); // the floating panel script is served
         Assert.Contains(Money(3000m), page); // 3 days x 1000
-        Assert.Contains(string.Format(Text("Public_Book_Busy_Range"), Local(_app.LocalAt(20, 9)), Local(_app.LocalAt(21, 11))), page);
+        Assert.Contains(BusyRange(_app.LocalAt(20, 9), _app.LocalAt(21, 11)), page);
         Assert.DoesNotContain("Other", page); // no data of the other renter
     }
 
@@ -248,7 +248,7 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
 
         var cars = await browser.GetStringAsync($"cars?make={make}");
         var page = await browser.GetStringAsync(BookLink(cars, "Workshop"));
-        Assert.Contains(string.Format(Text("Public_Book_Busy_Range"), Local(_app.LocalAt(30, 9)), Local(_app.LocalAt(31, 11))), page);
+        Assert.Contains(BusyRange(_app.LocalAt(30, 9), _app.LocalAt(31, 11)), page);
     }
 
     [Fact]
@@ -299,7 +299,7 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains(Text("Error.Bookings.CarNotAvailable"), page);
-        Assert.Contains(string.Format(Text("Public_Book_Busy_Range"), Local(_app.LocalAt(25, 9)), Local(_app.LocalAt(26, 11))), page);
+        Assert.Contains(BusyRange(_app.LocalAt(25, 9), _app.LocalAt(26, 11)), page);
         Assert.Matches("<button[^>]*disabled[^>]*>\\s*" + System.Text.RegularExpressions.Regex.Escape(Text("Public_Book_Send")), page);
     }
 
@@ -375,6 +375,10 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
     private static string Param(DateTime local) => LocalTimeParam.ToParam(local);
 
     private static string Local(DateTime local) => local.ToString("ddd d MMM yyyy HH:mm", Arabic);
+
+    /// <summary>A busy period line as rendered: the dates are direction-isolated runs (Bidi.Format, UI guidelines §1.4).</summary>
+    private string BusyRange(DateTime from, DateTime to) =>
+        string.Format(Text("Public_Book_Busy_Range"), $"<bdi dir=\"ltr\">{Local(from)}</bdi>", $"<bdi dir=\"ltr\">{Local(to)}</bdi>");
 
     // D21: Western digits and punctuation on Arabic pages too (1,000.00).
     private static string Money(decimal value) => value.ToString("N2", CultureInfo.InvariantCulture);
