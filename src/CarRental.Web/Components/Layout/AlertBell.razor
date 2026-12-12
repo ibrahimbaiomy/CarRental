@@ -37,8 +37,8 @@
         <ul class="max-h-[min(28rem,70dvh)] overflow-y-auto py-1">
             @foreach (var alert in _latest)
             {
-                <li @key="alert.Id">
-                    <button type="button" class="flex w-full items-start gap-2.5 px-4 py-2.5 text-start hover:bg-base-200 focus-visible:bg-base-200"
+                <li @key="alert.Id" class="flex items-start hover:bg-base-200">
+                    <button type="button" class="flex min-w-0 flex-1 items-start gap-2.5 py-2.5 ps-4 text-start focus-visible:bg-base-200"
                             popovertarget="@MenuId" popovertargetaction="hide" @onclick="() => Targets.OpenAsync(alert.Id)" data-alert-item>
                         <span class="mt-1.5 size-2 shrink-0 rounded-full @(alert.IsRead ? "bg-transparent" : "bg-primary")" aria-hidden="true"></span>
                         <span class="min-w-0 flex-1">
@@ -50,6 +50,13 @@
                             <span class="sr-only">@L["Alerts_Unread"]</span>
                         }
                     </button>
+                    @* Read alerts: Mark as unread; unread ones: Mark as read. Stays in the dropdown. *@
+                    <div class="tooltip tooltip-bottom tooltip-end shrink-0 py-1.5 pe-2" data-tip="@ReadLabel(alert)">
+                        <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label="@ReadLabel(alert)" data-alert-read-toggle
+                                @onclick="() => ToggleReadAsync(alert)">
+                            <Icon Name="@(alert.IsRead ? "mail" : "mail-open")" Size="16" />
+                        </button>
+                    </div>
                 </li>
             }
         </ul>
@@ -104,6 +111,14 @@
 
         StateHasChanged();
     });
+
+    private string ReadLabel(StaffAlertDto alert) => alert.IsRead ? L["Alerts_MarkUnread"] : L["Alerts_MarkRead"];
+
+    private async Task ToggleReadAsync(StaffAlertDto alert)
+    {
+        await Alerts.SetReadAsync(alert.Id, !alert.IsRead);
+        await LoadAsync();
+    }
 
     private async Task MarkAllReadAsync()
     {

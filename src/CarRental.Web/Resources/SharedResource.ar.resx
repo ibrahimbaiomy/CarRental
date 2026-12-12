@@ -145,6 +145,12 @@
   <data name="Alerts_MarkAllRead" xml:space="preserve">
     <value>تعليم الكل كمقروء</value>
   </data>
+  <data name="Alerts_MarkRead" xml:space="preserve">
+    <value>تعليم كمقروء</value>
+  </data>
+  <data name="Alerts_MarkUnread" xml:space="preserve">
+    <value>تعليم كغير مقروء</value>
+  </data>
   <data name="Alerts_MinutesAgo" xml:space="preserve">
     <value>منذ {0} د</value>
   </data>

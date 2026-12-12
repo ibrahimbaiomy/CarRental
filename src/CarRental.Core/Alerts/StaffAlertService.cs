@@ -151,6 +151,35 @@ public class StaffAlertService
             : Result<StaffAlertTargetDto>.Success(target);
     }
 
+    /// <summary>
+    /// "Mark as read" / "Mark as unread" on one alert: the current user's own row only (another user's is "not
+    /// found"); a real change tells the user's other tabs. Opening the alert later marks it read again as usual.
+    /// </summary>
+    public async Task<Result> SetReadAsync(long alertId, bool read)
+    {
+        if (StaffUserId is not int userId)
+        {
+            return Result.Failure(CommonErrors.Forbidden);
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var alert = await db.StaffAlerts.SingleOrDefaultAsync(a => a.Id == alertId && a.UserId == userId);
+        if (alert is null)
+        {
+            return Result.Failure(CommonErrors.NotFound);
+        }
+
+        if ((alert.ReadAt is not null) == read)
+        {
+            return Result.Success();
+        }
+
+        alert.ReadAt = read ? _clock.UtcNow : null;
+        await db.SaveChangesAsync();
+        _publisher.ReadChanged(userId);
+        return Result.Success();
+    }
+
     public async Task<Result> MarkAllReadAsync()
     {
         if (StaffUserId is not int userId)

@@ -352,6 +352,47 @@ public class StaffAlertTests : IClassFixture<AlertFixture>
     }
 
     [Fact]
+    public async Task Mark_as_unread_and_read_change_only_the_users_own_row_and_the_count()
+    {
+        var operations = _f.Staff[AppRoles.Operations];
+        var admin = _f.Staff[AppRoles.Admin];
+        var bookingId = await _data.RawBookingAsync(await _data.CarAsync(), await _data.LicensedCustomerAsync(), Now.AddDays(13), Now.AddDays(14), BookingStatus.Pending);
+        var mine = await AddAsync(operations, bookingId);
+        var theirs = await AddAsync(admin, bookingId);
+        var service = ServiceAs(operations, AppRoles.Operations);
+        Assert.True((await service.MarkAllReadAsync()).IsSuccess);
+        await ServiceAs(admin, AppRoles.Admin).MarkAllReadAsync();
+        Assert.Equal(0, await service.UnreadCountAsync());
+
+        // Mark as unread: the count rises and the user's other tabs are told.
+        _f.Publisher.Clear();
+        Assert.True((await service.SetReadAsync(mine, read: false)).IsSuccess);
+        Assert.Equal(1, await service.UnreadCountAsync());
+        Assert.Null((await AlertsAsync(a => a.Id == mine))[0].ReadAt);
+        Assert.Equal([operations], _f.Publisher.ReadChangedFor);
+
+        // Again: no change, nothing published.
+        _f.Publisher.Clear();
+        Assert.True((await service.SetReadAsync(mine, read: false)).IsSuccess);
+        Assert.Empty(_f.Publisher.ReadChangedFor);
+
+        // Another user's row: not found, left as it was.
+        Assert.Equal(CommonErrors.NotFound, (await service.SetReadAsync(theirs, read: false)).Errors[0].Code);
+        Assert.NotNull((await AlertsAsync(a => a.Id == theirs))[0].ReadAt);
+        Assert.Equal(0, await ServiceAs(admin, AppRoles.Admin).UnreadCountAsync());
+
+        // Opening it marks it read again; Mark as read does too.
+        Assert.True((await service.OpenAsync(mine)).IsSuccess);
+        Assert.Equal(0, await service.UnreadCountAsync());
+        Assert.True((await service.SetReadAsync(mine, read: false)).IsSuccess);
+        Assert.True((await service.SetReadAsync(mine, read: true)).IsSuccess);
+        Assert.Equal(0, await service.UnreadCountAsync());
+
+        // Renters cannot use it.
+        Assert.Equal(CommonErrors.Forbidden, (await ServiceAs(_f.Renter, AppRoles.Customer).SetReadAsync(mine, read: false)).Errors[0].Code);
+    }
+
+    [Fact]
     public async Task Opening_an_alert_whose_target_was_deleted_says_so()
     {
         var accountant = _f.Staff[AppRoles.Accountant];

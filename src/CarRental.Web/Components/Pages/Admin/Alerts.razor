@@ -43,6 +43,7 @@
                 <tr>
                     <th>@L["Alerts_Col_Alert"]</th>
                     <th class="w-px">@L["Alerts_Col_When"]</th>
+                    <th class="w-px"><span class="sr-only">@L["Common_MoreActions"]</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -60,6 +61,12 @@
                             </span>
                         </td>
                         <td class="text-base-content/70">@AlertText.When(L, Clock, alert.CreatedAt)</td>
+                        <td class="w-px whitespace-nowrap">
+                            <RowActions>
+                                <RowAction Icon="@(alert.IsRead ? "mail" : "mail-open")" Label="@(alert.IsRead ? L["Alerts_MarkUnread"] : L["Alerts_MarkRead"])"
+                                           Disabled="_busy" OnClick="() => SetReadAsync(alert, !alert.IsRead)" />
+                            </RowActions>
+                        </td>
                     </tr>
                 }
             </tbody>
@@ -109,6 +116,13 @@
     private async Task OpenAsync(StaffAlertDto alert)
     {
         await Targets.OpenAsync(alert.Id);
+        await LoadAsync();
+    }
+
+    private async Task SetReadAsync(StaffAlertDto alert, bool read)
+    {
+        var result = await StaffAlerts.SetReadAsync(alert.Id, read);
+        _errors = result.IsSuccess ? null : result.Errors;
         await LoadAsync();
     }
 

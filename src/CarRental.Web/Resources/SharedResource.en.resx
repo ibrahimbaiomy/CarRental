@@ -145,6 +145,12 @@
   <data name="Alerts_MarkAllRead" xml:space="preserve">
     <value>Mark all as read</value>
   </data>
+  <data name="Alerts_MarkRead" xml:space="preserve">
+    <value>Mark as read</value>
+  </data>
+  <data name="Alerts_MarkUnread" xml:space="preserve">
+    <value>Mark as unread</value>
+  </data>
   <data name="Alerts_MinutesAgo" xml:space="preserve">
     <value>{0} min ago</value>
   </data>
