@@ -19,7 +19,7 @@ public static class AlertText
         var customer = Bidi.AutoText(alert.CustomerName ?? "-");
         var car = string.IsNullOrEmpty(alert.Plate)
             ? Bidi.AutoText(alert.CarLabel ?? "-")
-            : $"{Bidi.AutoText(alert.CarLabel ?? "-")} ({Bidi.AutoText(alert.Plate)})";
+            : $"{Bidi.AutoText(alert.CarLabel ?? "-")} ({Bidi.PlateText(alert.Plate)})";
         return alert.Kind switch
         {
             StaffAlertKind.BookingCreated => l["Alert_BookingCreated", number, customer, car],

@@ -69,7 +69,7 @@
         </div>
         <div class="space-y-0.5">
             <div class="font-semibold">@L["Bookings_Booking"] <span dir="ltr">@Invoice.BookingNumber</span></div>
-            <div>@Invoice.CarName @if (Invoice.PlateNumber is not null) { <span dir="ltr">(@Invoice.PlateNumber)</span> }</div>
+            <div>@Invoice.CarName @if (Invoice.PlateNumber is not null) { <text>(</text><Plate Value="@Invoice.PlateNumber" /><text>)</text> }</div>
             <div>@L["Bookings_Pickup"]: <bdi dir="ltr">@Clock.ToLocal(Invoice.PickupDate).ToString("g")</bdi></div>
             <div>@L["Bookings_Return"]: <bdi dir="ltr">@Clock.ToLocal(Invoice.ReturnDate).ToString("g")</bdi></div>
         </div>

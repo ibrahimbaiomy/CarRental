@@ -6,7 +6,7 @@
     <span dir="ltr" class="whitespace-nowrap font-medium md:w-36 md:shrink-0">@Booking.Number</span>
     <span class="min-w-0 md:w-56 md:shrink-0">
         <span class="block truncate">@Booking.CustomerName</span>
-        <span class="block truncate text-xs text-base-content/70">@Booking.CarName · <bdi dir="ltr">@Booking.PlateNumber</bdi></span>
+        <span class="block truncate text-xs text-base-content/70">@Booking.CarName · <Plate Value="@Booking.PlateNumber" /></span>
     </span>
     @if (ChildContent is not null)
     {

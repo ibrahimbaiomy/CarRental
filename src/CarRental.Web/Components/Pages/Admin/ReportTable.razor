@@ -27,7 +27,14 @@
                 <tr class="@(BookingId?.Invoke(row) is int ? "cursor-pointer" : null)" @onclick="() => OpenRowAsync(row)">
                     @foreach (var c in Columns)
                     {
-                        <td class="@(ReportTables.IsNumber(c.Value(row)) ? "text-end whitespace-nowrap tabular-nums" : null)">@ReportTables.Display(c.Value(row), Clock, L)</td>
+                        @if (c.HeaderKey == ReportTables.PlateColumn)
+                        {
+                            <td><Plate Value="@(c.Value(row) as string)" /></td>
+                        }
+                        else
+                        {
+                            <td class="@(ReportTables.IsNumber(c.Value(row)) ? "text-end whitespace-nowrap tabular-nums" : null)">@ReportTables.Display(c.Value(row), Clock, L)</td>
+                        }
                     }
                     @if (BookingId?.Invoke(row) is int id)
                     {

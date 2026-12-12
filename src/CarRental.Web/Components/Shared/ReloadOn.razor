@@ -1,0 +1,21 @@
+@using CarRental.Web.Infrastructure.Alerts
+@implements IDisposable
+@inject EntityChanges Changes
+
+@* Place in a list page or the dashboard: when a popup opened from an alert (layout-hosted, D72) changes a record of
+   one of these kinds, OnChanged reloads the page's current data (same page, sort and filters). Renders nothing. *@
+
+@code {
+    [Parameter, EditorRequired]
+    public ChangedKinds Kinds { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback OnChanged { get; set; }
+
+    protected override void OnInitialized() => Changes.Changed += OnChangedAsync;
+
+    private Task OnChangedAsync(ChangedKinds kinds) =>
+        (kinds & Kinds) == 0 ? Task.CompletedTask : InvokeAsync(() => OnChanged.InvokeAsync());
+
+    public void Dispose() => Changes.Changed -= OnChangedAsync;
+}

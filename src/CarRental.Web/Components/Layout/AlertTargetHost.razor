@@ -3,11 +3,13 @@
 @using CarRental.Web.Components.Pages.Admin
 @implements IDisposable
 @inject AlertTargets Targets
+@inject EntityChanges Changes
 
 @* Shows what a staff alert opens (D72) as a popup over the current page, without changing the URL (D48): the
-   booking popup, the incident popup or the maintenance editor. The services check the roles again. *@
-<BookingDetailsDialog @bind-IsOpen="_bookingOpen" BookingId="_bookingId" />
-<IncidentDialog @bind-IsOpen="_incidentOpen" IncidentId="_incidentId" />
+   booking popup, the incident popup or the maintenance editor. The services check the roles again. A change made
+   there tells the page behind it (EntityChanges, kind only), so an open list or the dashboard reloads. *@
+<BookingDetailsDialog @bind-IsOpen="_bookingOpen" BookingId="_bookingId" OnChanged="() => Changes.RaiseAsync(ChangedKinds.Booking)" />
+<IncidentDialog @bind-IsOpen="_incidentOpen" IncidentId="_incidentId" OnChanged="() => Changes.RaiseAsync(ChangedKinds.Incident)" />
 <Popup @bind-IsOpen="_maintenanceOpen" Title="@L["Maintenance_Edit"]" Size="PopupSize.Large" CloseOnBackdropClick="false">
     <ChildContent>
         <MaintenanceEditor @key="_maintenanceKey" RecordId="_recordId" OnSaved="OnMaintenanceSaved" OnClose="() => _maintenanceOpen = false" />
@@ -48,12 +50,14 @@
         StateHasChanged();
     });
 
-    private void OnMaintenanceSaved((int RecordId, bool Complete) saved)
+    private async Task OnMaintenanceSaved((int RecordId, bool Complete) saved)
     {
         if (saved.Complete)
         {
             _maintenanceOpen = false;
         }
+
+        await Changes.RaiseAsync(ChangedKinds.Maintenance);
     }
 
     public void Dispose() => Targets.Requested -= OnRequestedAsync;

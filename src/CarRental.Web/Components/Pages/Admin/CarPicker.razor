@@ -9,7 +9,7 @@
             <input class="radio radio-sm mt-0" type="radio" name="@_name" checked="@(car.Id == Selected)"
                    @onchange="() => SelectedChanged.InvokeAsync(car.Id)" />
             <span class="font-semibold">@car.Make @car.Model @car.Year</span>
-            <span class="text-sm text-base-content/70" dir="ltr">@car.PlateNumber</span>
+            <Plate Value="@car.PlateNumber" Class="text-sm text-base-content/70" />
             <span class="text-sm">@(AppCultures.CurrentLanguage == "en" ? car.CategoryNameEn : car.CategoryNameAr)</span>
             <span class="ms-auto text-sm"><Money Value="car.DailyPrice" /> @L["Bookings_PerDay"]</span>
         </label>

@@ -8,6 +8,7 @@
 @* Incidents (D59): every staff role views; Admin, Operations and Reception report; Admin and Operations
    edit and move the status; Admin deletes an Open incident only. *@
 <PageTitle>@L["Incidents_Title"]</PageTitle>
+<ReloadOn Kinds="ChangedKinds.Incident | ChangedKinds.Booking" OnChanged="LoadAsync" />
 
 <PageHeader Title="@L["Incidents_Title"]" Count="_page?.TotalCount">
     <Actions>
@@ -66,7 +67,7 @@
                     <td class="whitespace-nowrap text-start font-medium" dir="ltr">@i.Number</td>
                     <td>
                         <div>@i.CarName</div>
-                        <div class="text-start text-xs text-base-content/70" dir="ltr">@i.PlateNumber</div>
+                        <div class="text-xs text-base-content/70"><Plate Value="@i.PlateNumber" /></div>
                     </td>
                     <td class="whitespace-nowrap">@Local(i.OccurredAt)</td>
                     <td>

@@ -15,6 +15,9 @@ public sealed record ReportColumn<TRow>(string HeaderKey, Func<TRow, object?> Va
 /// </summary>
 public static class ReportTables
 {
+    /// <summary>The plate column: shown as one unbroken left-to-right run on the page (UI guidelines §1.4).</summary>
+    public const string PlateColumn = "Reports_Col_Plate";
+
     public static readonly IReadOnlyList<ReportColumn<BookingReportRowDto>> Bookings =
     [
         new("Reports_Col_Booking", r => r.Number),

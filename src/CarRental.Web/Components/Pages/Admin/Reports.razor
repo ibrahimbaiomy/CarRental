@@ -13,6 +13,7 @@
    report can be reloaded or shared; the service decides which reports the role may open. *@
 
 <PageTitle>@L["Reports_Title"]</PageTitle>
+<ReloadOn Kinds="ChangedKinds.Booking | ChangedKinds.Incident | ChangedKinds.Maintenance" OnChanged="LoadAsync" />
 
 <PageHeader Title="@L["Reports_Title"]">
     <Actions>
@@ -154,7 +155,7 @@
                     <tbody>
                         @foreach (var c in r.Summary.ByCar)
                         {
-                            <tr><td>@c.CarName</td><td dir="ltr" class="text-start">@c.PlateNumber</td><td class="text-end">@c.Count</td><td class="text-end"><Money Value="c.EstimatedCost" /></td></tr>
+                            <tr><td>@c.CarName</td><td><Plate Value="@c.PlateNumber" /></td><td class="text-end">@c.Count</td><td class="text-end"><Money Value="c.EstimatedCost" /></td></tr>
                         }
                     </tbody>
                 </table>

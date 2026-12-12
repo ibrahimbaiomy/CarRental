@@ -30,5 +30,8 @@ public static class Bidi
     /// </summary>
     public static string AutoText(string value) => $"\u2068{value}\u2069";
 
+    /// <summary>A plate in plain text: one left-to-right isolated run with no-break spaces, so it never wraps.</summary>
+    public static string PlateText(string? value) => LtrText((value ?? string.Empty).Replace(' ', '\u00A0'));
+
     private static string Isolate(string value) => $"<bdi dir=\"ltr\">{WebUtility.HtmlEncode(value)}</bdi>";
 }

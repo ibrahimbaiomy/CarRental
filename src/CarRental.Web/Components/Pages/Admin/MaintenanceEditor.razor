@@ -45,13 +45,13 @@ else
                         <option value="0">@L["Maintenance_PickCar"]</option>
                         @foreach (var car in _cars)
                         {
-                            <option value="@car.Id">@car.Make @car.Model @car.Year — @car.PlateNumber</option>
+                            <option value="@car.Id">@car.Make @car.Model @car.Year — @Bidi.PlateText(car.PlateNumber)</option>
                         }
                     </select>
                 }
                 else
                 {
-                    <p id="m-car" class="py-2 mb-0">@_details?.CarName <span class="text-base-content/70" dir="ltr">@_details?.PlateNumber</span></p>
+                    <p id="m-car" class="py-2 mb-0">@_details?.CarName <Plate Value="@_details?.PlateNumber" Class="text-base-content/70" /></p>
                 }
             </div>
             <div class="col-span-12 sm:col-span-6">

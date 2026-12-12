@@ -8,6 +8,7 @@
 @* Staff invoice list (D39): search by invoice or booking number or customer, status, type and local issue
    day; each row opens the invoice popup (no ids in the URL, D48). *@
 <PageTitle>@L["Invoices_Title"]</PageTitle>
+<ReloadOn Kinds="ChangedKinds.Booking" OnChanged="LoadAsync" />
 
 <PageHeader Title="@L["Invoices_Title"]" Count="_page?.TotalCount" />
 

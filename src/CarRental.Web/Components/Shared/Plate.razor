@@ -1,0 +1,11 @@
+@* A car plate (UI guidelines §1.4): Arabic letters and Western digits as one left-to-right isolated run that never
+   wraps, in both languages and at every width. Plain text (an <option>, a confirm message, an alert): Bidi.PlateText. *@
+<bdi dir="ltr" class="whitespace-nowrap @Class">@Value</bdi>
+
+@code {
+    [Parameter, EditorRequired]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public string? Class { get; set; }
+}

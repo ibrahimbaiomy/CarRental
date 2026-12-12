@@ -7,6 +7,7 @@
 @inject IClock Clock
 
 <PageTitle>@L["Maintenance_Title"]</PageTitle>
+<ReloadOn Kinds="ChangedKinds.Maintenance | ChangedKinds.Booking | ChangedKinds.Incident" OnChanged="LoadAsync" />
 
 <PageHeader Title="@L["Maintenance_Title"]" Count="_page?.TotalCount">
     <Actions>
@@ -52,7 +53,7 @@
                 <tr class="cursor-pointer" @onclick="() => Open(m.Id)">
                     <td>
                         <div class="font-medium">@m.CarName</div>
-                        <div class="text-start text-xs text-base-content/70" dir="ltr">@m.PlateNumber</div>
+                        <div class="text-xs text-base-content/70"><Plate Value="@m.PlateNumber" /></div>
                     </td>
                     <td>@L[$"MaintenanceType_{m.Type}"]</td>
                     <td class="whitespace-nowrap">@Local(m.StartDate)</td>

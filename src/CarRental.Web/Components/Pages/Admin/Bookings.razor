@@ -6,6 +6,7 @@
 @inject IClock Clock
 
 <PageTitle>@L["Bookings_Title"]</PageTitle>
+<ReloadOn Kinds="ChangedKinds.Booking" OnChanged="LoadAsync" />
 
 <PageHeader Title="@L["Bookings_Title"]" Count="_page?.TotalCount">
     <Actions>
@@ -67,7 +68,7 @@
                         </td>
                         <td class="hidden md:table-cell">
                             <div>@b.CarName</div>
-                            <div class="text-start text-xs text-base-content/70" dir="ltr">@b.PlateNumber</div>
+                            <div class="text-xs text-base-content/70"><Plate Value="@b.PlateNumber" /></div>
                         </td>
                         <td class="hidden whitespace-nowrap sm:table-cell">@Local(b.PickupDate)</td>
                         <td class="hidden whitespace-nowrap lg:table-cell">@Local(b.ReturnDate)</td>

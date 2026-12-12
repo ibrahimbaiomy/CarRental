@@ -7,6 +7,7 @@
 @inject IClock Clock
 
 <PageTitle>@L["Fleet_Cars"]</PageTitle>
+<ReloadOn Kinds="ChangedKinds.Booking | ChangedKinds.Incident | ChangedKinds.Maintenance" OnChanged="LoadAsync" />
 
 <PageHeader Title="@L["Fleet_Cars"]" Count="_page?.TotalCount">
     <Actions>
@@ -77,7 +78,7 @@
                             <span class="grid aspect-[4/3] w-16 place-items-center rounded-field bg-base-200 text-base-content/70"><Icon Name="car" /></span>
                         }
                     </td>
-                    <td dir="ltr" class="whitespace-nowrap text-start font-medium">@car.PlateNumber</td>
+                    <td class="font-medium"><Plate Value="@car.PlateNumber" /></td>
                     <td>@car.Make @car.Model <span class="text-base-content/70">@car.Year</span></td>
                     <td class="hidden md:table-cell">@CategoryName(car.CategoryNameAr, car.CategoryNameEn)</td>
                     <td class="text-end"><Money Value="car.DailyPrice" Bare="true" /></td>
@@ -120,7 +121,7 @@
 </Popup>
 
 <ConfirmDialog @bind-IsOpen="_confirmDelete" Title="@L["Common_Delete"]"
-               Message="@string.Format(L["Fleet_DeleteCar_Confirm"], _deleteTarget?.PlateNumber)"
+               Message="@string.Format(L["Fleet_DeleteCar_Confirm"], Bidi.PlateText(_deleteTarget?.PlateNumber))"
                ConfirmText="@L["Common_Delete"]" Busy="_deleting" Errors="_deleteErrors" OnConfirm="DeleteAsync" />
 
 @code {

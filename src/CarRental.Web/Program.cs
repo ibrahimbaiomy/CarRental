@@ -61,6 +61,7 @@ try
     builder.Services.AddSingleton<CarRental.Web.Infrastructure.Alerts.StaffAlertHub>();
     builder.Services.AddSingleton<CarRental.Core.Alerts.IStaffAlertPublisher>(sp => sp.GetRequiredService<CarRental.Web.Infrastructure.Alerts.StaffAlertHub>());
     builder.Services.AddScoped<CarRental.Web.Infrastructure.Alerts.AlertTargets>();
+    builder.Services.AddScoped<CarRental.Web.Infrastructure.Alerts.EntityChanges>();
 
     // D34: online payment gateway (Payments:Gateway); the fake one is checked against the database at startup.
     builder.AddPaymentGateway();

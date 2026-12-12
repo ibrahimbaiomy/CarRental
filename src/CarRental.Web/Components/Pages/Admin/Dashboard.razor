@@ -11,6 +11,7 @@
    no id goes in the URL (D48). *@
 
 <PageTitle>@L["Nav_Dashboard"]</PageTitle>
+<ReloadOn Kinds="ChangedKinds.Booking | ChangedKinds.Incident | ChangedKinds.Maintenance" OnChanged="LoadAsync" />
 
 <PageHeader Title="@L["Nav_Dashboard"]" Description="@_dashboard?.Today.ToString("D", CultureInfo.CurrentCulture)">
     <Actions>

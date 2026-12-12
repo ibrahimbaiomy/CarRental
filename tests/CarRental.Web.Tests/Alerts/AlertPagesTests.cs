@@ -66,4 +66,20 @@ public class AlertPagesTests : IClassFixture<CarRentalWebFactory>
         Assert.True(forbidden.StatusCode == HttpStatusCode.Forbidden
             || (forbidden.StatusCode == HttpStatusCode.Redirect && forbidden.Headers.Location!.OriginalString.Contains("AccessDenied", StringComparison.Ordinal)));
     }
+
+    [Fact]
+    public async Task Plates_are_one_unbroken_left_to_right_run_in_staff_lists()
+    {
+        var carId = await _app.CarAsync("Kia", "Rio", 900m);
+        string plate;
+        await using (var db = await _app.DbAsync())
+        {
+            plate = await db.Cars.Where(c => c.Id == carId).Select(c => c.PlateNumber).SingleAsync();
+        }
+
+        var browser = _app.CreateBrowser();
+        await SignInAsync(browser, await _app.StaffAsync(AppRoles.Admin), CarRentalWebFactory.RenterPassword);
+        var cars = await browser.GetStringAsync("admin/cars?size=100");
+        Assert.Contains($"<bdi dir=\"ltr\" class=\"whitespace-nowrap \">{System.Net.WebUtility.HtmlEncode(plate)}</bdi>", cars);
+    }
 }
