@@ -1,12 +1,19 @@
 @inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
 
-@* Staff area (Interactive Server, D1). daisyUI drawer: the sidebar is always open from lg on the start side
-   (right in Arabic); below lg it slides in over the page from the menu button (UI guidelines §3.1). *@
-<div class="drawer min-h-dvh lg:drawer-open">
+@* Staff area (Interactive Server, D1): an app shell (UI guidelines §3.1). The page itself never scrolls: it is
+   exactly the screen height (dvh, so phone toolbars never cut off the bottom); the top bar and the sidebar stay
+   put and only <main> scrolls, back to the top on every navigation to another page. daisyUI drawer: the sidebar
+   is always open from lg on the start side (right in Arabic); below lg it slides in over the page from the menu
+   button. Popups, toasts and the range picker sit in fixed or top-layer boxes, so the scrolling area never clips
+   them. Print shows everything. *@
+<div class="drawer h-dvh overflow-hidden lg:drawer-open print:h-auto print:overflow-visible">
     <input id="admin-nav" type="checkbox" class="drawer-toggle" @bind="_navOpen" aria-hidden="true" tabindex="-1" />
 
-    <div class="drawer-content flex min-w-0 flex-col">
-        <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-base-300 bg-base-100/95 px-3 backdrop-blur sm:px-6 print:hidden">
+    <div class="drawer-content flex h-dvh min-w-0 flex-col print:h-auto">
+        <header class="z-30 flex h-16 shrink-0 items-center gap-2 border-b border-base-300 bg-base-100 px-3 sm:px-6 print:hidden">
             <label for="admin-nav" class="btn btn-ghost btn-square lg:hidden" aria-label="@L["Nav_Menu"]">
                 <Icon Name="menu" Size="20" />
             </label>
@@ -15,7 +22,7 @@
             <UserMenu />
         </header>
 
-        <main class="min-w-0 flex-1 overflow-x-clip px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
+        <main id="@MainId" class="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-clip px-4 py-5 sm:px-6 lg:px-8 lg:py-8 print:overflow-visible">
             <AppErrorBoundary>
                 @Body
             </AppErrorBoundary>
@@ -25,9 +32,7 @@
         <div class="print:hidden"><ToastHost CloseLabel="@L["Common_Close"]" /></div>
     </div>
 
-    @* From lg the side column runs the full page height in the sidebar colour and the menu sticks to the top at screen
-       height, scrolling on its own when it is taller (UI guidelines §3.1). *@
-    <div class="drawer-side z-40 lg:static! lg:h-auto! lg:overflow-visible! lg:bg-sidebar print:hidden" @onkeydown="OnSideKeyDown">
+    <div class="drawer-side z-40 print:hidden" @onkeydown="OnSideKeyDown">
         <label for="admin-nav" class="drawer-overlay" aria-label="@L["Common_Close"]"></label>
         <AdminNavMenu OnNavigate="CloseNav" />
     </div>
@@ -36,7 +41,15 @@
 <BlazorErrorUi />
 
 @code {
+    private const string MainId = "admin-main";
     private bool _navOpen;
+    private string _path = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        _path = PathOf(Navigation.Uri);
+        Navigation.LocationChanged += OnLocationChanged;
+    }
 
     private void CloseNav() => _navOpen = false;
 
@@ -47,4 +60,36 @@
             _navOpen = false;
         }
     }
+
+    // Another page (not just new list parameters in the query string): the content area starts at the top.
+    private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        var path = PathOf(e.Location);
+        if (path == _path)
+        {
+            return;
+        }
+
+        _path = path;
+        try
+        {
+            await JS.InvokeVoidAsync("appShell.toTop", MainId);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is gone; so is the page.
+        }
+        catch (InvalidOperationException)
+        {
+            // Not interactive (prerendering): the page loads at the top anyway.
+        }
+    }
+
+    private static string PathOf(string uri)
+    {
+        var end = uri.IndexOfAny(['?', '#']);
+        return end < 0 ? uri : uri[..end];
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
 }

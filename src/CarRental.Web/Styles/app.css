@@ -286,3 +286,62 @@ body.invoice-print {
   border-radius: 2px;
   vertical-align: middle;
 }
+
+/* Scrollbars (UI guidelines §3.1), the same in every theme: a thin rounded thumb tinted with the theme's primary
+   colour on a track in the colour of the surface it scrolls (page, card or popup, sidebar), darker on hover.
+   Chromium and Safari draw them from ::-webkit-scrollbar; Firefox from scrollbar-width / scrollbar-color.
+   Outside the layers on purpose: daisyUI sets scrollbar-color on :root, it is inherited, and Chromium ignores
+   ::-webkit-scrollbar wherever scrollbar-color is not auto, so Chromium and Safari reset it here. */
+:root {
+  --scrollbar-track: var(--color-base-200);
+  --scrollbar-thumb: color-mix(in oklab, var(--color-primary) 45%, var(--color-base-300));
+  --scrollbar-thumb-hover: color-mix(in oklab, var(--color-primary) 80%, var(--color-base-300));
+}
+
+:where(.card, .modal-box, [popover], .bg-base-100) {
+  --scrollbar-track: var(--color-base-100);
+}
+
+:where(.bg-sidebar, .bg-sidebar-band) {
+  --scrollbar-track: var(--color-sidebar);
+  --scrollbar-thumb: color-mix(in oklab, var(--color-sidebar-content) 35%, var(--color-sidebar));
+  --scrollbar-thumb-hover: color-mix(in oklab, var(--color-sidebar-content) 60%, var(--color-sidebar));
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+@supports (-moz-appearance: none) {
+  :root,
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+}
+
+@supports not (-moz-appearance: none) {
+  :root,
+  * {
+    scrollbar-color: auto;
+    scrollbar-width: auto;
+  }
+}
