@@ -1,17 +1,19 @@
 @using CarRental.Core.Bookings
 @using CarRental.Core.Common
+@using CarRental.Web.Infrastructure.Bookings
 @rendermode InteractiveServer
 @inject IClock Clock
 @inject BookingService Bookings
 
-@* The pickup and return of a plain GET search form (home page, D64) as BlazorKit's DateRangePicker (D65): an
-   Interactive Server island inside the Static SSR form, writing hidden "pickup" / "return" inputs
-   ("yyyy-MM-ddTHH:mm") that the form sends. No car is chosen yet, so no busy days: past days, pickups inside the
-   online lead time and returns shorter than the minimum rental are disabled (D42, company-local time). /cars
+@* The pickup and return of a plain GET search form (home page, /cars; D64) as BlazorKit's DateRangePicker (D65): an
+   Interactive Server island inside the Static SSR page, writing hidden "pickup" / "return" inputs
+   ("yyyy-MM-ddTHH:mm") that the form sends; Form ties them to a form elsewhere on the page (/cars). Pickup and
+   Return start the picker from the current search. No car is chosen yet, so no busy days: past days, pickups inside
+   the online lead time and returns shorter than the minimum rental are disabled (D42, company-local time). /cars
    checks the limits again. *@
 <DateRangePicker Id="@Id" @bind-Value="_dates" Texts="DatePickers.Texts(L)" MinDate="Clock.Today" Today="Clock.Today"
                  Now="DatePickers.Now(Clock)" LeadTime="DatePickers.LeadTime(_limits)" MinDuration="DatePickers.MinDuration(_limits)"
-                 StartName="pickup" EndName="return" />
+                 StartName="pickup" EndName="return" Form="@Form" />
 
 @code {
     private DateRange _dates;
@@ -20,5 +22,25 @@
     [Parameter, EditorRequired]
     public string Id { get; set; } = string.Empty;
 
-    protected override async Task OnInitializedAsync() => _limits = await Bookings.TimeLimitsAsync();
+    /// <summary>The searched pickup and return as in the query string ("yyyy-MM-ddTHH:mm"), both or neither.</summary>
+    [Parameter]
+    public string? Pickup { get; set; }
+
+    [Parameter]
+    public string? Return { get; set; }
+
+    [Parameter]
+    public string? Form { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var pickup = LocalTimeParam.Parse(Pickup);
+        var ret = LocalTimeParam.Parse(Return);
+        if (pickup is not null && ret is not null)
+        {
+            _dates = new DateRange(pickup, ret);
+        }
+
+        _limits = await Bookings.TimeLimitsAsync();
+    }
 }

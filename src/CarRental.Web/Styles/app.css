@@ -43,6 +43,20 @@
   --color-sidebar-active-content: #000;
 }
 
+/* The theme's highlight (yellow, gold, turquoise): the active sidebar item's colour, reused on dark bands on the
+   public pages (lane line, plate tag strip, underlines, the call to action on the neutral band; UI guidelines §10).
+   Tested against the sidebar/neutral colour in BrandThemeTests. */
+@theme inline {
+  --color-highlight: var(--color-sidebar-active);
+  --color-highlight-content: var(--color-sidebar-active-content);
+}
+
+/* Road marking (UI guidelines §10): a dashed line in the current text colour, e.g. "lane-line text-highlight". */
+@utility lane-line {
+  block-size: 6px;
+  background-image: repeating-linear-gradient(90deg, currentColor 0 3.5rem, transparent 3.5rem 6rem);
+}
+
 /* Fonts (OFL, wwwroot/fonts/OFL.txt): IBM Plex Sans Arabic for Arabic script, IBM Plex Sans for Latin,
    as one family split by unicode-range, so each page downloads only the scripts it shows. */
 @font-face { font-family: "App Sans"; font-style: normal; font-display: swap; font-weight: 400; src: url("../fonts/plex-arabic-400.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
@@ -127,6 +141,31 @@
 
 .blazor-error-boundary {
   @apply alert alert-error;
+}
+
+/* Home hero entrance (UI guidelines §10): the one orchestrated motion on the public pages. The photo fades in, then
+   the plate tag drops in; nothing moves with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-photo {
+    animation: hero-photo-in 700ms ease-out both;
+  }
+
+  .hero-plate {
+    animation: hero-plate-in 450ms cubic-bezier(0.2, 0.8, 0.2, 1) 400ms both;
+  }
+}
+
+@keyframes hero-photo-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-plate-in {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem);
+  }
 }
 
 /* /cars filter panel (D1); restyled with the public screens. */

@@ -43,7 +43,7 @@ Never use raw Tailwind palette colours (`bg-blue-500`, `text-gray-600`); use the
 ### 1.2 Typography
 
 - Fonts, self-hosted woff2 (OFL, `wwwroot/fonts`): **IBM Plex Sans Arabic** for Arabic script and **IBM Plex Sans** for Latin, weights 400–700, as one family `App Sans` split by `unicode-range` (`font-sans`), so mixed text (an English customer name on an Arabic page) uses the right face and a page downloads only the scripts it shows. Digits are Western in both languages (D21).
-- Scale: page title `text-2xl font-semibold`; section / card title `text-base font-semibold` (`text-lg` on public pages); body `text-sm` in the staff and account areas, `text-base` on public pages; helper text `text-xs`.
+- Scale (staff and account areas): page title `text-2xl font-semibold`; section / card title `text-base font-semibold`; body `text-sm`; helper text `text-xs`. Public pages have their own, larger scale (§10).
 - Muted text: `text-base-content/70` (never lower for text smaller than 16 px). `/50` only for placeholders and disabled.
 - Arabic body text uses `leading-relaxed`; headings `leading-snug`. No `uppercase` or letter-spacing (meaningless in Arabic, inconsistent between the languages).
 - Numbers that line up (money, counts, dates in tables) use `tabular-nums`. Plate numbers, phones, emails, booking and invoice numbers keep `dir="ltr"` as today.
@@ -219,7 +219,7 @@ card bg-base-100 border border-base-300 shadow-xs
 
 - Card: `card bg-base-100 border border-base-300 shadow-xs`, `card-body p-5 gap-4`. Header row: title at the start, small actions (`btn btn-ghost btn-sm`) at the end. No cards inside cards; inside a card use `divider` or a `bg-base-200 rounded-box p-4` panel.
 - Stat card (dashboard): 40 px icon tile (`rounded-box bg-primary/10 text-primary` (an icon, so 3:1 is enough), or the status tone for warning/error figures) at the start; label `text-sm text-base-content/70`; value `text-2xl font-semibold tabular-nums`; optional delta/description `text-xs`. Grid `grid gap-4 sm:grid-cols-2 xl:grid-cols-4`.
-- Public car card (`CarCard`, shared by `/cars` and the home page): the whole card is one link to `/book/{slug}` with the search dates (the title link stretched over the card with `after:absolute after:inset-0`: one tab stop, `has-focus-visible:outline-2 outline-primary` and a hover border and shadow on the card, nothing interactive inside; staff also see the hint to book from the admin area); photo `aspect-[4/3] object-cover rounded-t-box` (placeholder illustration when none), body: make model + year (`text-lg font-semibold`), category `badge badge-ghost`, key specs row (seats, transmission if available) in `text-sm text-base-content/70`, price per day (`text-xl font-semibold` + "/ day"), total for the chosen period when dates are set. No "Book" button.
+- Public car card (`CarCard`): see §10.2.
 
 ---
 
@@ -234,18 +234,50 @@ card bg-base-100 border border-base-300 shadow-xs
 
 ---
 
-## 10. Public home page
+## 10. Public pages: home, `/cars`, `/book`
 
-Sections, top to bottom:
+The public pages carry the bold part of the design; the staff area stays calm (§3.1). One idea runs through them: **the road and the number plate**. Spend it only where listed here.
 
-1. **Hero**: `bg-neutral text-neutral-content` with a soft primary glow (a radial gradient of `primary` at no more than 30%, so the text contrast holds in every theme; tested in `BrandThemeTests`). Start column: company name as a small label, h1 (`text-3xl md:text-5xl font-bold`), one-line intro. End column (below the text on phones): **date search card** (`card bg-base-100 text-base-content shadow-xl`): the dates as BlazorKit's `DateRangePicker` (D65; an Interactive Server island, `SearchDates`, that writes hidden `pickup` and `return` inputs; no car is chosen, so only past days and days before the lead time are greyed out), optional category select, `btn btn-primary btn-block` "Search cars". It is a plain GET form to `/cars` with the same query names as the cars page (D1, D48); the online limits are applied on `/cars` (D42).
-2. **Car sections**, each a title + "All cars" link at the end and up to 6 car cards (§8) in `grid gap-6 sm:grid-cols-2 lg:grid-cols-3`, each hidden when empty. All three take only active cars that are not OutOfService and have a photo; a car may appear in more than one:
-   - **Featured**: cars with the "Featured" toggle on (car editor), up to 6;
-   - **Lowest price**: the 6 cheapest by daily price;
-   - **Most requested**: the 6 with the most bookings that reached Confirmed or later in the last 90 days.
-3. **How it works**: three steps in a row (`grid md:grid-cols-3 gap-6`), each a 48 px numbered circle in `bg-primary text-primary-content`, title and one sentence: choose dates and a car → book (and pay online when enabled) → pick up the car.
-4. **Call to action** (anonymous visitors only): card with "Create an account" (`btn-primary`) and "Log in" (`btn-ghost`).
-5. Footer (§3.2).
+**Type scale (public pages)**: 14 / 16 / 18 / 24 / 36 / 60 px (`text-sm`, `text-base`, `text-lg`, `text-2xl`, `text-4xl`, `text-6xl`). Hero h1 `text-4xl md:text-6xl font-bold leading-[1.2]`; page titles (`/cars`, `/book`) `text-3xl md:text-4xl font-bold`; section titles `text-2xl md:text-4xl font-bold leading-snug`; body `text-base`, intro `text-lg md:text-xl`. Prices are `font-bold` with `tabular-nums`.
+
+**Display prices** (the hero plate tag, car cards, the `/book` header) use `Money Compact="true"`: ".00" is dropped when the amount is whole (4,000 ج.م; 4,000.50 stays). Invoices, the `/book` price summary and every staff screen keep two decimals (`MoneyFormat`).
+
+**Highlight colour**: `highlight` / `highlight-content` (Tailwind colours) are the theme's active-sidebar colour (yellow, gold, turquoise). Use them only on the neutral band: the lane line, the plate tag strip, link underlines, and the one call to action on a dark band (`btn border-0 bg-highlight text-highlight-content`). Never as text on light surfaces.
+
+**Lane line**: `lane-line text-highlight` (a 6 px dashed road marking in the current colour), `aria-hidden`. Used along the bottom of the home hero, the `/cars` search strip and the sign-up band, and (in `text-base-content/25`) behind the "How it works" stops. Nowhere else.
+
+### 10.1 Home (`/`)
+
+1. **Hero** (`HomeHero`, D71) on `bg-neutral text-neutral-content`. The picture, in this order: the hero image from Settings → Branding; else the primary photo of the first featured car (the first Featured card) when its stored width is at least 1200 px; else none. Layout:
+   - **Photo** at the end side (left in Arabic), 57% wide from `md`, full height, `object-cover`, fading into the neutral colour on its start edge (`md:rtl:bg-linear-to-l md:ltr:bg-linear-to-r from-neutral to-transparent to-30%`); on phones above the text, 240–320 px high, fading downwards. The headline always sits on solid neutral, so its contrast does not depend on the photo.
+   - **Plate tag** (only with a featured car's photo): a link to `/book/{slug}`, `rounded-box border-3 border-base-content bg-base-100 shadow-2xl`, a top strip in `bg-highlight text-highlight-content` with the category and year, then make and model (`text-2xl font-bold`, in `<bdi>`) and the daily price (`text-3xl font-bold`, compact) + "/ day". Over the photo's lower end corner from `md`; overlapping the photo's bottom on phones. It names a real car; never invent one, never imitate an official plate (no country text, no plate number layout).
+   - **Text**: h1, one intro sentence, "Browse cars" as an underlined link (`decoration-highlight decoration-2 underline-offset-8`), no arrow. Without a photo the text column widens and the hero is shorter (`md:min-h-[30rem]`).
+   - **Lane line** across the bottom (`bottom-12`).
+   - **Search bar** after the hero, overlapping its bottom edge (`-mt-14`), always the full content width (`w-full max-w-7xl`; a flex parent must never shrink it): `grid` of dates (BlazorKit `DateRangePicker` via `SearchDates`, D65), category, and `btn btn-primary h-12` "Search", one row from `md`, stacked on phones. A plain GET to `/cars` with the cars page's query names (D1, D48).
+   - **Motion**: the only orchestrated motion on the public pages: the photo fades in (700 ms), then the plate tag drops in (450 ms, 400 ms delay); `.hero-photo` / `.hero-plate` animate only under `prefers-reduced-motion: no-preference`.
+2. **Car sections** (D64), each hidden when empty, a title, one line and "All cars" at the end. Active, not OutOfService, with a photo; a car may appear in more than one:
+   - **Featured**: grid `gap-6 sm:grid-cols-2 lg:grid-cols-3`, up to 6;
+   - **Lowest price** and **Most requested** (bookings that reached Confirmed in the last 90 days): one row that scrolls sideways (`flex snap-x snap-mandatory overflow-x-auto`, cards `w-72 sm:w-80 snap-start`), so the page does not repeat the same grid three times.
+3. **How it works**: a real sequence, so numbered: three stops on a lane line (from `md`), each a 48 px `bg-neutral text-neutral-content` circle with a `ring-8 ring-base-200` gap, title and one sentence; a list with the circles at the start on phones.
+4. **Sign-up band** (anonymous visitors only): `rounded-box bg-neutral text-neutral-content`, title, one sentence, "Create an account" (highlight button) and "Log in" (ghost), a lane line along its bottom.
+
+### 10.2 Car card (`CarCard`, home and `/cars`)
+
+One link over the whole card to `/book/{slug}` with the search dates (one tab stop, focus ring on the card, nothing interactive inside). `card bg-base-100` without a border at rest (the card colour stands off the page); hover: `border-base-300` and `shadow-lg`. Photo `aspect-[16/10] object-cover` with the category badge; with motion allowed the photo scales to 1.03 on hover (`motion-safe:`). Body: make model (`text-base font-semibold`) + year muted; colour dot and mileage; the price is the largest text (`text-2xl font-bold`, compact) + "/ day", or the total for the searched dates with the daily price under it; the deposit in `text-xs`. Staff see the hint to book from the admin area. No "Book" button.
+
+### 10.3 Cars (`/cars`)
+
+- **Search strip** (in `public-hero`): `bg-neutral text-neutral-content`, the page title, the result count (`Results: n`, or "n cars free for d days" with dates; `data-result-count`), the dates as the range picker and a highlight "Search" button, a lane line along the bottom. The picker's hidden inputs and the button belong to the filter form through the `form` attribute (`DateRangePicker Form`), so the dates always go with the other filters.
+- Below: the sort select at the end; the filter panel (sticky column from `lg`, drawer from the start side below `lg`, no dates in it); the card grid; the pager.
+- **Empty**: the empty state in a card with "Clear filters" when filters are active (§9).
+
+### 10.4 Book (`/book/{slug}`)
+
+- **Header**: "Back to cars" (ghost, small), then the title (`text-3xl md:text-4xl font-bold`) with the category badge under it, and at the end the daily price as a display price (`text-3xl md:text-4xl font-bold` + "/ day").
+- Gallery, then the Details card and the sticky summary beside it from `lg`.
+- **Summary as a receipt** (`QuoteSummary Receipt="true"`): every line on a dashed rule, the total `text-2xl font-bold` with no rule under it, the deposit apart in a `bg-base-200` panel (D40). Two decimals.
+- "Booked times" and "Before you rent" are outlined cards without a fill or shadow, so they read as secondary to the Details card.
+- **Loading**: the page is server-rendered; the price summary waits for dates with a one-line hint, never a spinner.
 
 ---
 

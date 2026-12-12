@@ -21,9 +21,25 @@
    CreateAsync, which decides under the D31 lock with all the limits (D42), and success clears the draft, keeps the
    "request sent" message for /my/bookings (SentBookingNotice) and goes there; staff see the hint to book from the
    admin area. *@
-<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-2xl font-semibold leading-snug sm:text-3xl" tabindex="-1">@Heading</h1>
-    <a class="btn btn-ghost btn-sm gap-1" href="@BackLink"><Icon Name="arrow-left" Mirror="true" />@L["Public_Book_Back"]</a>
+@* Header (UI guidelines §10): the car as the title, its category, and the daily price as a display price. *@
+<div class="mb-6">
+    <a class="btn btn-ghost btn-sm -ms-3 mb-2 gap-1" href="@BackLink"><Icon Name="arrow-left" Mirror="true" />@L["Public_Book_Back"]</a>
+    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div>
+            <h1 class="text-3xl font-bold leading-snug md:text-4xl" tabindex="-1">@Heading</h1>
+            @if (_review is { } head)
+            {
+                <span class="badge badge-ghost mt-2">@(AppCultures.CurrentLanguage == "en" ? head.Car.CategoryNameEn : head.Car.CategoryNameAr)</span>
+            }
+        </div>
+        @if (_review is { } priced)
+        {
+            <p class="flex items-baseline gap-2" data-book-price>
+                <span class="text-3xl font-bold md:text-4xl"><Money Value="priced.Car.DailyPrice" Compact="true" /></span>
+                <span class="text-base-content/70">@L["Public_Cars_PerDay"]</span>
+            </p>
+        }
+    </div>
 </div>
 
 <div class="mb-6 empty:hidden"><ResultErrors Errors="_loadErrors" /></div>
@@ -39,10 +55,7 @@
         <div class="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
             <section class="card border border-base-300 bg-base-100 shadow-xs lg:col-start-1" aria-labelledby="details-title">
                 <div class="card-body gap-5 p-5">
-                    <div class="flex flex-wrap items-baseline justify-between gap-2">
-                        <h2 id="details-title" class="text-lg font-semibold">@L["Public_Book_Details"]</h2>
-                        <p class="text-sm text-base-content/70">@(AppCultures.CurrentLanguage == "en" ? r.Car.CategoryNameEn : r.Car.CategoryNameAr) · <Money Value="r.Car.DailyPrice" /> @L["Bookings_PerDay"]</p>
-                    </div>
+                    <h2 id="details-title" class="text-lg font-semibold">@L["Public_Book_Details"]</h2>
 
                     <div>
                         <label class="mb-1.5 block text-sm font-medium" for="b-dates">@L["Bookings_Dates"]</label>
@@ -166,7 +179,7 @@
                     <div class="card-body gap-4 p-5">
                         @if (r.Quote is { } quote)
                         {
-                            <QuoteSummary Quote="quote" />
+                            <QuoteSummary Quote="quote" Receipt="true" />
                         }
                         else
                         {
@@ -207,7 +220,7 @@
                 </section>
             </aside>
 
-            <section class="card border border-base-300 bg-base-100 shadow-xs lg:col-start-1" aria-labelledby="busy-title">
+            <section class="card border border-base-300 lg:col-start-1" aria-labelledby="busy-title">
                 <div class="card-body gap-3 p-5">
                     <h2 id="busy-title" class="flex items-center gap-2 font-semibold"><Icon Name="calendar-days" />@string.Format(L["Public_Book_Busy_Title"], BookingService.BusyPeriodDays)</h2>
                     @if (r.BusyPeriods.Count == 0)
@@ -227,7 +240,7 @@
                 </div>
             </section>
 
-            <section class="card border border-base-300 bg-base-100 shadow-xs lg:col-start-1" aria-labelledby="before-title">
+            <section class="card border border-base-300 lg:col-start-1" aria-labelledby="before-title">
                 <div class="card-body gap-4 p-5">
                     <h2 id="before-title" class="flex items-center gap-2 font-semibold"><Icon Name="info" />@L["Public_Book_Before_Title"]</h2>
                     <div>

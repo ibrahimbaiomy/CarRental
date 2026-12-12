@@ -16,7 +16,7 @@ public sealed class SkiaImageProcessor : IImageProcessor
     private const long MaxPixels = 40_000_000;
     private const int WebpQuality = 82;
 
-    public async Task<Result<byte[]>> ToWebpAsync(Stream input, int maxDimension, CancellationToken cancellationToken = default)
+    public async Task<Result<WebpImage>> ToWebpAsync(Stream input, int maxDimension, CancellationToken cancellationToken = default)
     {
         // Skia needs the whole image; uploads are bounded by the upload size limit.
         using var buffer = new MemoryStream();
@@ -31,18 +31,18 @@ public sealed class SkiaImageProcessor : IImageProcessor
         return Process(buffer, maxDimension);
     }
 
-    private static Result<byte[]> Process(Stream data, int maxDimension)
+    private static Result<WebpImage> Process(Stream data, int maxDimension)
     {
         using var codec = SKCodec.Create(data);
         if (codec is null || (long)codec.Info.Width * codec.Info.Height > MaxPixels)
         {
-            return Result<byte[]>.Failure(UploadErrors.InvalidImage);
+            return Result<WebpImage>.Failure(UploadErrors.InvalidImage);
         }
 
         using var decoded = SKBitmap.Decode(codec);
         if (decoded is null)
         {
-            return Result<byte[]>.Failure(UploadErrors.InvalidImage);
+            return Result<WebpImage>.Failure(UploadErrors.InvalidImage);
         }
 
         using var oriented = ApplyOrientation(decoded, codec.EncodedOrigin);
@@ -59,8 +59,8 @@ public sealed class SkiaImageProcessor : IImageProcessor
         using var encoded = image.Encode(SKEncodedImageFormat.Webp, WebpQuality);
 
         return encoded is null
-            ? Result<byte[]>.Failure(UploadErrors.InvalidImage)
-            : encoded.ToArray();
+            ? Result<WebpImage>.Failure(UploadErrors.InvalidImage)
+            : new WebpImage(encoded.ToArray(), width, height);
     }
 
     /// <summary>Rotates/flips pixels to match the camera orientation, since the EXIF tag is dropped.</summary>

@@ -129,6 +129,11 @@ public class CarImage : BaseEntity<int>
     /// <summary>Public storage path of the listing thumbnail.</summary>
     public string ThumbnailPath { get; set; } = string.Empty;
 
+    /// <summary>Size in pixels of the large image (D71); null for images stored before sizes were recorded.</summary>
+    public int? Width { get; set; }
+
+    public int? Height { get; set; }
+
     public bool IsPrimary { get; set; }
 
     public int SortOrder { get; set; }

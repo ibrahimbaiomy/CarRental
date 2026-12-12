@@ -44,8 +44,8 @@ public class BrandThemeTests
         AssertContrast(p.SidebarContent, p.SidebarBand, Text, "sidebar band text");
         AssertContrast(p.SidebarMuted, p.Sidebar, Text, "sidebar section title");
         AssertContrast(p.SidebarActiveContent, p.SidebarActive, Text, "active sidebar item text");
-        // Home hero: sidebar (neutral) background with a primary glow of at most 30% (UI guidelines §10).
-        AssertContrast(p.SidebarContent, ColorContrast.Mix(p.Primary, 0.30, p.Sidebar), Text, "hero text on the primary glow");
+        // Public dark bands (neutral = sidebar body): the plate tag strip is highlight-content on highlight (UI guidelines §10).
+        AssertContrast(p.SidebarActiveContent, p.SidebarActive, Text, "plate tag strip text");
 
         foreach (var (surface, background) in Surfaces(p))
         {

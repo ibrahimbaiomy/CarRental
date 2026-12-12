@@ -29,6 +29,9 @@ public interface IRuntimeSettings
     /// <summary>Public storage path of the company logo, or null.</summary>
     string? LogoPath { get; }
 
+    /// <summary>Public storage path of the home hero image (D71), or null.</summary>
+    string? HeroImagePath => null;
+
     /// <summary>Company phone, email and address for the public footer; each null when unset.</summary>
     CompanyContact Contact { get; }
 
@@ -46,11 +49,12 @@ public sealed record RuntimeSettingsSnapshot(
     string? LogoPath,
     BrandTheme BrandTheme = BrandThemes.Default,
     CompanyContact? Contact = null,
-    int DefaultPageSize = CarRental.Core.Common.PageRequest.DefaultPageSize)
+    int DefaultPageSize = CarRental.Core.Common.PageRequest.DefaultPageSize,
+    string? HeroImagePath = null)
 {
     public static RuntimeSettingsSnapshot From(RentalSettings s) =>
         new(s.TimeZoneId, s.LanguageSwitcherVisible, Languages.OrDefault(s.DefaultLanguage), s.CompanyNameAr, s.CompanyNameEn, s.LogoPath, s.BrandTheme,
-            new CompanyContact(s.CompanyPhone, s.CompanyEmail, s.CompanyAddress), s.DefaultPageSize);
+            new CompanyContact(s.CompanyPhone, s.CompanyEmail, s.CompanyAddress), s.DefaultPageSize, s.HeroImagePath);
 }
 
 /// <summary>Company contact details from the settings (D22).</summary>

@@ -1,9 +1,11 @@
-@using System.Globalization
-
-@* Money in EGP (D10), formatted for the current culture; figures line up in tables (tabular-nums). *@
-<span class="whitespace-nowrap tabular-nums">@Value.ToString("N2", CultureInfo.CurrentCulture) @L["Currency_EGP"]</span>
+@* Money in EGP (D10), formatted for the current culture; figures line up in tables (tabular-nums). Compact: a display
+   price that drops ".00" when whole (MoneyFormat); invoices and price summaries leave it off. *@
+<span class="whitespace-nowrap tabular-nums">@MoneyFormat.Number(Value, Compact) @L["Currency_EGP"]</span>
 
 @code {
     [Parameter]
     public decimal Value { get; set; }
+
+    [Parameter]
+    public bool Compact { get; set; }
 }

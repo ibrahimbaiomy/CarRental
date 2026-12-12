@@ -12,16 +12,17 @@
    times before start + MinDuration (or before Now) are disabled options, and a day with no allowed time left cannot
    be chosen. The host still checks everything when it saves. Arrow keys move
    between days (mirrored in RTL), Page Up / Page Down change month, Escape closes. Texts come from the host.
-   StartName / EndName also render hidden inputs ("yyyy-MM-ddTHH:mm") for a plain form post. *@
+   StartName / EndName also render hidden inputs ("yyyy-MM-ddTHH:mm") for a plain form post; Form ties them to a
+   form elsewhere on the page (the form attribute). *@
 
 <div class="w-full">
     @if (StartName is not null)
     {
-        <input type="hidden" name="@StartName" value="@Wire(Value.Start)" />
+        <input type="hidden" name="@StartName" value="@Wire(Value.Start)" form="@Form" />
     }
     @if (EndName is not null)
     {
-        <input type="hidden" name="@EndName" value="@Wire(Value.End)" />
+        <input type="hidden" name="@EndName" value="@Wire(Value.End)" form="@Form" />
     }
 
     <button type="button" id="@Id" class="input h-auto min-h-10 w-full justify-start gap-2 py-2 text-start" disabled="@Disabled" @ref="_trigger"
@@ -240,6 +241,10 @@
 
     [Parameter]
     public string? EndName { get; set; }
+
+    /// <summary>Id of the form the hidden inputs belong to, when the picker sits outside it.</summary>
+    [Parameter]
+    public string? Form { get; set; }
 
     [Parameter]
     public bool Disabled { get; set; }

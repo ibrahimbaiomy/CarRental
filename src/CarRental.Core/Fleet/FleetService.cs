@@ -517,14 +517,16 @@ public class FleetService
             return Result<CarImageDto>.FromFailure(thumb);
         }
 
-        var path = await _storage.SaveAsync(StorageArea.Public, new MemoryStream(large.Value), ".webp", cancellationToken);
-        var thumbPath = await _storage.SaveAsync(StorageArea.Public, new MemoryStream(thumb.Value), ".webp", cancellationToken);
+        var path = await _storage.SaveAsync(StorageArea.Public, new MemoryStream(large.Value.Bytes), ".webp", cancellationToken);
+        var thumbPath = await _storage.SaveAsync(StorageArea.Public, new MemoryStream(thumb.Value.Bytes), ".webp", cancellationToken);
 
         var image = new CarImage
         {
             CarId = carId,
             Path = path,
             ThumbnailPath = thumbPath,
+            Width = large.Value.Width,
+            Height = large.Value.Height,
             IsPrimary = existing.Count == 0,
             SortOrder = existing.Count == 0 ? 0 : existing.Max(i => i.SortOrder) + 1,
         };

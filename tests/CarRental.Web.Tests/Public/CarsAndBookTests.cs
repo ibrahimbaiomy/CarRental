@@ -191,7 +191,8 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
         var browser = _app.CreateBrowser();
         var page = await browser.GetStringAsync($"cars?make={make}&pickup={Param(_app.LocalAt(10, 12))}&return={Param(_app.LocalAt(12, 12))}");
         Assert.Equal(["Free"], Models(page));
-        Assert.Contains("2,000.00", page); // 2 days x 1000 (default settings: no tax), Western format on the Arabic page (D21)
+        Assert.Contains("data-result-count=\"1\"", page); // the count in the search strip
+        Assert.Contains($"2,000 {Text("Currency_EGP")}", page); // 2 days x 1000 (no tax), a display price without ".00", Western format (D21)
         Assert.DoesNotContain('٫', page); // Arabic decimal separator
         Assert.DoesNotContain('٬', page); // Arabic thousands separator
 

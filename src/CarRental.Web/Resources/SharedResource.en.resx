@@ -400,9 +400,6 @@
   <data name="Bookings_TaxPercent" xml:space="preserve">
     <value>Tax ({0}%)</value>
   </data>
-  <data name="Bookings_TimeStepHint" xml:space="preserve">
-    <value>Times in 30-minute steps, company time.</value>
-  </data>
   <data name="Bookings_Title" xml:space="preserve">
     <value>Bookings</value>
   </data>
@@ -2305,6 +2302,9 @@
   <data name="Public_Cars_Browse" xml:space="preserve">
     <value>Browse cars</value>
   </data>
+  <data name="Public_Cars_Count" xml:space="preserve">
+    <value>Results: {0}</value>
+  </data>
   <data name="Public_Cars_Deposit" xml:space="preserve">
     <value>Refundable deposit:</value>
   </data>
@@ -2331,9 +2331,6 @@
   </data>
   <data name="Public_Filter_Clear" xml:space="preserve">
     <value>Clear all filters</value>
-  </data>
-  <data name="Public_Filter_DatesHint" xml:space="preserve">
-    <value>Set both pickup and return to see only the free cars, with the total.</value>
   </data>
   <data name="Public_Filter_MileageFrom" xml:space="preserve">
     <value>Mileage from (km)</value>
@@ -2712,6 +2709,12 @@
   </data>
   <data name="Settings_GraceMinutes" xml:space="preserve">
     <value>Grace period (minutes)</value>
+  </data>
+  <data name="Settings_HeroImage" xml:space="preserve">
+    <value>Hero image</value>
+  </data>
+  <data name="Settings_HeroImage_Hint" xml:space="preserve">
+    <value>Shown at the top of the home page instead of the first featured car's photo. Use a landscape picture at least 1600 px wide. Without it, the first featured car's photo is used when it is at least {0} px wide.</value>
   </data>
   <data name="Settings_Hint_AdvanceNeedsPercent" xml:space="preserve">
     <value>Enter the advance percent (1–100) to choose an advance.</value>

@@ -271,6 +271,28 @@ public class FleetServiceTests : IClassFixture<FleetFixture>
     }
 
     [Fact]
+    public async Task The_large_image_size_is_stored_after_scaling()
+    {
+        var carId = (await Service().SaveCarAsync(Car(await NewCategoryAsync(), "IMG 9"))).Value;
+        _core.Images.SourceWidth = 3200;
+        _core.Images.SourceHeight = 1800;
+        try
+        {
+            var image = (await Service().AddImageAsync(carId, new MemoryStream(UploadRulesTests.Jpeg))).Value;
+
+            await using var db = await _core.CreateDbContextAsync();
+            var stored = await db.CarImages.SingleAsync(i => i.Id == image.Id);
+            Assert.Equal(ImageSizes.CarImageMax, stored.Width); // 3200 x 1800 scaled to fit 1600
+            Assert.Equal(900, stored.Height);
+        }
+        finally
+        {
+            _core.Images.SourceWidth = 1600;
+            _core.Images.SourceHeight = 1200;
+        }
+    }
+
+    [Fact]
     public async Task Pdf_or_undecodable_images_are_rejected()
     {
         var carId = (await Service().SaveCarAsync(Car(await NewCategoryAsync(), "IMG 2"))).Value;

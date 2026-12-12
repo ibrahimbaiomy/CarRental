@@ -1,5 +1,6 @@
 using CarRental.Core.Bookings;
 using CarRental.Core.Fleet;
+using CarRental.Core.Settings;
 using CarRental.Core.Tests.Bookings;
 using CarRental.Core.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -78,11 +79,72 @@ public class HomeCarsTests : IClassFixture<CoreServicesFixture>
         Assert.Equal([popular, cheapTie, second], home.MostRequested.Select(c => c.Id));
     }
 
+    [Fact]
+    public async Task Hero_uses_the_first_featured_cars_photo_only_when_it_is_at_least_1200_px_wide()
+    {
+        await ClearCarsAsync();
+        var first = await CarAsync(300, featured: true, width: CarCatalogService.HeroPhotoMinWidth);
+        await CarAsync(200, width: 2400);                    // wider, but not featured
+        await CarAsync(400, featured: true, width: 2400);   // featured, but not first
+
+        var hero = await HeroAsync();
+
+        Assert.Equal($"cars/{first}.webp", hero.ImagePath);
+        Assert.Equal(first, hero.Car?.Id);
+    }
+
+    [Theory]
+    [InlineData(CarCatalogService.HeroPhotoMinWidth - 1)]
+    [InlineData(null)] // stored before sizes were recorded
+    public async Task A_narrow_or_unknown_first_photo_gives_the_hero_without_a_photo_and_later_cars_are_not_tried(int? width)
+    {
+        await ClearCarsAsync();
+        await CarAsync(300, featured: true, width: width);
+        await CarAsync(400, featured: true, width: 2400);
+
+        Assert.Equal(HomeHeroDto.None, await HeroAsync());
+    }
+
+    [Fact]
+    public async Task No_featured_car_gives_the_hero_without_a_photo()
+    {
+        await ClearCarsAsync();
+        await CarAsync(300, width: 2400);
+
+        Assert.Equal(HomeHeroDto.None, await HeroAsync());
+    }
+
+    [Fact]
+    public async Task The_hero_image_from_settings_wins_over_the_featured_car()
+    {
+        await ClearCarsAsync();
+        await CarAsync(300, featured: true, width: 2400);
+        await SetHeroImageAsync("public/hero.webp");
+        try
+        {
+            Assert.Equal(new HomeHeroDto("public/hero.webp", null), await HeroAsync());
+        }
+        finally
+        {
+            await SetHeroImageAsync(null);
+        }
+    }
+
+    private async Task<HomeHeroDto> HeroAsync() =>
+        await _core.CreateScope().ServiceProvider.GetRequiredService<CarCatalogService>().HeroAsync();
+
+    private async Task SetHeroImageAsync(string? path)
+    {
+        await using var db = await _core.CreateDbContextAsync();
+        await db.RentalSettings.ExecuteUpdateAsync(s => s.SetProperty(x => x.HeroImagePath, path));
+        await _core.Services.GetRequiredService<CachedRuntimeSettings>().ReloadAsync();
+    }
+
     private async Task<HomeCarsDto> HomeAsync() =>
         await _core.CreateScope().ServiceProvider.GetRequiredService<CarCatalogService>().HomeCarsAsync();
 
     private async Task<int> CarAsync(decimal price, bool featured = false, bool photo = true, bool isActive = true,
-        CarStatus status = CarStatus.Available)
+        CarStatus status = CarStatus.Available, int? width = null)
     {
         var id = await _data.CarAsync(price, isActive: isActive, status: status);
         await using var db = await _core.CreateDbContextAsync();
@@ -90,7 +152,7 @@ public class HomeCarsTests : IClassFixture<CoreServicesFixture>
         car.IsFeatured = featured;
         if (photo)
         {
-            db.CarImages.Add(new CarImage { CarId = id, Path = $"cars/{id}.webp", ThumbnailPath = $"cars/{id}-t.webp", IsPrimary = true });
+            db.CarImages.Add(new CarImage { CarId = id, Path = $"cars/{id}.webp", ThumbnailPath = $"cars/{id}-t.webp", IsPrimary = true, Width = width });
         }
 
         await db.SaveChangesAsync();

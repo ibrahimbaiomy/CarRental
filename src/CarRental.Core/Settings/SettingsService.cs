@@ -43,7 +43,25 @@ public class SettingsService
 
     /// <summary>Replaces the company logo (Admin only): validated, re-encoded to webp at most 600 px, public (D17, D22).</summary>
     /// <param name="content">Seekable stream with the whole upload.</param>
-    public async Task<Result<string>> UploadLogoAsync(Stream content, CancellationToken cancellationToken = default)
+    public Task<Result<string>> UploadLogoAsync(Stream content, CancellationToken cancellationToken = default) =>
+        ReplaceImageAsync(content, UploadKind.Logo, ImageSizes.LogoMax, (s, path) => s.LogoPath = path, cancellationToken);
+
+    /// <summary>Removes the logo from the settings (the file stays on disk, D8).</summary>
+    public Task<Result> RemoveLogoAsync() => ClearImageAsync(s => s.LogoPath = null);
+
+    /// <summary>
+    /// Replaces the home hero image (Admin only, D71): validated like a car photo, re-encoded to webp at most
+    /// 2400 px, public. While it is set the home page shows it instead of a featured car.
+    /// </summary>
+    /// <param name="content">Seekable stream with the whole upload.</param>
+    public Task<Result<string>> UploadHeroImageAsync(Stream content, CancellationToken cancellationToken = default) =>
+        ReplaceImageAsync(content, UploadKind.CarImage, ImageSizes.HeroImageMax, (s, path) => s.HeroImagePath = path, cancellationToken);
+
+    /// <summary>Removes the hero image from the settings (the file stays on disk, D8).</summary>
+    public Task<Result> RemoveHeroImageAsync() => ClearImageAsync(s => s.HeroImagePath = null);
+
+    private async Task<Result<string>> ReplaceImageAsync(
+        Stream content, UploadKind kind, int maxDimension, Action<RentalSettings, string> set, CancellationToken cancellationToken)
     {
         if (!_currentUser.IsInRole(AppRoles.Admin))
         {
@@ -51,31 +69,30 @@ public class SettingsService
         }
 
         var header = await UploadRules.ReadHeaderAsync(content, cancellationToken);
-        var check = UploadRules.Validate(UploadKind.Logo, content.Length, header, _uploadOptions);
+        var check = UploadRules.Validate(kind, content.Length, header, _uploadOptions);
         if (check.IsFailure)
         {
             return Result<string>.FromFailure(check);
         }
 
-        var webp = await _images.ToWebpAsync(content, ImageSizes.LogoMax, cancellationToken);
+        var webp = await _images.ToWebpAsync(content, maxDimension, cancellationToken);
         if (webp.IsFailure)
         {
             return Result<string>.FromFailure(webp);
         }
 
-        var path = await _storage.SaveAsync(StorageArea.Public, new MemoryStream(webp.Value), ".webp", cancellationToken);
+        var path = await _storage.SaveAsync(StorageArea.Public, new MemoryStream(webp.Value.Bytes), ".webp", cancellationToken);
 
         await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
         var s = await db.RentalSettings.SingleAsync(x => x.Id == RentalSettings.SingletonId, cancellationToken);
-        s.LogoPath = path;
+        set(s, path);
         await db.SaveChangesAsync(cancellationToken);
 
         await _runtimeSettings.ReloadAsync(cancellationToken);
         return path;
     }
 
-    /// <summary>Removes the logo from the settings (the file stays on disk, D8).</summary>
-    public async Task<Result> RemoveLogoAsync()
+    private async Task<Result> ClearImageAsync(Action<RentalSettings> clear)
     {
         if (!_currentUser.IsInRole(AppRoles.Admin))
         {
@@ -84,7 +101,7 @@ public class SettingsService
 
         await using var db = await _contextFactory.CreateDbContextAsync();
         var s = await db.RentalSettings.SingleAsync(x => x.Id == RentalSettings.SingletonId);
-        s.LogoPath = null;
+        clear(s);
         await db.SaveChangesAsync();
         await _runtimeSettings.ReloadAsync();
         return Result.Success();
@@ -256,6 +273,7 @@ public class SettingsService
         CompanyAddress = s.CompanyAddress,
         TaxRegistrationNumber = s.TaxRegistrationNumber,
         LogoPath = s.LogoPath,
+        HeroImagePath = s.HeroImagePath,
         OpsEmails = opsEmails,
         RowVersion = s.RowVersion,
     };

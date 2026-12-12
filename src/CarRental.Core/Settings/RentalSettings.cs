@@ -89,6 +89,9 @@ public class RentalSettings : BaseEntity<int>
 
     /// <summary>Public file path of the logo (D17); set by the logo upload.</summary>
     public string? LogoPath { get; set; }
+
+    /// <summary>Public file path of the home hero image (D71); set by its upload in Settings → Branding.</summary>
+    public string? HeroImagePath { get; set; }
 }
 
 /// <summary>Small key/value table for general values (D22).</summary>

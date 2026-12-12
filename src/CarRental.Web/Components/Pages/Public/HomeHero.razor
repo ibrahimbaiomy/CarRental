@@ -1,0 +1,81 @@
+@using CarRental.Core.Fleet
+
+@* Home hero (D71, UI guidelines §10), Static SSR. The picture comes from CarCatalogService.HeroAsync: the Settings
+   hero image, else the first featured car's photo when it is wide enough, else none. With a car photo, the plate tag
+   names that car and its daily price and opens its booking page. The headline always sits on the solid neutral
+   colour (the photo fades into it), so its contrast never depends on the photo. The lane line runs along the bottom;
+   the search bar overlaps the hero's lower edge and always spans the content width. *@
+<section class="relative isolate flex w-full flex-col overflow-hidden bg-neutral text-neutral-content md:block" data-hero="@Kind">
+    @if (Hero.ImagePath is string image)
+    {
+        <div class="hero-photo relative h-60 w-full sm:h-80 md:absolute md:inset-y-0 md:end-0 md:-z-10 md:h-auto md:w-[57%]">
+            <img src="@MediaUrl.For(image)" alt="@(Hero.Car is { } pictured ? $"{pictured.Make} {pictured.Model}" : "")"
+                 class="size-full object-cover" fetchpriority="high" />
+            <div class="absolute inset-0 bg-linear-to-t from-neutral to-transparent to-45% md:to-30% md:ltr:bg-linear-to-r md:rtl:bg-linear-to-l" aria-hidden="true"></div>
+        </div>
+    }
+
+    @if (Hero.Car is { } car)
+    {
+        <a href="book/@car.Slug" data-hero-plate
+           class="hero-plate relative z-10 mx-4 -mt-14 block self-end overflow-hidden rounded-box border-3 border-base-content bg-base-100 text-base-content shadow-2xl outline-offset-4 sm:w-76 md:absolute md:end-12 md:bottom-28 md:m-0">
+            <span class="flex items-center justify-between gap-3 border-b-3 border-base-content bg-highlight px-4 py-1 text-sm font-semibold text-highlight-content">
+                <span>@(AppCultures.CurrentLanguage == "en" ? car.CategoryNameEn : car.CategoryNameAr)</span>
+                <span class="tabular-nums">@car.Year</span>
+            </span>
+            <span class="block px-4 pb-4 pt-3">
+                <span class="block text-2xl font-bold leading-snug"><bdi>@car.Make @car.Model</bdi></span>
+                <span class="mt-1 flex flex-wrap items-baseline gap-x-2">
+                    <span class="text-3xl font-bold"><Money Value="car.DailyPrice" Compact="true" /></span>
+                    <span class="text-sm text-base-content/70">@L["Public_Cars_PerDay"]</span>
+                </span>
+            </span>
+        </a>
+    }
+
+    <div class="@(Hero.ImagePath is null ? "md:min-h-[30rem]" : "md:min-h-[38rem]") mx-auto w-full max-w-7xl px-4 pb-28 pt-8 sm:px-6 md:flex md:items-center md:pb-36 md:pt-20">
+        <div class="@(Hero.ImagePath is null ? "max-w-3xl" : "max-w-xl md:max-w-[34rem]")">
+            <h1 class="text-4xl font-bold leading-[1.2] md:text-6xl md:leading-[1.2]" tabindex="-1">@L["Home_Hero_Title"]</h1>
+            <p class="mt-6 max-w-lg text-lg leading-relaxed md:text-xl">@L["Home_Hero_Text"]</p>
+            <a href="cars" class="mt-8 inline-block font-medium underline decoration-highlight decoration-2 underline-offset-8 hover:decoration-4">@L["Public_Cars_Browse"]</a>
+        </div>
+    </div>
+
+    <div class="lane-line absolute inset-x-0 bottom-12 text-highlight" aria-hidden="true"></div>
+</section>
+
+<div class="relative z-10 mx-auto -mt-14 w-full max-w-7xl px-4 sm:px-6">
+    <form method="get" action="cars" aria-labelledby="home-search-title"
+          class="@(Categories.Count > 0 ? "md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto]" : "md:grid-cols-[minmax(0,1fr)_auto]") grid w-full gap-4 rounded-box border border-base-300 bg-base-100 p-5 text-base-content shadow-xl md:items-end md:px-6">
+        <h2 id="home-search-title" class="sr-only">@L["Home_Search_Title"]</h2>
+        <div class="min-w-0">
+            <label class="mb-1.5 block text-sm font-medium" for="h-dates">@L["Bookings_Dates"]</label>
+            <SearchDates Id="h-dates" />
+        </div>
+        @if (Categories.Count > 0)
+        {
+            <div class="min-w-0">
+                <label class="mb-1.5 block text-sm font-medium" for="h-category">@L["Fleet_Category"]</label>
+                <select id="h-category" name="category" class="select w-full">
+                    <option value="">@L["Fleet_AllCategories"]</option>
+                    @foreach (var c in Categories)
+                    {
+                        <option value="@c.Slug">@(AppCultures.CurrentLanguage == "en" ? c.NameEn : c.NameAr)</option>
+                    }
+                </select>
+            </div>
+        }
+        <button type="submit" class="btn btn-primary h-12 gap-2 px-8"><Icon Name="search" />@L["Public_Search_Submit"]</button>
+    </form>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public HomeHeroDto Hero { get; set; } = HomeHeroDto.None;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<PublicCategoryDto> Categories { get; set; } = [];
+
+    /// <summary>For tests: "car" (a featured car's photo with its plate tag), "image" (the Settings image) or "none".</summary>
+    private string Kind => Hero.Car is not null ? "car" : Hero.ImagePath is not null ? "image" : "none";
+}

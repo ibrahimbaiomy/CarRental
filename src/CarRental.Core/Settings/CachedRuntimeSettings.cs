@@ -27,6 +27,8 @@ public sealed class CachedRuntimeSettings : IRuntimeSettings
 
     public string? LogoPath => Current.LogoPath;
 
+    public string? HeroImagePath => Current.HeroImagePath;
+
     public BrandTheme BrandTheme => Current.BrandTheme;
 
     public int DefaultPageSize => Current.DefaultPageSize;

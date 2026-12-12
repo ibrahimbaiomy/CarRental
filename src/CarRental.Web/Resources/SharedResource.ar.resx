@@ -400,9 +400,6 @@
   <data name="Bookings_TaxPercent" xml:space="preserve">
     <value>الضريبة ({0}%)</value>
   </data>
-  <data name="Bookings_TimeStepHint" xml:space="preserve">
-    <value>الأوقات على فترات نصف ساعة، بتوقيت الشركة.</value>
-  </data>
   <data name="Bookings_Title" xml:space="preserve">
     <value>الحجوزات</value>
   </data>
@@ -2305,6 +2302,9 @@
   <data name="Public_Cars_Browse" xml:space="preserve">
     <value>تصفح السيارات</value>
   </data>
+  <data name="Public_Cars_Count" xml:space="preserve">
+    <value>النتائج: {0}</value>
+  </data>
   <data name="Public_Cars_Deposit" xml:space="preserve">
     <value>مبلغ تأمين مسترد:</value>
   </data>
@@ -2331,9 +2331,6 @@
   </data>
   <data name="Public_Filter_Clear" xml:space="preserve">
     <value>مسح كل عوامل البحث</value>
-  </data>
-  <data name="Public_Filter_DatesHint" xml:space="preserve">
-    <value>اختر الاستلام والتسليم معاً لعرض السيارات المتاحة فقط مع الإجمالي.</value>
   </data>
   <data name="Public_Filter_MileageFrom" xml:space="preserve">
     <value>العداد من (كم)</value>
@@ -2712,6 +2709,12 @@
   </data>
   <data name="Settings_GraceMinutes" xml:space="preserve">
     <value>فترة السماح (دقائق)</value>
+  </data>
+  <data name="Settings_HeroImage" xml:space="preserve">
+    <value>صورة الواجهة</value>
+  </data>
+  <data name="Settings_HeroImage_Hint" xml:space="preserve">
+    <value>تظهر أعلى الصفحة الرئيسية بدلًا من صورة أول سيارة مميزة. صورة عرضية بعرض 1600 بكسل على الأقل. بدونها تُستخدم صورة أول سيارة مميزة إن كان عرضها {0} بكسل على الأقل.</value>
   </data>
   <data name="Settings_Hint_AdvanceNeedsPercent" xml:space="preserve">
     <value>أدخل نسبة الدفعة المقدمة (1–100) لاختيار الدفعة المقدمة.</value>

@@ -14,10 +14,41 @@
    a drawer from the start side behind a "Filter" button on phones). Every filter is optional and in the query string,
    never ids (D48): category (slug), make and model take several values as repeated keys. The model list
    shows only models of the selected makes (car-filters.js updates it as makes are ticked; the server drops
-   models that no longer match). Without dates every visible car shows its daily price; with pickup and
-   return only free cars show, with the total. "Book" is a form POST with antiforgery and carId in the
-   body (D48), carrying the dates when set. *@
+   models that no longer match). The dates sit in the search strip above (range picker, D65). Without dates every
+   visible car shows its daily price; with pickup and return only free cars show, with the total. A card opens
+   /book/{slug} with the dates (D48). *@
 <PageTitle>@L["Public_Cars_Title"] - <CompanyName ShowLogo="false" /></PageTitle>
+
+@* Search strip (UI guidelines §10): title, result count and the dates as the range picker (D65), on the neutral band
+   with the lane line. The picker's hidden pickup / return inputs and the Search button belong to the filter form
+   (form attribute), so the dates go with every other filter. *@
+<SectionContent SectionName="public-hero">
+    <section class="relative w-full bg-neutral text-neutral-content">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-6 px-4 pb-12 pt-8 sm:px-6 lg:pt-10">
+            <div>
+                <h1 class="text-3xl font-bold leading-snug md:text-4xl" tabindex="-1">@L["Public_Cars_Title"]</h1>
+                @if (_offers is { } summary)
+                {
+                    <p class="mt-2" data-result-count="@summary.TotalCount">
+                        @(_filter.HasDates
+                            ? string.Format(L["Public_Search_Summary"], summary.TotalCount, summary.Items.FirstOrDefault()?.RentalDays ?? 0)
+                            : string.Format(L["Public_Cars_Count"], summary.TotalCount))
+                    </p>
+                }
+            </div>
+            <div class="flex w-full flex-col gap-3 sm:flex-row sm:items-end md:w-auto md:min-w-[34rem]">
+                <div class="min-w-0 flex-1">
+                    <label class="mb-1.5 block text-sm font-medium" for="s-dates">@L["Bookings_Dates"]</label>
+                    <div class="text-base-content"><SearchDates Id="s-dates" Pickup="@PickupParam" Return="@ReturnParam" Form="car-filters-form" /></div>
+                </div>
+                <button type="submit" form="car-filters-form" class="btn h-12 gap-2 border-0 bg-highlight px-6 text-highlight-content hover:bg-highlight/90">
+                    <Icon Name="search" />@L["Public_Search_Submit"]
+                </button>
+            </div>
+        </div>
+        <div class="lane-line absolute inset-x-0 bottom-5 text-highlight" aria-hidden="true"></div>
+    </section>
+</SectionContent>
 
 @* daisyUI drawer: on lg the filter panel is a sticky column on the start side; below lg it slides in from the
    start side behind the "Filter (n)" button. The toggle is a checkbox, so it works without JavaScript. *@
@@ -25,14 +56,7 @@
     <input id="car-filters-toggle" type="checkbox" class="drawer-toggle" aria-label="@L["Public_Filter_Title"]" />
 
     <section class="drawer-content min-w-0" aria-live="polite">
-        <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <div>
-                <h1 class="text-2xl font-semibold leading-snug sm:text-3xl" tabindex="-1">@L["Public_Cars_Title"]</h1>
-                @if (_offers is { } summary && _filter.HasDates)
-                {
-                    <p class="mt-1 text-sm text-base-content/70">@string.Format(L["Public_Search_Summary"], summary.TotalCount, summary.Items.FirstOrDefault()?.RentalDays ?? 0)</p>
-                }
-            </div>
+        <div class="mb-6 flex flex-wrap items-center justify-end gap-3">
             <div class="flex flex-wrap items-center gap-2">
                 @* Sort (D1): part of the filter form (form attribute), so it goes with every search and keeps the filters;
                    car-filters.js sends the form on change, and without JavaScript the button sends it. *@
@@ -109,19 +133,6 @@
             </div>
 
             <form id="car-filters-form" method="get" action="cars" class="flex flex-1 flex-col gap-5 px-5 py-5" data-car-filters>
-                <fieldset class="space-y-3">
-                    <legend class="sr-only">@L["Public_Filter_Title"]</legend>
-                    <div>
-                        <label class="mb-1.5 block text-sm font-medium" for="s-pickup">@L["Bookings_Pickup"]</label>
-                        <input id="s-pickup" name="pickup" type="datetime-local" class="input w-full" step="1800" value="@PickupParam" />
-                    </div>
-                    <div>
-                        <label class="mb-1.5 block text-sm font-medium" for="s-return">@L["Bookings_Return"]</label>
-                        <input id="s-return" name="return" type="datetime-local" class="input w-full" step="1800" value="@ReturnParam" />
-                    </div>
-                    <p class="text-xs text-base-content/70">@L["Public_Filter_DatesHint"] @L["Bookings_TimeStepHint"]</p>
-                </fieldset>
-
                 @if (_options.Categories.Count > 0)
                 {
                     <fieldset>

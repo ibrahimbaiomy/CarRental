@@ -25,6 +25,7 @@ public class RentalSettingsConfiguration : IEntityTypeConfiguration<RentalSettin
         builder.Property(x => x.CompanyAddress).HasMaxLength(500);
         builder.Property(x => x.TaxRegistrationNumber).HasMaxLength(50);
         builder.Property(x => x.LogoPath).HasMaxLength(300);
+        builder.Property(x => x.HeroImagePath).HasMaxLength(300);
 
         // The single row with the defaults of Instructions §6 (D22).
         builder.HasData(new RentalSettings

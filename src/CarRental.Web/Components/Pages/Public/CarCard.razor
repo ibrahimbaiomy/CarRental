@@ -8,12 +8,12 @@
    stretched over the card (after:absolute), so there is one tab stop, the focus ring and the hover state are
    on the card, and nothing interactive sits inside it. Staff see the hint to book from the admin area.
    HeadingLevel 2 under the page title (/cars), 3 under a section title (home). data-car-title is for tests. *@
-<article class="card relative h-full overflow-hidden border border-base-300 bg-base-100 shadow-xs transition hover:border-primary/40 hover:shadow-md has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
-    <figure class="relative aspect-[4/3] bg-base-200">
+<article class="group card relative h-full overflow-hidden border border-transparent bg-base-100 transition hover:border-base-300 hover:shadow-lg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
+    <figure class="relative aspect-[16/10] overflow-hidden bg-base-300">
         @if (Car.ThumbnailPath is not null)
         {
-            <img src="@MediaUrl.For(Car.ThumbnailPath)" alt="@($"{Car.Make} {Car.Model}")" class="size-full object-cover"
-                 loading="lazy" width="400" height="300" />
+            <img src="@MediaUrl.For(Car.ThumbnailPath)" alt="@($"{Car.Make} {Car.Model}")" class="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]"
+                 loading="lazy" width="400" height="250" />
         }
         else
         {
@@ -23,14 +23,14 @@
         }
         <span class="badge badge-sm absolute top-3 start-3 border-0 bg-base-100/90 font-medium shadow-xs">@CategoryName</span>
     </figure>
-    <div class="card-body gap-3 p-5">
+    <div class="card-body gap-2 p-5">
         @if (HeadingLevel == 3)
         {
-            <h3 class="text-lg font-semibold leading-snug">@Title</h3>
+            <h3 class="text-base font-semibold leading-snug">@Title</h3>
         }
         else
         {
-            <h2 class="text-lg font-semibold leading-snug">@Title</h2>
+            <h2 class="text-base font-semibold leading-snug">@Title</h2>
         }
         <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-base-content/70">
             @if (Car.Color is CarColor color)
@@ -40,19 +40,20 @@
             <span class="inline-flex items-center gap-1.5"><Icon Name="gauge" />@string.Format(L["Public_Cars_Mileage"], Car.Mileage.ToString("N0", CultureInfo.CurrentCulture))</span>
         </p>
 
-        <div class="mt-auto space-y-1 border-t border-base-300 pt-3">
+        @* The price is the largest text on the card; display prices drop ".00" (UI guidelines §10). *@
+        <div class="mt-auto space-y-1 pt-3">
             @if (TotalAmount is decimal total)
             {
-                <p><span class="text-xl font-semibold"><Money Value="total" /></span> <span class="text-sm text-base-content/70">@string.Format(L["Public_Search_TotalFor"], RentalDays)</span></p>
-                <p class="text-sm text-base-content/70"><Money Value="Car.DailyPrice" /> @L["Public_Cars_PerDay"]</p>
+                <p><span class="text-2xl font-bold"><Money Value="total" Compact="true" /></span> <span class="text-sm text-base-content/70">@string.Format(L["Public_Search_TotalFor"], RentalDays)</span></p>
+                <p class="text-sm text-base-content/70"><Money Value="Car.DailyPrice" Compact="true" /> @L["Public_Cars_PerDay"]</p>
             }
             else
             {
-                <p><span class="text-xl font-semibold"><Money Value="Car.DailyPrice" /></span> <span class="text-sm text-base-content/70">@L["Public_Cars_PerDay"]</span></p>
+                <p><span class="text-2xl font-bold"><Money Value="Car.DailyPrice" Compact="true" /></span> <span class="text-sm text-base-content/70">@L["Public_Cars_PerDay"]</span></p>
             }
             @if (Car.DepositAmount > 0)
             {
-                <p class="text-xs text-base-content/70">@L["Public_Cars_Deposit"] <Money Value="Car.DepositAmount" /></p>
+                <p class="text-xs text-base-content/70">@L["Public_Cars_Deposit"] <Money Value="Car.DepositAmount" Compact="true" /></p>
             }
         </div>
         <AuthorizeView Roles="@AppRoles.StaffCsv">

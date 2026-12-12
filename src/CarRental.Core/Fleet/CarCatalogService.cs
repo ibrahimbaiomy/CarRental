@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using CarRental.Core.Common;
 using CarRental.Core.Data;
+using CarRental.Core.Settings;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Core.Fleet;
@@ -10,6 +11,15 @@ public sealed record HomeCarsDto(
     IReadOnlyList<PublicCarDto> Featured,
     IReadOnlyList<PublicCarDto> LowestPrice,
     IReadOnlyList<PublicCarDto> MostRequested);
+
+/// <summary>
+/// The home hero (D71): <see cref="ImagePath"/> is the picture to show (null: the hero without a photo);
+/// <see cref="Car"/> is set when the picture is that car's photo, so the hero shows its plate tag.
+/// </summary>
+public sealed record HomeHeroDto(string? ImagePath, PublicCarDto? Car)
+{
+    public static HomeHeroDto None { get; } = new(null, null);
+}
 
 public sealed record PublicCategoryDto(string Slug, string NameAr, string NameEn, int CarCount);
 
@@ -45,14 +55,51 @@ public class CarCatalogService
     /// <summary>"Most requested" counts bookings confirmed in this many days (D64).</summary>
     public const int MostRequestedDays = 90;
 
+    /// <summary>A featured car's photo becomes the home hero only from this width in pixels (D71).</summary>
+    public const int HeroPhotoMinWidth = 1200;
+
     private readonly IDbContextFactory<AppDbContext> _contextFactory;
     private readonly IClock _clock;
+    private readonly IRuntimeSettings _settings;
 
-    public CarCatalogService(IDbContextFactory<AppDbContext> contextFactory, IClock clock)
+    public CarCatalogService(IDbContextFactory<AppDbContext> contextFactory, IClock clock, IRuntimeSettings settings)
     {
         _contextFactory = contextFactory;
         _clock = clock;
+        _settings = settings;
     }
+
+    /// <summary>
+    /// The home hero picture (D71), in this order: the hero image set in Settings; else the primary photo of the
+    /// first featured car (the first card of the Featured section) when its stored width is at least
+    /// <see cref="HeroPhotoMinWidth"/>; else none. A narrower photo, or one stored before sizes were recorded,
+    /// gives the hero without a photo; later featured cars are not tried.
+    /// </summary>
+    public async Task<HomeHeroDto> HeroAsync()
+    {
+        if (!string.IsNullOrEmpty(_settings.HeroImagePath))
+        {
+            return new HomeHeroDto(_settings.HeroImagePath, null);
+        }
+
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        var first = await FeaturedOrder(Visible(db).Where(c => c.IsFeatured && c.Images.Any(i => i.IsPrimary)))
+            .Select(c => new
+            {
+                Card = new PublicCarDto(c.Id, c.Make, c.Model, c.Year, c.Category!.NameAr, c.Category.NameEn, c.DailyPrice,
+                    c.Category.DepositAmount, c.Images.Where(i => i.IsPrimary).Select(i => i.ThumbnailPath).FirstOrDefault(),
+                    c.Color, c.Mileage, c.Slug),
+                Photo = c.Images.Where(i => i.IsPrimary).Select(i => new { i.Path, i.Width }).FirstOrDefault(),
+            })
+            .FirstOrDefaultAsync();
+
+        return first?.Photo is { Width: >= HeroPhotoMinWidth } photo
+            ? new HomeHeroDto(photo.Path, first.Card)
+            : HomeHeroDto.None;
+    }
+
+    /// <summary>Order of the Featured section, shared by the hero (D64, D71).</summary>
+    private static IQueryable<Car> FeaturedOrder(IQueryable<Car> cars) => cars.OrderBy(c => c.DailyPrice).ThenBy(c => c.Id);
 
     /// <summary>
     /// The home page sections (D64), all from visible cars (active, not OutOfService) that have a photo:
@@ -65,8 +112,7 @@ public class CarCatalogService
         await using var db = await _contextFactory.CreateDbContextAsync();
         var shown = Visible(db).Where(c => c.Images.Any(i => i.IsPrimary));
 
-        var featured = await shown.Where(c => c.IsFeatured)
-            .OrderBy(c => c.DailyPrice).ThenBy(c => c.Id)
+        var featured = await FeaturedOrder(shown.Where(c => c.IsFeatured))
             .Take(HomeSectionSize).Select(PublicCar).ToListAsync();
 
         var lowest = await shown

@@ -2,90 +2,54 @@
 @using CarRental.Core.Fleet
 @inject CarCatalogService Catalog
 
-@* Public home page (Static SSR, D1; UI guidelines §10): hero with the date search (a plain GET to /cars with
+@* Public home page (Static SSR, D1; UI guidelines §10.1): the hero (HomeHero, D71) with the date search (a plain GET to /cars with
    the same query names, D48), the car sections of D64 (each hidden when empty), how booking works, and a call
    to sign up for visitors. *@
 <PageTitle><CompanyName ShowLogo="false" /></PageTitle>
 
 <SectionContent SectionName="public-hero">
-    <section class="relative isolate overflow-hidden bg-neutral text-neutral-content">
-        @* Soft primary glow on the neutral background, never above 30% (contrast tested in BrandThemeTests). *@
-        <div class="pointer-events-none absolute -top-48 end-[-12rem] -z-10 size-[40rem] rounded-full bg-primary opacity-30 blur-3xl" aria-hidden="true"></div>
-        <div class="pointer-events-none absolute -bottom-56 start-[-10rem] -z-10 size-[32rem] rounded-full bg-primary opacity-15 blur-3xl" aria-hidden="true"></div>
-
-        <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_26rem] lg:py-24">
-            <div>
-                <p class="mb-5 inline-flex items-center gap-2 rounded-full bg-neutral-content/10 px-3 py-1 text-sm">
-                    <Icon Name="car" /><CompanyName ShowLogo="false" />
-                </p>
-                <h1 class="max-w-2xl text-3xl font-bold leading-tight md:text-5xl md:leading-tight" tabindex="-1">@L["Home_Hero_Title"]</h1>
-                <p class="mt-5 max-w-xl text-lg text-neutral-content/80">@L["Home_Hero_Text"]</p>
-                <a href="cars" class="btn btn-ghost mt-6 gap-2 px-0 text-neutral-content hover:bg-transparent hover:underline">
-                    @L["Public_Cars_Browse"]<Icon Name="arrow-right" Mirror="true" />
-                </a>
-            </div>
-
-            <form method="get" action="cars" class="card bg-base-100 text-base-content shadow-xl" aria-labelledby="home-search-title">
-                <div class="card-body gap-4 p-6">
-                    <h2 id="home-search-title" class="flex items-center gap-2 text-lg font-semibold"><Icon Name="search" Size="20" />@L["Home_Search_Title"]</h2>
-                    <div>
-                        <label class="mb-1.5 block text-sm font-medium" for="h-dates">@L["Bookings_Dates"]</label>
-                        <SearchDates Id="h-dates" />
-                    </div>
-                    @if (_categories.Count > 0)
-                    {
-                        <div>
-                            <label class="mb-1.5 block text-sm font-medium" for="h-category">@L["Fleet_Category"]</label>
-                            <select id="h-category" name="category" class="select w-full">
-                                <option value="">@L["Fleet_AllCategories"]</option>
-                                @foreach (var c in _categories)
-                                {
-                                    <option value="@c.Slug">@Name(c.NameAr, c.NameEn)</option>
-                                }
-                            </select>
-                        </div>
-                    }
-                    <button type="submit" class="btn btn-primary btn-block mt-1 gap-2"><Icon Name="search" />@L["Public_Search_Submit"]</button>
-                </div>
-            </form>
-        </div>
-    </section>
+    <HomeHero Hero="_hero" Categories="_categories" />
 </SectionContent>
 
-<div class="space-y-16">
-    @Section("home-featured", L["Home_Featured_Title"], L["Home_Featured_Text"], _home.Featured)
-    @Section("home-lowest", L["Home_Lowest_Title"], L["Home_Lowest_Text"], _home.LowestPrice)
-    @Section("home-popular", L["Home_Popular_Title"], string.Format(L["Home_Popular_Text"], CarCatalogService.MostRequestedDays), _home.MostRequested)
+<div class="space-y-20 pt-6 lg:pt-4">
+    @Section("home-featured", L["Home_Featured_Title"], L["Home_Featured_Text"], _home.Featured, row: false)
+    @Section("home-lowest", L["Home_Lowest_Title"], L["Home_Lowest_Text"], _home.LowestPrice, row: true)
+    @Section("home-popular", L["Home_Popular_Title"], string.Format(L["Home_Popular_Text"], CarCatalogService.MostRequestedDays), _home.MostRequested, row: true)
 
+    @* How it works is a real sequence: three numbered stops on a lane line (UI guidelines §10). *@
     <section aria-labelledby="home-steps">
-        <h2 id="home-steps" class="mb-8 text-2xl font-semibold">@L["Home_Steps_Title"]</h2>
-        <ol class="grid gap-6 md:grid-cols-3">
-            @foreach (var step in Steps)
-            {
-                <li class="card border border-base-300 bg-base-100 shadow-xs">
-                    <div class="card-body gap-3 p-6">
-                        <span class="grid size-12 place-items-center rounded-full bg-primary text-lg font-semibold text-primary-content" aria-hidden="true">@step.Number</span>
-                        <h3 class="text-lg font-semibold">@L[step.TitleKey]</h3>
-                        <p class="text-sm text-base-content/70">@L[step.TextKey]</p>
-                    </div>
-                </li>
-            }
-        </ol>
+        <h2 id="home-steps" class="mb-10 text-2xl font-bold leading-snug md:text-4xl">@L["Home_Steps_Title"]</h2>
+        <div class="relative">
+            <div class="lane-line absolute inset-x-[16%] top-[1.3rem] hidden text-base-content/25 md:block" aria-hidden="true"></div>
+            <ol class="relative grid gap-8 md:grid-cols-3">
+                @foreach (var step in Steps)
+                {
+                    <li class="flex gap-4 md:flex-col md:items-center md:text-center">
+                        <span class="grid size-12 shrink-0 place-items-center rounded-full bg-neutral text-lg font-bold text-neutral-content ring-8 ring-base-200" aria-hidden="true">@step.Number</span>
+                        <div>
+                            <h3 class="text-lg font-semibold">@L[step.TitleKey]</h3>
+                            <p class="mt-1 max-w-xs text-base-content/70">@L[step.TextKey]</p>
+                        </div>
+                    </li>
+                }
+            </ol>
+        </div>
     </section>
 
     <AuthorizeView>
         <NotAuthorized>
-            <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-xs" aria-labelledby="home-join">
-                <div class="card-body flex-col items-start gap-6 p-8 md:flex-row md:items-center md:justify-between">
+            <section class="overflow-hidden rounded-box bg-neutral text-neutral-content" aria-labelledby="home-join">
+                <div class="flex flex-col items-start gap-6 p-8 md:flex-row md:items-center md:justify-between md:p-10">
                     <div>
-                        <h2 id="home-join" class="text-xl font-semibold">@L["Home_Join_Title"]</h2>
-                        <p class="mt-1 text-base-content/70">@L["Home_Join_Text"]</p>
+                        <h2 id="home-join" class="text-2xl font-bold leading-snug">@L["Home_Join_Title"]</h2>
+                        <p class="mt-2 max-w-xl">@L["Home_Join_Text"]</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <a href="Account/Register" class="btn btn-primary">@L["Account_Register_Title"]</a>
-                        <a href="Account/Login" class="btn btn-ghost">@L["Account_Login_Submit"]</a>
+                        <a href="Account/Register" class="btn border-0 bg-highlight text-highlight-content hover:bg-highlight/90">@L["Account_Register_Title"]</a>
+                        <a href="Account/Login" class="btn btn-ghost text-neutral-content hover:bg-neutral-content/10">@L["Account_Login_Submit"]</a>
                     </div>
                 </div>
+                <div class="lane-line text-highlight" aria-hidden="true"></div>
             </section>
         </NotAuthorized>
     </AuthorizeView>
@@ -100,34 +64,49 @@
     ];
 
     private HomeCarsDto _home = new([], [], []);
+    private HomeHeroDto _hero = HomeHeroDto.None;
     private IReadOnlyList<PublicCategoryDto> _categories = [];
 
     protected override async Task OnInitializedAsync()
     {
         _home = await Catalog.HomeCarsAsync();
+        _hero = await Catalog.HeroAsync();
         _categories = await Catalog.CategoriesAsync();
     }
 
-    private static string Name(string ar, string en) => AppCultures.CurrentLanguage == "en" ? en : ar;
-
-    /// <summary>One car section; nothing at all when it has no cars (D64).</summary>
-    private RenderFragment Section(string id, string title, string text, IReadOnlyList<PublicCarDto> cars) => @<text>
+    /// <summary>
+    /// One car section; nothing at all when it has no cars (D64). Featured is a grid; the other two are single rows
+    /// that scroll sideways and snap to a card (UI guidelines §10).
+    /// </summary>
+    private RenderFragment Section(string id, string title, string text, IReadOnlyList<PublicCarDto> cars, bool row) => @<text>
         @if (cars.Count > 0)
         {
             <section aria-labelledby="@id" data-home-section="@id">
                 <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <h2 id="@id" class="text-2xl font-semibold">@title</h2>
-                        <p class="mt-1 text-base-content/70">@text</p>
+                        <h2 id="@id" class="text-2xl font-bold leading-snug md:text-4xl">@title</h2>
+                        <p class="mt-2 text-base-content/70">@text</p>
                     </div>
                     <a href="cars" class="btn btn-ghost btn-sm gap-1">@L["Home_AllCars"]<Icon Name="arrow-right" Mirror="true" /></a>
                 </div>
-                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach (var car in cars)
-                    {
-                        <CarCard Car="car" HeadingLevel="3" />
-                    }
-                </div>
+                @if (row)
+                {
+                    <div class="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6" data-home-row>
+                        @foreach (var car in cars)
+                        {
+                            <div class="w-72 shrink-0 snap-start sm:w-80"><CarCard Car="car" HeadingLevel="3" /></div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        @foreach (var car in cars)
+                        {
+                            <CarCard Car="car" HeadingLevel="3" />
+                        }
+                    </div>
+                }
             </section>
         }
     </text>;

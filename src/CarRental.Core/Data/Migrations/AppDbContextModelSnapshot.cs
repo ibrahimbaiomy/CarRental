@@ -1026,6 +1026,9 @@ namespace CarRental.Core.Data.Migrations
                     b.Property<int?>("DeletedBy")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Height")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -1057,6 +1060,9 @@ namespace CarRental.Core.Data.Migrations
                         .HasColumnType("datetimeoffset");
 
                     b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Width")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -1648,6 +1654,10 @@ namespace CarRental.Core.Data.Migrations
 
                     b.Property<int>("GraceMinutes")
                         .HasColumnType("int");
+
+                    b.Property<string>("HeroImagePath")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");

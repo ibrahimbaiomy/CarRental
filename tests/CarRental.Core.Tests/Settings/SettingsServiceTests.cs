@@ -1,5 +1,8 @@
+using CarRental.Core.Attachments;
 using CarRental.Core.Common;
+using CarRental.Core.Fleet;
 using CarRental.Core.Settings;
+using CarRental.Core.Tests.Attachments;
 using CarRental.Core.Tests.Infrastructure;
 using CarRental.Core.Users;
 using Microsoft.EntityFrameworkCore;
@@ -121,6 +124,32 @@ public class SettingsServiceTests : IClassFixture<CoreServicesFixture>
         Assert.Equal(30, (await Service().GetAsync()).Value.GraceMinutes);
 
         await RestoreDefaultsAsync();
+    }
+
+    [Fact]
+    public async Task Hero_image_upload_is_admin_only_reencoded_and_served_until_removed()
+    {
+        var runtime = _core.Services.GetRequiredService<IRuntimeSettings>();
+        while (_core.Images.RequestedSizes.TryDequeue(out _))
+        {
+        }
+
+        var path = (await Service().UploadHeroImageAsync(new MemoryStream(UploadRulesTests.Jpeg))).Value;
+
+        Assert.Equal([ImageSizes.HeroImageMax], _core.Images.RequestedSizes);
+        Assert.True(_core.Storage.Files.ContainsKey((StorageArea.Public, path)));
+        Assert.Equal(path, runtime.HeroImagePath);
+        Assert.Equal(path, (await Service().GetAsync()).Value.HeroImagePath);
+        Assert.Equal(UploadErrors.TypeNotAllowed,
+            (await Service().UploadHeroImageAsync(new MemoryStream(UploadRulesTests.Pdf))).Errors.Single().Code);
+
+        _core.CurrentUser.SetRoles(AppRoles.Operations);
+        Assert.Equal(CommonErrors.Forbidden, (await Service().UploadHeroImageAsync(new MemoryStream(UploadRulesTests.Jpeg))).Errors.Single().Code);
+        Assert.Equal(CommonErrors.Forbidden, (await Service().RemoveHeroImageAsync()).Errors.Single().Code);
+        _core.CurrentUser.SetRoles(AppRoles.Admin);
+
+        Assert.True((await Service().RemoveHeroImageAsync()).IsSuccess);
+        Assert.Null(runtime.HeroImagePath);
     }
 
     [Fact]

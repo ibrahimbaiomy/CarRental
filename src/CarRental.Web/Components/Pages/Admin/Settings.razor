@@ -55,6 +55,22 @@ else
         </div>
     </section>
 
+    @* D71: the home hero picture; without it the home page uses the first featured car's photo when it is wide enough. *@
+    <section class="card mb-4 border border-base-300 bg-base-100 shadow-xs">
+        <div class="border-b border-base-300 px-5 py-3 font-semibold">@L["Settings_HeroImage"]</div>
+        <div class="card-body flex flex-wrap items-center gap-4">
+            @if (!string.IsNullOrEmpty(_model.HeroImagePath))
+            {
+                <img src="@MediaUrl.For(_model.HeroImagePath)" alt="@L["Settings_HeroImage"]" class="aspect-[16/9] h-20 w-auto rounded-field border border-base-300 object-cover" />
+                <button type="button" class="btn btn-sm btn-ghost gap-1.5 text-error" @onclick="RemoveHeroImageAsync" disabled="@_saving"><Icon Name="trash-2" />@L["Common_Delete"]</button>
+            }
+            <div class="grow">
+                <InputFile class="file-input w-full" accept="image/jpeg,image/png,image/webp" OnChange="UploadHeroImageAsync" disabled="@_saving" aria-label="@L["Settings_HeroImage"]" />
+                <div class="mt-1 text-xs text-base-content/70">@string.Format(L["Settings_HeroImage_Hint"], CarRental.Core.Fleet.CarCatalogService.HeroPhotoMinWidth)</div>
+            </div>
+        </div>
+    </section>
+
     <EditForm EditContext="_editContext" OnSubmit="FlushAsync">
         <DataAnnotationsValidator />
         <div class="mb-4 space-y-2 empty:hidden">
@@ -595,7 +611,11 @@ else
         _pending.Clear();
     }
 
-    private async Task UploadLogoAsync(InputFileChangeEventArgs e)
+    private Task UploadLogoAsync(InputFileChangeEventArgs e) => UploadImageAsync(e, SettingsService.UploadLogoAsync);
+
+    private Task UploadHeroImageAsync(InputFileChangeEventArgs e) => UploadImageAsync(e, SettingsService.UploadHeroImageAsync);
+
+    private async Task UploadImageAsync(InputFileChangeEventArgs e, Func<Stream, CancellationToken, Task<Result<string>>> upload)
     {
         _saving = true;
         try
@@ -612,7 +632,7 @@ else
             await source.CopyToAsync(buffer);
             buffer.Position = 0;
 
-            var result = await SettingsService.UploadLogoAsync(buffer);
+            var result = await upload(buffer, CancellationToken.None);
             if (result.IsSuccess)
             {
                 Navigation.NavigateTo("admin/settings?saved=1", forceLoad: true);
@@ -627,9 +647,13 @@ else
         }
     }
 
-    private async Task RemoveLogoAsync()
+    private Task RemoveLogoAsync() => RemoveImageAsync(SettingsService.RemoveLogoAsync);
+
+    private Task RemoveHeroImageAsync() => RemoveImageAsync(SettingsService.RemoveHeroImageAsync);
+
+    private async Task RemoveImageAsync(Func<Task<Result>> remove)
     {
-        var result = await SettingsService.RemoveLogoAsync();
+        var result = await remove();
         if (result.IsSuccess)
         {
             Navigation.NavigateTo("admin/settings?saved=1", forceLoad: true);
