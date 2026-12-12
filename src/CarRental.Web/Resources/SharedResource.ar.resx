@@ -2179,6 +2179,12 @@
   <data name="Pager_Status" xml:space="preserve">
     <value>صفحة {0} من {1} ({2} عنصر)</value>
   </data>
+  <data name="Password_Hide" xml:space="preserve">
+    <value>إخفاء كلمة المرور</value>
+  </data>
+  <data name="Password_Show" xml:space="preserve">
+    <value>إظهار كلمة المرور</value>
+  </data>
   <data name="PaymentKind_Deposit" xml:space="preserve">
     <value>تأمين مُحصّل</value>
   </data>

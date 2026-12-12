@@ -2179,6 +2179,12 @@
   <data name="Pager_Status" xml:space="preserve">
     <value>Page {0} of {1} ({2} items)</value>
   </data>
+  <data name="Password_Hide" xml:space="preserve">
+    <value>Hide password</value>
+  </data>
+  <data name="Password_Show" xml:space="preserve">
+    <value>Show password</value>
+  </data>
   <data name="PaymentKind_Deposit" xml:space="preserve">
     <value>Deposit collected</value>
   </data>

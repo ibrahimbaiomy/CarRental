@@ -32,13 +32,13 @@
     </div>
     <div>
         <label for="password" class="mb-1.5 block text-sm font-medium">@L["Field_Password"]</label>
-        <InputText id="password" type="password" @bind-Value="Input.Password" class="input w-full" autocomplete="new-password" />
+        <PasswordReveal For="password"><InputText id="password" type="password" @bind-Value="Input.Password" class="input w-full pe-11" autocomplete="new-password" dir="ltr" /></PasswordReveal>
         <p class="mt-1 text-xs text-base-content/70">@L["Account_PasswordHint"]</p>
         <ValidationMessage For="() => Input.Password" />
     </div>
     <div>
         <label for="confirm" class="mb-1.5 block text-sm font-medium">@L["Field_ConfirmPassword"]</label>
-        <InputText id="confirm" type="password" @bind-Value="Input.ConfirmPassword" class="input w-full" autocomplete="new-password" />
+        <PasswordReveal For="confirm"><InputText id="confirm" type="password" @bind-Value="Input.ConfirmPassword" class="input w-full pe-11" autocomplete="new-password" dir="ltr" /></PasswordReveal>
         <ValidationMessage For="() => Input.ConfirmPassword" />
     </div>
     <button type="submit" class="btn btn-primary btn-block">@L["Account_Register_Submit"]</button>

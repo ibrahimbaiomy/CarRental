@@ -38,7 +38,7 @@
     </div>
     <div>
         <label for="password" class="mb-1.5 block text-sm font-medium">@L["Field_Password"]</label>
-        <InputText id="password" type="password" @bind-Value="Input.Password" class="input w-full" autocomplete="current-password" />
+        <PasswordReveal For="password"><InputText id="password" type="password" @bind-Value="Input.Password" class="input w-full pe-11" autocomplete="current-password" dir="ltr" /></PasswordReveal>
         <ValidationMessage For="() => Input.Password" />
     </div>
     <div class="flex flex-wrap items-center justify-between gap-2">
