@@ -2,7 +2,7 @@
 
 @* The car's photos on /book (inside the interactive BookingRequestForm). The main photo takes half the
    card and up to four more share the other half (2x2, fewer fill the space); one photo takes the whole card; on
-   phones only the main photo shows. Any photo or "View photos" opens BlazorKit's PhotoGallery. *@
+   phones only the main photo shows. From lg the photos are 480 px high, so the Details and summary cards start above the fold. Any photo or "View photos" opens BlazorKit's PhotoGallery. *@
 <section class="card overflow-hidden border border-base-300 bg-base-100 shadow-xs" aria-label="@L["Gallery_Title"]">
     @if (Photos.Length == 0)
     {
@@ -10,14 +10,14 @@
     }
     else
     {
-        <div class="relative grid gap-1 @(Photos.Length > 1 ? "sm:aspect-[2/1] sm:grid-cols-2" : "")">
-            <button type="button" class="block overflow-hidden bg-base-200 @(Photos.Length > 1 ? "aspect-[4/3] sm:aspect-auto" : "aspect-[16/9]")"
+        <div class="relative grid gap-1 @(Photos.Length > 1 ? "sm:aspect-[2/1] sm:grid-cols-2 lg:aspect-auto lg:h-[30rem] lg:grid-rows-1" : "")">
+            <button type="button" class="block overflow-hidden bg-base-200 @(Photos.Length > 1 ? "aspect-[4/3] sm:aspect-auto" : "aspect-[16/9] lg:aspect-auto lg:h-[30rem]")"
                     @onclick="() => Open(0)" aria-label="@string.Format(L["Gallery_Counter"], 1, Photos.Length)">
                 <img src="@Photos[0]" alt="@Alt" class="size-full object-cover transition-transform duration-300 hover:scale-[1.02] motion-reduce:transition-none" width="800" height="600" />
             </button>
             @if (Others > 0)
             {
-                <div class="hidden gap-1 sm:grid @SideGrid">
+                <div class="hidden min-h-0 gap-1 sm:grid @SideGrid">
                     @for (var i = 1; i <= Others; i++)
                     {
                         var at = i;

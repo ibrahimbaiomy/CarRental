@@ -153,8 +153,8 @@
                     @if (WhatsAppLink.For(r.Terms.CompanyPhone, WhatsAppMessage(r)) is string whatsApp)
                     {
                         <div>
-                            <a class="btn btn-sm btn-ghost gap-1" href="@whatsApp" target="_blank" rel="noopener noreferrer">
-                                <Icon Name="message-circle" />@L["Public_Book_ContactUs"]
+                            <a class="btn btn-outline gap-2" href="@whatsApp" target="_blank" rel="noopener noreferrer" data-whatsapp>
+                                <Icon Name="message-circle-phone" Size="20" />@L["Public_Book_ContactUs"]
                             </a>
                         </div>
                     }

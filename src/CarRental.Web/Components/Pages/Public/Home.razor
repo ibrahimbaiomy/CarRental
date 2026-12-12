@@ -12,9 +12,9 @@
 </SectionContent>
 
 <div class="space-y-20 pt-6 lg:pt-4">
-    @Section("home-featured", L["Home_Featured_Title"], L["Home_Featured_Text"], _home.Featured, row: false)
-    @Section("home-lowest", L["Home_Lowest_Title"], L["Home_Lowest_Text"], _home.LowestPrice, row: true)
-    @Section("home-popular", L["Home_Popular_Title"], string.Format(L["Home_Popular_Text"], CarCatalogService.MostRequestedDays), _home.MostRequested, row: true)
+    @Section("home-featured", L["Home_Featured_Title"], L["Home_Featured_Text"], _home.Featured)
+    @Section("home-lowest", L["Home_Lowest_Title"], L["Home_Lowest_Text"], _home.LowestPrice)
+    @Section("home-popular", L["Home_Popular_Title"], string.Format(L["Home_Popular_Text"], CarCatalogService.MostRequestedDays), _home.MostRequested)
 
     @* How it works is a real sequence: three numbered stops on a lane line (UI guidelines §10). *@
     <section aria-labelledby="home-steps">
@@ -75,10 +75,10 @@
     }
 
     /// <summary>
-    /// One car section; nothing at all when it has no cars (D64). Featured is a grid; the other two are single rows
-    /// that scroll sideways and snap to a card (UI guidelines §10).
+    /// One car section; nothing at all when it has no cars (D64). Each is one row
+    /// that scrolls sideways and snaps to a card, so no section ends with a half-empty grid row (UI guidelines §10.1).
     /// </summary>
-    private RenderFragment Section(string id, string title, string text, IReadOnlyList<PublicCarDto> cars, bool row) => @<text>
+    private RenderFragment Section(string id, string title, string text, IReadOnlyList<PublicCarDto> cars) => @<text>
         @if (cars.Count > 0)
         {
             <section aria-labelledby="@id" data-home-section="@id">
@@ -89,24 +89,12 @@
                     </div>
                     <a href="cars" class="btn btn-ghost btn-sm gap-1">@L["Home_AllCars"]<Icon Name="arrow-right" Mirror="true" /></a>
                 </div>
-                @if (row)
-                {
-                    <div class="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6" data-home-row>
-                        @foreach (var car in cars)
-                        {
-                            <div class="w-72 shrink-0 snap-start sm:w-80"><CarCard Car="car" HeadingLevel="3" /></div>
-                        }
-                    </div>
-                }
-                else
-                {
-                    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        @foreach (var car in cars)
-                        {
-                            <CarCard Car="car" HeadingLevel="3" />
-                        }
-                    </div>
-                }
+                <div class="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6" data-home-row>
+                    @foreach (var car in cars)
+                    {
+                        <div class="w-72 shrink-0 snap-start sm:w-80"><CarCard Car="car" HeadingLevel="3" /></div>
+                    }
+                </div>
             </section>
         }
     </text>;

@@ -256,8 +256,8 @@ The public pages carry the bold part of the design; the staff area stays calm (Â
    - **Search bar** after the hero, overlapping its bottom edge (`-mt-14`), always the full content width (`w-full max-w-7xl`; a flex parent must never shrink it): `grid` of dates (BlazorKit `DateRangePicker` via `SearchDates`, D65), category, and `btn btn-primary h-12` "Search", one row from `md`, stacked on phones. A plain GET to `/cars` with the cars page's query names (D1, D48).
    - **Motion**: the only orchestrated motion on the public pages: the photo fades in (700 ms), then the plate tag drops in (450 ms, 400 ms delay); `.hero-photo` / `.hero-plate` animate only under `prefers-reduced-motion: no-preference`.
 2. **Car sections** (D64), each hidden when empty, a title, one line and "All cars" at the end. Active, not OutOfService, with a photo; a car may appear in more than one:
-   - **Featured**: grid `gap-6 sm:grid-cols-2 lg:grid-cols-3`, up to 6;
-   - **Lowest price** and **Most requested** (bookings that reached Confirmed in the last 90 days): one row that scrolls sideways (`flex snap-x snap-mandatory overflow-x-auto`, cards `w-72 sm:w-80 snap-start`), so the page does not repeat the same grid three times.
+   - **Featured** (up to 6), **Lowest price** and **Most requested** (bookings that reached Confirmed in the last 90 days);
+   - each is one row that scrolls sideways (`flex snap-x snap-mandatory overflow-x-auto`, cards `w-72 sm:w-80 snap-start`), so no section ends with a half-empty grid row.
 3. **How it works**: a real sequence, so numbered: three stops on a lane line (from `md`), each a 48 px `bg-neutral text-neutral-content` circle with a `ring-8 ring-base-200` gap, title and one sentence; a list with the circles at the start on phones.
 4. **Sign-up band** (anonymous visitors only): `rounded-box bg-neutral text-neutral-content`, title, one sentence, "Create an account" (highlight button) and "Log in" (ghost), a lane line along its bottom.
 
@@ -274,7 +274,8 @@ One link over the whole card to `/book/{slug}` with the search dates (one tab st
 ### 10.4 Book (`/book/{slug}`)
 
 - **Header**: "Back to cars" (ghost, small), then the title (`text-3xl md:text-4xl font-bold`) with the category badge under it, and at the end the daily price as a display price (`text-3xl md:text-4xl font-bold` + "/ day").
-- Gallery, then the Details card and the sticky summary beside it from `lg`.
+- Gallery: the main photo and up to four more (2x2), 480 px high from `lg` (`lg:h-[30rem]`) so the top of the Details and summary cards is visible without scrolling; only the main photo on phones. Then the Details card and the sticky summary beside it from `lg`.
+- "Contact us" (when the company phone is set) is an outlined button (`btn btn-outline`) with the WhatsApp-style icon (`message-circle-phone`: a speech bubble with a phone, not the trademark logo) and opens WhatsApp with the car and dates.
 - **Summary as a receipt** (`QuoteSummary Receipt="true"`): every line on a dashed rule, the total `text-2xl font-bold` with no rule under it, the deposit apart in a `bg-base-200` panel (D40). Two decimals.
 - "Booked times" and "Before you rent" are outlined cards without a fill or shadow, so they read as secondary to the Details card.
 - **Loading**: the page is server-rendered; the price summary waits for dates with a one-line hint, never a spinner.
