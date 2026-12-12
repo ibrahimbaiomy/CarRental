@@ -3,16 +3,32 @@
 @inject ToastService Toasts
 
 @* Place once in a layout. Toasts sit at the top end corner (top-left in RTL) in a fixed layer, so they stay in view
-   wherever the page is scrolled and above popups; success style in the theme's success colour; several stack, newest
+   wherever the page is scrolled and above popups; success, info or warning colour by tone, an optional action button
+   (it closes the toast and runs); several stack, newest
    last. The region is always rendered and polite, so screen readers read each new toast once. *@
-<div class="pointer-events-none fixed end-4 top-4 z-[1100] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2" role="status" aria-live="polite">
+<div class="pointer-events-none fixed end-4 @TopClass z-[1100] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2" role="status" aria-live="polite">
     @foreach (var toast in Toasts.Items)
     {
-        <div @key="toast.Id" class="alert alert-success pointer-events-auto flex items-center gap-2 py-2.5 text-sm shadow-lg" data-toast>
+        <div @key="toast.Id" class="alert @ToneClass(toast.Tone) pointer-events-auto flex items-center gap-2 py-2.5 text-sm shadow-lg" data-toast>
             <svg xmlns="http://www.w3.org/2000/svg" class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" />
+                @if (toast.Tone == ToastTone.Success)
+                {
+                    <circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" />
+                }
+                else if (toast.Tone == ToastTone.Info)
+                {
+                    <path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+                }
+                else
+                {
+                    <circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" />
+                }
             </svg>
             <span class="flex-1">@toast.Text</span>
+            @if (toast.Action is { } action && !string.IsNullOrEmpty(toast.ActionLabel))
+            {
+                <button type="button" class="btn btn-sm" @onclick="() => RunAsync(toast, action)">@toast.ActionLabel</button>
+            }
             <button type="button" class="btn btn-ghost btn-xs btn-square" aria-label="@CloseLabel" @onclick="() => Toasts.Dismiss(toast.Id)">
                 <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
             </button>
@@ -25,9 +41,26 @@
     [Parameter, EditorRequired]
     public string CloseLabel { get; set; } = string.Empty;
 
+    /// <summary>Distance from the top (a Tailwind class), e.g. below a fixed top bar so its buttons stay usable.</summary>
+    [Parameter]
+    public string TopClass { get; set; } = "top-4";
+
     protected override void OnInitialized() => Toasts.Changed += OnChanged;
 
     private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private static string ToneClass(ToastTone tone) => tone switch
+    {
+        ToastTone.Info => "alert-info",
+        ToastTone.Warning => "alert-warning",
+        _ => "alert-success",
+    };
+
+    private async Task RunAsync(Toast toast, Func<Task> action)
+    {
+        Toasts.Dismiss(toast.Id);
+        await action();
+    }
 
     public void Dispose() => Toasts.Changed -= OnChanged;
 }

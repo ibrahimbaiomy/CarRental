@@ -72,6 +72,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
     public DbSet<Payment> Payments => Set<Payment>();
 
+    public DbSet<Alerts.StaffAlert> StaffAlerts => Set<Alerts.StaffAlert>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         base.ConfigureConventions(configurationBuilder);

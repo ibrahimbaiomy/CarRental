@@ -18,6 +18,7 @@
                 <Icon Name="menu" Size="20" />
             </label>
             <div class="flex-1"></div>
+            <AlertBell />
             <LanguageSwitcher CssClass="btn btn-ghost btn-sm gap-2" ShowIcon="true" />
             <UserMenu />
         </header>
@@ -29,7 +30,10 @@
         </main>
 
         @* Success toasts after saves and actions (BlazorKit ToastService). *@
-        <div class="print:hidden"><ToastHost CloseLabel="@L["Common_Close"]" /></div>
+        <div class="print:hidden"><ToastHost CloseLabel="@L["Common_Close"]" TopClass="top-20" /></div>
+
+        @* What a staff alert opens, over the current page (D72). *@
+        <AlertTargetHost />
     </div>
 
     <div class="drawer-side z-40 print:hidden" @onkeydown="OnSideKeyDown">

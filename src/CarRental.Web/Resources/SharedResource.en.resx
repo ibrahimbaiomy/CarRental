@@ -103,6 +103,72 @@
   <data name="Admin_Welcome" xml:space="preserve">
     <value>Welcome {0}</value>
   </data>
+  <data name="Alert_BookingCreated" xml:space="preserve">
+    <value>New booking {0} from {1} · {2}</value>
+  </data>
+  <data name="Alert_BookingOverdue" xml:space="preserve">
+    <value>Booking {0} ({1}) is overdue · {2}</value>
+  </data>
+  <data name="Alert_BookingPaidAwaitingConfirmation" xml:space="preserve">
+    <value>Booking {0} ({1}) is paid and awaits confirmation</value>
+  </data>
+  <data name="Alert_IncidentCreated" xml:space="preserve">
+    <value>New incident {0} · {1}</value>
+  </data>
+  <data name="Alert_MaintenanceOverlapsBookings" xml:space="preserve">
+    <value>Maintenance on {0} overlaps bookings: {1}</value>
+  </data>
+  <data name="Alert_PaymentNeedsRefund" xml:space="preserve">
+    <value>Refund {2} for booking {0} ({1}) in the payment gateway dashboard</value>
+  </data>
+  <data name="Alerts_BellUnread" xml:space="preserve">
+    <value>Alerts, {0} unread</value>
+  </data>
+  <data name="Alerts_Col_Alert" xml:space="preserve">
+    <value>Alert</value>
+  </data>
+  <data name="Alerts_Col_When" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="Alerts_Filter_All" xml:space="preserve">
+    <value>All alerts</value>
+  </data>
+  <data name="Alerts_Filter_Unread" xml:space="preserve">
+    <value>Unread only</value>
+  </data>
+  <data name="Alerts_HoursAgo" xml:space="preserve">
+    <value>{0} h ago</value>
+  </data>
+  <data name="Alerts_JustNow" xml:space="preserve">
+    <value>Just now</value>
+  </data>
+  <data name="Alerts_MarkAllRead" xml:space="preserve">
+    <value>Mark all as read</value>
+  </data>
+  <data name="Alerts_MinutesAgo" xml:space="preserve">
+    <value>{0} min ago</value>
+  </data>
+  <data name="Alerts_More" xml:space="preserve">
+    <value>And {0} more alerts</value>
+  </data>
+  <data name="Alerts_None" xml:space="preserve">
+    <value>No alerts.</value>
+  </data>
+  <data name="Alerts_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Alerts_Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Alerts_Title" xml:space="preserve">
+    <value>Alerts</value>
+  </data>
+  <data name="Alerts_Unread" xml:space="preserve">
+    <value>Unread</value>
+  </data>
+  <data name="Alerts_ViewAll" xml:space="preserve">
+    <value>All alerts</value>
+  </data>
   <data name="App_Name" xml:space="preserve">
     <value>Car Rental</value>
   </data>
@@ -849,6 +915,9 @@
   </data>
   <data name="Error.Account.InvalidLink" xml:space="preserve">
     <value>The link is invalid, expired or already used.</value>
+  </data>
+  <data name="Error.Alerts.TargetGone" xml:space="preserve">
+    <value>This item is no longer available.</value>
   </data>
   <data name="Error.Billing.AmountAboveBalance" xml:space="preserve">
     <value>The amount is more than the balance due.</value>
@@ -2153,7 +2222,7 @@
     <value>Template</value>
   </data>
   <data name="Notifications_Title" xml:space="preserve">
-    <value>Notifications</value>
+    <value>Message log</value>
   </data>
   <data name="NotificationStatus_Failed" xml:space="preserve">
     <value>Failed</value>

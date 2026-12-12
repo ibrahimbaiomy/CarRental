@@ -1,4 +1,5 @@
 using System.Globalization;
+using CarRental.Core.Alerts;
 using CarRental.Core.Common;
 using CarRental.Core.Customers;
 using CarRental.Core.Data;
@@ -48,13 +49,30 @@ public sealed class BookingNotifications
     /// <param name="amount">Shown as {{Amount}} (for example a payment to refund).</param>
     internal async Task ToOperationsAsync(AppDbContext db, Booking booking, string templateKey, decimal? amount = null)
     {
+        var customer = await db.Customers.AsNoTracking().SingleAsync(c => c.Id == booking.CustomerId);
+
+        // D72: the in-app alert for staff, written whether or not operations emails are set.
+        var car = await db.Cars.AsNoTracking().IgnoreQueryFilters()
+            .Where(c => c.Id == booking.CarId)
+            .Select(c => new { Label = c.Make + " " + c.Model, c.PlateNumber })
+            .SingleAsync();
+        await StaffAlertWriter.AddAsync(db, new StaffAlert
+        {
+            Kind = AlertKind(templateKey),
+            BookingId = booking.Id,
+            Number = booking.Number,
+            CustomerName = customer.FullName,
+            CarLabel = car.Label,
+            Plate = car.PlateNumber,
+            Amount = amount,
+        });
+
         var (recipients, language) = await OperationsRecipients.LoadAsync(db);
         if (recipients.Count == 0)
         {
             return;
         }
 
-        var customer = await db.Customers.AsNoTracking().SingleAsync(c => c.Id == booking.CustomerId);
         var values = await ValuesAsync(db, booking, customer, language, amount);
         values[EmailRenderer.LinkPlaceholder] = _links.PageUrl(OperationsPage) ?? string.Empty;
         foreach (var recipient in recipients)
@@ -62,6 +80,15 @@ public sealed class BookingNotifications
             await _outbox.EnqueueEmailAsync(db, templateKey, language, recipient, values, nameof(Booking), booking.Id);
         }
     }
+
+    private static StaffAlertKind AlertKind(string templateKey) => templateKey switch
+    {
+        NotificationTemplateKeys.BookingCreated => StaffAlertKind.BookingCreated,
+        NotificationTemplateKeys.BookingPaidAwaitingConfirmation => StaffAlertKind.BookingPaidAwaitingConfirmation,
+        NotificationTemplateKeys.PaymentNeedsRefund => StaffAlertKind.PaymentNeedsRefund,
+        NotificationTemplateKeys.BookingOverdue => StaffAlertKind.BookingOverdue,
+        _ => throw new ArgumentOutOfRangeException(nameof(templateKey), templateKey, "Not an operations event."),
+    };
 
     private async Task<Dictionary<string, string>> ValuesAsync(AppDbContext db, Booking booking, Customer customer, string language, decimal? amount = null)
     {

@@ -387,6 +387,16 @@ public class MaintenanceService
     /// <summary>Operations email listing the bookings a maintenance period now overlaps (D33), in the caller's context.</summary>
     internal async Task NotifyOverlapAsync(AppDbContext db, MaintenanceRecord record, Fleet.Car car, IReadOnlyList<string> bookingNumbers)
     {
+        // D72: the in-app alert for staff, written whether or not operations emails are set.
+        await Alerts.StaffAlertWriter.AddAsync(db, new Alerts.StaffAlert
+        {
+            Kind = Alerts.StaffAlertKind.MaintenanceOverlapsBookings,
+            MaintenanceRecordId = record.Id,
+            CarLabel = $"{car.Make} {car.Model}",
+            Plate = car.PlateNumber,
+            Count = bookingNumbers.Count,
+        });
+
         var (recipients, language) = await OperationsRecipients.LoadAsync(db);
         if (recipients.Count == 0)
         {

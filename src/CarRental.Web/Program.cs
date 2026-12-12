@@ -57,6 +57,11 @@ try
     builder.AddDemo();
     builder.Services.AddCore(builder.Configuration);
 
+    // D72: staff alerts pushed live to the open staff circuits (in-process, one server, D19); replaces Core's no-op publisher.
+    builder.Services.AddSingleton<CarRental.Web.Infrastructure.Alerts.StaffAlertHub>();
+    builder.Services.AddSingleton<CarRental.Core.Alerts.IStaffAlertPublisher>(sp => sp.GetRequiredService<CarRental.Web.Infrastructure.Alerts.StaffAlertHub>());
+    builder.Services.AddScoped<CarRental.Web.Infrastructure.Alerts.AlertTargets>();
+
     // D34: online payment gateway (Payments:Gateway); the fake one is checked against the database at startup.
     builder.AddPaymentGateway();
 

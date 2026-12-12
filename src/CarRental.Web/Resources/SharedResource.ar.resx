@@ -103,6 +103,72 @@
   <data name="Admin_Welcome" xml:space="preserve">
     <value>مرحباً {0}</value>
   </data>
+  <data name="Alert_BookingCreated" xml:space="preserve">
+    <value>حجز جديد {0} من {1} · {2}</value>
+  </data>
+  <data name="Alert_BookingOverdue" xml:space="preserve">
+    <value>تأخر إرجاع الحجز {0} ({1}) · {2}</value>
+  </data>
+  <data name="Alert_BookingPaidAwaitingConfirmation" xml:space="preserve">
+    <value>الحجز {0} ({1}) مدفوع وينتظر التأكيد</value>
+  </data>
+  <data name="Alert_IncidentCreated" xml:space="preserve">
+    <value>حادث جديد {0} · {1}</value>
+  </data>
+  <data name="Alert_MaintenanceOverlapsBookings" xml:space="preserve">
+    <value>صيانة {0} تتداخل مع حجوزات: {1}</value>
+  </data>
+  <data name="Alert_PaymentNeedsRefund" xml:space="preserve">
+    <value>يلزم رد {2} للحجز {0} ({1}) من لوحة بوابة الدفع</value>
+  </data>
+  <data name="Alerts_BellUnread" xml:space="preserve">
+    <value>التنبيهات، {0} غير مقروءة</value>
+  </data>
+  <data name="Alerts_Col_Alert" xml:space="preserve">
+    <value>التنبيه</value>
+  </data>
+  <data name="Alerts_Col_When" xml:space="preserve">
+    <value>الوقت</value>
+  </data>
+  <data name="Alerts_Filter_All" xml:space="preserve">
+    <value>كل التنبيهات</value>
+  </data>
+  <data name="Alerts_Filter_Unread" xml:space="preserve">
+    <value>غير المقروءة فقط</value>
+  </data>
+  <data name="Alerts_HoursAgo" xml:space="preserve">
+    <value>منذ {0} س</value>
+  </data>
+  <data name="Alerts_JustNow" xml:space="preserve">
+    <value>الآن</value>
+  </data>
+  <data name="Alerts_MarkAllRead" xml:space="preserve">
+    <value>تعليم الكل كمقروء</value>
+  </data>
+  <data name="Alerts_MinutesAgo" xml:space="preserve">
+    <value>منذ {0} د</value>
+  </data>
+  <data name="Alerts_More" xml:space="preserve">
+    <value>و{0} تنبيهات أخرى</value>
+  </data>
+  <data name="Alerts_None" xml:space="preserve">
+    <value>لا توجد تنبيهات.</value>
+  </data>
+  <data name="Alerts_Open" xml:space="preserve">
+    <value>فتح</value>
+  </data>
+  <data name="Alerts_Show" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="Alerts_Title" xml:space="preserve">
+    <value>التنبيهات</value>
+  </data>
+  <data name="Alerts_Unread" xml:space="preserve">
+    <value>غير مقروء</value>
+  </data>
+  <data name="Alerts_ViewAll" xml:space="preserve">
+    <value>كل التنبيهات</value>
+  </data>
   <data name="App_Name" xml:space="preserve">
     <value>تأجير السيارات</value>
   </data>
@@ -849,6 +915,9 @@
   </data>
   <data name="Error.Account.InvalidLink" xml:space="preserve">
     <value>الرابط غير صالح أو منتهي الصلاحية أو مستخدم من قبل.</value>
+  </data>
+  <data name="Error.Alerts.TargetGone" xml:space="preserve">
+    <value>لم يعد هذا العنصر متاحًا.</value>
   </data>
   <data name="Error.Billing.AmountAboveBalance" xml:space="preserve">
     <value>المبلغ أكبر من المتبقي.</value>
@@ -2153,7 +2222,7 @@
     <value>القالب</value>
   </data>
   <data name="Notifications_Title" xml:space="preserve">
-    <value>الإشعارات</value>
+    <value>سجل الرسائل</value>
   </data>
   <data name="NotificationStatus_Failed" xml:space="preserve">
     <value>فشل</value>

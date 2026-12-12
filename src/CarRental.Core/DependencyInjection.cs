@@ -62,6 +62,7 @@ public static class DependencyInjection
         services.AddScoped<MaintenanceService>();
         services.AddScoped<IncidentService>();
         services.AddScoped<DashboardService>();
+        services.AddScoped<Alerts.StaffAlertService>();
         services.AddScoped<ReportService>();
 
         services.AddSingleton<NotificationOutbox>();
@@ -91,6 +92,10 @@ public static class DependencyInjection
 
         services.AddScoped<AuditSoftDeleteInterceptor>();
 
+        // D72: the host replaces the publisher with its in-process one (registered after AddCore); Core alone publishes nothing.
+        services.TryAddSingleton<Alerts.IStaffAlertPublisher, Alerts.NoStaffAlertPublisher>();
+        services.AddSingleton<StaffAlertPublishInterceptor>();
+
         // Scoped factory so the interceptor can use the scoped ICurrentUser (D46).
         services.AddDbContextFactory<AppDbContext>(
             (serviceProvider, options) =>
@@ -102,7 +107,9 @@ public static class DependencyInjection
                 }
 
                 options.UseSqlServer(connectionString);
-                options.AddInterceptors(serviceProvider.GetRequiredService<AuditSoftDeleteInterceptor>());
+                options.AddInterceptors(
+                    serviceProvider.GetRequiredService<AuditSoftDeleteInterceptor>(),
+                    serviceProvider.GetRequiredService<StaffAlertPublishInterceptor>());
             },
             ServiceLifetime.Scoped);
     }

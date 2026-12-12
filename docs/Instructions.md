@@ -155,6 +155,17 @@ Rules:
 | Reports (D60) with CSV export: bookings; revenue and payments; car utilization and incidents | ✔ | bookings, utilization, incidents | bookings, revenue, payments | bookings | |
 | Notification templates (D57), outbox messages and retry of failed ones (D33) | ✔ | | | | |
 
+Staff alerts (D72): who gets the in-app alert for each operations event (the active staff users in these roles when it happens; mirrored in `StaffAlertRoles`).
+
+| Event | Admin | Operations | Accountant | Reception |
+|---|:-:|:-:|:-:|:-:|
+| New booking | ✔ | ✔ | | ✔ |
+| Paid booking awaiting confirmation | ✔ | ✔ | | ✔ |
+| Online payment needs a refund | ✔ | | ✔ | |
+| Overdue return | ✔ | ✔ | | ✔ |
+| Maintenance overlapping bookings | ✔ | ✔ | | |
+| New incident | ✔ | ✔ | | |
+
 Adjust the matrix if the client asks; keep it as the single source of truth and mirror it in code constants.
 
 ## 6. Settings (`RentalSettings`) (D22–D27)
@@ -197,10 +208,11 @@ Ops notification recipients: `AppSetting` key `Notifications.OpsEmails` (comma-s
 Events (template key): new booking to operations (`Booking.Created`); booking confirmed, cancelled or expired to the renter (`Booking.Confirmed`, `Booking.Cancelled`, `Booking.Expired`); booking extended to the renter with the new return date and total (`Booking.Extended`); booking moved to another car to the renter (`Booking.Reassigned`, D43); paid booking awaiting confirmation to operations (`Booking.PaidAwaitingConfirmation`); payment received to the renter, for every accepted payment of kind Payment (staff cash or card, online on time or accepted late; never a deposit, refund, failed or `NeedsRefund` payment) (`Payment.Received`); online payment that needs a refund to operations (`Payment.NeedsRefund`, D45); payment-deadline reminder to the renter at half the window (`Booking.PaymentReminder`); return reminder to the renter 24 hours before (`Booking.ReturnReminder`); overdue return to operations (`Booking.Overdue`); maintenance overlapping held bookings to operations, with the booking numbers (`Maintenance.OverlapsBookings`, D31); email confirmation, password reset and staff invitation (`Account.*`; the invitation carries a set-password link, D14); incident created to operations, with a button to the incidents page (`Incident.Created`, D59).
 
 - Rendering (D57): the template of the recipient's language, plain text in one fixed branded layout (logo, company name, footer, rtl/ltr); every value is HTML-encoded; `{{Link}}` is a button. Every email to operations has an "Open" button to the matching staff list (bookings, maintenance or incidents). Emails are rendered once, when the outbox row is written.
-- Sending (D33): the worker retries with backoff (5 attempts), fails a row at once when retrying cannot help, and leaves failed rows for an Admin retry on `/admin/notifications`. Bodies are never logged or shown.
+- Sending (D33): the worker retries with backoff (5 attempts), fails a row at once when retrying cannot help, and leaves failed rows for an Admin retry on `/admin/notifications` ("Message log" in the sidebar). Bodies are never logged or shown.
 - Templates (D57): Admin edits subject and body per language on `/admin/templates`, with placeholder checks, a preview and "Restore default".
 - Reminders (D58): sent by the worker each cycle, once per booking, kind and target time; the job never changes the booking.
 - Email works from the first session; SMS/WhatsApp are `INotificationSender` implementations added when the client picks a provider.
+- Staff alerts (D72): the six operations events also give each staff user in the roles of §5 an in-app alert (bell in the staff top bar, live toast, `/admin/alerts`), written in the same transaction; alerts older than 90 days are soft-deleted by the worker.
 
 ## 8. Localization (D21)
 

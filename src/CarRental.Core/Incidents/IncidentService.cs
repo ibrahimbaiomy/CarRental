@@ -534,6 +534,16 @@ public class IncidentService
     /// <summary>The new-incident email to operations (D33), in the company's default language, in the caller's context.</summary>
     private async Task NotifyCreatedAsync(AppDbContext db, Incident incident, Car car)
     {
+        // D72: the in-app alert for staff, written whether or not operations emails are set.
+        await Alerts.StaffAlertWriter.AddAsync(db, new Alerts.StaffAlert
+        {
+            Kind = Alerts.StaffAlertKind.IncidentCreated,
+            IncidentId = incident.Id,
+            Number = incident.Number,
+            CarLabel = $"{car.Make} {car.Model}",
+            Plate = car.PlateNumber,
+        });
+
         var (recipients, language) = await OperationsRecipients.LoadAsync(db);
         if (recipients.Count == 0)
         {

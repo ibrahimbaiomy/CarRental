@@ -1,0 +1,60 @@
+@using CarRental.Core.Alerts
+@using CarRental.Web.Infrastructure.Alerts
+@using CarRental.Web.Components.Pages.Admin
+@implements IDisposable
+@inject AlertTargets Targets
+
+@* Shows what a staff alert opens (D72) as a popup over the current page, without changing the URL (D48): the
+   booking popup, the incident popup or the maintenance editor. The services check the roles again. *@
+<BookingDetailsDialog @bind-IsOpen="_bookingOpen" BookingId="_bookingId" />
+<IncidentDialog @bind-IsOpen="_incidentOpen" IncidentId="_incidentId" />
+<Popup @bind-IsOpen="_maintenanceOpen" Title="@L["Maintenance_Edit"]" Size="PopupSize.Large" CloseOnBackdropClick="false">
+    <ChildContent>
+        <MaintenanceEditor @key="_maintenanceKey" RecordId="_recordId" OnSaved="OnMaintenanceSaved" OnClose="() => _maintenanceOpen = false" />
+    </ChildContent>
+</Popup>
+
+@code {
+    private bool _bookingOpen;
+    private int _bookingId;
+    private bool _incidentOpen;
+    private int _incidentId;
+    private bool _maintenanceOpen;
+    private int _recordId;
+    private int _maintenanceKey;
+
+    protected override void OnInitialized() => Targets.Requested += OnRequestedAsync;
+
+    private Task OnRequestedAsync(StaffAlertTargetDto target) => InvokeAsync(() =>
+    {
+        _bookingOpen = _incidentOpen = _maintenanceOpen = false;
+        switch (target.Type)
+        {
+            case StaffAlertTargetType.Booking:
+                _bookingId = target.Id;
+                _bookingOpen = true;
+                break;
+            case StaffAlertTargetType.Incident:
+                _incidentId = target.Id;
+                _incidentOpen = true;
+                break;
+            default:
+                _recordId = target.Id;
+                _maintenanceKey++;
+                _maintenanceOpen = true;
+                break;
+        }
+
+        StateHasChanged();
+    });
+
+    private void OnMaintenanceSaved((int RecordId, bool Complete) saved)
+    {
+        if (saved.Complete)
+        {
+            _maintenanceOpen = false;
+        }
+    }
+
+    public void Dispose() => Targets.Requested -= OnRequestedAsync;
+}

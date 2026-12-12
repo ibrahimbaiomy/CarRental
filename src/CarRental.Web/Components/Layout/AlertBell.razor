@@ -1,0 +1,115 @@
+@using CarRental.Core.Alerts
+@using CarRental.Core.Common
+@using CarRental.Web.Infrastructure.Alerts
+@implements IDisposable
+@inject StaffAlertService Alerts
+@inject StaffAlertHub Hub
+@inject AlertTargets Targets
+@inject ICurrentUser CurrentUser
+@inject IClock Clock
+@inject NavigationManager Navigation
+@inject BlazorKit.Feedback.ToastService Toasts
+
+@* Staff alerts bell (D72, UI guidelines §3.1): the unread count, and a dropdown in the top layer with the latest 10
+   alerts (unread ones bold with a dot), "Mark all as read" and "All alerts". Live: the circuit listens on the
+   in-process hub, so a new alert raises the count and shows a toast with "Open" without a refresh; a read in
+   another tab updates the count. Opening an alert shows its target as a popup over the page (AlertTargetHost). *@
+<button type="button" class="btn btn-ghost btn-square relative" popovertarget="@MenuId" style="anchor-name:--@MenuId"
+        aria-label="@BellLabel" data-alert-bell @onclick="LoadAsync">
+    <Icon Name="bell" Size="20" />
+    @if (_unread > 0)
+    {
+        <span class="badge badge-error badge-sm absolute -top-0.5 end-0 min-w-5 px-1 tabular-nums" aria-hidden="true" data-unread>@(_unread > 99 ? "99+" : _unread)</span>
+    }
+</button>
+<div popover id="@MenuId" class="dropdown dropdown-end z-50 mt-1 w-[min(24rem,calc(100vw-1rem))] rounded-box border border-base-300 bg-base-100 text-sm shadow-lg"
+     style="position-anchor:--@MenuId">
+    <div class="flex items-center justify-between gap-2 border-b border-base-300 px-4 py-2.5">
+        <span class="font-semibold">@L["Alerts_Title"]</span>
+        <button type="button" class="btn btn-ghost btn-xs" disabled="@(_unread == 0)" @onclick="MarkAllReadAsync">@L["Alerts_MarkAllRead"]</button>
+    </div>
+    @if (_latest.Count == 0)
+    {
+        <p class="px-4 py-6 text-center text-base-content/70">@L["Alerts_None"]</p>
+    }
+    else
+    {
+        <ul class="max-h-[min(28rem,70dvh)] overflow-y-auto py-1">
+            @foreach (var alert in _latest)
+            {
+                <li @key="alert.Id">
+                    <button type="button" class="flex w-full items-start gap-2.5 px-4 py-2.5 text-start hover:bg-base-200 focus-visible:bg-base-200"
+                            popovertarget="@MenuId" popovertargetaction="hide" @onclick="() => Targets.OpenAsync(alert.Id)" data-alert-item>
+                        <span class="mt-1.5 size-2 shrink-0 rounded-full @(alert.IsRead ? "bg-transparent" : "bg-primary")" aria-hidden="true"></span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block @(alert.IsRead ? "text-base-content/80" : "font-semibold")">@AlertText.For(L, alert)</span>
+                            <span class="block text-xs text-base-content/60">@AlertText.When(L, Clock, alert.CreatedAt)</span>
+                        </span>
+                        @if (!alert.IsRead)
+                        {
+                            <span class="sr-only">@L["Alerts_Unread"]</span>
+                        }
+                    </button>
+                </li>
+            }
+        </ul>
+    }
+    <div class="border-t border-base-300 p-1.5">
+        <button type="button" class="btn btn-ghost btn-sm w-full" popovertarget="@MenuId" popovertargetaction="hide"
+                @onclick="@(() => Navigation.NavigateTo("admin/alerts"))">@L["Alerts_ViewAll"]</button>
+    </div>
+</div>
+
+@code {
+    private const string MenuId = "alert-menu";
+    private const int ToastLimit = 3;
+    private int _unread;
+    private IReadOnlyList<StaffAlertDto> _latest = [];
+    private IDisposable? _subscription;
+
+    private string BellLabel => _unread > 0 ? L["Alerts_BellUnread", _unread] : L["Alerts_Title"];
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // Interactive only (not while prerendering): listen for this user's alerts until the circuit ends.
+        if (firstRender && CurrentUser.UserId is int userId)
+        {
+            _subscription = Hub.Subscribe(userId, OnSignalAsync);
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        _unread = await Alerts.UnreadCountAsync();
+        _latest = await Alerts.LatestAsync();
+    }
+
+    private Task OnSignalAsync(StaffAlertSignal signal) => InvokeAsync(async () =>
+    {
+        var added = signal.NewAlertIds.Count > 0 ? await Alerts.ByIdsAsync(signal.NewAlertIds) : [];
+        await LoadAsync();
+        foreach (var alert in added.Take(ToastLimit))
+        {
+            var id = alert.Id;
+            Toasts.Show(AlertText.For(L, alert), BlazorKit.Feedback.ToastTone.Info, L["Alerts_Open"], () => Targets.OpenAsync(id), TimeSpan.FromSeconds(8));
+        }
+
+        if (added.Count > ToastLimit)
+        {
+            Toasts.Show(L["Alerts_More", added.Count - ToastLimit], BlazorKit.Feedback.ToastTone.Info, L["Alerts_ViewAll"],
+                () => { Navigation.NavigateTo("admin/alerts"); return Task.CompletedTask; }, TimeSpan.FromSeconds(8));
+        }
+
+        StateHasChanged();
+    });
+
+    private async Task MarkAllReadAsync()
+    {
+        await Alerts.MarkAllReadAsync();
+        await LoadAsync();
+    }
+
+    public void Dispose() => _subscription?.Dispose();
+}

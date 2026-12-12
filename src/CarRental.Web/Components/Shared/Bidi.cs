@@ -24,5 +24,11 @@ public static class Bidi
     /// </summary>
     public static string LtrText(string value) => $"\u2066{value}\u2069";
 
+    /// <summary>
+    /// Plain text in its own natural direction (the FSI and PDI isolates): a name or a plate that may be Arabic or
+    /// Latin, so it never reorders the sentence around it.
+    /// </summary>
+    public static string AutoText(string value) => $"\u2068{value}\u2069";
+
     private static string Isolate(string value) => $"<bdi dir=\"ltr\">{WebUtility.HtmlEncode(value)}</bdi>";
 }

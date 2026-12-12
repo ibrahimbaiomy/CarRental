@@ -29,7 +29,7 @@ Car rental management web app (MVP). Arabic (default, RTL) + English. One deploy
 - The security deposit is held money: collected by staff at pickup, never online, never part of invoice totals or tax (D40, D23). Online payments are `Advance` or `Total` and go to the invoice. Extension is staff only and uses the booking's saved prices (D28).
 - Child tables are soft deleted too; invoices are final at Completed, corrections via Void + new invoice (D8).
 - Pending bookings awaiting online payment expire (D44): availability queries ignore them once `ExpiresAt` passes; the BackgroundService only marks them `Expired`. Cancellation fees follow D24; paid-Pending and payment-deadline rules follow D50-D51.
-- Ids are `int`, except `Notification` and `Attachment` (`long`); Identity uses `int` keys (D47). **No entity ids in URLs**: detail screens open as popups (D48).
+- Ids are `int`, except `Notification`, `Attachment` and `StaffAlert` (`long`); Identity uses `int` keys (D47). **No entity ids in URLs**: detail screens open as popups (D48).
 - Customer-facing service methods always filter by the current user's `CustomerId` inside the service (D14, D48).
 
 ## Working agreement

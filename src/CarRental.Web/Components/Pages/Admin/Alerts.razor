@@ -1,0 +1,131 @@
+@page "/admin/alerts"
+@inherits ListPage
+@attribute [Authorize(Roles = AppRoles.StaffCsv)]
+@using CarRental.Core.Alerts
+@using CarRental.Core.Common
+@using CarRental.Web.Infrastructure.Alerts
+@inject StaffAlertService StaffAlerts
+@inject StaffAlertHub Hub
+@inject AlertTargets Targets
+@inject ICurrentUser CurrentUser
+@inject IClock Clock
+@implements IDisposable
+
+@* The signed-in staff user's alerts (D72): newest first, paged (D69), All / Unread, "Mark all as read". A row
+   opens its target over the page (AlertTargetHost); ids stay in component state (D48). Live like the bell. *@
+<PageTitle>@L["Alerts_Title"]</PageTitle>
+
+<PageHeader Title="@L["Alerts_Title"]" Count="_page?.TotalCount">
+    <Actions>
+        <button type="button" class="btn btn-outline" disabled="@_busy" @onclick="MarkAllReadAsync">
+            <Icon Name="check" />@L["Alerts_MarkAllRead"]
+        </button>
+    </Actions>
+</PageHeader>
+
+<div class="mb-6 flex flex-wrap items-end gap-3">
+    <select class="select w-full sm:w-56" aria-label="@L["Alerts_Show"]" @bind="UnreadFilter" @bind:after="SearchAsync">
+        <option value="all">@L["Alerts_Filter_All"]</option>
+        <option value="unread">@L["Alerts_Filter_Unread"]</option>
+    </select>
+</div>
+
+<div class="mb-4 empty:hidden"><ResultErrors Errors="_errors" /></div>
+
+@if (_errors is null || _page is not null)
+{
+    <TableCard Loading="_page is null" IsEmpty="_page?.TotalCount == 0">
+        <Empty>
+            <EmptyState Icon="bell" Title="@L["Alerts_None"]" />
+        </Empty>
+        <ChildContent>
+            <thead>
+                <tr>
+                    <th>@L["Alerts_Col_Alert"]</th>
+                    <th class="w-px">@L["Alerts_Col_When"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var alert in _page!.Items)
+                {
+                    <tr @key="alert.Id" class="cursor-pointer hover:bg-base-200" data-alert-row @onclick="() => OpenAsync(alert)">
+                        <td class="cell-wrap">
+                            <span class="flex items-start gap-2.5">
+                                <span class="mt-2 size-2 shrink-0 rounded-full @(alert.IsRead ? "bg-transparent" : "bg-primary")" aria-hidden="true"></span>
+                                <span class="@(alert.IsRead ? null : "font-semibold")">@AlertText.For(L, alert)</span>
+                                @if (!alert.IsRead)
+                                {
+                                    <span class="sr-only">@L["Alerts_Unread"]</span>
+                                }
+                            </span>
+                        </td>
+                        <td class="text-base-content/70">@AlertText.When(L, Clock, alert.CreatedAt)</td>
+                    </tr>
+                }
+            </tbody>
+        </ChildContent>
+        <Footer>
+            <Pager Page="_page!" OnPageChanged="GoToPage" OnPageSizeChanged="ChangePageSize" />
+        </Footer>
+    </TableCard>
+}
+
+@code {
+    private readonly StaffAlertFilterDto _filter = new();
+    private PagedResult<StaffAlertDto>? _page;
+    private IReadOnlyList<Error>? _errors;
+    private bool _busy;
+    private IDisposable? _subscription;
+
+    private string UnreadFilter
+    {
+        get => _filter.UnreadOnly ? "unread" : "all";
+        set => _filter.UnreadOnly = value == "unread";
+    }
+
+    private Task SearchAsync() => FiltersChangedAsync();
+
+    protected override async Task LoadAsync()
+    {
+        _filter.Page = Paging;
+        var result = await StaffAlerts.ListAsync(_filter);
+        _page = result.IsSuccess ? result.Value : null;
+        _errors = result.IsSuccess ? null : result.Errors;
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+        if (firstRender && CurrentUser.UserId is int userId)
+        {
+            _subscription = Hub.Subscribe(userId, _ => InvokeAsync(async () =>
+            {
+                await LoadAsync();
+                StateHasChanged();
+            }));
+        }
+    }
+
+    private async Task OpenAsync(StaffAlertDto alert)
+    {
+        await Targets.OpenAsync(alert.Id);
+        await LoadAsync();
+    }
+
+    private async Task MarkAllReadAsync()
+    {
+        _busy = true;
+        try
+        {
+            var result = await StaffAlerts.MarkAllReadAsync();
+            _errors = result.IsSuccess ? null : result.Errors;
+            await LoadAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    public void Dispose() => _subscription?.Dispose();
+}
