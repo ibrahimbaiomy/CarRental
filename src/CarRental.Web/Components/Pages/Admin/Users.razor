@@ -7,7 +7,7 @@
 
 <PageTitle>@L["Users_Title"]</PageTitle>
 
-<PageHeader Title="@L["Users_Title"]">
+<PageHeader Title="@L["Users_Title"]" Count="_page?.TotalCount">
     <Actions>
         <button type="button" class="btn btn-primary gap-2" @onclick="New"><Icon Name="plus" />@L["Users_New"]</button>
     </Actions>
@@ -44,7 +44,7 @@
         <tbody>
             @foreach (var u in _page!.Items)
             {
-                <tr class="@(u.IsActive ? null : "text-base-content/60")">
+                <tr class="cursor-pointer @(u.IsActive ? null : "text-base-content/60")" @onclick="() => OpenAsync(u.Id)">
                     <td>
                         <div class="font-medium">@u.FullName</div>
                         <div class="text-start text-xs text-base-content/70 md:hidden" dir="ltr">@u.Email</div>
@@ -126,7 +126,7 @@
             <div class="flex flex-col gap-2">
                 @if (_edit.IsActive)
                 {
-                    <button type="button" class="btn btn-outline btn-primary" @onclick="SendPasswordEmailAsync" disabled="@_busy">
+                    <button type="button" class="btn btn-outline" @onclick="SendPasswordEmailAsync" disabled="@_busy">
                         @L[_edit.HasPassword ? "Users_SendReset" : "Users_ResendInvite"]
                     </button>
                 }

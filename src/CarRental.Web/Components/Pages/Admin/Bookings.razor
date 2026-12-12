@@ -7,7 +7,7 @@
 
 <PageTitle>@L["Bookings_Title"]</PageTitle>
 
-<PageHeader Title="@L["Bookings_Title"]">
+<PageHeader Title="@L["Bookings_Title"]" Count="_page?.TotalCount">
     <Actions>
         @if (BookingService.IsStaff)
         {
@@ -29,16 +29,7 @@
             <option value="@status">@L[$"BookingStatus_{status}"]</option>
         }
     </select>
-    <div class="flex w-full gap-2 sm:w-auto">
-        <div class="flex-1 sm:w-40">
-            <label class="mb-1.5 block text-xs text-base-content/70" for="bk-from">@L["Bookings_PickupFrom"]</label>
-            <input id="bk-from" type="date" class="input w-full" @bind="_filter.PickupFrom" @bind:after="SearchAsync" />
-        </div>
-        <div class="flex-1 sm:w-40">
-            <label class="mb-1.5 block text-xs text-base-content/70" for="bk-to">@L["Bookings_PickupTo"]</label>
-            <input id="bk-to" type="date" class="input w-full" @bind="_filter.PickupTo" @bind:after="SearchAsync" />
-        </div>
-    </div>
+    <DateRangeFilter Id="bk-dates" Label="@L["Bookings_PickupBetween"]" Class="w-full sm:w-72" @bind-From="_filter.PickupFrom" @bind-To="_filter.PickupTo" OnChanged="SearchAsync" />
 </div>
 
 <div class="mb-4 empty:hidden"><ResultErrors Errors="_listErrors" /></div>
@@ -55,9 +46,9 @@
                     <SortHeader Key="number" Text="@L["Bookings_Number"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
                     <SortHeader Key="customer" Text="@L["Bookings_Customer"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
                     <SortHeader Key="car" Text="@L["Bookings_Car"]" Class="hidden md:table-cell" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
-                    <SortHeader Key="pickup" Text="@L["Bookings_Pickup"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k, true)" />
+                    <SortHeader Key="pickup" Text="@L["Bookings_Pickup"]" Class="hidden sm:table-cell" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k, true)" />
                     <SortHeader Key="return" Text="@L["Bookings_Return"]" Class="hidden lg:table-cell" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k, true)" />
-                    <SortHeader Key="total" Text="@L["Bookings_Total"]" Class="hidden text-end sm:table-cell" End="true" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k, true)" />
+                    <SortHeader Key="total" Text="@($"{L["Bookings_Total"]} ({L["Currency_EGP"]})")" Class="hidden text-end sm:table-cell" End="true" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k, true)" />
                     <SortHeader Key="status" Text="@L["Fleet_Status"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
                     <th class="w-px"><span class="sr-only">@L["Common_MoreActions"]</span></th>
                 </tr>
@@ -65,8 +56,11 @@
             <tbody>
                 @foreach (var b in _page!.Items)
                 {
-                    <tr>
-                        <td dir="ltr" class="whitespace-nowrap text-start font-medium">@b.Number</td>
+                    <tr class="cursor-pointer" @onclick="() => Open(b.Id)">
+                        <td class="whitespace-nowrap">
+                            <div dir="ltr" class="text-start font-medium">@b.Number</div>
+                            <div class="text-xs text-base-content/70 sm:hidden">@Local(b.PickupDate)</div>
+                        </td>
                         <td>
                             <div>@b.CustomerName</div>
                             <div class="text-start text-xs text-base-content/70" dir="ltr">@b.CustomerPhone</div>
@@ -75,9 +69,9 @@
                             <div>@b.CarName</div>
                             <div class="text-start text-xs text-base-content/70" dir="ltr">@b.PlateNumber</div>
                         </td>
-                        <td class="whitespace-nowrap">@Local(b.PickupDate)</td>
+                        <td class="hidden whitespace-nowrap sm:table-cell">@Local(b.PickupDate)</td>
                         <td class="hidden whitespace-nowrap lg:table-cell">@Local(b.ReturnDate)</td>
-                        <td class="hidden text-end sm:table-cell"><Money Value="b.TotalAmount" /></td>
+                        <td class="hidden text-end sm:table-cell"><Money Value="b.TotalAmount" Bare="true" /></td>
                         <td><BookingStatusBadge Status="b.Status" IsLapsed="b.IsLapsed" /></td>
                         <td class="w-px whitespace-nowrap">
                             <RowActions>

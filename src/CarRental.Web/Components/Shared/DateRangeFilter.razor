@@ -1,0 +1,80 @@
+@using BlazorKit.Dates
+
+@* A date filter on staff lists and reports (UI guidelines §4): BlazorKit's DateRangePicker in whole days (no times,
+   past days allowed), with a label above it. Clearable lists show "Clear"; a report range is always set. A start
+   alone filters from that day. Interactive pages only. *@
+<div class="@Class">
+    <label class="mb-1.5 block text-xs text-base-content/70" for="@Id">@Label</label>
+    <DateRangePicker Id="@Id" Value="_value" ValueChanged="ChangedAsync" Texts="_texts" ShowTime="false" Clearable="Clearable"
+                     DefaultTime="TimeOnly.MinValue" DisplayFormat="d MMM yyyy" />
+</div>
+
+@code {
+    private DateRange _value;
+    private DateRangePickerTexts _texts = default!;
+
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter]
+    public DateOnly? From { get; set; }
+
+    [Parameter]
+    public EventCallback<DateOnly?> FromChanged { get; set; }
+
+    [Parameter]
+    public DateOnly? To { get; set; }
+
+    [Parameter]
+    public EventCallback<DateOnly?> ToChanged { get; set; }
+
+    /// <summary>Called after From and To changed (search again).</summary>
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    [Parameter]
+    public bool Clearable { get; set; } = true;
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    protected override void OnInitialized()
+    {
+        var texts = DatePickers.Texts(L);
+        _texts = new DateRangePickerTexts
+        {
+            Placeholder = L["DateFilter_Any"],
+            StartLabel = L["DateFilter_From"],
+            EndLabel = L["DateFilter_To"],
+            StartTime = texts.StartTime,
+            EndTime = texts.EndTime,
+            PreviousMonth = texts.PreviousMonth,
+            NextMonth = texts.NextMonth,
+            Unavailable = texts.Unavailable,
+            PartlyBusy = texts.PartlyBusy,
+            NotSelectable = texts.NotSelectable,
+            PartlyBusyHint = texts.PartlyBusyHint,
+            ChooseStart = L["DateFilter_ChooseStart"],
+            ChooseEnd = L["DateFilter_ChooseEnd"],
+            Done = texts.Done,
+            Loading = texts.Loading,
+            Clear = L["DateFilter_Clear"],
+        };
+    }
+
+    protected override void OnParametersSet() =>
+        _value = new DateRange(From?.ToDateTime(TimeOnly.MinValue), To?.ToDateTime(TimeOnly.MinValue));
+
+    private async Task ChangedAsync(DateRange range)
+    {
+        _value = range;
+        From = range.Start is DateTime s ? DateOnly.FromDateTime(s) : null;
+        To = range.End is DateTime e ? DateOnly.FromDateTime(e) : null;
+        await FromChanged.InvokeAsync(From);
+        await ToChanged.InvokeAsync(To);
+        await OnChanged.InvokeAsync();
+    }
+}

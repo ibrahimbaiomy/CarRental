@@ -38,14 +38,7 @@
 </nav>
 
 <form class="mb-6 flex flex-wrap items-end gap-3 print:hidden" @onsubmit="Show" @onsubmit:preventDefault>
-    <div class="w-40">
-        <label class="mb-1.5 block text-sm font-medium" for="rp-from">@L["Reports_From"]</label>
-        <input id="rp-from" type="date" class="input w-full" @bind="_from" />
-    </div>
-    <div class="w-40">
-        <label class="mb-1.5 block text-sm font-medium" for="rp-to">@L["Reports_To"]</label>
-        <input id="rp-to" type="date" class="input w-full" @bind="_to" />
-    </div>
+    <DateRangeFilter Id="rp-dates" Label="@L["Reports_Period"]" Class="w-full sm:w-72" Clearable="false" @bind-From="_from" @bind-To="_to" />
     <button type="submit" class="btn btn-primary">@L["Reports_Show"]</button>
     <p class="w-full text-xs text-base-content/70">@string.Format(L["Reports_RangeHint"], ReportRangeDto.MaxDays)</p>
 </form>
@@ -103,10 +96,10 @@
                 <thead>
                     <tr>
                         <th>@L["Reports_Col_Method"]</th>
-                        <th class="text-end">@L["PaymentKind_Payment"]</th>
-                        <th class="text-end">@L["PaymentKind_DepositApplied"]</th>
-                        <th class="text-end">@L["PaymentKind_Refund"]</th>
-                        <th class="text-end">@L["Reports_Net"]</th>
+                        <th class="text-end">@($"{L["PaymentKind_Payment"]} ({L["Currency_EGP"]})")</th>
+                        <th class="text-end">@($"{L["PaymentKind_DepositApplied"]} ({L["Currency_EGP"]})")</th>
+                        <th class="text-end">@($"{L["PaymentKind_Refund"]} ({L["Currency_EGP"]})")</th>
+                        <th class="text-end">@($"{L["Reports_Net"]} ({L["Currency_EGP"]})")</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -114,10 +107,10 @@
                     {
                         <tr>
                             <td>@L[$"PaymentMethod_{m.Method}"]</td>
-                            <td class="text-end"><Money Value="m.Payments" /></td>
-                            <td class="text-end"><Money Value="m.DepositApplied" /></td>
-                            <td class="text-end"><Money Value="m.Refunds" /></td>
-                            <td class="text-end font-semibold"><Money Value="m.Net" /></td>
+                            <td class="text-end"><Money Value="m.Payments" Bare="true" /></td>
+                            <td class="text-end"><Money Value="m.DepositApplied" Bare="true" /></td>
+                            <td class="text-end"><Money Value="m.Refunds" Bare="true" /></td>
+                            <td class="text-end font-semibold"><Money Value="m.Net" Bare="true" /></td>
                         </tr>
                     }
                 </tbody>

@@ -53,38 +53,32 @@
                 </div>
                 <div class="col-span-12 md:col-span-6">
                     <h3 class="mb-1.5 text-sm font-semibold text-base-content/70">@L["Bookings_Dates"]</h3>
-                    <div>@L["Bookings_Pickup"]: @Local(_b.PickupDate)</div>
-                    <div>@L["Bookings_Return"]: @Local(_b.ReturnDate)</div>
-                    <div>@L["Bookings_RentalDays"]: @_b.RentalDays</div>
+                    <dl class="kv-list">
+                        <div><dt>@L["Bookings_Pickup"]</dt><dd>@Local(_b.PickupDate)</dd></div>
+                        <div><dt>@L["Bookings_Return"]</dt><dd>@Local(_b.ReturnDate)</dd></div>
+                        <div><dt>@L["Bookings_RentalDays"]</dt><dd>@_b.RentalDays</dd></div>
+                    </dl>
                 </div>
                 <div class="col-span-12 md:col-span-6">
                     <h3 class="mb-1.5 text-sm font-semibold text-base-content/70">@L["Bookings_Price"]</h3>
-                    <dl class="grid grid-cols-12 text-sm mb-0">
-                        <dt class="col-span-7">@L["Bookings_DailyPrice"]</dt>
-                        <dd class="col-span-5 text-end"><Money Value="_b.DailyPrice" /></dd>
+                    <dl class="kv-list">
+                        <div><dt>@L["Bookings_DailyPrice"]</dt><dd><Money Value="_b.DailyPrice" /></dd></div>
                         @if (_b.WithDriver)
                         {
-                            <dt class="col-span-7">@L["Bookings_DriverDailyFee"]</dt>
-                            <dd class="col-span-5 text-end"><Money Value="_b.DriverDailyFee" /></dd>
+                            <div><dt>@L["Bookings_DriverDailyFee"]</dt><dd><Money Value="_b.DriverDailyFee" /></dd></div>
                         }
                         @if (_b.WithDelivery)
                         {
-                            <dt class="col-span-7">@L["Bookings_DeliveryFee"]</dt>
-                            <dd class="col-span-5 text-end"><Money Value="_b.DeliveryFee" /></dd>
+                            <div><dt>@L["Bookings_DeliveryFee"]</dt><dd><Money Value="_b.DeliveryFee" /></dd></div>
                         }
                         @if (_b.WithCollection)
                         {
-                            <dt class="col-span-7">@L["Bookings_CollectionFee"]</dt>
-                            <dd class="col-span-5 text-end"><Money Value="_b.CollectionFee" /></dd>
+                            <div><dt>@L["Bookings_CollectionFee"]</dt><dd><Money Value="_b.CollectionFee" /></dd></div>
                         }
-                        <dt class="col-span-7">@L["Bookings_Subtotal"]</dt>
-                        <dd class="col-span-5 text-end"><Money Value="_b.Subtotal" /></dd>
-                        <dt class="col-span-7">@string.Format(L["Bookings_TaxPercent"], _b.TaxPercent.ToString("0.##", CultureInfo.CurrentCulture))</dt>
-                        <dd class="col-span-5 text-end"><Money Value="_b.TaxAmount" /></dd>
-                        <dt class="col-span-7">@L["Bookings_Total"]</dt>
-                        <dd class="col-span-5 text-end font-semibold"><Money Value="_b.TotalAmount" /></dd>
-                        <dt class="col-span-7">@L["Bookings_Deposit"]</dt>
-                        <dd class="col-span-5 text-end"><Money Value="_b.DepositAmount" /></dd>
+                        <div><dt>@L["Bookings_Subtotal"]</dt><dd><Money Value="_b.Subtotal" /></dd></div>
+                        <div><dt>@string.Format(L["Bookings_TaxPercent"], _b.TaxPercent.ToString("0.##", CultureInfo.CurrentCulture))</dt><dd><Money Value="_b.TaxAmount" /></dd></div>
+                        <div class="font-semibold"><dt>@L["Bookings_Total"]</dt><dd><Money Value="_b.TotalAmount" /></dd></div>
+                        <div class="text-base-content/70"><dt>@L["Bookings_Deposit"]</dt><dd><Money Value="_b.DepositAmount" /></dd></div>
                     </dl>
                 </div>
                 @if (_b.WithDelivery || _b.WithCollection)
@@ -390,9 +384,32 @@
         {
             @if (_b is not null)
             {
+                @* Footer order (UI guidelines §6): destructive at the far start, then Close, the secondary actions, and the
+                   main action at the end. *@
+                @if (_b.Actions.Cancel)
+                {
+                    <button type="button" class="btn btn-ghost me-auto text-error" @onclick="() => StartAsync(Mode.Cancel)">@L["Bookings_Action_Cancel"]</button>
+                }
+                <button type="button" class="btn btn-ghost @(_b.Actions.Cancel ? null : "me-auto")" @onclick="() => IsOpenChanged.InvokeAsync(false)">@L["Common_Close"]</button>
+                @if (_b.Actions.Deadline)
+                {
+                    <button type="button" class="btn btn-outline" @onclick="() => StartAsync(Mode.Deadline)">@L["Bookings_Action_Deadline"]</button>
+                }
+                @if (_b.Actions.Extend)
+                {
+                    <button type="button" class="btn btn-outline" @onclick="() => StartAsync(Mode.Extend)">@L["Bookings_Action_Extend"]</button>
+                }
+                @if (_b.Actions.Reassign)
+                {
+                    <button type="button" class="btn btn-outline" @onclick="() => StartAsync(Mode.Reassign)">@L["Bookings_Action_Reassign"]</button>
+                }
+                @if (_b.Actions.NoShow)
+                {
+                    <button type="button" class="btn btn-outline" @onclick="() => StartAsync(Mode.NoShow)">@L["Bookings_Action_NoShow"]</button>
+                }
                 @if (_b.Actions.Confirm)
                 {
-                    <button type="button" class="btn btn-success" @onclick="ConfirmAsync" disabled="@_busy">@L["Bookings_Confirm"]</button>
+                    <button type="button" class="btn btn-primary" @onclick="ConfirmAsync" disabled="@_busy">@L["Bookings_Confirm"]</button>
                 }
                 @if (_b.Actions.Pickup)
                 {
@@ -402,28 +419,11 @@
                 {
                     <button type="button" class="btn btn-primary" @onclick="() => StartAsync(Mode.Return)">@L["Bookings_Action_Return"]</button>
                 }
-                @if (_b.Actions.Deadline)
-                {
-                    <button type="button" class="btn btn-outline btn-primary" @onclick="() => StartAsync(Mode.Deadline)">@L["Bookings_Action_Deadline"]</button>
-                }
-                @if (_b.Actions.Extend)
-                {
-                    <button type="button" class="btn btn-outline btn-primary" @onclick="() => StartAsync(Mode.Extend)">@L["Bookings_Action_Extend"]</button>
-                }
-                @if (_b.Actions.Reassign)
-                {
-                    <button type="button" class="btn btn-outline btn-primary" @onclick="() => StartAsync(Mode.Reassign)">@L["Bookings_Action_Reassign"]</button>
-                }
-                @if (_b.Actions.NoShow)
-                {
-                    <button type="button" class="btn btn-outline" @onclick="() => StartAsync(Mode.NoShow)">@L["Bookings_Action_NoShow"]</button>
-                }
-                @if (_b.Actions.Cancel)
-                {
-                    <button type="button" class="btn btn-ghost text-error" @onclick="() => StartAsync(Mode.Cancel)">@L["Bookings_Action_Cancel"]</button>
-                }
             }
-            <button type="button" class="btn btn-ghost" @onclick="() => IsOpenChanged.InvokeAsync(false)">@L["Common_Close"]</button>
+            else
+            {
+                <button type="button" class="btn btn-ghost" @onclick="() => IsOpenChanged.InvokeAsync(false)">@L["Common_Close"]</button>
+            }
         }
         else
         {

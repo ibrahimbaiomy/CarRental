@@ -1,21 +1,18 @@
 @using CarRental.Core.Reports
 
-@* One booking in a dashboard list: number, customer, car, a detail line, and View (opens the booking popup, D48). *@
-<li class="px-4 py-3 flex flex-wrap items-center gap-2 @(Highlight ? "bg-warning/10" : null)">
-    <div class="grow">
-        <div>
-            <span dir="ltr" class="whitespace-nowrap me-2">@Booking.Number</span>
-            <span>@Booking.CustomerName</span>
-        </div>
-        <div class="text-sm text-base-content/70">
-            @Booking.CarName · <span dir="ltr">@Booking.PlateNumber</span>
-        </div>
-        @if (ChildContent is not null)
-        {
-            <div class="text-sm">@ChildContent</div>
-        }
-    </div>
-    <button type="button" class="btn btn-sm btn-ghost" @onclick="() => OnOpen.InvokeAsync(Booking.Id)">@L["Common_View"]</button>
+@* One booking under Needs action (UI guidelines §8): one compact line from md (number · customer and car · what is
+   wrong · View), stacked on phones. View opens the booking popup (D48). Highlight tints the row (at risk, old). *@
+<li class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-2.5 text-sm md:flex-nowrap @(Highlight ? "bg-warning/10" : null)">
+    <span dir="ltr" class="whitespace-nowrap font-medium md:w-36 md:shrink-0">@Booking.Number</span>
+    <span class="min-w-0 md:w-56 md:shrink-0">
+        <span class="block truncate">@Booking.CustomerName</span>
+        <span class="block truncate text-xs text-base-content/70">@Booking.CarName · <bdi dir="ltr">@Booking.PlateNumber</bdi></span>
+    </span>
+    @if (ChildContent is not null)
+    {
+        <div class="min-w-0 basis-full md:basis-auto md:flex-1">@ChildContent</div>
+    }
+    <button type="button" class="btn btn-ghost btn-sm ms-auto" @onclick="() => OnOpen.InvokeAsync(Booking.Id)">@L["Common_View"]</button>
 </li>
 
 @code {

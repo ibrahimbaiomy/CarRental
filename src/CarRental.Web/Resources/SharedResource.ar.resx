@@ -349,14 +349,11 @@
   <data name="Bookings_Pickup" xml:space="preserve">
     <value>الاستلام</value>
   </data>
-  <data name="Bookings_PickupFrom" xml:space="preserve">
-    <value>الاستلام من تاريخ</value>
+  <data name="Bookings_PickupBetween" xml:space="preserve">
+    <value>تاريخ الاستلام</value>
   </data>
   <data name="Bookings_PickupMethod" xml:space="preserve">
     <value>طريقة الاستلام والإرجاع</value>
-  </data>
-  <data name="Bookings_PickupTo" xml:space="preserve">
-    <value>الاستلام حتى تاريخ</value>
   </data>
   <data name="Bookings_Policy" xml:space="preserve">
     <value>سياسة الإلغاء</value>
@@ -664,6 +661,9 @@
   <data name="Dashboard_Fleet" xml:space="preserve">
     <value>حالة الأسطول</value>
   </data>
+  <data name="Dashboard_FleetTotal" xml:space="preserve">
+    <value>{0} سيارة</value>
+  </data>
   <data name="Dashboard_InvoicedToday" xml:space="preserve">
     <value>فواتير اليوم</value>
   </data>
@@ -676,11 +676,17 @@
   <data name="Dashboard_MaintenanceOverlapsHint" xml:space="preserve">
     <value>انقل الحجز إلى سيارة أخرى أو ألغِه.</value>
   </data>
+  <data name="Dashboard_Money" xml:space="preserve">
+    <value>الإيرادات</value>
+  </data>
   <data name="Dashboard_MonthCollected" xml:space="preserve">
     <value>المحصّل هذا الشهر</value>
   </data>
   <data name="Dashboard_MonthInvoiced" xml:space="preserve">
     <value>فواتير الشهر</value>
+  </data>
+  <data name="Dashboard_More" xml:space="preserve">
+    <value>و{0} غيرها في صفحة الحجوزات.</value>
   </data>
   <data name="Dashboard_NeedsAction" xml:space="preserve">
     <value>يحتاج إلى إجراء</value>
@@ -690,6 +696,12 @@
   </data>
   <data name="Dashboard_NextBooking" xml:space="preserve">
     <value>الحجز التالي</value>
+  </data>
+  <data name="Dashboard_NoneOverdue" xml:space="preserve">
+    <value>لا توجد سيارات متأخرة.</value>
+  </data>
+  <data name="Dashboard_NoneToday" xml:space="preserve">
+    <value>لا شيء اليوم.</value>
   </data>
   <data name="Dashboard_NothingNeedsAction" xml:space="preserve">
     <value>لا يوجد ما يحتاج إلى إجراء الآن.</value>
@@ -702,6 +714,9 @@
   </data>
   <data name="Dashboard_Overdue" xml:space="preserve">
     <value>إرجاع متأخر</value>
+  </data>
+  <data name="Dashboard_OverdueListed" xml:space="preserve">
+    <value>مذكورة في «يحتاج إلى إجراء».</value>
   </data>
   <data name="Dashboard_Paid" xml:space="preserve">
     <value>المدفوع</value>
@@ -723,6 +738,24 @@
   </data>
   <data name="Dashboard_WasDueBack" xml:space="preserve">
     <value>كان موعد الإرجاع {0}</value>
+  </data>
+  <data name="DateFilter_Any" xml:space="preserve">
+    <value>كل التواريخ</value>
+  </data>
+  <data name="DateFilter_ChooseEnd" xml:space="preserve">
+    <value>اختر اليوم الأخير</value>
+  </data>
+  <data name="DateFilter_ChooseStart" xml:space="preserve">
+    <value>اختر اليوم الأول</value>
+  </data>
+  <data name="DateFilter_Clear" xml:space="preserve">
+    <value>مسح</value>
+  </data>
+  <data name="DateFilter_From" xml:space="preserve">
+    <value>من</value>
+  </data>
+  <data name="DateFilter_To" xml:space="preserve">
+    <value>إلى</value>
   </data>
   <data name="DatePicker_ChooseEnd" xml:space="preserve">
     <value>اختر يوم الإرجاع</value>
@@ -1831,11 +1864,8 @@
   <data name="Invoices_AllTypes" xml:space="preserve">
     <value>كل الأنواع</value>
   </data>
-  <data name="Invoices_IssuedFrom" xml:space="preserve">
-    <value>صدرت من</value>
-  </data>
-  <data name="Invoices_IssuedTo" xml:space="preserve">
-    <value>صدرت حتى</value>
+  <data name="Invoices_IssuedBetween" xml:space="preserve">
+    <value>تاريخ الإصدار</value>
   </data>
   <data name="Invoices_Search" xml:space="preserve">
     <value>رقم الفاتورة أو الحجز أو اسم العميل</value>
@@ -2083,11 +2113,8 @@
   <data name="Notifications_Created" xml:space="preserve">
     <value>الإنشاء</value>
   </data>
-  <data name="Notifications_CreatedFrom" xml:space="preserve">
-    <value>من يوم</value>
-  </data>
-  <data name="Notifications_CreatedTo" xml:space="preserve">
-    <value>إلى يوم</value>
+  <data name="Notifications_CreatedBetween" xml:space="preserve">
+    <value>تاريخ الإنشاء</value>
   </data>
   <data name="Notifications_DemoSeed" xml:space="preserve">
     <value>بيانات العرض، لم تُرسل</value>
@@ -2539,9 +2566,6 @@
   <data name="Reports_FleetUtilization" xml:space="preserve">
     <value>استخدام الأسطول</value>
   </data>
-  <data name="Reports_From" xml:space="preserve">
-    <value>من يوم</value>
-  </data>
   <data name="Reports_IncidentCount" xml:space="preserve">
     <value>عدد الحوادث</value>
   </data>
@@ -2572,6 +2596,9 @@
   <data name="Reports_PaymentsHint" xml:space="preserve">
     <value>الصافي = المدفوعات + التأمين المخصوم − المبالغ المستردة. التأمين مال محتجز وليس إيرادًا.</value>
   </data>
+  <data name="Reports_Period" xml:space="preserve">
+    <value>الفترة</value>
+  </data>
   <data name="Reports_Print" xml:space="preserve">
     <value>طباعة</value>
   </data>
@@ -2589,9 +2616,6 @@
   </data>
   <data name="Reports_Title" xml:space="preserve">
     <value>التقارير</value>
-  </data>
-  <data name="Reports_To" xml:space="preserve">
-    <value>إلى يوم</value>
   </data>
   <data name="Reports_Utilization" xml:space="preserve">
     <value>استخدام السيارات</value>

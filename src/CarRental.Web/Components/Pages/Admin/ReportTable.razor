@@ -13,7 +13,7 @@
             <tr>
                 @foreach (var c in Columns)
                 {
-                    <th>@L[c.HeaderKey]</th>
+                    <th class="@(Rows.Items.Count > 0 && ReportTables.IsNumber(c.Value(Rows.Items[0])) ? "text-end" : null)">@L[c.HeaderKey]</th>
                 }
                 @if (BookingId is not null)
                 {
@@ -24,7 +24,7 @@
         <tbody>
             @foreach (var row in Rows.Items)
             {
-                <tr>
+                <tr class="@(BookingId?.Invoke(row) is int ? "cursor-pointer" : null)" @onclick="() => OpenRowAsync(row)">
                     @foreach (var c in Columns)
                     {
                         <td class="@(ReportTables.IsNumber(c.Value(row)) ? "text-end whitespace-nowrap tabular-nums" : null)">@ReportTables.Display(c.Value(row), Clock, L)</td>
@@ -69,4 +69,7 @@
 
     [Parameter]
     public EventCallback<int> OnPageSizeChanged { get; set; }
+
+    /// <summary>A click on a row with a booking opens it, like its View button (UI guidelines §5).</summary>
+    private Task OpenRowAsync(TRow row) => BookingId?.Invoke(row) is int id ? OnOpen.InvokeAsync(id) : Task.CompletedTask;
 }

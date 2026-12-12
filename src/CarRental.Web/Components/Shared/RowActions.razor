@@ -1,28 +1,30 @@
 @implements IDisposable
 
 @* Row actions in the last table column (UI guidelines §5.1). Declare them as <RowAction> children, main action
-   first, destructive last. From md: up to two icon buttons with tooltips; with three or more, the first stays
-   an icon button and the rest go into the "⋯" menu. Below md (touch, no tooltips) more than one action is
-   always the "⋯" menu with labels. The menu is a popover in the top layer, so the table's scroll never clips it.
+   first, destructive last. From md: up to two icon buttons with tooltips; with three or more, or with any
+   destructive action (delete, deactivate), the first stays an icon button and the rest go into the "⋯" menu, the
+   destructive ones last after a divider, so no row shows a red icon. Below md (touch, no tooltips) more than one
+   action, or a destructive one, is always the "⋯" menu with labels. Clicks inside never reach the row (rows open
+   their popup on click, §5). The menu is a popover in the top layer, so the table's scroll never clips it.
    Interactive pages only. A click always calls the RowAction's current OnClick. *@
 <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
 
 @if (_items.Count > 0)
 {
-    <div class="flex items-center justify-end gap-1">
+    <div class="flex items-center justify-end gap-1" @onclick:stopPropagation="true">
         @for (var i = 0; i < InlineCount; i++)
         {
             var item = _items[i];
-            <div class="tooltip tooltip-end @(_items.Count > 1 ? "hidden md:inline-block" : null)" data-tip="@item.Label">
+            <div class="tooltip tooltip-end @(i < PhoneInlineCount ? null : "hidden md:inline-block")" data-tip="@item.Label">
                 <button type="button" class="btn btn-ghost btn-sm btn-square @(item.Danger ? "text-error" : null)"
                         aria-label="@item.Label" disabled="@item.Disabled" @onclick="item.ClickAsync">
                     <Icon Name="@item.Icon" Mirror="item.Mirror" />
                 </button>
             </div>
         }
-        @if (_items.Count > 1)
+        @if (_items.Count > PhoneInlineCount)
         {
-            <button type="button" class="btn btn-ghost btn-square md:btn-sm @(_items.Count == 2 ? "md:hidden" : null)"
+            <button type="button" class="btn btn-ghost btn-square md:btn-sm @(_items.Count == InlineCount ? "md:hidden" : null)"
                     popovertarget="@_menuId" style="anchor-name:--@_menuId" aria-label="@L["Common_MoreActions"]">
                 <Icon Name="ellipsis" Size="18" />
             </button>
@@ -33,7 +35,7 @@
                     var item = _items[i];
                     @if (StartsDangerGroup(i))
                     {
-                        <li class="@(IsInline(i) ? "md:hidden" : null) my-1 h-px bg-base-300" role="separator"></li>
+                        <li class="@(i <= InlineCount ? "md:hidden" : null) my-1 h-px bg-base-300" role="separator"></li>
                     }
                     <li class="@(IsInline(i) ? "md:hidden" : null)">
                         <button type="button" class="@(item.Danger ? "text-error" : null)" disabled="@item.Disabled"
@@ -55,8 +57,11 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    /// <summary>Icon buttons shown from md: all of one or two actions, else only the first.</summary>
-    private int InlineCount => _items.Count > 2 ? 1 : _items.Count;
+    /// <summary>Icon buttons shown from md: all of one or two safe actions; else only the first, unless it is destructive.</summary>
+    private int InlineCount => _items.Count <= 2 && !_items.Any(i => i.Danger) ? _items.Count : _items[0].Danger ? 0 : 1;
+
+    /// <summary>Icon buttons shown below md: a single safe action; anything else is the menu.</summary>
+    private int PhoneInlineCount => _items.Count == 1 && !_items[0].Danger ? 1 : 0;
 
     private bool IsInline(int index) => index < InlineCount;
 

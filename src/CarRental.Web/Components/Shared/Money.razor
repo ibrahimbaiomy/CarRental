@@ -1,6 +1,6 @@
 @* Money in EGP (D10), formatted for the current culture; figures line up in tables (tabular-nums). Compact: a display
-   price that drops ".00" when whole (MoneyFormat); invoices and price summaries leave it off. *@
-<span class="whitespace-nowrap tabular-nums">@MoneyFormat.Number(Value, Compact) @L["Currency_EGP"]</span>
+   price that drops ".00" when whole (MoneyFormat); invoices and price summaries leave it off. Bare: no currency, for table columns that name it in the header. *@
+<span class="whitespace-nowrap tabular-nums">@MoneyFormat.Number(Value, Compact)@if (!Bare) { @(" ")@L["Currency_EGP"] }</span>
 
 @code {
     [Parameter]
@@ -8,4 +8,8 @@
 
     [Parameter]
     public bool Compact { get; set; }
+
+    /// <summary>The amount only: table cells whose column header names the currency (UI guidelines §5).</summary>
+    [Parameter]
+    public bool Bare { get; set; }
 }

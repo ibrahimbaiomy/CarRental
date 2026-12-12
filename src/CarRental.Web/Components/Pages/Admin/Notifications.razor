@@ -10,7 +10,7 @@
    never shown (it may carry confirmation or reset links). Rows are acted on from component state (D48). *@
 <PageTitle>@L["Notifications_Title"]</PageTitle>
 
-<PageHeader Title="@L["Notifications_Title"]">
+<PageHeader Title="@L["Notifications_Title"]" Count="_page?.TotalCount">
     <Actions>
         @if (_counts is not null)
         {
@@ -42,16 +42,7 @@
             }
         </select>
     </div>
-    <div class="flex w-full gap-2 sm:w-auto">
-        <div class="flex-1 sm:w-40">
-            <label class="mb-1.5 block text-xs text-base-content/70" for="ntf-from">@L["Notifications_CreatedFrom"]</label>
-            <input id="ntf-from" type="date" class="input w-full" @bind="_filter.CreatedFrom" @bind:after="SearchAsync" />
-        </div>
-        <div class="flex-1 sm:w-40">
-            <label class="mb-1.5 block text-xs text-base-content/70" for="ntf-to">@L["Notifications_CreatedTo"]</label>
-            <input id="ntf-to" type="date" class="input w-full" @bind="_filter.CreatedTo" @bind:after="SearchAsync" />
-        </div>
-    </div>
+    <DateRangeFilter Id="ntf-dates" Label="@L["Notifications_CreatedBetween"]" Class="w-full sm:w-72" @bind-From="_filter.CreatedFrom" @bind-To="_filter.CreatedTo" OnChanged="SearchAsync" />
 </div>
 
 <div class="mb-4 empty:hidden"><ResultErrors Errors="_errors" /></div>
@@ -87,7 +78,7 @@
                             </span>
                         </td>
                         <td dir="ltr" class="break-all text-start">@n.Recipient</td>
-                        <td class="hidden lg:table-cell">@n.Subject</td>
+                        <td class="cell-wrap hidden lg:table-cell">@n.Subject</td>
                         <td>
                             <span class="inline-flex flex-wrap gap-1">
                                 <StatusBadge Text="@L[$"NotificationStatus_{n.Status}"]" Tone="StatusTones.For(n.Status)" Status="@n.Status.ToString()" />
@@ -106,7 +97,7 @@
                             }
                         </td>
                         <td class="hidden text-end tabular-nums sm:table-cell">@n.Attempts</td>
-                        <td class="hidden break-words text-xs text-base-content/70 md:table-cell" dir="ltr">@n.Error</td>
+                        <td class="cell-wrap hidden break-words text-xs text-base-content/70 md:table-cell" dir="ltr">@n.Error</td>
                         <td class="w-px whitespace-nowrap">
                             @if (n.Status == NotificationStatus.Failed)
                             {

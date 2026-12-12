@@ -119,6 +119,17 @@ public static class StatusTones
         _ => "badge-outline badge-neutral",
     };
 
+    /// <summary>The tone as a solid fill: segments of the dashboard's fleet bar and legend dots.</summary>
+    public static string FillClass(StatusTone tone) => tone switch
+    {
+        StatusTone.Info => "bg-info",
+        StatusTone.Accent => "bg-accent",
+        StatusTone.Success => "bg-success",
+        StatusTone.Warning => "bg-warning",
+        StatusTone.Error => "bg-error",
+        _ => "bg-neutral",
+    };
+
     private static ArgumentOutOfRangeException Unknown<T>(T value) =>
         new(nameof(value), value, $"No status tone for {typeof(T).Name}.{value} (UI guidelines §2).");
 }

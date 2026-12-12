@@ -9,7 +9,7 @@
    edit and move the status; Admin deletes an Open incident only. *@
 <PageTitle>@L["Incidents_Title"]</PageTitle>
 
-<PageHeader Title="@L["Incidents_Title"]">
+<PageHeader Title="@L["Incidents_Title"]" Count="_page?.TotalCount">
     <Actions>
         @if (IncidentService.CanCreate)
         {
@@ -62,7 +62,7 @@
         <tbody>
             @foreach (var i in _page!.Items)
             {
-                <tr>
+                <tr class="cursor-pointer" @onclick="() => Open(i.Id)">
                     <td class="whitespace-nowrap text-start font-medium" dir="ltr">@i.Number</td>
                     <td>
                         <div>@i.CarName</div>

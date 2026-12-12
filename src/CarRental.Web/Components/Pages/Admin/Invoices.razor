@@ -9,7 +9,7 @@
    day; each row opens the invoice popup (no ids in the URL, D48). *@
 <PageTitle>@L["Invoices_Title"]</PageTitle>
 
-<PageHeader Title="@L["Invoices_Title"]" />
+<PageHeader Title="@L["Invoices_Title"]" Count="_page?.TotalCount" />
 
 <div class="mb-6 flex flex-wrap items-end gap-3">
     <label class="input min-w-56 flex-1">
@@ -33,16 +33,7 @@
             }
         </select>
     </div>
-    <div class="flex w-full gap-2 sm:w-auto">
-        <div class="flex-1 sm:w-40">
-            <label class="mb-1.5 block text-xs text-base-content/70" for="inv-from">@L["Invoices_IssuedFrom"]</label>
-            <input id="inv-from" type="date" class="input w-full" @bind="_filter.IssuedFrom" @bind:after="SearchAsync" />
-        </div>
-        <div class="flex-1 sm:w-40">
-            <label class="mb-1.5 block text-xs text-base-content/70" for="inv-to">@L["Invoices_IssuedTo"]</label>
-            <input id="inv-to" type="date" class="input w-full" @bind="_filter.IssuedTo" @bind:after="SearchAsync" />
-        </div>
-    </div>
+    <DateRangeFilter Id="inv-dates" Label="@L["Invoices_IssuedBetween"]" Class="w-full sm:w-72" @bind-From="_filter.IssuedFrom" @bind-To="_filter.IssuedTo" OnChanged="SearchAsync" />
 </div>
 
 <div class="mb-4 empty:hidden"><ResultErrors Errors="_listErrors" /></div>
@@ -61,8 +52,8 @@
                     <SortHeader Key="customer" Text="@L["Bookings_Customer"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
                     <SortHeader Key="issued" Text="@L["Invoice_IssueDate"]" Class="hidden lg:table-cell" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k, true)" />
                     <SortHeader Key="type" Text="@L["Billing_Type"]" Class="hidden sm:table-cell" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
-                    <SortHeader Key="total" Text="@L["Billing_Total"]" Class="text-end" End="true" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k, true)" />
-                    <th class="hidden text-end md:table-cell">@L["Billing_Paid"]</th>
+                    <SortHeader Key="total" Text="@($"{L["Billing_Total"]} ({L["Currency_EGP"]})")" Class="text-end" End="true" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k, true)" />
+                    <th class="hidden text-end md:table-cell">@($"{L["Billing_Paid"]} ({L["Currency_EGP"]})")</th>
                     <SortHeader Key="status" Text="@L["Billing_Status"]" Sort="@_page!.Sort" Descending="_page!.Descending" OnSort="k => SortBy(k)" />
                     <th class="w-px"><span class="sr-only">@L["Common_MoreActions"]</span></th>
                 </tr>
@@ -70,14 +61,14 @@
             <tbody>
                 @foreach (var i in _page!.Items)
                 {
-                    <tr>
+                    <tr class="cursor-pointer" @onclick="() => Open(i.Id)">
                         <td dir="ltr" class="whitespace-nowrap text-start font-medium">@i.Number</td>
                         <td dir="ltr" class="hidden whitespace-nowrap text-start md:table-cell">@i.BookingNumber</td>
                         <td>@i.CustomerName</td>
                         <td class="hidden whitespace-nowrap lg:table-cell">@Clock.ToLocal(i.IssueDate).ToString("d")</td>
                         <td class="hidden sm:table-cell"><StatusBadge Text="@L[$"InvoiceType_{i.Type}"]" Tone="StatusTone.Ghost" Status="@i.Type.ToString()" /></td>
-                        <td class="text-end"><Money Value="i.Total" /></td>
-                        <td class="hidden text-end md:table-cell"><Money Value="i.Paid" /></td>
+                        <td class="text-end"><Money Value="i.Total" Bare="true" /></td>
+                        <td class="hidden text-end md:table-cell"><Money Value="i.Paid" Bare="true" /></td>
                         <td><InvoiceStatusBadge Status="i.Status" /></td>
                         <td class="w-px whitespace-nowrap">
                             <RowActions>

@@ -13,7 +13,8 @@
    be chosen. The host still checks everything when it saves. Arrow keys move
    between days (mirrored in RTL), Page Up / Page Down change month, Escape closes. Texts come from the host.
    StartName / EndName also render hidden inputs ("yyyy-MM-ddTHH:mm") for a plain form post; Form ties them to a
-   form elsewhere on the page (the form attribute). *@
+   form elsewhere on the page (the form attribute). ShowTime="false" picks whole days only (filters: no time selects,
+   the host gives a date DisplayFormat and DefaultTime); Clearable adds a "Clear" button when a range is chosen. *@
 
 <div class="w-full">
     @if (StartName is not null)
@@ -107,6 +108,8 @@
                 }
             </div>
 
+            @if (ShowTime)
+            {
             <div class="mt-4 grid gap-3 border-t border-base-300 pt-4 sm:grid-cols-2">
                 @if (!FixedStart)
                 {
@@ -134,6 +137,7 @@
                     </select>
                 </div>
             </div>
+            }
 
             <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
                 @if (LoadDays is not null)
@@ -147,7 +151,13 @@
                 {
                     <span></span>
                 }
-                <button type="button" class="btn btn-primary btn-sm" @onclick="CloseAsync">@Texts.Done</button>
+                <div class="flex items-center gap-2">
+                    @if (Clearable && Texts.Clear is not null && (_startDate is not null || _endDate is not null))
+                    {
+                        <button type="button" class="btn btn-ghost btn-sm" @onclick="ClearAsync">@Texts.Clear</button>
+                    }
+                    <button type="button" class="btn btn-primary btn-sm" @onclick="CloseAsync">@Texts.Done</button>
+                </div>
             </div>
             @if (LoadDays is not null && _days.Values.Any(s => s == DayState.PartlyBusy))
             {
@@ -248,6 +258,14 @@
 
     [Parameter]
     public bool Disabled { get; set; }
+
+    /// <summary>False: whole days only (no time selects), for date filters.</summary>
+    [Parameter]
+    public bool ShowTime { get; set; } = true;
+
+    /// <summary>Shows a "Clear" button (Texts.Clear) in the panel when a range is chosen.</summary>
+    [Parameter]
+    public bool Clearable { get; set; }
 
     /// <summary>Raised when the panel closes (Done, Escape or the field).</summary>
     [Parameter]
@@ -517,6 +535,14 @@
             _endTime = time;
             await EmitAsync();
         }
+    }
+
+    private async Task ClearAsync()
+    {
+        _startDate = null;
+        _endDate = null;
+        await EmitAsync();
+        await CloseAsync();
     }
 
     private async Task EmitAsync()

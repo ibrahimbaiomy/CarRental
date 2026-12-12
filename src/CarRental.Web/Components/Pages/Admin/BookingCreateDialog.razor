@@ -46,7 +46,7 @@
                     <p id="bk-driver-forced" class="mt-1 text-xs text-base-content/70">@L["Bookings_DriverForced"]</p>
                 }
             }
-            <button type="button" class="btn btn-outline btn-primary mt-2" @onclick="FindCarsAsync" disabled="@(_busy || !_dates.IsComplete)">@L["Bookings_FindCars"]</button>
+            <button type="button" class="btn btn-outline mt-2" @onclick="FindCarsAsync" disabled="@(_busy || !_dates.IsComplete)">@L["Bookings_FindCars"]</button>
         </fieldset>
 
         @if (_cars is not null)

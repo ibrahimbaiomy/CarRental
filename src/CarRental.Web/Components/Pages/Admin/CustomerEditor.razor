@@ -31,7 +31,7 @@ else
                             <StatusBadge Text="@L[$"Customers_Match_{m.Field}"]" Tone="StatusTone.Ghost" Status="@m.Field.ToString()" />
                             <span>@m.FullName</span>
                             <span dir="ltr" class="text-base-content/70">@m.Phone</span>
-                            <button type="button" class="btn btn-sm btn-outline btn-primary" @onclick="() => OnOpenOther.InvokeAsync(m.Id)">@L["Customers_Open"]</button>
+                            <button type="button" class="btn btn-sm btn-outline" @onclick="() => OnOpenOther.InvokeAsync(m.Id)">@L["Customers_Open"]</button>
                         </li>
                     }
                 </ul>
@@ -122,7 +122,7 @@ else
             </p>
             @if (Customers.CanManageAccount)
             {
-                <button type="button" class="btn @(_details.AccountActive == true ? "btn-ghost text-error" : "btn-outline btn-success")"
+                <button type="button" class="btn @(_details.AccountActive == true ? "btn-ghost text-error" : "btn-outline")"
                         @onclick="() => _confirmAccount = true" disabled="@_busy">
                     @L[_details.AccountActive == true ? "Users_Deactivate" : "Users_Reactivate"]
                 </button>

@@ -8,7 +8,7 @@
 
 <PageTitle>@L["Fleet_Cars"]</PageTitle>
 
-<PageHeader Title="@L["Fleet_Cars"]">
+<PageHeader Title="@L["Fleet_Cars"]" Count="_page?.TotalCount">
     <Actions>
         @if (Fleet.CanManage)
         {
@@ -66,7 +66,7 @@
         <tbody>
             @foreach (var car in _page!.Items)
             {
-                <tr class="@(car.IsActive ? null : "text-base-content/60")">
+                <tr class="cursor-pointer @(car.IsActive ? null : "text-base-content/60")" @onclick="() => OpenAsync(car.Id)">
                     <td class="hidden sm:table-cell">
                         @if (car.ThumbnailPath is not null)
                         {
@@ -80,7 +80,7 @@
                     <td dir="ltr" class="whitespace-nowrap text-start font-medium">@car.PlateNumber</td>
                     <td>@car.Make @car.Model <span class="text-base-content/70">@car.Year</span></td>
                     <td class="hidden md:table-cell">@CategoryName(car.CategoryNameAr, car.CategoryNameEn)</td>
-                    <td class="text-end"><Money Value="car.DailyPrice" /></td>
+                    <td class="text-end"><Money Value="car.DailyPrice" Bare="true" /></td>
                     <td>
                         <span class="inline-flex flex-wrap gap-1">
                             <CarStatusBadge Status="car.Status" />

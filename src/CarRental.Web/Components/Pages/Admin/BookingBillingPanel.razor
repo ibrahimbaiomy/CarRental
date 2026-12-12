@@ -11,27 +11,22 @@
     var m = _billing.Money;
     <div class="col-span-12">
         <h3 class="mb-1.5 text-sm font-semibold text-base-content/70">@L["Billing_Title"]</h3>
-        <dl class="grid grid-cols-12 text-sm mb-2">
-            <dt class="col-span-7 sm:col-span-4">@L["Billing_Due"]</dt>
-            <dd class="col-span-5 sm:col-span-2 text-end"><Money Value="m.Due" /></dd>
-            <dt class="col-span-7 sm:col-span-4">@L["Billing_Paid"]</dt>
-            <dd class="col-span-5 sm:col-span-2 text-end"><Money Value="m.NetPaid" /></dd>
-            <dt class="col-span-7 sm:col-span-4">@L["Billing_BalanceDue"]</dt>
-            <dd class="col-span-5 sm:col-span-2 text-end font-semibold @(m.BalanceDue > 0 ? "text-error" : null)"><Money Value="m.BalanceDue" /></dd>
+        @* One label/amount row each (UI guidelines §6); two columns of rows from sm. *@
+        <dl class="kv-list mb-3 grid gap-x-8 sm:grid-cols-2">
+            <div><dt>@L["Billing_Due"]</dt><dd><Money Value="m.Due" /></dd></div>
+            <div><dt>@L["Billing_Paid"]</dt><dd><Money Value="m.NetPaid" /></dd></div>
+            <div class="font-semibold"><dt>@L["Billing_BalanceDue"]</dt><dd class="@(m.BalanceDue > 0 ? "text-error" : null)"><Money Value="m.BalanceDue" /></dd></div>
             @if (m.RefundDue > 0)
             {
-                <dt class="col-span-7 sm:col-span-4">@L["Billing_RefundDue"]</dt>
-                <dd class="col-span-5 sm:col-span-2 text-end font-semibold text-warning"><Money Value="m.RefundDue" /></dd>
+                <div class="font-semibold"><dt>@L["Billing_RefundDue"]</dt><dd class="text-warning"><Money Value="m.RefundDue" /></dd></div>
             }
             @if (m.OnlineToRefund > 0)
             {
-                <dt class="col-span-7 sm:col-span-4">@L["Billing_OnlineToRefund"]</dt>
-                <dd class="col-span-5 sm:col-span-2 text-end font-semibold text-error"><Money Value="m.OnlineToRefund" /></dd>
+                <div class="font-semibold"><dt>@L["Billing_OnlineToRefund"]</dt><dd class="text-error"><Money Value="m.OnlineToRefund" /></dd></div>
             }
             @if (_billing.DepositAmount > 0 || m.DepositHeld > 0)
             {
-                <dt class="col-span-7 sm:col-span-4">@L["Billing_DepositHeld"]</dt>
-                <dd class="col-span-5 sm:col-span-2 text-end"><Money Value="m.DepositHeld" /></dd>
+                <div><dt>@L["Billing_DepositHeld"]</dt><dd><Money Value="m.DepositHeld" /></dd></div>
             }
         </dl>
 
@@ -160,7 +155,7 @@
             <div class="flex flex-wrap gap-2">
                 @if (_billing.CanRecordPayment && m.BalanceDue > 0)
                 {
-                    <button type="button" class="btn btn-sm btn-outline btn-success" @onclick="() => Start(Form.Payment)">@L["Billing_RecordPayment"]</button>
+                    <button type="button" class="btn btn-sm btn-outline" @onclick="() => Start(Form.Payment)">@L["Billing_RecordPayment"]</button>
                 }
                 @if (_billing.CanRefund && (m.RefundDue > 0 || m.OnlineToRefund > 0))
                 {

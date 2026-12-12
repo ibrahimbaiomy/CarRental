@@ -63,5 +63,8 @@ public sealed class DateRangePickerTexts
 
     public required string Done { get; init; }
 
+    /// <summary>The "Clear" button of a Clearable picker; without it no button shows.</summary>
+    public string? Clear { get; init; }
+
     public required string Loading { get; init; }
 }

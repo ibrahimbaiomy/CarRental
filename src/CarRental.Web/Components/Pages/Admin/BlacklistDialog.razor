@@ -41,7 +41,7 @@
         <button type="button" class="btn btn-ghost" @onclick="() => IsOpenChanged.InvokeAsync(false)">@L["Common_Cancel"]</button>
         @if (_details is { IsBlacklisted: true })
         {
-            <button type="button" class="btn btn-success" @onclick="() => SetAsync(false)" disabled="@_busy">@L["Customers_Unblacklist"]</button>
+            <button type="button" class="btn btn-primary" @onclick="() => SetAsync(false)" disabled="@_busy">@L["Customers_Unblacklist"]</button>
         }
         else if (_details is not null)
         {

@@ -349,14 +349,11 @@
   <data name="Bookings_Pickup" xml:space="preserve">
     <value>Pickup</value>
   </data>
-  <data name="Bookings_PickupFrom" xml:space="preserve">
-    <value>Pickup from</value>
+  <data name="Bookings_PickupBetween" xml:space="preserve">
+    <value>Pickup dates</value>
   </data>
   <data name="Bookings_PickupMethod" xml:space="preserve">
     <value>Pickup and return method</value>
-  </data>
-  <data name="Bookings_PickupTo" xml:space="preserve">
-    <value>Pickup to</value>
   </data>
   <data name="Bookings_Policy" xml:space="preserve">
     <value>Cancellation policy</value>
@@ -664,6 +661,9 @@
   <data name="Dashboard_Fleet" xml:space="preserve">
     <value>Fleet status</value>
   </data>
+  <data name="Dashboard_FleetTotal" xml:space="preserve">
+    <value>{0} cars</value>
+  </data>
   <data name="Dashboard_InvoicedToday" xml:space="preserve">
     <value>Invoiced today</value>
   </data>
@@ -676,11 +676,17 @@
   <data name="Dashboard_MaintenanceOverlapsHint" xml:space="preserve">
     <value>Move the booking to another car or cancel it.</value>
   </data>
+  <data name="Dashboard_Money" xml:space="preserve">
+    <value>Money</value>
+  </data>
   <data name="Dashboard_MonthCollected" xml:space="preserve">
     <value>Collected this month</value>
   </data>
   <data name="Dashboard_MonthInvoiced" xml:space="preserve">
     <value>Invoiced this month</value>
+  </data>
+  <data name="Dashboard_More" xml:space="preserve">
+    <value>{0} more in Bookings.</value>
   </data>
   <data name="Dashboard_NeedsAction" xml:space="preserve">
     <value>Needs action</value>
@@ -690,6 +696,12 @@
   </data>
   <data name="Dashboard_NextBooking" xml:space="preserve">
     <value>Next booking</value>
+  </data>
+  <data name="Dashboard_NoneOverdue" xml:space="preserve">
+    <value>No car is overdue.</value>
+  </data>
+  <data name="Dashboard_NoneToday" xml:space="preserve">
+    <value>Nothing today.</value>
   </data>
   <data name="Dashboard_NothingNeedsAction" xml:space="preserve">
     <value>Nothing needs action right now.</value>
@@ -702,6 +714,9 @@
   </data>
   <data name="Dashboard_Overdue" xml:space="preserve">
     <value>Overdue returns</value>
+  </data>
+  <data name="Dashboard_OverdueListed" xml:space="preserve">
+    <value>Listed under Needs action.</value>
   </data>
   <data name="Dashboard_Paid" xml:space="preserve">
     <value>Paid</value>
@@ -723,6 +738,24 @@
   </data>
   <data name="Dashboard_WasDueBack" xml:space="preserve">
     <value>Was due back {0}</value>
+  </data>
+  <data name="DateFilter_Any" xml:space="preserve">
+    <value>Any date</value>
+  </data>
+  <data name="DateFilter_ChooseEnd" xml:space="preserve">
+    <value>Choose the last day</value>
+  </data>
+  <data name="DateFilter_ChooseStart" xml:space="preserve">
+    <value>Choose the first day</value>
+  </data>
+  <data name="DateFilter_Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="DateFilter_From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="DateFilter_To" xml:space="preserve">
+    <value>To</value>
   </data>
   <data name="DatePicker_ChooseEnd" xml:space="preserve">
     <value>Choose the return day</value>
@@ -1831,11 +1864,8 @@
   <data name="Invoices_AllTypes" xml:space="preserve">
     <value>All types</value>
   </data>
-  <data name="Invoices_IssuedFrom" xml:space="preserve">
-    <value>Issued from</value>
-  </data>
-  <data name="Invoices_IssuedTo" xml:space="preserve">
-    <value>Issued to</value>
+  <data name="Invoices_IssuedBetween" xml:space="preserve">
+    <value>Issue dates</value>
   </data>
   <data name="Invoices_Search" xml:space="preserve">
     <value>Invoice or booking number, or customer name</value>
@@ -2083,11 +2113,8 @@
   <data name="Notifications_Created" xml:space="preserve">
     <value>Created</value>
   </data>
-  <data name="Notifications_CreatedFrom" xml:space="preserve">
-    <value>Created from</value>
-  </data>
-  <data name="Notifications_CreatedTo" xml:space="preserve">
-    <value>Created to</value>
+  <data name="Notifications_CreatedBetween" xml:space="preserve">
+    <value>Created</value>
   </data>
   <data name="Notifications_DemoSeed" xml:space="preserve">
     <value>Demo seed, not sent</value>
@@ -2539,9 +2566,6 @@
   <data name="Reports_FleetUtilization" xml:space="preserve">
     <value>Fleet utilization</value>
   </data>
-  <data name="Reports_From" xml:space="preserve">
-    <value>From</value>
-  </data>
   <data name="Reports_IncidentCount" xml:space="preserve">
     <value>Incidents</value>
   </data>
@@ -2572,6 +2596,9 @@
   <data name="Reports_PaymentsHint" xml:space="preserve">
     <value>Net = payments + deposit applied − refunds. The deposit is held money, not revenue.</value>
   </data>
+  <data name="Reports_Period" xml:space="preserve">
+    <value>Period</value>
+  </data>
   <data name="Reports_Print" xml:space="preserve">
     <value>Print</value>
   </data>
@@ -2589,9 +2616,6 @@
   </data>
   <data name="Reports_Title" xml:space="preserve">
     <value>Reports</value>
-  </data>
-  <data name="Reports_To" xml:space="preserve">
-    <value>To</value>
   </data>
   <data name="Reports_Utilization" xml:space="preserve">
     <value>Car utilization</value>

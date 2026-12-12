@@ -1,23 +1,38 @@
 @using CarRental.Core.Reports
 
-@* Today's pickups or returns on the dashboard, with the local time. *@
+@* Today's pickups or returns in a dashboard tile (UI guidelines §8): up to Max compact rows (time, customer, car,
+   number); each row is one button that opens the booking popup. More rows: a "+n more" line. *@
 @if (Items.Count == 0)
 {
-    <div class="card-body text-base-content/70">@L["Common_Empty"]</div>
+    <p class="px-4 pb-4 text-sm text-base-content/70">@L["Dashboard_NoneToday"]</p>
 }
 else
 {
-    <ul class="divide-y divide-base-300 rounded-box border border-base-300">
-        @foreach (var b in Items)
+    <ul class="divide-y divide-base-300 border-t border-base-300">
+        @foreach (var b in Items.Take(Max))
         {
-            <DashboardBookingItem Booking="b" OnOpen="OnOpen">
-                <span class="font-semibold">@Time(b)</span>
-            </DashboardBookingItem>
+            <li>
+                <button type="button" class="flex w-full items-center gap-3 px-4 py-2 text-start text-sm transition-colors hover:bg-base-200/60"
+                        @onclick="() => OnOpen.InvokeAsync(b.Id)">
+                    <span class="w-12 shrink-0 font-semibold tabular-nums">@Time(b)</span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate">@b.CustomerName</span>
+                        <span class="block truncate text-xs text-base-content/70">@b.CarName · <bdi dir="ltr">@b.PlateNumber</bdi></span>
+                    </span>
+                    <span dir="ltr" class="whitespace-nowrap text-xs text-base-content/70">@b.Number</span>
+                </button>
+            </li>
+        }
+        @if (Items.Count > Max)
+        {
+            <li class="px-4 py-2 text-xs text-base-content/70">@string.Format(L["Dashboard_More"], Items.Count - Max)</li>
         }
     </ul>
 }
 
 @code {
+    private const int Max = 5;
+
     [Parameter, EditorRequired]
     public IReadOnlyList<DashboardBookingDto> Items { get; set; } = [];
 

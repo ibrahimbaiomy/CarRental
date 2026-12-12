@@ -35,7 +35,9 @@
             <g><text x="@F(DayLabelX(i))" y="@F(Height - 4)" text-anchor="@DayLabelAnchor(i)" class="revenue-chart-label">@Days[i].Day.ToString("d MMM", CultureInfo.CurrentCulture)</text></g>
         }
     </svg>
-    <table class="sr-only">
+    @* The wrapper is the screen-reader-only box: a table ignores the 1 px height of sr-only and would stretch the page. *@
+    <div class="sr-only">
+    <table>
         <caption>@Label</caption>
         <thead><tr><th>@L["Reports_Day"]</th><th>@L["Revenue_Invoiced"]</th><th>@L["Revenue_Collected"]</th></tr></thead>
         <tbody>
@@ -45,10 +47,12 @@
             }
         </tbody>
     </table>
+    </div>
 </div>
 
 @code {
-    private const double Width = 480;
+    /// <summary>Drawing width: the wide chart is for screens from md, so its labels keep their size (UI guidelines §8).</summary>
+    private double Width => Wide ? 960 : 480;
     private const double Height = 220;
     private const double AxisSpace = 52;
     private const double PlotTop = 8;
@@ -61,18 +65,22 @@
     [Parameter]
     public string? Title { get; set; }
 
+    /// <summary>A wide drawing for a full-width card from md; the default suits phones and half-width cards.</summary>
+    [Parameter]
+    public bool Wide { get; set; }
+
     private string Label => Title ?? L["Revenue_Chart"];
 
     private static bool Rtl => AppCultures.IsRightToLeft;
 
     // The value axis sits on the start side: left in English, right in Arabic.
-    private static double PlotStart => Rtl ? 4 : AxisSpace;
+    private double PlotStart => Rtl ? 4 : AxisSpace;
 
-    private static double PlotEnd => Rtl ? Width - AxisSpace : Width - 4;
+    private double PlotEnd => Rtl ? Width - AxisSpace : Width - 4;
 
     // SVG text follows the page direction: "end" runs toward the reading end, so in Arabic it extends to the
     // right of x. Axis labels sit in the margin on the start side, extending away from the plot.
-    private static double AxisLabelX => Rtl ? PlotEnd + 6 : PlotStart - 6;
+    private double AxisLabelX => Rtl ? PlotEnd + 6 : PlotStart - 6;
 
     /// <summary>The first and last day labels align with the plot edges so they are never cut off.</summary>
     private double DayLabelX(int i) => i == 0

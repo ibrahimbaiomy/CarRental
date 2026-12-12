@@ -7,7 +7,7 @@
 
 <PageTitle>@L["Customers_Title"]</PageTitle>
 
-<PageHeader Title="@L["Customers_Title"]">
+<PageHeader Title="@L["Customers_Title"]" Count="_page?.TotalCount">
     <Actions>
         @if (CustomerService.CanEdit)
         {
@@ -55,7 +55,7 @@
         <tbody>
             @foreach (var c in _page!.Items)
             {
-                <tr>
+                <tr class="cursor-pointer" @onclick="() => Open(c.Id)">
                     <td class="font-medium">@c.FullName</td>
                     <td dir="ltr" class="whitespace-nowrap text-start">@c.Phone</td>
                     <td dir="ltr" class="hidden text-start md:table-cell">@c.Email</td>

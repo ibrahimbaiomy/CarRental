@@ -1,10 +1,13 @@
-@* Counts of a report summary as a row of labelled badges (statuses, sources, severities). *@
-<div class="flex flex-wrap gap-2 mb-2">
+@* Counts of a report summary as a row of chips (statuses, sources, severities; UI guidelines §5): the label, then the
+   count in bold. *@
+<ul class="mb-2 flex flex-wrap gap-2">
     @foreach (var (label, count) in Items)
     {
-        <span class="badge badge-ghost border">@label: @count</span>
+        <li class="inline-flex items-center gap-2 rounded-field border border-base-300 bg-base-100 px-2.5 py-1 text-sm">
+            @label <span class="font-semibold tabular-nums">@count</span>
+        </li>
     }
-</div>
+</ul>
 
 @code {
     [Parameter, EditorRequired]

@@ -115,6 +115,8 @@ Items: 18 px icon + label, `rounded-field`, `py-2`. Hover: `bg-sidebar-content/1
 
 Top bar (`bg-base-100/95 backdrop-blur border-b border-base-300 sticky top-0 z-30 h-16`, the same height as the brand band): menu button (below `lg`), then at the end the language switcher (`btn btn-ghost btn-sm`) and the user menu (round `user` icon avatar in primary + name from `sm`; a popover with the name, the roles and "Sign out", which asks for confirmation). Initials are not used: a single Arabic letter reads like a Latin one. Content area `bg-base-200`.
 
+**The dispatch desk (staff screens are calm and efficient).** The bold part of the staff area is the sidebar (band, layered body, bright active item); the content area stays quiet: one card surface, thin `border-base-300` lines, at most `shadow-xs`, figures in `tabular-nums`, dense tables. Colour is spent only on status (§2) and on what needs action (an overdue count, a balance due, a failed email). One `btn-primary` per screen or popup; other actions are `btn-outline` or `btn-ghost` (never `btn-success` or outline-primary); destructive actions are `text-error` ghost buttons or menu items, `btn-error` only to confirm them.
+
 ### 3.2 Public area (`PublicLayout`)
 
 - Header `navbar bg-base-100 border-b border-base-300`, inside `max-w-7xl`: logo + company name at the start; links (Home, Cars) next to it from `md`; at the end the account links (Login as `btn btn-ghost`, Register as `btn btn-primary btn-sm`; signed in: account dropdown) and the language switcher. Below `md` the links and account items move into a dropdown menu behind a menu button (pure CSS, works without JavaScript on Static SSR pages).
@@ -142,7 +144,9 @@ Every staff and account page starts with `PageHeader` (`Title`, optional `Descri
 - Actions the role cannot use are not rendered (the service still checks).
 - Popups do not use `PageHeader`; they have their own header (§6).
 
-Filters come right under the header: a `flex flex-wrap items-end gap-3` row. Search first (`input` with a search icon, grows: `flex-1 min-w-56`), then selects (`select w-auto min-w-40`), then toggles. Below `sm`: search full width, selects two per row. Filters that are active show a "Clear filters" `btn btn-ghost btn-sm`.
+Lists pass `Count` to `PageHeader`: the number of rows with the current filters, muted after the title ("Bookings 19").
+
+Filters come right under the header: a `flex flex-wrap items-end gap-3` row. Search first (`input` with a search icon, grows: `flex-1 min-w-56`), then selects (`select w-auto min-w-40`), then toggles, then dates. **Dates are a `DateRangeFilter`** (BlazorKit `DateRangePicker` with `ShowTime="false"`: whole days, past days allowed, label above, "Clear" in the panel; `sm:w-72`), never the browser's `type="date"` inputs (they show "mm/dd/yyyy" on Arabic pages). Report periods use it with `Clearable="false"`. Below `sm`: search full width, selects two per row, dates full width. Filters that are active show a "Clear filters" `btn btn-ghost btn-sm`.
 
 ---
 
@@ -153,7 +157,7 @@ Use `TableCard` (`Loading`, `IsEmpty` + `Empty`, `Footer` for the `Pager`); it r
 ```
 card bg-base-100 border border-base-300 shadow-xs
 └ overflow-x-auto
-  └ table table-sm md:table-md
+  └ table.data-table (dense, see below); sticky header from lg
      thead: bg-base-200, text-xs font-semibold text-base-content/70
      rows: hover:bg-base-200/60, no zebra
 └ card footer: pager (start: "1–20 of 134", end: rows-per-page selector, previous / next)
@@ -163,7 +167,10 @@ card bg-base-100 border border-base-300 shadow-xs
 - Paged lists (D69) inherit `ListPage`: page, size and sort live in the address (`?page=&size=&sort=&dir=`, defaults left out) and load on the server. Sortable columns use BlazorKit `SortHeader` (the title is a button; arrow on the sorted column, faint up-down mark on the others, `aria-sort`); dates and amounts start newest/largest first. The `Pager` gets `OnPageSizeChanged` for the 10/25/50/100 selector; it shows once a list has more rows than the smallest size. Card lists (My bookings) use a small "Sort by" select instead of headers. Reports keep their fixed order (the same as the CSV) and only get the size selector.
 
 - First data column is the row's identifier (`font-medium`); secondary facts sit under it in `text-xs text-base-content/70`, so phones still see them when other columns are hidden.
-- Money and counts: `text-end tabular-nums`. Dates: `whitespace-nowrap`.
+- **Density**: cells `px-3 py-2.5 text-sm` (about 44 px for a one-line row), header `py-2 text-xs`. From `lg` the rows scroll inside the card under a sticky header (`max-h-[calc(100dvh-15rem)]`), so the column names and the pager stay in view; phones and print scroll the page.
+- **No wrapping from `md`**: cells stay on one line (`.data-table td`); a wide table scrolls sideways inside its card. Free text (an email subject, an error) opts out with `cell-wrap`. Below `md` names may wrap so the phone columns fit; identifiers, dates and amounts keep `whitespace-nowrap`.
+- **Money columns** name the currency once in the header ("Total (EGP)") and the cells show the amount only (`Money Bare="true"`), two decimals, `text-end tabular-nums`. Dates: `whitespace-nowrap`.
+- **Rows open their popup on click** (`cursor-pointer` + `@onclick` on the `tr`); the row's first action button stays for the keyboard. `RowActions` stops the click, so its buttons and menu never open the row.
 - Columns hide by priority with `hidden md:table-cell` / `lg:table-cell`. At 390 px a table shows at most the identifier, one or two key columns, the status, and the actions.
 - Inactive / retired rows: `text-base-content/60` plus a neutral badge, never strikethrough.
 
@@ -171,10 +178,10 @@ card bg-base-100 border border-base-300 shadow-xs
 
 - Use `RowActions` with one `RowAction` per action (`Icon`, `Label`, `OnClick`, `Danger`, `Disabled`); it applies every rule below. Last column, header empty but with a visually hidden label, cell `w-px whitespace-nowrap text-end`, content `flex justify-end gap-1`.
 - Each action is an **icon button**: `btn btn-ghost btn-sm btn-square`, with `aria-label` and a daisyUI tooltip with the same text (`tooltip` + `data-tip`, placed `tooltip-top`; `tooltip-start` on the last column so it does not run off the edge).
-- **At most 2 icon buttons.** With 3 or more actions: the first (the row's main action, usually View/Edit) stays an icon button, everything else goes into a "⋯" button (`ellipsis` icon) opening a `menu` dropdown (`dropdown-end`), each item icon + label.
+- **At most 2 icon buttons, never a destructive one.** With 3 or more actions, or with any destructive action (Delete, Deactivate): the first (the row's main action, usually View/Edit) stays an icon button, everything else goes into a "⋯" button (`ellipsis` icon) opening a `menu` dropdown (`dropdown-end`), each item icon + label. Delete stays one click away from the list (no need to open the editor) without a red icon on every row; it still asks in the confirm dialog.
 - Order: open/view/edit first, frequent actions next, destructive last (`RowActions` moves `Danger` actions to the end whatever the declaration order). In the dropdown the destructive item sits after a divider, in `text-error`.
-- Destructive icon buttons use `text-error` (ghost, not filled).
-- **Below `md`** (no hover, so no tooltips): any row with more than one action shows only the "⋯" button (`btn btn-ghost btn-square`, 40 px touch target) with labelled items.
+- Destructive menu items use `text-error`.
+- **Below `md`** (no hover, so no tooltips): any row with more than one action, or a destructive one, shows only the "⋯" button (`btn btn-ghost btn-square`, 40 px touch target) with labelled items.
 - The dropdown must not be clipped by the table's horizontal scroll (popover/top layer; checked in the screenshots).
 
 ### 5.2 Loading and empty
@@ -189,11 +196,12 @@ card bg-base-100 border border-base-300 shadow-xs
 - One `Popup` component (D48) on daisyUI `modal` (`modal-open` while open; focus, Escape and nested popups keep working as today). `modal-box p-0` with three parts:
   - header: title `text-lg font-semibold` at the start, close `btn btn-ghost btn-sm btn-square` (`x` icon) at the end, `border-b border-base-300 px-5 py-4`;
   - body: `px-5 py-5`, scrolls inside the popup (`max-h-[calc(100dvh-10rem)] overflow-y-auto`);
-  - footer: `border-t border-base-300 px-5 py-3 flex justify-end gap-2`: Cancel (`btn btn-ghost`) then the primary action (`btn btn-primary`, or `btn btn-error` for destructive).
+  - footer: `border-t border-base-300 px-5 py-3 flex justify-end gap-2`: Cancel (`btn btn-ghost`) then the primary action (`btn btn-primary`, or `btn btn-error` for destructive). With several actions (booking details): the destructive one (Cancel booking, `btn-ghost text-error`) at the far start (`me-auto`), then Close, the secondary actions (`btn-outline`), and the main action (`btn-primary`) last.
 - **Action buttons are always in view.** Buttons that do not need to be inside a form go in Popup's `Footer` (outside the scrolling body). An editor whose submit button belongs to its form puts its buttons in `PopupActions` at the end of the form: a row that sticks to the bottom of the scrolling body. Never a plain button row at the end of a long body. (`PopupTests` checks both.)
 - Sizes: Small `max-w-md`, Medium `max-w-2xl`, Large `max-w-5xl`.
 - Below `sm`: bottom sheet (`modal-bottom sm:modal-middle`), full width, rounded top corners only.
 - Sections inside a large popup (booking details): `h3 text-sm font-semibold` + content, separated by `divider` or `bg-base-200 rounded-box p-4` panels. No cards inside popups.
+- **Label and amount rows** (dates, price, billing): `<dl class="kv-list">` with one `<div><dt/><dd/></div>` per row: label at the start, value at the end, a dashed rule between rows (the /book receipt, denser). The total row is `font-semibold`; the deposit row muted (held money, D40). Billing figures sit in two columns of rows from `sm` (`kv-list grid sm:grid-cols-2 gap-x-8`), never a label next to another column's amount.
 - **Confirm dialog** (`ConfirmDialog`, `Tone` = `Danger` or `Primary`): Small popup with a 40 px tinted circle icon at the start (`bg-error/10 text-error` + `triangle-alert` for destructive, `bg-warning/10 text-warning` otherwise), title, one or two sentences saying what happens, errors inside the dialog. The confirm button names the action ("Delete car", "Deactivate user"), never "OK" or "Yes". Busy: button shows `loading loading-spinner loading-sm` and is disabled.
 
 ---
@@ -218,7 +226,13 @@ card bg-base-100 border border-base-300 shadow-xs
 ## 8. Cards and stats
 
 - Card: `card bg-base-100 border border-base-300 shadow-xs`, `card-body p-5 gap-4`. Header row: title at the start, small actions (`btn btn-ghost btn-sm`) at the end. No cards inside cards; inside a card use `divider` or a `bg-base-200 rounded-box p-4` panel.
-- Stat card (dashboard): 40 px icon tile (`rounded-box bg-primary/10 text-primary` (an icon, so 3:1 is enough), or the status tone for warning/error figures) at the start; label `text-sm text-base-content/70`; value `text-2xl font-semibold tabular-nums`; optional delta/description `text-xs`. Grid `grid gap-4 sm:grid-cols-2 xl:grid-cols-4`.
+- Stat card (reports): label `text-sm text-base-content/70`; value `text-xl md:text-2xl font-semibold tabular-nums` (money fits a phone column); no shadow. Report breakdowns (by status, source, severity) are chips: `rounded-field border border-base-300 px-2.5 py-1 text-sm`, the label then the count in bold.
+- **Dashboard**, top to bottom, every section a plain bordered card, shown only to the roles that get it:
+  1. **Needs action** (full width, first): one compact line per item from `md` (number · customer and car · what is wrong · View), stacked on phones; grouped (overdue, maintenance overlaps, paid requests, old requests, refunds) under small titles with counts; a failed-email line in `bg-error/10`; at-risk and old rows tinted `bg-warning/10`. Empty: one muted sentence.
+  2. **Today**: three tiles (`md:grid-cols-3`): pickups, returns, overdue. Label and the count as the figure (`text-3xl`); pickups and returns list up to 5 rows (time, customer, car, number; each row one button to the popup) and "+n more"; overdue points to Needs action and is the only tile with a warning border and figure when it is not zero.
+  3. **Money band**: one card with four figures (invoiced and collected, today and this month) separated by 1 px lines (`grid gap-px bg-base-300`, cells `bg-base-100`), two per row on phones.
+  4. **Fleet**: one bar split by status colour (`StatusTones.FillClass`, widths by count) and a legend with every status and its count (zero counts muted).
+  5. **Last 30 days**: the revenue chart, full width; `RevenueChart Wide` from `md` (a wider drawing, so its labels keep their size), the narrow one on phones. Its screen-reader table sits in an `sr-only` div (a table ignores sr-only's 1 px height and would stretch the page).
 - Public car card (`CarCard`): see §10.2.
 
 ---

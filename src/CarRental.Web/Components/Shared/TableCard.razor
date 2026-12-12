@@ -1,6 +1,7 @@
 @* A list in a card (UI guidelines §5): the table scrolls sideways inside the card only. While loading it shows
    skeleton rows; when empty, the Empty content (an EmptyState) instead of the table. ChildContent is the
-   <thead> and <tbody>; Footer holds the Pager. *@
+   <thead> and <tbody>; Footer holds the Pager. From lg the rows scroll inside the card under a sticky header, so the
+   column names and the pager stay in view (the page itself scrolls on phones and in print). *@
 <div class="card overflow-hidden border border-base-300 bg-base-100 shadow-xs">
     @if (Loading)
     {
@@ -22,8 +23,8 @@
     }
     else
     {
-        <div class="overflow-x-auto">
-            <table class="data-table table table-sm md:table-md">
+        <div class="table-scroll overflow-x-auto lg:max-h-[calc(100dvh-15rem)] lg:min-h-64 lg:overflow-y-auto print:max-h-none print:overflow-visible">
+            <table class="data-table table">
                 @ChildContent
             </table>
         </div>

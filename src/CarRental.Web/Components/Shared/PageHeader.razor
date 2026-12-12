@@ -2,7 +2,10 @@
    page actions at the end (at most one btn-primary). Below sm the actions wrap under the title. *@
 <div class="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
     <div class="min-w-0">
-        <h1 class="text-2xl font-semibold leading-snug" tabindex="-1">@Title</h1>
+        <h1 class="text-2xl font-semibold leading-snug" tabindex="-1">@Title@if (Count is int count)
+            {
+                <span class="ms-3 align-middle text-base font-normal tabular-nums text-base-content/70" data-count>@count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)</span>
+            }</h1>
         @if (Description is not null)
         {
             <p class="mt-1 text-sm text-base-content/70">@Description</p>
@@ -22,6 +25,10 @@
 
     [Parameter]
     public string? Description { get; set; }
+
+    /// <summary>Lists: the number of rows with the current filters, shown muted after the title.</summary>
+    [Parameter]
+    public int? Count { get; set; }
 
     [Parameter]
     public RenderFragment? Actions { get; set; }

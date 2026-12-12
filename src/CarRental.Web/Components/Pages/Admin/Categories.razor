@@ -42,11 +42,11 @@
         <tbody>
             @foreach (var item in _items!)
             {
-                <tr>
+                <tr class="cursor-pointer" @onclick="() => OpenAsync(item.Id)">
                     <td class="font-medium">@item.NameAr</td>
                     <td dir="ltr" class="text-start">@item.NameEn</td>
                     <td dir="ltr" class="hidden text-start md:table-cell"><code class="rounded bg-base-200 px-1.5 py-0.5 text-xs">@item.Slug</code></td>
-                    <td class="text-end"><Money Value="item.DepositAmount" /></td>
+                    <td class="text-end"><Money Value="item.DepositAmount" Bare="true" /></td>
                     <td class="hidden text-end tabular-nums sm:table-cell">@item.CarCount</td>
                     <td class="w-px whitespace-nowrap">
                         <RowActions>
