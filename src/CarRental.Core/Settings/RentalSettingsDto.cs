@@ -93,11 +93,11 @@ public class RentalSettingsDto
     [TextLength(30)]
     public string? CompanyPhone { get; set; }
 
-    [TextLength(RentalSettingsRules.RentalTermsMaxLength)]
-    public string? RentalTermsAr { get; set; }
+    [TextLength(RentalSettingsRules.AdditionalTermsMaxLength)]
+    public string? AdditionalTermsAr { get; set; }
 
-    [TextLength(RentalSettingsRules.RentalTermsMaxLength)]
-    public string? RentalTermsEn { get; set; }
+    [TextLength(RentalSettingsRules.AdditionalTermsMaxLength)]
+    public string? AdditionalTermsEn { get; set; }
 
     [EmailField]
     [TextLength(256)]

@@ -460,22 +460,24 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
         Assert.Contains(Text("Public_Book_Before_Title"), plain);
         Assert.Contains(Text("Public_Book_HowManual"), plain);
         Assert.DoesNotContain("wa.me", plain); // no company phone
-        Assert.DoesNotContain(Text("Public_Book_Before_Terms"), plain); // no terms
+        Assert.Contains(Text("Public_Book_Before_Terms"), plain); // built from the settings, always shown (D67)
+        Assert.Contains("data-rental-terms", plain);
+        Assert.DoesNotContain(Text("Public_Book_Before_AdditionalTerms"), plain); // no additional terms
 
         var db = await _app.DbAsync();
         await db.RentalSettings.ExecuteUpdateAsync(s => s.SetProperty(x => x.CompanyPhone, "01001234567")
-            .SetProperty(x => x.RentalTermsAr, "السائق يجب أن يحمل رخصة سارية.\nممنوع التدخين."));
+            .SetProperty(x => x.AdditionalTermsAr, "السائق يجب أن يحمل رخصة سارية.\nممنوع التدخين."));
         try
         {
             var page = await browser.GetStringAsync(bookLink);
             Assert.Contains("href=\"https://wa.me/201001234567?text=", page);
-            Assert.Contains(Text("Public_Book_Before_Terms"), page);
+            Assert.Contains(Text("Public_Book_Before_AdditionalTerms"), page);
             Assert.Contains("ممنوع التدخين.", page);
         }
         finally
         {
             await (await _app.DbAsync()).RentalSettings.ExecuteUpdateAsync(s => s.SetProperty(x => x.CompanyPhone, (string?)null)
-                .SetProperty(x => x.RentalTermsAr, (string?)null));
+                .SetProperty(x => x.AdditionalTermsAr, (string?)null));
         }
     }
 

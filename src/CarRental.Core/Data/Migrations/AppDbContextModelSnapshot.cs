@@ -1653,6 +1653,14 @@ namespace CarRental.Core.Data.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("int");
 
+                    b.Property<string>("AdditionalTermsAr")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("AdditionalTermsEn")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
                     b.Property<decimal>("AdvancePercent")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -1794,14 +1802,6 @@ namespace CarRental.Core.Data.Migrations
 
                     b.Property<int>("PendingExpiryMinutes")
                         .HasColumnType("int");
-
-                    b.Property<string>("RentalTermsAr")
-                        .HasMaxLength(4000)
-                        .HasColumnType("nvarchar(4000)");
-
-                    b.Property<string>("RentalTermsEn")
-                        .HasMaxLength(4000)
-                        .HasColumnType("nvarchar(4000)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()

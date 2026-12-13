@@ -2320,14 +2320,14 @@
   <data name="Public_Book_Back" xml:space="preserve">
     <value>الرجوع إلى السيارات</value>
   </data>
+  <data name="Public_Book_Before_AdditionalTerms" xml:space="preserve">
+    <value>شروط إضافية</value>
+  </data>
   <data name="Public_Book_Before_Cancellation" xml:space="preserve">
     <value>سياسة الإلغاء</value>
   </data>
   <data name="Public_Book_Before_Confirmation" xml:space="preserve">
     <value>كيف يتم تأكيد الحجز</value>
-  </data>
-  <data name="Public_Book_Before_Deposit" xml:space="preserve">
-    <value>يستلم موظفونا مبلغ تأمين مسترد عند استلام السيارة، ولا يُدفع عبر الإنترنت:</value>
   </data>
   <data name="Public_Book_Before_Terms" xml:space="preserve">
     <value>شروط الإيجار</value>
@@ -2728,6 +2728,15 @@
   <data name="Role_Reception" xml:space="preserve">
     <value>الاستقبال</value>
   </data>
+  <data name="Settings_AdditionalTermsAr" xml:space="preserve">
+    <value>الشروط الإضافية بالعربية</value>
+  </data>
+  <data name="Settings_AdditionalTermsEn" xml:space="preserve">
+    <value>الشروط الإضافية بالإنجليزية</value>
+  </data>
+  <data name="Settings_AdditionalTermsHint" xml:space="preserve">
+    <value>تعرض صفحة الحجز تلقائيًا الشروط المأخوذة من هذه الإعدادات (أقل مدة، والتأخير، والسن والرخصة، والتأمين، والسائق، والتوصيل). اكتب هنا ما لا تغطيه، مثل سياسة الوقود أو التدخين أو حد الكيلومترات أو السفر خارج المحافظة. نص عادي، كل سطر يظهر كما هو؛ اتركه فارغًا لإخفائه.</value>
+  </data>
   <data name="Settings_AdvancePercent" xml:space="preserve">
     <value>نسبة المقدم %</value>
   </data>
@@ -2881,14 +2890,8 @@
   <data name="Settings_PendingExpiryMinutes" xml:space="preserve">
     <value>مهلة الدفع قبل إلغاء الحجز المعلق (دقائق)</value>
   </data>
-  <data name="Settings_RentalTermsAr" xml:space="preserve">
-    <value>شروط الإيجار بالعربية</value>
-  </data>
-  <data name="Settings_RentalTermsEn" xml:space="preserve">
-    <value>شروط الإيجار بالإنجليزية</value>
-  </data>
-  <data name="Settings_RentalTermsHint" xml:space="preserve">
-    <value>نص عادي، كل سطر يظهر كما هو. تظهر الشروط في صفحة الحجز تحت "قبل أن تستأجر"؛ اتركها فارغة لإخفائها.</value>
+  <data name="Settings_Section_AdditionalTerms" xml:space="preserve">
+    <value>شروط إضافية</value>
   </data>
   <data name="Settings_Section_Booking" xml:space="preserve">
     <value>الحجز والإرجاع</value>
@@ -2910,9 +2913,6 @@
   </data>
   <data name="Settings_Section_Regional" xml:space="preserve">
     <value>المنطقة واللغة</value>
-  </data>
-  <data name="Settings_Section_RentalTerms" xml:space="preserve">
-    <value>شروط الإيجار</value>
   </data>
   <data name="Settings_Status_NotSaved" xml:space="preserve">
     <value>لم يُحفظ</value>
@@ -3060,6 +3060,45 @@
   </data>
   <data name="Templates_Title" xml:space="preserve">
     <value>قوالب الرسائل</value>
+  </data>
+  <data name="Terms_Delivery" xml:space="preserve">
+    <value>يمكننا توصيل السيارة إلى عنوانك عند الاستلام ({0}) واستلامها من عنوانك عند الإرجاع ({1}).</value>
+  </data>
+  <data name="Terms_Deposit" xml:space="preserve">
+    <value>يستلم موظفونا مبلغ تأمين مسترد قدره {0} عند استلام السيارة (لا يُدفع عبر الإنترنت)، ويُرد عند الإرجاع بعد خصم أي مبالغ مستحقة.</value>
+  </data>
+  <data name="Terms_Driver" xml:space="preserve">
+    <value>يمكنك إضافة سائق إلى الحجز مقابل {0} في اليوم.</value>
+  </data>
+  <data name="Terms_DriverFree" xml:space="preserve">
+    <value>يمكنك إضافة سائق إلى الحجز بلا رسوم إضافية.</value>
+  </data>
+  <data name="Terms_FeesBeforeTax" xml:space="preserve">
+    <value>الرسوم المذكورة قبل الضريبة ({0}%).</value>
+  </data>
+  <data name="Terms_Free" xml:space="preserve">
+    <value>مجانًا</value>
+  </data>
+  <data name="Terms_LateReturn" xml:space="preserve">
+    <value>يُرجى إرجاع السيارة في موعدها. أي تأخير تُحتسب عنه رسوم {0} عن كل ساعة (جزء الساعة يُحتسب ساعة كاملة)، بحد أقصى إيجار يوم عن كل يوم تأخير.</value>
+  </data>
+  <data name="Terms_LateReturnGrace" xml:space="preserve">
+    <value>يُرجى إرجاع السيارة في موعدها. التأخير حتى {0} دقيقة بلا رسوم، وبعد ذلك تُحتسب رسوم تأخير {1} عن كل ساعة (جزء الساعة يُحتسب ساعة كاملة)، بحد أقصى إيجار يوم عن كل يوم تأخير.</value>
+  </data>
+  <data name="Terms_Licence" xml:space="preserve">
+    <value>يجب ألا يقل عمر المستأجر عن {0} سنة يوم الاستلام، وأن تكون رخصة القيادة سارية حتى تاريخ الإرجاع وبياناتها مكتملة في ملفه (الرقم القومي أو رقم جواز السفر، ورقم الرخصة وتاريخ انتهائها، وتاريخ الميلاد)؛ ويطّلع موظفونا على الأصول عند الاستلام.</value>
+  </data>
+  <data name="Terms_LicenceDriver" xml:space="preserve">
+    <value>وإن لم تتحقق هذه الشروط يُضاف سائق إلى الحجز.</value>
+  </data>
+  <data name="Terms_MinRentalDays" xml:space="preserve">
+    <value>أقل مدة للإيجار {0} أيام.</value>
+  </data>
+  <data name="Terms_MinRentalHours" xml:space="preserve">
+    <value>أقل مدة للإيجار {0} ساعة.</value>
+  </data>
+  <data name="Terms_MinRentalOneDay" xml:space="preserve">
+    <value>أقل مدة للإيجار يوم واحد (24 ساعة).</value>
   </data>
   <data name="Toast_AccountActivated" xml:space="preserve">
     <value>تم تفعيل الحساب.</value>

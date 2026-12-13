@@ -97,7 +97,7 @@ public sealed record CarPhotoDto(string Path, string ThumbnailPath);
 
 /// <summary>
 /// What the "Before you rent" card and the contact button need: how confirmation works (D23), the company
-/// phone (null when not set) and the rental terms in each language (null when empty).
+/// phone (null when not set) and the rental terms built from the settings, with the additional terms (D67).
 /// </summary>
 public sealed record BookingTermsDto(
     ConfirmationMode ConfirmationMode,
@@ -105,8 +105,7 @@ public sealed record BookingTermsDto(
     OnlinePaymentAmount OnlinePaymentAmount,
     decimal AdvancePercent,
     string? CompanyPhone,
-    string? RentalTermsAr,
-    string? RentalTermsEn);
+    RentalTermsDto Rental);
 
 /// <summary>D66: whether delivery and collection are offered, and their fixed fees per trip (before tax).</summary>
 public sealed record DeliveryOfferDto(bool Offered, decimal DeliveryFee, decimal CollectionFee);

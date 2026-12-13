@@ -195,7 +195,7 @@ public partial class BookingService
             new DeliveryOfferDto(settings.DeliveryEnabled, settings.DeliveryFee, settings.CollectionFee),
             photos,
             new BookingTermsDto(settings.ConfirmationMode, settings.OnlinePaymentTiming, settings.OnlinePaymentAmount,
-                settings.AdvancePercent, settings.CompanyPhone, settings.RentalTermsAr, settings.RentalTermsEn));
+                settings.AdvancePercent, settings.CompanyPhone, RentalTerms.For(settings, car.DepositAmount)));
     }
 
     /// <summary>

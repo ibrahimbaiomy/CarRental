@@ -123,21 +123,21 @@ else
             </div>
         </section>
 
-        @* Shown on /book under "Before you rent", in the page language. *@
+        @* D67: shown on /book under the rental terms built from these settings, in the page language. *@
         <section class="card mb-4 border border-base-300 bg-base-100 shadow-xs" aria-labelledby="terms-title">
-            <div class="border-b border-base-300 px-5 py-3 font-semibold" id="terms-title">@L["Settings_Section_RentalTerms"]</div>
+            <div class="border-b border-base-300 px-5 py-3 font-semibold" id="terms-title">@L["Settings_Section_AdditionalTerms"]</div>
             <div class="card-body grid grid-cols-12 gap-4">
                 <div class="col-span-12 lg:col-span-6">
-                    <label class="mb-1.5 block text-sm font-medium" for="terms-ar">@L["Settings_RentalTermsAr"]</label>
-                    <LiveInputTextArea id="terms-ar" class="textarea w-full" rows="6" dir="rtl" maxlength="@RentalSettingsRules.RentalTermsMaxLength" @bind-Value="_model.RentalTermsAr" />
-                    <ValidationMessage For="() => _model.RentalTermsAr" class="text-error" />
+                    <label class="mb-1.5 block text-sm font-medium" for="terms-ar">@L["Settings_AdditionalTermsAr"]</label>
+                    <LiveInputTextArea id="terms-ar" class="textarea w-full" rows="6" dir="rtl" maxlength="@RentalSettingsRules.AdditionalTermsMaxLength" @bind-Value="_model.AdditionalTermsAr" />
+                    <ValidationMessage For="() => _model.AdditionalTermsAr" class="text-error" />
                 </div>
                 <div class="col-span-12 lg:col-span-6">
-                    <label class="mb-1.5 block text-sm font-medium" for="terms-en">@L["Settings_RentalTermsEn"]</label>
-                    <LiveInputTextArea id="terms-en" class="textarea w-full" rows="6" dir="ltr" maxlength="@RentalSettingsRules.RentalTermsMaxLength" @bind-Value="_model.RentalTermsEn" />
-                    <ValidationMessage For="() => _model.RentalTermsEn" class="text-error" />
+                    <label class="mb-1.5 block text-sm font-medium" for="terms-en">@L["Settings_AdditionalTermsEn"]</label>
+                    <LiveInputTextArea id="terms-en" class="textarea w-full" rows="6" dir="ltr" maxlength="@RentalSettingsRules.AdditionalTermsMaxLength" @bind-Value="_model.AdditionalTermsEn" />
+                    <ValidationMessage For="() => _model.AdditionalTermsEn" class="text-error" />
                 </div>
-                <p class="col-span-12 text-xs text-base-content/70">@L["Settings_RentalTermsHint"]</p>
+                <p class="col-span-12 text-xs text-base-content/70">@L["Settings_AdditionalTermsHint"]</p>
             </div>
         </section>
 

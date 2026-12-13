@@ -19,8 +19,8 @@ public class RentalSettingsConfiguration : IEntityTypeConfiguration<RentalSettin
         builder.Property(x => x.CompanyNameAr).HasMaxLength(200);
         builder.Property(x => x.CompanyNameEn).HasMaxLength(200);
         builder.Property(x => x.CompanyPhone).HasMaxLength(30);
-        builder.Property(x => x.RentalTermsAr).HasMaxLength(RentalSettingsRules.RentalTermsMaxLength);
-        builder.Property(x => x.RentalTermsEn).HasMaxLength(RentalSettingsRules.RentalTermsMaxLength);
+        builder.Property(x => x.AdditionalTermsAr).HasMaxLength(RentalSettingsRules.AdditionalTermsMaxLength);
+        builder.Property(x => x.AdditionalTermsEn).HasMaxLength(RentalSettingsRules.AdditionalTermsMaxLength);
         builder.Property(x => x.CompanyEmail).HasMaxLength(256);
         builder.Property(x => x.CompanyAddress).HasMaxLength(500);
         builder.Property(x => x.TaxRegistrationNumber).HasMaxLength(50);

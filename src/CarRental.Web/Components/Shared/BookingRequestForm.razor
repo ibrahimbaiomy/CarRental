@@ -251,18 +251,21 @@
                         <h3 class="mb-1 text-sm font-semibold">@L["Public_Book_Before_Cancellation"]</h3>
                         <p class="text-sm text-base-content/80">@L.Policy(r.Policy.Mode, r.Policy.Value, r.Policy.FreeHours, r.Policy.Taxable && r.Policy.TaxPercent > 0)</p>
                     </div>
-                    @if (r.Car.DepositAmount > 0)
+                    @* D67: built from the settings in the page language, so they match what will apply. *@
+                    <div>
+                        <h3 class="mb-1 text-sm font-semibold">@L["Public_Book_Before_Terms"]</h3>
+                        <ul class="space-y-1.5 text-sm text-base-content/80" data-rental-terms>
+                            @foreach (var line in RentalTermsText.Lines(L, r.Terms.Rental))
+                            {
+                                <li class="flex items-start gap-2"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-base-content/40" aria-hidden="true"></span><span>@line</span></li>
+                            }
+                        </ul>
+                    </div>
+                    @if (RentalTermsText.Additional(r.Terms.Rental) is string additional)
                     {
                         <div>
-                            <h3 class="mb-1 text-sm font-semibold">@L["Bookings_Deposit"]</h3>
-                            <p class="text-sm text-base-content/80">@L["Public_Book_Before_Deposit"] <Money Value="r.Car.DepositAmount" /></p>
-                        </div>
-                    }
-                    @if (RentalTerms(r) is string terms)
-                    {
-                        <div>
-                            <h3 class="mb-1 text-sm font-semibold">@L["Public_Book_Before_Terms"]</h3>
-                            <p class="whitespace-pre-line break-words text-sm text-base-content/80">@terms</p>
+                            <h3 class="mb-1 text-sm font-semibold">@L["Public_Book_Before_AdditionalTerms"]</h3>
+                            <p class="whitespace-pre-line break-words text-sm text-base-content/80" data-additional-terms>@additional</p>
                         </div>
                     }
                 </div>
@@ -555,9 +558,6 @@
             _ => L["Public_Book_HowManual"],
         };
     }
-
-    private static string? RentalTerms(BookingReviewDto r) =>
-        AppCultures.CurrentLanguage == "en" ? r.Terms.RentalTermsEn ?? r.Terms.RentalTermsAr : r.Terms.RentalTermsAr ?? r.Terms.RentalTermsEn;
 
     private static string Local(DateTime local) => local.ToString("ddd d MMM yyyy HH:mm", CultureInfo.CurrentCulture);
 }

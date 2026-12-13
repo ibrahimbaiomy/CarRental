@@ -2320,14 +2320,14 @@
   <data name="Public_Book_Back" xml:space="preserve">
     <value>Back to cars</value>
   </data>
+  <data name="Public_Book_Before_AdditionalTerms" xml:space="preserve">
+    <value>Additional terms</value>
+  </data>
   <data name="Public_Book_Before_Cancellation" xml:space="preserve">
     <value>Cancellation policy</value>
   </data>
   <data name="Public_Book_Before_Confirmation" xml:space="preserve">
     <value>How confirmation works</value>
-  </data>
-  <data name="Public_Book_Before_Deposit" xml:space="preserve">
-    <value>A refundable security deposit is collected by our staff at pickup, never online:</value>
   </data>
   <data name="Public_Book_Before_Terms" xml:space="preserve">
     <value>Rental terms</value>
@@ -2728,6 +2728,15 @@
   <data name="Role_Reception" xml:space="preserve">
     <value>Reception</value>
   </data>
+  <data name="Settings_AdditionalTermsAr" xml:space="preserve">
+    <value>Additional terms in Arabic</value>
+  </data>
+  <data name="Settings_AdditionalTermsEn" xml:space="preserve">
+    <value>Additional terms in English</value>
+  </data>
+  <data name="Settings_AdditionalTermsHint" xml:space="preserve">
+    <value>The booking page already lists the terms that come from these settings (minimum duration, late return, age and licence, deposit, driver, delivery). Write here what they don't cover, such as fuel policy, smoking, mileage limits or travel outside the governorate. Plain text; line breaks are kept; leave empty to hide.</value>
+  </data>
   <data name="Settings_AdvancePercent" xml:space="preserve">
     <value>Advance %</value>
   </data>
@@ -2881,14 +2890,8 @@
   <data name="Settings_PendingExpiryMinutes" xml:space="preserve">
     <value>Payment window for pending bookings (minutes)</value>
   </data>
-  <data name="Settings_RentalTermsAr" xml:space="preserve">
-    <value>Rental terms in Arabic</value>
-  </data>
-  <data name="Settings_RentalTermsEn" xml:space="preserve">
-    <value>Rental terms in English</value>
-  </data>
-  <data name="Settings_RentalTermsHint" xml:space="preserve">
-    <value>Plain text; line breaks are kept. Shown on the booking page under "Before you rent"; leave empty to hide.</value>
+  <data name="Settings_Section_AdditionalTerms" xml:space="preserve">
+    <value>Additional terms</value>
   </data>
   <data name="Settings_Section_Booking" xml:space="preserve">
     <value>Booking and return</value>
@@ -2910,9 +2913,6 @@
   </data>
   <data name="Settings_Section_Regional" xml:space="preserve">
     <value>Region and language</value>
-  </data>
-  <data name="Settings_Section_RentalTerms" xml:space="preserve">
-    <value>Rental terms</value>
   </data>
   <data name="Settings_Status_NotSaved" xml:space="preserve">
     <value>Not saved</value>
@@ -3060,6 +3060,45 @@
   </data>
   <data name="Templates_Title" xml:space="preserve">
     <value>Email templates</value>
+  </data>
+  <data name="Terms_Delivery" xml:space="preserve">
+    <value>We can deliver the car to your address at pickup ({0}) and collect it from your address at return ({1}).</value>
+  </data>
+  <data name="Terms_Deposit" xml:space="preserve">
+    <value>A refundable security deposit of {0} is collected by our staff at pickup (never online) and refunded at return, less anything still owed.</value>
+  </data>
+  <data name="Terms_Driver" xml:space="preserve">
+    <value>You can add a driver to the booking for {0} per day.</value>
+  </data>
+  <data name="Terms_DriverFree" xml:space="preserve">
+    <value>You can add a driver to the booking at no extra charge.</value>
+  </data>
+  <data name="Terms_FeesBeforeTax" xml:space="preserve">
+    <value>The fees above are before tax ({0}%).</value>
+  </data>
+  <data name="Terms_Free" xml:space="preserve">
+    <value>free</value>
+  </data>
+  <data name="Terms_LateReturn" xml:space="preserve">
+    <value>Please return the car on time. Late return costs {0} per hour (part of an hour counts as a whole hour), at most one day's rent for each day late.</value>
+  </data>
+  <data name="Terms_LateReturnGrace" xml:space="preserve">
+    <value>Please return the car on time. Up to {0} minutes late is free; after that, late return costs {1} per hour (part of an hour counts as a whole hour), at most one day's rent for each day late.</value>
+  </data>
+  <data name="Terms_Licence" xml:space="preserve">
+    <value>Renters must be at least {0} years old on the pickup day and hold a driving licence valid through the return date, with complete details in their profile (national ID or passport number, licence number and expiry, date of birth); our staff check the originals at pickup.</value>
+  </data>
+  <data name="Terms_LicenceDriver" xml:space="preserve">
+    <value>Otherwise the booking includes a driver.</value>
+  </data>
+  <data name="Terms_MinRentalDays" xml:space="preserve">
+    <value>The minimum rental is {0} days.</value>
+  </data>
+  <data name="Terms_MinRentalHours" xml:space="preserve">
+    <value>The minimum rental is {0} hours.</value>
+  </data>
+  <data name="Terms_MinRentalOneDay" xml:space="preserve">
+    <value>The minimum rental is one day (24 hours).</value>
   </data>
   <data name="Toast_AccountActivated" xml:space="preserve">
     <value>Account activated.</value>

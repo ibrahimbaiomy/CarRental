@@ -81,9 +81,12 @@ public class RentalSettings : BaseEntity<int>
     public string? CompanyPhone { get; set; }
     public string? CompanyEmail { get; set; }
 
-    /// <summary>Rental terms shown on the booking page, plain text with line breaks, one per language.</summary>
-    public string? RentalTermsAr { get; set; }
-    public string? RentalTermsEn { get; set; }
+    /// <summary>
+    /// Additional terms the settings do not cover (fuel, smoking, mileage, travel outside the governorate), plain text
+    /// with line breaks, one per language; shown on the booking page under the terms built from the settings (D67).
+    /// </summary>
+    public string? AdditionalTermsAr { get; set; }
+    public string? AdditionalTermsEn { get; set; }
     public string? CompanyAddress { get; set; }
     public string? TaxRegistrationNumber { get; set; }
 
