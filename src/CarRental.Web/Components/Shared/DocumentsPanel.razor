@@ -90,7 +90,7 @@ else if (Documents.Count > 0)
                 <span class="text-xs text-base-content/70">@BrowserFiles.FormatSize(doc.Size) · <bdi dir="ltr">@Clock.ToLocal(doc.UploadedAt).ToString("g")</bdi></span>
                 @if (CanDelete ?? CanEdit)
                 {
-                    <div class="tooltip tooltip-end ms-auto" data-tip="@L["Common_Delete"]">
+                    <div class="tooltip ms-auto" data-tip="@L["Common_Delete"]">
                         <button type="button" class="btn btn-ghost btn-sm btn-square text-error" aria-label="@L["Common_Delete"]"
                                 @onclick="() => AskDelete(doc)" disabled="@Busy">
                             <Icon Name="trash-2" />

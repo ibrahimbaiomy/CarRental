@@ -15,7 +15,7 @@
         @for (var i = 0; i < InlineCount; i++)
         {
             var item = _items[i];
-            <div class="tooltip tooltip-end @(i < PhoneInlineCount ? null : "hidden md:inline-block")" data-tip="@item.Label">
+            <div class="tooltip @(i < PhoneInlineCount ? null : "hidden md:inline-block")" data-tip="@item.Label">
                 <button type="button" class="btn btn-ghost btn-sm btn-square @(item.Danger ? "text-error" : null)"
                         aria-label="@item.Label" disabled="@item.Disabled" @onclick="item.ClickAsync">
                     <Icon Name="@item.Icon" Mirror="item.Mirror" />

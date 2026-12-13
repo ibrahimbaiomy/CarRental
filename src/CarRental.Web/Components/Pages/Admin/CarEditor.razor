@@ -149,7 +149,7 @@
                             {
                                 @if (!image.IsPrimary)
                                 {
-                                    <div class="tooltip tooltip-top" data-tip="@L["Fleet_SetPrimary"]">
+                                    <div class="tooltip" data-tip="@L["Fleet_SetPrimary"]">
                                         <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label="@L["Fleet_SetPrimary"]" @onclick="() => ImageActionAsync(Fleet.SetPrimaryImageAsync(image.Id))"><Icon Name="star" /></button>
                                     </div>
                                 }
@@ -157,7 +157,7 @@
                                         @onclick="() => ImageActionAsync(Fleet.MoveImageAsync(image.Id, -1))"><Icon Name="chevron-left" Mirror="true" /></button>
                                 <button type="button" class="btn btn-ghost btn-sm btn-square" disabled="@(index == Model.Images.Count - 1)" aria-label="@L["Fleet_MoveLater"]"
                                         @onclick="() => ImageActionAsync(Fleet.MoveImageAsync(image.Id, 1))"><Icon Name="chevron-right" Mirror="true" /></button>
-                                <div class="tooltip tooltip-end ms-auto" data-tip="@L["Common_Delete"]">
+                                <div class="tooltip ms-auto" data-tip="@L["Common_Delete"]">
                                     <button type="button" class="btn btn-ghost btn-sm btn-square text-error" aria-label="@L["Common_Delete"]"
                                             @onclick="() => ImageActionAsync(Fleet.DeleteImageAsync(image.Id))"><Icon Name="trash-2" /></button>
                                 </div>
