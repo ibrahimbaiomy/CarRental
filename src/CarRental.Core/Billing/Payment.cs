@@ -29,7 +29,7 @@ public enum PaymentStatus
     Succeeded,
     Failed,
 
-    /// <summary>Online money flagged <c>NeedsRefund</c> and given back in the gateway dashboard (D45).</summary>
+    /// <summary>Online money flagged <c>NeedsRefund</c> and given back in the gateway dashboard (D34).</summary>
     Refunded,
 }
 
@@ -64,7 +64,7 @@ public class Payment : BaseEntity<int>
     public DateTimeOffset PaidAt { get; set; }
 
     /// <summary>
-    /// Online money received that could not be accepted (D45: late and not confirmable, another amount or
+    /// Online money received that could not be accepted (D34: late and not confirmable, another amount or
     /// currency, or the booking paid or closed meanwhile). It counts toward nothing until it is refunded.
     /// </summary>
     public bool NeedsRefund { get; set; }

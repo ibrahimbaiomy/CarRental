@@ -4,7 +4,7 @@ using static CarRental.Core.Data.Seed.NotificationTemplateSeeder;
 namespace CarRental.Core.Data.Seed;
 
 /// <summary>
-/// Default ar/en template for a new incident, to operations (D33, D57, D59). Placeholders: {{IncidentNumber}},
+/// Default ar/en template for a new incident, to operations (D33, D59). Placeholders: {{IncidentNumber}},
 /// {{Car}}, {{Occurred}} (company-local time), {{Severity}}, {{Location}}, {{Number}} (the linked booking),
 /// {{Description}}, {{ReportedBy}}, {{Link}} (the incidents page). Empty values are "-".
 /// </summary>

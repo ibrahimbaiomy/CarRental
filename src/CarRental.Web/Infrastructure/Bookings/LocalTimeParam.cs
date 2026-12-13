@@ -3,7 +3,7 @@ using System.Globalization;
 namespace CarRental.Web.Infrastructure.Bookings;
 
 /// <summary>
-/// Company-local wall-clock times in query strings and form fields (D1, D52): the
+/// Company-local wall-clock times in query strings and form fields (D64, D67, D52): the
 /// <c>datetime-local</c> input format "yyyy-MM-ddTHH:mm", culture-independent.
 /// </summary>
 public static class LocalTimeParam

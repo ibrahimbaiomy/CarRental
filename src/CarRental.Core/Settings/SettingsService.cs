@@ -50,7 +50,7 @@ public class SettingsService
     public Task<Result> RemoveLogoAsync() => ClearImageAsync(s => s.LogoPath = null);
 
     /// <summary>
-    /// Replaces the home hero image (Admin only, D71): validated like a car photo, re-encoded to webp at most
+    /// Replaces the home hero image (Admin only, D64): validated like a car photo, re-encoded to webp at most
     /// 2400 px, public. While it is set the home page shows it instead of a featured car.
     /// </summary>
     /// <param name="content">Seekable stream with the whole upload.</param>

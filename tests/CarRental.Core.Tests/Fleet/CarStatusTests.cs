@@ -76,7 +76,7 @@ public class CarStatusTests : IClassFixture<BookingFixture>
         Assert.True((await _data.Bookings().CancelAsync(id, "changed plans", await _data.VersionAsync(id))).IsSuccess);
         Assert.Equal(CarStatus.Available, await StatusAsync(second));
 
-        // A Confirmed booking past its payment deadline no longer holds the car (D51).
+        // A Confirmed booking past its payment deadline no longer holds the car (D44).
         var lapsedCar = await _data.CarAsync();
         await _data.RawBookingAsync(lapsedCar, customer, Now.AddHours(-1), Now.AddDays(1), BookingStatus.Confirmed, expiresAt: Now.AddMinutes(-1));
         await StatusService().RefreshAsync(lapsedCar);

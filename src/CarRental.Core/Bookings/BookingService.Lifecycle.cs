@@ -20,7 +20,7 @@ public sealed record CancellationPreviewDto(bool IsFree, decimal Fee, decimal Ta
 public partial class BookingService
 {
     /// <summary>
-    /// Pending → Confirmed, or staff Expired → Confirmed (D30, D45). Runs under the D31 car lock and
+    /// Pending → Confirmed, or staff Expired → Confirmed (D30, D34). Runs under the D31 car lock and
     /// re-checks overlap. Confirm rules (D16, D31): not blacklisted, license data complete, license valid
     /// through the return date, minimum age on the pickup date, car active and not out of service, car
     /// still free. An expired booking also needs its pickup still in the future (no lead-time limit).
@@ -86,7 +86,7 @@ public partial class BookingService
         booking.ExpiredFromStatus = null;
         booking.ExpiresAt = PaymentDeadline(settings, now, booking.PickupDate);
 
-        // D39, D45: a new rental invoice (one voided on expiry stays void); payments on the booking move onto it.
+        // D39, D34: a new rental invoice (one voided on expiry stays void); payments on the booking move onto it.
         if (await Invoicing.CurrentAsync(db, booking.Id) is null)
         {
             await _invoicing.IssueRentalAsync(db, booking);
@@ -214,9 +214,9 @@ public partial class BookingService
     }
 
     /// <summary>
-    /// System job (D44, D51): Pending or Confirmed bookings whose ExpiresAt passed become Expired, with
-    /// the status they expired from (D45), and the renter is told. No fee. Availability already ignores
-    /// them, so the car is free even before this runs. An expired Confirmed booking's invoice is voided (D51).
+    /// System job (D44): Pending or Confirmed bookings whose ExpiresAt passed become Expired, with
+    /// the status they expired from (D34), and the renter is told. No fee. Availability already ignores
+    /// them, so the car is free even before this runs. An expired Confirmed booking's invoice is voided (D44).
     /// </summary>
     /// <returns>Number of bookings expired.</returns>
     public async Task<int> ExpireDueAsync(int batchSize = 100, CancellationToken cancellationToken = default)
@@ -234,7 +234,7 @@ public partial class BookingService
         {
             if (booking.Status == BookingStatus.Confirmed)
             {
-                await _invoicing.VoidCurrentAsync(db, booking.Id, InvoiceVoidCause.Expiry, reason: null); // D51, no fee
+                await _invoicing.VoidCurrentAsync(db, booking.Id, InvoiceVoidCause.Expiry, reason: null); // D44, no fee
             }
 
             booking.ExpiredFromStatus = booking.Status;
@@ -257,7 +257,7 @@ public partial class BookingService
 
     /// <summary>
     /// Called by billing (cash/card recorded by staff) and the payment webhook (Session 7) inside their own
-    /// transaction once the required payment succeeded (D44, D50, D51): clears ExpiresAt, and a paid
+    /// transaction once the required payment succeeded (D44): clears ExpiresAt, and a paid
     /// Pending booking waits for staff without expiring while operations are told. Automatic
     /// confirmation on payment (AutoOnPayment) is wired with the webhook in Session 7.
     /// </summary>
@@ -271,9 +271,9 @@ public partial class BookingService
     }
 
     /// <summary>
-    /// D51: staff move a running payment deadline later (on a 30-minute step, at most the pickup time; to
+    /// D44: staff move a running payment deadline later (on a 30-minute step, at most the pickup time; to
     /// drop it, waive it). A deadline that already passed is not moved: the booking no longer holds the car,
-    /// so it goes through Expired → Confirmed with the full confirm rules (D45).
+    /// so it goes through Expired → Confirmed with the full confirm rules (D34).
     /// </summary>
     public async Task<Result> ExtendPaymentDeadlineAsync(int bookingId, DateTime newDeadlineLocal, byte[] rowVersion)
     {
@@ -305,7 +305,7 @@ public partial class BookingService
         });
     }
 
-    /// <summary>D51: staff drop a running payment deadline; the balance is then collected at pickup.</summary>
+    /// <summary>D44: staff drop a running payment deadline; the balance is then collected at pickup.</summary>
     public Task<Result> WaivePaymentDeadlineAsync(int bookingId, byte[] rowVersion) =>
         ChangeDeadlineAsync(bookingId, rowVersion, booking =>
         {
@@ -350,7 +350,7 @@ public partial class BookingService
 
     /// <summary>
     /// D16/D31 customer rules for confirm and pickup (all errors at once): never blacklisted; the licence rules
-    /// (<see cref="DriverRule.LicenseErrors"/>) only when the booking has no driver (D26).
+    /// (<see cref="DriverRule.LicenseErrors"/>) only when the booking has no driver (D16).
     /// </summary>
     internal async Task<List<Error>> ConfirmRuleErrorsAsync(AppDbContext db, Booking booking, RentalSettings settings)
     {
@@ -372,7 +372,7 @@ public partial class BookingService
 
 
     /// <summary>
-    /// D51: with payment after confirmation and a positive due time, the payment deadline is
+    /// D44: with payment after confirmation and a positive due time, the payment deadline is
     /// ConfirmedAt + hours, unless that falls after pickup (the balance is then collected at pickup).
     /// </summary>
     private static DateTimeOffset? PaymentDeadline(RentalSettings settings, DateTimeOffset confirmedAt, DateTimeOffset pickup)

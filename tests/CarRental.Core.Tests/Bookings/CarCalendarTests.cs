@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Core.Tests.Bookings;
 
-/// <summary>Day states for the date picker (D65): from the D31 busy periods with the turnaround (D41).</summary>
+/// <summary>Day states for the date picker (D65): from the D31 busy periods with the turnaround.</summary>
 public class CarCalendarTests : IClassFixture<BookingFixture>
 {
     private static readonly DateOnly Day = new(2027, 3, 10);
@@ -68,7 +68,7 @@ public class CarCalendarTests : IClassFixture<BookingFixture>
         Assert.Equal(CalendarDayState.Free, days[today]);
         Assert.Equal(CalendarDayState.PartlyBusy, days[today.AddDays(10)]);
         Assert.Equal(CalendarDayState.Unavailable, days[today.AddDays(11)]);
-        // 23:30 plus the turnaround runs into day 13 when the turnaround is longer than 30 minutes (D41).
+        // 23:30 plus the turnaround runs into day 13 when the turnaround is longer than 30 minutes (D31).
         Assert.Equal(turnaround > 30 ? CalendarDayState.Unavailable : CalendarDayState.PartlyBusy, days[today.AddDays(12)]);
         Assert.Equal(turnaround > 30 ? CalendarDayState.PartlyBusy : CalendarDayState.Free, days[today.AddDays(13)]);
         Assert.Equal(16, days.Count);

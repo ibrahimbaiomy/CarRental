@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Core.Tests.Billing;
 
-// D45: a payment after the deadline is verified with the gateway, re-runs the confirm rules (lead time included)
+// D34: a payment after the deadline is verified with the gateway, re-runs the confirm rules (lead time included)
 // and gets the result paying on time would have given; anything that cannot be accepted is flagged NeedsRefund,
 // operations are told, and an Online refund clears it. Bookings are 1000 + 14 % = 1140. Tests run one at a time.
 public class LatePaymentTests : IClassFixture<BookingFixture>, IAsyncLifetime
@@ -205,7 +205,7 @@ public class LatePaymentTests : IClassFixture<BookingFixture>, IAsyncLifetime
         Assert.Equal((true, (Guid?)null, PaymentMethod.Online), (extra.NeedsRefund, extra.GatewayReference, extra.Method));
     }
 
-    /// <summary>Every operations row of the key carries the "Open bookings" button (D57).</summary>
+    /// <summary>Every operations row of the key carries the "Open bookings" button (D33).</summary>
     private async Task<bool> LinksToBookingsAsync(int bookingId, string templateKey)
     {
         await using var db = await _data.DbAsync();

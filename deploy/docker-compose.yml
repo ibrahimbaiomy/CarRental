@@ -1,4 +1,4 @@
-# CarRental on one Linux host: the app, SQL Server 2022 Express and Caddy (HTTPS). D61.
+# CarRental on one Linux host: the app, SQL Server 2022 Express and Caddy (HTTPS). D38.
 # Run from this folder:  docker compose up -d --build
 # Every secret and per-site value comes from deploy/.env (copy .env.example); nothing secret lives here (D18).
 # Defaults are the safe client-deployment values: demo flags off, no fake gateway (D53). The demo turns them

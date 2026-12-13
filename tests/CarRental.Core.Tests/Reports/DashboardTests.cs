@@ -84,7 +84,7 @@ internal static class ReportTestRows
     }
 }
 
-// Lists of the dashboard (Instructions §5, D31, D44, D45, D50). Shares one database with the other tests of
+// Lists of the dashboard (Instructions §5, D31, D44, D34). Shares one database with the other tests of
 // the class, so each test checks its own bookings by id; counts and money are in DashboardMoneyTests.
 public class DashboardTests : IClassFixture<BookingFixture>
 {
@@ -131,7 +131,7 @@ public class DashboardTests : IClassFixture<BookingFixture>
         Assert.Contains(lastMinute, pickups);
         Assert.DoesNotContain(tomorrow, pickups);
         Assert.DoesNotContain(pending, pickups);
-        Assert.DoesNotContain(lapsed, pickups); // no longer holds the car (D51)
+        Assert.DoesNotContain(lapsed, pickups); // no longer holds the car (D44)
         var returns = dashboard.ReturnsToday!.Select(b => b.Id).ToList();
         Assert.Contains(returning, returns);
         Assert.DoesNotContain(returnsTomorrow, returns);
@@ -222,7 +222,7 @@ public class DashboardTests : IClassFixture<BookingFixture>
         Assert.Contains(old, p => p.Booking.Id == unpaidOld);
         Assert.Equal(500m, old.Single(p => p.Booking.Id == partlyPaidOld).Paid); // below the total required (D23)
         Assert.Contains(old, p => p.Booking.Id == refundedOld);
-        Assert.Contains(old, p => p.Booking.Id == flaggedOld); // NeedsRefund money counts toward nothing (D45)
+        Assert.Contains(old, p => p.Booking.Id == flaggedOld); // NeedsRefund money counts toward nothing (D34)
         Assert.DoesNotContain(paid.Concat(old), p => p.Booking.Id == awaitingOnline); // expires on its own (D44)
     }
 
@@ -286,7 +286,7 @@ public class DashboardTests : IClassFixture<BookingFixture>
         var otherCar = await _data.CarAsync();
         var turnaroundHit = await _data.RawBookingAsync(otherCar, customer, Now.AddDays(2), Now.AddDays(3), BookingStatus.Confirmed);
         var clear = await _data.RawBookingAsync(otherCar, customer, Now.AddDays(10), Now.AddDays(11), BookingStatus.Confirmed);
-        // Ends 30 minutes before the pickup: inside the 60-minute turnaround (D41).
+        // Ends 30 minutes before the pickup: inside the 60-minute turnaround (D31).
         await ReportTestRows.MaintenanceAsync(_data, otherCar, Now.AddDays(1), Now.AddDays(2).AddMinutes(-30), MaintenanceType.Service);
         // Ends exactly one turnaround before the next pickup: no conflict.
         await ReportTestRows.MaintenanceAsync(_data, otherCar, Now.AddDays(9), Now.AddDays(10).AddMinutes(-60), MaintenanceType.Inspection);

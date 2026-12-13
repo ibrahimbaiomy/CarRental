@@ -29,7 +29,7 @@ public sealed record NotificationTemplateListDto(
     bool EditedAr,
     bool EditedEn);
 
-/// <summary>Editor form for one key and language. Subject and body are plain text with placeholders (D57).</summary>
+/// <summary>Editor form for one key and language. Subject and body are plain text with placeholders (D33).</summary>
 public sealed class NotificationTemplateEditDto
 {
     public string Key { get; set; } = string.Empty;
@@ -55,7 +55,7 @@ public sealed class NotificationTemplateEditDto
 public sealed record NotificationPreviewDto(string Subject, string Html);
 
 /// <summary>
-/// Template editor (D57; Instructions §5: Admin only, checked in every method). Admins edit the subject and
+/// Template editor (D33; Instructions §5: Admin only, checked in every method). Admins edit the subject and
 /// a plain-text body per key and language; placeholders are checked against the key's catalog entry, and
 /// the required ones (the account link) must stay. A save affects only emails written after it: rows already
 /// in the outbox are rendered.
@@ -217,7 +217,7 @@ public class NotificationTemplateService
         return Result.Success();
     }
 
-    /// <summary>Rules of D57: one-line subject, non-empty body, only the key's placeholders, required ones in the body.</summary>
+    /// <summary>Rules of D33: one-line subject, non-empty body, only the key's placeholders, required ones in the body.</summary>
     public static IReadOnlyList<Error> Validate(NotificationTemplateInfo info, string subject, string body)
     {
         ArgumentNullException.ThrowIfNull(info);

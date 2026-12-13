@@ -25,7 +25,7 @@ public sealed record CustomerListDto(
     bool LicenseComplete,
     bool AccountInactive = false);
 
-/// <summary>Staff create/edit form (D13, D49). Shape checks here; duplicates and formats in the service.</summary>
+/// <summary>Staff create/edit form (D15). Shape checks here; duplicates and formats in the service.</summary>
 public class CustomerEditDto
 {
     public int Id { get; set; }
@@ -73,7 +73,7 @@ public sealed record CustomerDetailsDto(
     LicenseStatusDto License,
     IReadOnlyList<AttachmentDto> Documents);
 
-/// <summary>An existing customer that collides with the form (D49: "the existing customer is shown").</summary>
+/// <summary>An existing customer that collides with the form (D15: "the existing customer is shown").</summary>
 public sealed record CustomerMatchDto(int Id, string FullName, string Phone, string? Email, CustomerMatchField Field);
 
 public enum CustomerMatchField

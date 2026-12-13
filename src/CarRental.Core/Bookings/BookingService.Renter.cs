@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CarRental.Core.Bookings;
 
 /// <summary>
-/// Renter side (D1, D14, D48): public date search, the review before sending a request, and the
+/// Renter side (D64, D67, D14, D48): public date search, the review before sending a request, and the
 /// renter's own bookings. Customer methods always filter by the signed-in user's customer record.
 /// </summary>
 public partial class BookingService
@@ -21,7 +21,7 @@ public partial class BookingService
     public const int BusyPeriodDays = 60;
 
     /// <summary>
-    /// Public car search (anonymous allowed, D1): visible cars (active, not OutOfService, D32) matching the
+    /// Public car search (anonymous allowed, D64): visible cars (active, not OutOfService, D32) matching the
     /// optional filters, cheapest first. Without dates every visible car is listed with its daily price.
     /// With both dates only cars free for them are listed, with the total for that period, and the online
     /// limits apply (lead time, minimum hours, 30-minute steps, D42). One date alone is refused. A hint
@@ -60,7 +60,7 @@ public partial class BookingService
             days = BookingPricing.RentalDays(pickupLocal, returnLocal, settings.GraceMinutes);
         }
 
-        // The renter's choice (D1); equal prices show the newest car first.
+        // The renter's choice (D64); equal prices show the newest car first.
         var ordered = filter.Sort switch
         {
             CarSearchSort.PriceHighToLow => query.OrderByDescending(c => c.DailyPrice).ThenByDescending(c => c.CreatedAt),
@@ -87,14 +87,14 @@ public partial class BookingService
     }
 
     /// <summary>
-    /// The booking page before sending (anonymous allowed, D1: only sending needs a renter): the car, its busy periods for the next
+    /// The booking page before sending (anonymous allowed, D67: only sending needs a renter): the car, its busy periods for the next
     /// <see cref="BusyPeriodDays"/> days, the policy that would be saved and the renter's license status
     /// (missing data does not block the request; confirmation checks it, D16). The dates are optional and
     /// editable: when both are given, they are checked with the same rules as sending (except the pending
     /// limit and the lock) and, if they pass, priced. Date problems come back in
     /// <see cref="BookingReviewDto.DateErrors"/> so the page stays; only a missing profile or a car that
     /// cannot be booked at all fails the call. Visitors and staff get no licence status and no forced driver
-    /// (the licence is checked when a renter sends, D26).
+    /// (the licence is checked when a renter sends, D16).
     /// </summary>
     public async Task<Result<BookingReviewDto>> ReviewAsync(int carId, DateTime? pickupLocal, DateTime? returnLocal, bool withDriver,
         bool withDelivery = false, bool withCollection = false)
@@ -125,7 +125,7 @@ public partial class BookingService
             .Select(p => new BusyPeriodDto(_clock.ToLocal(p.From).DateTime, _clock.ToLocal(p.To).DateTime))
             .ToList();
 
-        // D26: forced when the licence would block these dates (today's when none are chosen yet).
+        // D16: forced when the licence would block these dates (today's when none are chosen yet).
         var driverForced = customer is not null && DriverRule.IsForced(settings.DriverEnabled, DriverRule.LicenseErrors(customer,
             pickupLocal is DateTime chosenPickup ? DateOnly.FromDateTime(chosenPickup) : _clock.Today,
             returnLocal is DateTime chosenReturn ? DateOnly.FromDateTime(chosenReturn) : _clock.Today,
@@ -346,7 +346,7 @@ public partial class BookingService
         new SortMap<Booking>(q => q.OrderByDescending(b => b.CreatedAt).ThenByDescending(b => b.Id), q => q.ThenByDescending(b => b.Id))
             .Add("pickup", b => b.PickupDate);
 
-    /// <summary>What each booking can pay online now (D23, D51; <c>OnlinePaymentService.OnlineAmountDue</c>); absent = 0.</summary>
+    /// <summary>What each booking can pay online now (D23, D44; <c>OnlinePaymentService.OnlineAmountDue</c>); absent = 0.</summary>
     private static async Task<Dictionary<int, decimal>> OnlinePaymentDueAsync(AppDbContext db, IReadOnlyList<int> bookingIds, DateTimeOffset now)
     {
         var settings = await SettingsAsync(db);

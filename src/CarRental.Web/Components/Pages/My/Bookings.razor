@@ -302,7 +302,7 @@
         _invoices = invoices.IsSuccess ? invoices.Value : [];
     }
 
-    /// <summary>Opens the gateway checkout for what is due online now (D23, D51); the gateway sends the renter back here.</summary>
+    /// <summary>Opens the gateway checkout for what is due online now (D23, D44); the gateway sends the renter back here.</summary>
     private async Task PayAsync(MyBookingDto booking)
     {
         _busy = true;

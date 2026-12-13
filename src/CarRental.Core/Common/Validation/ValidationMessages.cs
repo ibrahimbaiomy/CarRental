@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace CarRental.Core.Common.Validation;
 
 /// <summary>
-/// Localized DataAnnotations messages for Dtos (D35). The text lives in the web resx files (D21):
+/// Localized DataAnnotations messages for Dtos (D36). The text lives in the web resx files (D21):
 /// the web host plugs its <c>IStringLocalizer</c> in with <see cref="UseLocalizer"/> at startup.
 /// Without a localizer (tests) the resource key itself is returned. Formats use {0} for the field,
 /// {1}/{2} for attribute arguments.

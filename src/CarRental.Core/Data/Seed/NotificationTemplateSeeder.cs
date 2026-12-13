@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CarRental.Core.Data.Seed;
 
 /// <summary>
-/// Default ar/en templates for every template key (D33, D57): plain text with placeholders, one paragraph per
+/// Default ar/en templates for every template key (D33): plain text with placeholders, one paragraph per
 /// line, <c>{{Link}}</c> on its own line for the button. Runs at every startup: inserts missing (key, language)
 /// pairs and keeps edited templates. The database's format (<c>Notifications.TemplateFormat</c>) is upgraded
 /// once: below 2 every stored template is replaced by its default (the move from HTML templates to plain text;
@@ -18,7 +18,7 @@ namespace CarRental.Core.Data.Seed;
 public class NotificationTemplateSeeder
 {
     /// <summary>
-    /// 2 = plain-text templates in the fixed layout (D57); 3 = the operations emails end with {{Link}};
+    /// 2 = plain-text templates in the fixed layout (D33); 3 = the operations emails end with {{Link}};
     /// 4 = the new-booking and confirmed emails show {{Delivery}} and {{Collection}} (D66).
     /// </summary>
     public const int FormatVersion = 4;

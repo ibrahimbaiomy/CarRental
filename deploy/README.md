@@ -1,4 +1,4 @@
-# Deployment: one Linux VPS with Docker Compose (D61)
+# Deployment: one Linux VPS with Docker Compose (D38)
 
 The public demo runs on one Linux VPS (4 GB RAM) with three containers: the app, SQL Server 2022 Express and
 Caddy (HTTPS, Let's Encrypt). Email goes to a Mailtrap sandbox inbox. The same files serve a client deployment

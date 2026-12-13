@@ -5,7 +5,7 @@ namespace CarRental.Web.Infrastructure.Bookings;
 
 /// <summary>
 /// The one-time "request sent" message after /book (D48): nothing goes in the URL. /book is Interactive Server
-/// (D1), so it cannot set a cookie; it keeps the booking number here for the signed-in user (a few minutes,
+/// (D1, D67), so it cannot set a cookie; it keeps the booking number here for the signed-in user (a few minutes,
 /// one deployment runs one app instance) and /my/bookings takes it once on its server render, so a reload or a
 /// later visit shows no message. Lost on a restart, which only loses the message.
 /// </summary>

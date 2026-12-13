@@ -33,7 +33,7 @@
                              LeadTime="DatePickers.LeadTime(_limits)" MinDuration="DatePickers.MinDuration(_limits)" />
             @if (_options?.DriverEnabled == true)
             {
-                @* D26: forced (checked and locked) when the customer licence would block these dates. *@
+                @* D16: forced (checked and locked) when the customer licence would block these dates. *@
                 <div class="flex items-center gap-2 mt-2">
                     <input id="bk-driver" type="checkbox" class="checkbox checkbox-sm" @bind="_withDriver" @bind:after="QuoteAsync"
                            disabled="@DriverForced" aria-describedby="@(DriverForced ? "bk-driver-forced" : null)" />
@@ -226,7 +226,7 @@
     }
 
     /// <summary>
-    /// D26: with a customer and dates, the driver is forced (checked, locked) when the licence would block them;
+    /// D16: with a customer and dates, the driver is forced (checked, locked) when the licence would block them;
     /// when it stops being forced it goes back to unchecked. The quote follows.
     /// </summary>
     private async Task RefreshDriverAsync()

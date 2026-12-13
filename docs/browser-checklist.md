@@ -6,7 +6,7 @@ Grouped by screen; tick as you go. Decision numbers (D#) say where the expected 
 
 ## 0. Setup and checks on every screen
 
-Run against the throwaway E2E database (D54), never the dev database:
+Run against the throwaway E2E database (D37), never the dev database:
 
 ```
 ./scripts/e2e.ps1 -Demo -DemoPassword "<password>"     # demo data, one account per role (D53)
@@ -24,7 +24,7 @@ On **every** screen below, check:
 - [ ] No entity id in the address bar; details open in a popup: centred from 640 px, a bottom sheet on phones; its Save/Cancel (or Close) stay visible while a long body scrolls (D48, UI guidelines §6).
 - [ ] Escape closes only the top popup (invoice or incident popup over the booking popup).
 - [ ] Delete/deactivate actions ask for confirmation first; list Delete buttons are on the row, not inside the edit popup.
-- [ ] Look and feel (D62, `docs/ui-guidelines.md`): page header with one primary action; row actions as icon buttons with tooltips, more than two in the "⋯" menu with the destructive one last after a divider, and only the "⋯" menu on phones; status badges in the shared colours (§2); empty lists show an empty state, loading shows skeleton rows; IBM Plex fonts in both scripts; nothing styled like the old Bootstrap screens.
+- [ ] Look and feel (D1, `docs/ui-guidelines.md`): page header with one primary action; row actions as icon buttons with tooltips, more than two in the "⋯" menu with the destructive one last after a divider, and only the "⋯" menu on phones; status badges in the shared colours (§2); empty lists show an empty state, loading shows skeleton rows; IBM Plex fonts in both scripts; nothing styled like the old Bootstrap screens.
 - [ ] Theme: pick each of the six themes in Settings → Branding; the sidebar, buttons, active item, focus ring and the home hero follow it, and text stays readable (D63).
 
 ## 1. Public pages (Static SSR)
@@ -40,18 +40,18 @@ On **every** screen below, check:
 - [ ] Footer: company phone, email and address from Settings (only those set), links, language switcher.
 - [ ] Theme: each of the six themes in Settings → Branding (header, buttons, hero, sidebar) in both languages.
 
-### `/cars` (D1)
+### `/cars` (D64)
 - [ ] Every active, not OutOfService car is listed with its photo (primary first) and daily price; retired cars are not.
 - [ ] Filter panel on the start side (right in Arabic, left in English); below `lg` it becomes a "Filter" button with the number of filters in use, opening a drawer from the start side (also without JavaScript); from `lg` the panel is a sticky column.
 - [ ] Category, make and model are checkbox lists; ticking makes narrows the model list at once (script); without JavaScript it narrows after "Search".
 - [ ] A ticked model that no longer matches the ticked makes is dropped after "Search".
 - [ ] Color dropdown (the fixed list, ar/en); year, mileage and daily price from/to.
 - [ ] All filters show in the query string (repeated keys for category/make/model, color by name); paging keeps every filter.
-- [ ] Both dates: only free cars, each with the total; one date alone: a message; turnaround respected (D41).
+- [ ] Both dates: only free cars, each with the total; one date alone: a message; turnaround respected (D31).
 - [ ] A car with a maintenance record over the dates is not listed (D31).
 - [ ] The whole card is clickable (hover state, one focus ring, no button inside) and opens `/book/{slug}?pickup=...&return=...` with the searched dates; the car editor's slug field changes the link.
 
-### `/book/{slug}` (D1, D42)
+### `/book/{slug}` (D67, D42)
 - [ ] Visitor: dates, driver, delivery, price and busy periods all work; "Send request" goes to sign in, then back to the same page with every choice restored.
 - [ ] Visitor who registers: open the confirmation email in a new tab, confirm, sign in: back on the same `/book` page with every choice restored.
 - [ ] The kept choices are gone after "Send request" succeeds, after sign-out, and after 24 hours; nothing personal in the URL.
@@ -70,7 +70,7 @@ On **every** screen below, check:
 
 ## 2. Account pages
 
-- [ ] Register: account and customer created; phone required; an email linked to another account is refused (D49).
+- [ ] Register: account and customer created; phone required; an email linked to another account is refused (D15).
 - [ ] Register with the email of an unlinked staff-created customer: that customer is linked, not duplicated.
 - [ ] Confirmation email in smtp4dev → confirm link → sign in; sign-in is refused before confirming.
 - [ ] Resend confirmation; forgot password → email → reset password → sign in with the new password.
@@ -82,7 +82,7 @@ On **every** screen below, check:
 
 ## 3. Renter area (`/my`, Interactive Server)
 
-### `/my/profile` (D13, D16)
+### `/my/profile` (D15, D16)
 - [ ] Edit own name, phone, language and license data; completeness and warnings (expired license, under `MinRenterAge`).
 - [ ] Date of birth filled from a 14-digit Egyptian national ID, still editable.
 - [ ] A national ID or license number used by another customer: generic "please contact us" message.
@@ -128,7 +128,7 @@ On **every** screen below, check:
 - [ ] Delete blocked for a car with bookings, maintenance or incidents.
 - [ ] An edit popup left open while the car's status changes gets "changed by someone else" on save.
 
-### `/admin/customers` (D13, D16, D49)
+### `/admin/customers` (D15, D16)
 - [ ] Staff creates a customer without an account; duplicate email / national ID / license blocked with "Open" on the existing one; duplicate phone: "Save anyway".
 - [ ] License data, documents (private links), completeness warnings.
 - [ ] Blacklist from its own row button and popup (Admin, Operations), reason required, badge and highlighted row; the renter never sees it.
@@ -177,7 +177,7 @@ On **every** screen below, check:
 - [ ] Retry on a Failed row puts it back to Pending.
 - [ ] With the demo data: payment-deadline reminder and overdue rows present (D58).
 
-### `/admin/templates` (Admin, D57)
+### `/admin/templates` (Admin, D33)
 - [ ] One row per key with "Edited" per language; the popup lists placeholders and previews in the sandboxed frame (Arabic RTL and English).
 - [ ] "Restore default" fills the form; errors for an unknown placeholder, `{{Link}}` in the subject, a missing required placeholder, a multi-line or too long subject, an empty body.
 

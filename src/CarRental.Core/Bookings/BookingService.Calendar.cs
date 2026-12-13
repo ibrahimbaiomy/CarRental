@@ -12,8 +12,8 @@ public partial class BookingService
     /// Day states of a car from <paramref name="fromLocal"/> to <paramref name="toLocal"/> (company-local days, at
     /// most <see cref="CarCalendar.MaxDays"/>; a longer range is cut). Staff see every car and only past days are
     /// disabled; <paramref name="excludeBookingId"/> leaves out the booking being extended. Everyone else (renters and
-    /// visitors on <c>/book</c>, D1) sees visible cars only (D32), and days before the lead time are disabled too (D42). Busy periods follow D31 with the
-    /// turnaround (D41). A hint: sending decides under the lock.
+    /// visitors on <c>/book</c>, D67) sees visible cars only (D32), and days before the lead time are disabled too (D42). Busy periods follow D31 with the
+    /// turnaround (D31). A hint: sending decides under the lock.
     /// </summary>
     public async Task<Result<IReadOnlyDictionary<DateOnly, CalendarDayState>>> CarCalendarAsync(
         int carId,

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Hosting;
 namespace CarRental.Web.Tests.Public;
 
 /// <summary>
-/// The app as deployed behind Caddy (D61): forwarded headers on (<c>ASPNETCORE_FORWARDEDHEADERS_ENABLED</c>) and a
+/// The app as deployed behind Caddy (D38): forwarded headers on (<c>ASPNETCORE_FORWARDEDHEADERS_ENABLED</c>) and a
 /// small account-form limit, so the tests stay quick.
 /// </summary>
 public sealed class ProxiedWebFactory : CarRentalWebFactory

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CarRental.Core.Customers;
 
 /// <summary>
-/// Customers for staff (D13, D49; Instructions §5): Admin, Operations and Reception view and edit,
+/// Customers for staff (D15; Instructions §5): Admin, Operations and Reception view and edit,
 /// Accountant views only; blacklist is Admin and Operations; renter account activation is Admin.
 /// Permissions are checked here as well as in the UI (D14).
 /// </summary>
@@ -128,7 +128,7 @@ public class CustomerService
 
     /// <summary>
     /// Existing customers that collide with the form: email, national ID and license number block the
-    /// save; phone only warns (D49). Used by the UI to show the existing customer.
+    /// save; phone only warns (D15). Used by the UI to show the existing customer.
     /// </summary>
     public async Task<Result<IReadOnlyList<CustomerMatchDto>>> FindMatchesAsync(CustomerEditDto dto)
     {
@@ -176,7 +176,7 @@ public class CustomerService
             db.Entry(customer).Property(c => c.RowVersion).OriginalValue = dto.RowVersion;
         }
 
-        // The email of a customer with an account is its login: never changed here (D13, D15).
+        // The email of a customer with an account is its login: never changed here (D15).
         var email = customer.ApplicationUserId is null ? dto.Email : customer.Email;
         var normalizedEmail = Customer.NormalizeEmail(email);
         var nationalId = Customer.NormalizeDocumentNumber(dto.NationalId);

@@ -1,6 +1,6 @@
 namespace CarRental.Core.Common;
 
-/// <summary>Audit columns filled by the save interceptor. User ids are null for system actions (D9).</summary>
+/// <summary>Audit columns filled by the save interceptor. User ids are null for system actions (D47).</summary>
 public interface IAuditable
 {
     DateTimeOffset CreatedAt { get; set; }
@@ -17,13 +17,13 @@ public interface ISoftDelete
     int? DeletedBy { get; set; }
 }
 
-/// <summary>Optimistic concurrency token (SQL Server rowversion, D7/D9).</summary>
+/// <summary>Optimistic concurrency token (SQL Server rowversion, D7/D47).</summary>
 public interface IHasRowVersion
 {
     byte[] RowVersion { get; set; }
 }
 
-/// <summary>Base for every business entity, child tables included (D9, D47).</summary>
+/// <summary>Base for every business entity, child tables included (D47).</summary>
 public abstract class BaseEntity<TId> : IAuditable, ISoftDelete, IHasRowVersion
     where TId : struct
 {

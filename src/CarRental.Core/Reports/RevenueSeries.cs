@@ -9,7 +9,7 @@ namespace CarRental.Core.Reports;
 /// Daily revenue on company-local days (D52), shared by the dashboard and the revenue report.
 /// Invoiced = totals of the non-void invoices issued that day (D39; never the deposit, D40).
 /// Collected = money paid toward invoices that day: Payment + DepositApplied − Refund, succeeded rows only,
-/// never online money flagged NeedsRefund (D45), the same rule as <see cref="Payment.PaidEffect"/>.
+/// never online money flagged NeedsRefund (D34), the same rule as <see cref="Payment.PaidEffect"/>.
 /// </summary>
 internal static class RevenueSeries
 {

@@ -39,7 +39,7 @@ public class SecurityHeadersTests : IClassFixture<CarRentalWebFactory>
     public void Hsts_lasts_a_year_without_subdomains_or_preload()
     {
         // Browsers only get HSTS over https on a real host name (never localhost), so the options are checked here;
-        // the header itself was seen through Caddy in the deployment check (D61).
+        // the header itself was seen through Caddy in the deployment check (D38).
         var options = _app.Services.GetRequiredService<IOptions<HstsOptions>>().Value;
         Assert.Equal(SecurityHeaders.HstsMaxAge, options.MaxAge);
         Assert.Equal(TimeSpan.FromDays(365), options.MaxAge);

@@ -83,7 +83,7 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
         Assert.Equal([b], await Ids(new CarSearchDto { MileageFrom = 20_000, MileageTo = 50_000 }));
         Assert.Equal([b, c], await Ids(new CarSearchDto { PriceFrom = 900m, PriceTo = 1200m }));
         Assert.Equal([c], await Ids(new CarSearchDto { Models = ["Beta"], YearFrom = 2023, YearTo = 2023, Color = CarColor.White, PriceTo = 1200m }));
-        // "Gamma" is not a model of the selected make, so it is dropped (D1) and the make's cars show.
+        // "Gamma" is not a model of the selected make, so it is dropped (D64) and the make's cars show.
         Assert.Equal([a, b, c, d], await Ids(new CarSearchDto { Models = ["Gamma"] }));
         // With no make selected a model is kept as asked: an unknown one matches nothing.
         Assert.Empty(await IdsAsync(new CarSearchDto { Models = ["Gamma" + make] }));
@@ -149,7 +149,7 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
         var free = await CarWithAsync(make, "Alpha", 2023, CarColor.White, 10_000, 700m);
         var busy = await CarWithAsync(make, "Alpha", 2023, CarColor.White, 10_000, 800m);
         await CarWithAsync(make, "Alpha", 2023, CarColor.Black, 10_000, 900m);
-        // Ends 30 minutes before the searched pickup: inside the 60-minute turnaround (D41), so still busy.
+        // Ends 30 minutes before the searched pickup: inside the 60-minute turnaround (D31), so still busy.
         await _data.RawBookingAsync(busy, await _data.CustomerAsync(), _data.Utc(_data.LocalAt(9, 10)), _data.Utc(_data.LocalAt(10, 9, 30)), BookingStatus.Pending);
 
         ActAsVisitor();
@@ -190,7 +190,7 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
     {
         var car = await _data.CarAsync(dailyPrice: 1000m, deposit: 2500m);
 
-        // D1: a visitor sees the page and the price; no licence status and no forced driver (checked when a renter sends).
+        // D67: a visitor sees the page and the price; no licence status and no forced driver (checked when a renter sends).
         _core.CurrentUser.UserId = null;
         _core.CurrentUser.SetRoles();
         var visitor = await _data.Bookings().ReviewAsync(car, _data.LocalAt(3, 10), _data.LocalAt(5, 10), withDriver: true);
@@ -250,7 +250,7 @@ public class BookingRenterTests : IClassFixture<BookingFixture>
         var tooShort = (await _data.Bookings().ReviewAsync(busy, _data.LocalAt(6, 10), _data.LocalAt(6, 12), false)).Value;
         Assert.Equal(BookingErrors.TooShort, tooShort.DateErrors.Single().Code);
 
-        // Free right after the busy period plus the turnaround (D41).
+        // Free right after the busy period plus the turnaround (D31).
         var after = (await _data.Bookings().ReviewAsync(busy, _data.LocalAt(4, 11), _data.LocalAt(5, 11), false)).Value;
         Assert.Empty(after.DateErrors);
         Assert.NotNull(after.Quote);

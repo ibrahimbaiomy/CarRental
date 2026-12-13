@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 namespace CarRental.Core.Billing;
 
 /// <summary>
-/// Online payments by the renter (D23, D34, D45, D50, D51). Starting a payment writes a <c>Pending</c> Online
+/// Online payments by the renter (D23, D34, D44). Starting a payment writes a <c>Pending</c> Online
 /// payment row with a random reference (D48) and opens a gateway checkout for the amount still required.
 /// </summary>
 public class OnlinePaymentService
@@ -44,7 +44,7 @@ public class OnlinePaymentService
     /// <summary>
     /// What the renter can pay online now: the required amount (advance or total, D23) minus what is already
     /// paid, while the booking awaits it: Pending with a running deadline (<c>BeforeConfirmation</c>, D44), or
-    /// Confirmed before pickup and before its deadline (<c>AfterConfirmation</c>, D51). Otherwise 0.
+    /// Confirmed before pickup and before its deadline (<c>AfterConfirmation</c>, D44). Otherwise 0.
     /// </summary>
     internal static decimal OnlineAmountDue(RentalSettings settings, Booking booking, BookingMoney money, DateTimeOffset now)
     {
@@ -61,7 +61,7 @@ public class OnlinePaymentService
 
     /// <summary>
     /// Renter only, own booking (D14). Opens a checkout for <see cref="OnlineAmountDue"/>; the session ends at the
-    /// booking's deadline and never later than <c>PendingExpiryMinutes</c> from now (D45).
+    /// booking's deadline and never later than <c>PendingExpiryMinutes</c> from now (D34).
     /// </summary>
     /// <returns>The checkout URL to send the renter to.</returns>
     public async Task<Result<string>> StartAsync(int bookingId, CancellationToken cancellationToken = default)
@@ -125,7 +125,7 @@ public class OnlinePaymentService
     // ---------- webhook ----------
 
     /// <summary>
-    /// Handles a verified webhook notice (D34, D45): the transaction is read from the gateway (status, amount,
+    /// Handles a verified webhook notice (D34): the transaction is read from the gateway (status, amount,
     /// currency; the payload is never trusted) and matched to its payment row by reference. Idempotent: a
     /// transaction already applied changes nothing; parallel deliveries are serialized by the row versions and
     /// the loser re-reads and finds it applied. System work: no user.
@@ -194,7 +194,7 @@ public class OnlinePaymentService
         var now = _clock.UtcNow;
         if (payment.Status != PaymentStatus.Pending)
         {
-            // A second successful transaction for a session that already ended: money to give back (D45).
+            // A second successful transaction for a session that already ended: money to give back (D34).
             payment = new Payment
             {
                 BookingId = booking.Id,
@@ -220,7 +220,7 @@ public class OnlinePaymentService
         var before = Invoicing.Money(booking, current, payments);
         db.Entry(booking).State = EntityState.Modified; // the booking's version serializes this with staff payments and the expiry job
 
-        // D45 (1): what the gateway says must match what this session asked for; the booking must still take it.
+        // D34 (1): what the gateway says must match what this session asked for; the booking must still take it.
         var lapsed = booking.Status == BookingStatus.Expired
             || (booking.Status is BookingStatus.Pending or BookingStatus.Confirmed && booking.ExpiresAt <= now);
         var reason = transaction.Currency != PaymentCurrency.Code || transaction.Amount != payment.Amount || payment.GatewayReference is null
@@ -245,7 +245,7 @@ public class OnlinePaymentService
             return await CommitAsync(db, dbTransaction, booking, outcome, cancellationToken);
         }
 
-        // D45 (2): a late payment is accepted only if the booking could be confirmed now, lead time included.
+        // D34 (2): a late payment is accepted only if the booking could be confirmed now, lead time included.
         var errors = await _bookings.LatePaymentRuleErrorsAsync(db, booking, car, settings);
         if (errors.Count > 0)
         {
@@ -253,7 +253,7 @@ public class OnlinePaymentService
             return await NeedsRefundAsync(db, dbTransaction, booking, payment, transaction, NeedsRefundReason.Late, cancellationToken);
         }
 
-        // An invoice voided on expiry stays void: the payment waits for the one confirmation issues (D51).
+        // An invoice voided on expiry stays void: the payment waits for the one confirmation issues (D44).
         var voided = booking.Status == BookingStatus.Expired && booking.ExpiredFromStatus == BookingStatus.Confirmed;
         Apply(payment, voided ? null : current, payments);
         await _bookings.NotifyPaymentReceivedAsync(db, booking, payment.Amount);
@@ -264,7 +264,7 @@ public class OnlinePaymentService
             return await CommitAsync(db, dbTransaction, booking, WebhookOutcome.Confirmed, cancellationToken);
         }
 
-        // Expired from Pending with manual confirmation: back to paid Pending for staff (D50), never better than on time.
+        // Expired from Pending with manual confirmation: back to paid Pending for staff (D44), never better than on time.
         booking.Status = BookingStatus.Pending;
         booking.ExpiredFromStatus = null;
         await _bookings.OnRequiredPaymentReceivedAsync(db, booking);
@@ -284,7 +284,7 @@ public class OnlinePaymentService
     }
 
     /// <summary>
-    /// The required payment is in on time (D50): with <c>AutoOnPayment</c> a Pending booking is confirmed when
+    /// The required payment is in on time (D44): with <c>AutoOnPayment</c> a Pending booking is confirmed when
     /// the confirm rules pass; otherwise (or when a rule fails) the deadline is cleared and a Pending booking
     /// waits for staff, who are told.
     /// </summary>
@@ -302,7 +302,7 @@ public class OnlinePaymentService
     }
 
     /// <summary>
-    /// D45: the money stays recorded as received but counts toward nothing; it is flagged for a refund in the
+    /// D34: the money stays recorded as received but counts toward nothing; it is flagged for a refund in the
     /// gateway dashboard and operations are told. No automatic confirmation.
     /// </summary>
     private async Task<WebhookOutcome> NeedsRefundAsync(AppDbContext db, IDbContextTransaction dbTransaction, Booking booking, Payment payment,
@@ -346,7 +346,7 @@ public enum WebhookOutcome
     /// <summary>Unknown transaction or reference, or not final yet.</summary>
     Ignored,
 
-    /// <summary>Money received that cannot be accepted: flagged <see cref="Payment.NeedsRefund"/>, operations told (D45).</summary>
+    /// <summary>Money received that cannot be accepted: flagged <see cref="Payment.NeedsRefund"/>, operations told (D34).</summary>
     NeedsRefund,
 }
 

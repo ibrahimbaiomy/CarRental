@@ -1,7 +1,7 @@
 namespace CarRental.Core.Settings;
 
 /// <summary>
-/// The designed themes an Admin chooses from in Settings → Branding (D63, D71). Stored by name; the
+/// The designed themes an Admin chooses from in Settings → Branding (D63, D64). Stored by name; the
 /// migration <c>ThreeBrandThemes</c> moved the six earlier themes to the nearest of these.
 /// </summary>
 public enum BrandTheme
@@ -17,7 +17,7 @@ public enum BrandTheme
 }
 
 /// <summary>
-/// Every colour of one theme (D71), as <c>#RRGGBB</c>, plus its corner radii. The page renders them as daisyUI
+/// Every colour of one theme (D64), as <c>#RRGGBB</c>, plus its corner radii. The page renders them as daisyUI
 /// theme variables. Layers, darkest to lightest in the staff area: sidebar band, sidebar body, then the page
 /// (<see cref="Base200"/>), raised panels and borders (<see cref="Base300"/>) and cards and inputs
 /// (<see cref="Base100"/>). Primary is for filled controls, the active item and focus, never for text on the

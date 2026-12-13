@@ -155,7 +155,7 @@ public class ReportService
                     p.Invoice != null ? p.Invoice.Number : null))
                 .ToListAsync();
 
-            // Counted money: succeeded and never flagged (D45). A flagged payment given back has status Refunded.
+            // Counted money: succeeded and never flagged (D34). A flagged payment given back has status Refunded.
             var counted = all.Where(p => p.Status == PaymentStatus.Succeeded && !p.NeedsRefund).ToList();
             decimal Sum(IEnumerable<PaymentReportRowDto> rows, PaymentKind kind) => rows.Where(p => p.Kind == kind).Sum(p => p.Amount);
             var byMethod = Enum.GetValues<PaymentMethod>().Select(m =>

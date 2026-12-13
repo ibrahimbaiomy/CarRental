@@ -10,7 +10,7 @@ namespace CarRental.Core.Attachments;
 public sealed record AttachmentFileDto(Stream Content, string ContentType, string FileName);
 
 /// <summary>
-/// Private attachments (D12, D17). Storing, listing and deleting are internal helpers: the feature
+/// Private attachments (D17). Storing, listing and deleting are internal helpers: the feature
 /// services (customers, later handovers and incidents) check who may do what before calling them.
 /// Opening a file goes through <see cref="OpenPrivateAsync"/>, the single access rule: any staff role,
 /// or a renter for the documents of their own customer record (D14, D17).

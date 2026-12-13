@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CarRental.Web.Infrastructure;
 
 /// <summary>
-/// Browser checks run against a throwaway database, never the dev database (D54). When
+/// Browser checks run against a throwaway database, never the dev database (D37). When
 /// <c>E2E:Database</c> is set (by scripts/e2e.ps1), the connection string keeps its server and
 /// credentials but points to that database; it is recreated at startup and dropped at shutdown.
 /// </summary>

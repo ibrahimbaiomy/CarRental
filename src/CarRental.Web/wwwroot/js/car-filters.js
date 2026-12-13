@@ -1,4 +1,4 @@
-// /cars filter panel (D1), progressive enhancement: when makes are ticked, show only the models of the
+// /cars filter panel (D64), progressive enhancement: when makes are ticked, show only the models of the
 // selected makes (all models when no make is ticked) and untick models that no longer match. Without
 // JavaScript the server does the same after "Search". The "Sort by" select reloads the list on change. Document-level listeners, so they keep working
 // after Blazor enhanced navigation replaces the page content.

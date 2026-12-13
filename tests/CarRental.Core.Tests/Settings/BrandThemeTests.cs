@@ -3,7 +3,7 @@ using CarRental.Core.Settings;
 namespace CarRental.Core.Tests.Settings;
 
 /// <summary>
-/// D63, D71: every designed theme meets WCAG contrast (4.5:1 for text, 3:1 for controls) on each of its own
+/// D63, D64: every designed theme meets WCAG contrast (4.5:1 for text, 3:1 for controls) on each of its own
 /// layers, and the layers are far enough apart to be seen.
 /// </summary>
 public class BrandThemeTests
@@ -15,7 +15,7 @@ public class BrandThemeTests
     private const double SoftTint = 0.10;
 
     // Neighbouring layers must differ by at least this luminance contrast, so a card stands off the page and
-    // the sidebar band off the sidebar body (D71: no near-identical shades).
+    // the sidebar band off the sidebar body (D64: no near-identical shades).
     private const double CardOnPage = 1.15;
     private const double RaisedOnPage = 1.2;
     private const double SidebarBandOnBody = 1.5;

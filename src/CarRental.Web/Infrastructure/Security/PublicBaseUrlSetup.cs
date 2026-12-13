@@ -1,7 +1,7 @@
 namespace CarRental.Web.Infrastructure.Security;
 
 /// <summary>
-/// <c>App:PublicBaseUrl</c> (D18, D57): the public address of the site, used for every absolute link and the logo in
+/// <c>App:PublicBaseUrl</c> (D18, D33): the public address of the site, used for every absolute link and the logo in
 /// emails, also those written by the background worker, which has no request to take the host from. Required outside
 /// Development, as an absolute https URL; startup stops with the reason otherwise.
 /// </summary>

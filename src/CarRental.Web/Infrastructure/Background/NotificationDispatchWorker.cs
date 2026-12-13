@@ -6,7 +6,7 @@ namespace CarRental.Web.Infrastructure.Background;
 
 /// <summary>
 /// Runs the outbox dispatcher in a loop (D33). Each cycle first marks bookings past their ExpiresAt as
-/// Expired (D44, D51), refreshes car statuses (D32) and writes the due reminders (D58), so their emails leave in the same cycle.
+/// Expired (D44), refreshes car statuses (D32) and writes the due reminders (D58), so their emails leave in the same cycle.
 /// Once a day it also soft-deletes staff alerts older than 90 days (D72). One DI scope per cycle (D46c); a full batch is followed
 /// immediately by the next one, otherwise it waits <c>Notifications:DispatchIntervalSeconds</c>.
 /// </summary>

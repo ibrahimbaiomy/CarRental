@@ -175,7 +175,7 @@ public partial class BookingService
 
         var customerId = customer.Id;
 
-        // D26: with the service on, a renter whose licence would block this rental gets a driver.
+        // D16: with the service on, a renter whose licence would block this rental gets a driver.
         var withDriver = dto.WithDriver || DriverRule.IsForced(settings.DriverEnabled,
             DriverRule.LicenseErrors(customer, DateOnly.FromDateTime(dto.PickupLocal), DateOnly.FromDateTime(dto.ReturnLocal), settings.MinRenterAge));
 

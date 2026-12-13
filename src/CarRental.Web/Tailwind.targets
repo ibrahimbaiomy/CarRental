@@ -1,6 +1,6 @@
 <Project>
   <!--
-    D62: the CSS is built by the Tailwind standalone CLI inside dotnet build and dotnet publish (also in the
+    D1: the CSS is built by the Tailwind standalone CLI inside dotnet build and dotnet publish (also in the
     Dockerfile); no Node. The CLI is downloaded once per version into <repo>/.tools (git-ignored), checked
     against the SHA-256 published with the GitHub release, and never run unchecked. daisyUI is vendored in
     Styles/vendor (MIT). Input Styles/app.css, output wwwroot/css/app.css (generated, git-ignored).

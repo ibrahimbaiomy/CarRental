@@ -15,7 +15,7 @@ COPY src/CarRental.Core/CarRental.Core.csproj src/CarRental.Core/
 COPY src/CarRental.Web/CarRental.Web.csproj src/CarRental.Web/Tailwind.targets src/CarRental.Web/
 RUN dotnet restore src/CarRental.Web/CarRental.Web.csproj
 
-# Tailwind standalone CLI (D62): downloaded and checked against its pinned SHA-256 in a layer of its own,
+# Tailwind standalone CLI (D1): downloaded and checked against its pinned SHA-256 in a layer of its own,
 # cached until Tailwind.targets changes. dotnet publish then builds the CSS (no Node).
 RUN dotnet msbuild src/CarRental.Web/CarRental.Web.csproj -t:TailwindInstall -nologo -v:minimal
 

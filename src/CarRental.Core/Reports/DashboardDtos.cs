@@ -31,13 +31,13 @@ public sealed class DashboardDto
     /// <summary>PickedUp bookings past their return plus the saved grace (D25), with the next booking of the car (D31).</summary>
     public IReadOnlyList<OverdueRentalDto>? Overdue { get; init; }
 
-    /// <summary>Pending bookings whose required payment is in, waiting for staff (D50).</summary>
+    /// <summary>Pending bookings whose required payment is in, waiting for staff (D44).</summary>
     public IReadOnlyList<PendingRequestDto>? PaidPending { get; init; }
 
     /// <summary>Unpaid Pending requests with no payment awaited, waiting longer than <see cref="DashboardRules.OldPendingHours"/> (D31, D44).</summary>
     public IReadOnlyList<PendingRequestDto>? OldPending { get; init; }
 
-    /// <summary>Online money flagged NeedsRefund, not yet given back (D45). Admin, Operations, Accountant.</summary>
+    /// <summary>Online money flagged NeedsRefund, not yet given back (D34). Admin, Operations, Accountant.</summary>
     public IReadOnlyList<NeedsRefundDto>? NeedsRefund { get; init; }
 
     /// <summary>Held Pending/Confirmed bookings that a maintenance record overlaps, turnaround included (D31). Admin, Operations.</summary>
@@ -83,7 +83,7 @@ public sealed record MaintenanceOverlapDto(
 /// <summary>
 /// Money on the dashboard. Invoiced: totals of non-void invoices by company-local issue day (D39, never the
 /// deposit, D40). Collected: money paid toward invoices (Payment + DepositApplied − Refund, succeeded,
-/// never NeedsRefund money, D45) by company-local day.
+/// never NeedsRefund money, D34) by company-local day.
 /// </summary>
 public sealed record RevenueSnapshotDto(
     RevenueDayDto Today,

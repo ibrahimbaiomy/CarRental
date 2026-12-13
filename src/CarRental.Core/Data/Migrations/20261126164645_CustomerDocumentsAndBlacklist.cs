@@ -36,7 +36,7 @@ namespace CarRental.Core.Data.Migrations
             // Existing attachments are untyped documents.
             migrationBuilder.Sql("UPDATE [Attachments] SET [Kind] = N'Other' WHERE [Kind] = N'';");
 
-            // D49: national ID and license number are stored normalized (spaces and hyphens removed, upper case)
+            // D15: national ID and license number are stored normalized (spaces and hyphens removed, upper case)
             // before the unique indexes are created; empty values become NULL.
             migrationBuilder.Sql("UPDATE [Customers] SET [NationalId] = NULLIF(UPPER(REPLACE(REPLACE(LTRIM(RTRIM([NationalId])), N' ', N''), N'-', N'')), N''), [LicenseNumber] = NULLIF(UPPER(REPLACE(REPLACE(LTRIM(RTRIM([LicenseNumber])), N' ', N''), N'-', N'')), N'');");
 

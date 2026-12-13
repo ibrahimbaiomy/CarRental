@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Core.Notifications;
 
-/// <summary>Company details shown in the fixed email layout (D57), in one language.</summary>
+/// <summary>Company details shown in the fixed email layout (D33), in one language.</summary>
 public sealed record EmailBrandingDto(string CompanyName, string? LogoUrl, string? Phone, string? Email, string? Address)
 {
     /// <summary>Reads the company settings (D22). The logo needs an absolute URL; without one it is left out.</summary>
@@ -31,7 +31,7 @@ public sealed record EmailBrandingDto(string CompanyName, string? LogoUrl, strin
 }
 
 /// <summary>
-/// Turns a plain-text template into an email (D57). Admins never write HTML: the template text and every
+/// Turns a plain-text template into an email (D33). Admins never write HTML: the template text and every
 /// placeholder value are HTML-encoded, each non-empty line becomes a paragraph, and <c>{{Link}}</c> becomes a
 /// button (only for an absolute http/https URL; anything else stays text). The result is wrapped in one fixed
 /// branded layout (logo, company name, footer) with the direction of the language.

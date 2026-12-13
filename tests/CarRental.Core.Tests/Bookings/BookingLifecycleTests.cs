@@ -116,7 +116,7 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
             Assert.True((await Confirm(near)).IsSuccess);
 
             Assert.Equal(Now.AddHours(24), (await _data.LoadAsync(far)).ExpiresAt);
-            Assert.Null((await _data.LoadAsync(near)).ExpiresAt); // collected at pickup (D51)
+            Assert.Null((await _data.LoadAsync(near)).ExpiresAt); // collected at pickup (D44)
         }
         finally
         {
@@ -133,7 +133,7 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
         var passed = await _data.RawBookingAsync(await _data.CarAsync(), customer, Now.AddMinutes(-30), Now.AddDays(1), BookingStatus.Expired,
             change: b => b.ExpiredFromStatus = BookingStatus.Pending);
 
-        // 30 minutes ahead is inside the online lead time: staff are not bound by it (D45).
+        // 30 minutes ahead is inside the online lead time: staff are not bound by it (D34).
         Assert.True((await Confirm(ahead)).IsSuccess);
         var b = await _data.LoadAsync(ahead);
         Assert.Equal(BookingStatus.Confirmed, b.Status);

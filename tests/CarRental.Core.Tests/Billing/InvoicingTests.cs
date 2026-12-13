@@ -305,7 +305,7 @@ public class InvoicingTests : IClassFixture<BookingFixture>
             Assert.Equal((InvoiceStatus.Void, InvoiceVoidCause.Expiry), (voided.Status, voided.VoidCause));
             Assert.Null((await PaymentAsync(partial)).InvoiceId);
 
-            Assert.True((await Confirm(id)).IsSuccess); // staff Expired → Confirmed (D45)
+            Assert.True((await Confirm(id)).IsSuccess); // staff Expired → Confirmed (D34)
             var invoices = await InvoicesAsync(id);
             var second = invoices.Single(i => i.Status != InvoiceStatus.Void);
             Assert.NotEqual(first.Number, second.Number);

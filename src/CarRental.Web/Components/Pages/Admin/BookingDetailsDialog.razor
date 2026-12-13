@@ -642,7 +642,7 @@
         _errors = result.IsSuccess ? null : result.Errors;
     }
 
-    /// <summary>D51: the unpaid balance is shown at the handovers (never blocks the pickup).</summary>
+    /// <summary>D44: the unpaid balance is shown at the handovers (never blocks the pickup).</summary>
     private async Task LoadBalanceAsync()
     {
         var billing = await Billing.GetBookingBillingAsync(_b!.Id);

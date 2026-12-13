@@ -297,7 +297,7 @@ public sealed class DemoSeeder
             }
         });
 
-        // The demo renter registers with the email staff entered, so the account links to that customer (D49).
+        // The demo renter registers with the email staff entered, so the account links to that customer (D15).
         var password = _configuration[PasswordKey]!;
         await using (var scope = _scopeFactory.CreateAsyncScope())
         {

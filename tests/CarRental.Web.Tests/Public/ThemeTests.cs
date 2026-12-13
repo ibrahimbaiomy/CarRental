@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace CarRental.Web.Tests.Public;
 
-/// <summary>D62: the stylesheet built inside dotnet build is served; D63: every page carries the chosen theme's colours.</summary>
+/// <summary>D1: the stylesheet built inside dotnet build is served; D63: every page carries the chosen theme's colours.</summary>
 public class ThemeTests : IClassFixture<CarRentalWebFactory>
 {
     private readonly CarRentalWebFactory _app;

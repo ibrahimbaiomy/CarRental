@@ -29,7 +29,7 @@ public interface IRuntimeSettings
     /// <summary>Public storage path of the company logo, or null.</summary>
     string? LogoPath { get; }
 
-    /// <summary>Public storage path of the home hero image (D71), or null.</summary>
+    /// <summary>Public storage path of the home hero image (D64), or null.</summary>
     string? HeroImagePath => null;
 
     /// <summary>Company phone, email and address for the public footer; each null when unset.</summary>

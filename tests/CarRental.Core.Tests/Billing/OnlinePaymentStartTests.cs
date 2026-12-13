@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace CarRental.Core.Tests.Billing;
 
-// Starting an online payment (D23, D34, D45, D48, D51): a Pending Online row with a random reference and a
+// Starting an online payment (D23, D34, D48, D44): a Pending Online row with a random reference and a
 // gateway session for the amount still required. Bookings are 1000 + 14 % = 1140. Tests run one at a time.
 public class OnlinePaymentStartTests : IClassFixture<BookingFixture>, IAsyncLifetime
 {
@@ -68,7 +68,7 @@ public class OnlinePaymentStartTests : IClassFixture<BookingFixture>, IAsyncLife
         await Timing(OnlinePaymentTiming.BeforeConfirmation, OnlinePaymentAmount.Total, 0m);
         try
         {
-            var (_, userId) = await _data.RenterAsync(licensed: true); // an unlicensed renter would get a driver (D26)
+            var (_, userId) = await _data.RenterAsync(licensed: true); // an unlicensed renter would get a driver (D16)
             _data.ActAsRenter(userId);
             var created = await _data.Bookings().CreateAsync(new BookingRequestDto
             {

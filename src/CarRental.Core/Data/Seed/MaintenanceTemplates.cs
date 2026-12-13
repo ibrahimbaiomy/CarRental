@@ -4,7 +4,7 @@ using static CarRental.Core.Data.Seed.NotificationTemplateSeeder;
 namespace CarRental.Core.Data.Seed;
 
 /// <summary>
-/// Default ar/en templates for maintenance events (D33, D57). Placeholders: {{Car}}, {{Start}}, {{End}}
+/// Default ar/en templates for maintenance events (D33). Placeholders: {{Car}}, {{Start}}, {{End}}
 /// (company-local time, or "open"), {{Bookings}} (comma-separated booking numbers), {{Link}} (the maintenance page).
 /// </summary>
 internal static class MaintenanceTemplates

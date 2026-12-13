@@ -10,7 +10,7 @@
 @inject BookingService Bookings
 @inject NavigationManager Navigation
 
-@* Public listing (Static SSR, D1): one plain GET form in a side panel (inline start side on wide screens,
+@* Public listing (Static SSR, D1, D64): one plain GET form in a side panel (inline start side on wide screens,
    a drawer from the start side behind a "Filter" button on phones). Every filter is optional and in the query string,
    never ids (D48): category (slug), make and model take several values as repeated keys. The model list
    shows only models of the selected makes (car-filters.js updates it as makes are ticked; the server drops
@@ -58,7 +58,7 @@
     <section class="drawer-content min-w-0" aria-live="polite">
         <div class="mb-6 flex flex-wrap items-center justify-end gap-3">
             <div class="flex flex-wrap items-center gap-2">
-                @* Sort (D1): part of the filter form (form attribute), so it goes with every search and keeps the filters;
+                @* Sort (D64): part of the filter form (form attribute), so it goes with every search and keeps the filters;
                    car-filters.js sends the form on change, and without JavaScript the button sends it. *@
                 <div class="flex items-center gap-2">
                     <label class="text-sm text-base-content/70" for="s-sort">@L["Public_Sort"]</label>
@@ -285,7 +285,7 @@
     [SupplyParameterFromQuery(Name = "page")]
     private string? PageParam { get; set; }
 
-    /// <summary>Order (D1): empty = price low to high, "price-desc", "newest"; anything else = the default.</summary>
+    /// <summary>Order (D64): empty = price low to high, "price-desc", "newest"; anything else = the default.</summary>
     [SupplyParameterFromQuery(Name = "sort")]
     private string? SortParam { get; set; }
 

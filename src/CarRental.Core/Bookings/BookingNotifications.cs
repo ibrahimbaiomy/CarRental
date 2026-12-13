@@ -14,7 +14,7 @@ namespace CarRental.Core.Bookings;
 /// Booking emails written into the caller's context, so they commit with the change (D33, D46a).
 /// The renter gets their PreferredLanguage; operations get the company's DefaultLanguage. Dates are
 /// shown in company-local time (D52). A customer without an email gets nothing. Operations emails carry an
-/// "Open bookings" button to the staff bookings page (D57).
+/// "Open bookings" button to the staff bookings page (D33).
 /// </summary>
 public sealed class BookingNotifications
 {

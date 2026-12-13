@@ -486,6 +486,6 @@ logs/
 **/App_Data/
 **/App_Data_E2E/
 
-# Tailwind standalone CLI cache and the generated CSS (D62, Tailwind.targets)
+# Tailwind standalone CLI cache and the generated CSS (D1, Tailwind.targets)
 .tools/
 src/CarRental.Web/wwwroot/css/

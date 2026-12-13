@@ -48,7 +48,7 @@ public static class RentalTermsText
             lines.Add(Format(L["Terms_Delivery"], Fee(L, delivery.DeliveryFee), Fee(L, delivery.CollectionFee)));
         }
 
-        // One note for the fees above (D27); the deposit is held money and never taxed (D40).
+        // One note for the fees above (D39); the deposit is held money and never taxed (D40).
         var anyFee = t.LateReturn is not null || t.DriverDailyFee > 0
             || t.Delivery is not null && (t.Delivery.DeliveryFee > 0 || t.Delivery.CollectionFee > 0);
         if (t.TaxPercent > 0 && anyFee)

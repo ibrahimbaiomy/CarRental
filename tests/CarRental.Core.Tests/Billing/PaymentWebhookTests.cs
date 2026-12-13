@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Core.Tests.Billing;
 
-// The webhook on time (D23, D34, D50, D51): verified with the gateway, applied once, auto-confirm per the
+// The webhook on time (D23, D34, D44): verified with the gateway, applied once, auto-confirm per the
 // settings. Bookings are 1000 + 14 % = 1140. Tests run one at a time.
 public class PaymentWebhookTests : IClassFixture<BookingFixture>, IAsyncLifetime
 {
@@ -124,7 +124,7 @@ public class PaymentWebhookTests : IClassFixture<BookingFixture>, IAsyncLifetime
         Assert.Equal(WebhookOutcome.Accepted, await _kit.WebhookAsync(_kit.Transaction(await _kit.StartAsync(userId, manual))));
 
         // AutoOnPayment, but the renter has no license data and the driver service is off (with it on, the booking would
-        // get a driver and pass, D26): paid Pending too, for staff to decide (D50).
+        // get a driver and pass, D16): paid Pending too, for staff to decide (D44).
         await _kit.SettingsAsync(OnlinePaymentTiming.BeforeConfirmation, mode: ConfirmationMode.AutoOnPayment);
         await _data.UpdateSettingsAsync(s => s.DriverEnabled = false);
         int blocked;

@@ -22,10 +22,10 @@ public partial class BookingService
     /// <summary>
     /// Confirmed → PickedUp (D56). Allowed from the company-local day of pickup; an early pickup keeps the
     /// booked dates and price. Refused while the payment deadline has passed (the booking no longer holds
-    /// the car, D51), while another booking of the car is PickedUp, while a maintenance record covers the
+    /// the car, D44), while another booking of the car is PickedUp, while a maintenance record covers the
     /// rental, and (early pickup) while another booking still holds the car before the booked pickup. The
     /// customer confirm rules run again (D16). The odometer cannot be below the car's mileage. Clears
-    /// <c>ExpiresAt</c>: the balance is collected at pickup (D51).
+    /// <c>ExpiresAt</c>: the balance is collected at pickup (D44).
     /// </summary>
     public async Task<Result> PickupAsync(int bookingId, HandoverPickupDto dto, byte[] rowVersion)
     {

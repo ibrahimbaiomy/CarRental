@@ -12,7 +12,7 @@ public static class CustomerErrors
     /// <summary>A customer with this email is already linked to another account.</summary>
     public const string EmailInUse = "Customers.EmailInUse";
 
-    // Staff create/edit (D49): blocking duplicates show the existing customer; phone only warns.
+    // Staff create/edit (D15): blocking duplicates show the existing customer; phone only warns.
     public const string EmailUsedByCustomer = "Customers.EmailUsedByCustomer";
     public const string NationalIdInUse = "Customers.NationalIdInUse";
     public const string LicenseNumberInUse = "Customers.LicenseNumberInUse";
@@ -35,7 +35,7 @@ public static class CustomerErrors
 }
 
 /// <summary>
-/// Renter self-registration (D15, D49): creates the account (role Customer) and links an existing
+/// Renter self-registration (D15): creates the account (role Customer) and links an existing
 /// unlinked customer with the same normalized email, or creates a new customer, in one transaction.
 /// </summary>
 public class CustomerRegistrationService
@@ -110,7 +110,7 @@ public class CustomerRegistrationService
         }
         else
         {
-            // D49: staff-entered data wins; registration only fills empty fields.
+            // D15: staff-entered data wins; registration only fills empty fields.
             if (string.IsNullOrWhiteSpace(customer.FullName))
             {
                 customer.FullName = dto.FullName.Trim();

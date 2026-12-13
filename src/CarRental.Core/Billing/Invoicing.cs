@@ -41,7 +41,7 @@ public class Invoicing
     /// <summary>Paid toward invoices: Payment + DepositApplied − Refund (succeeded rows only).</summary>
     internal static decimal NetPaid(IEnumerable<Payment> payments) => payments.Sum(p => p.PaidEffect);
 
-    /// <summary>Online money flagged for a refund (D45), not yet given back.</summary>
+    /// <summary>Online money flagged for a refund (D34), not yet given back.</summary>
     internal static decimal OnlineToRefund(IEnumerable<Payment> payments) =>
         payments.Where(p => p.NeedsRefund && p.Status == PaymentStatus.Succeeded).Sum(p => p.Amount);
 
@@ -65,7 +65,7 @@ public class Invoicing
             : 0m);
 
     /// <summary>
-    /// The payment that clears a payment deadline (D23, D51): AdvancePercent of what is due (rounded, D27)
+    /// The payment that clears a payment deadline (D23, D44): AdvancePercent of what is due (rounded, D39)
     /// with the Advance option, otherwise all of it.
     /// </summary>
     internal static decimal RequiredPayment(RentalSettings settings, decimal due) =>
@@ -215,7 +215,7 @@ public class Invoicing
         return (taken, paid - taken);
     }
 
-    /// <summary>Voids the booking's current invoice, if any, and detaches its payments (D8, D39, D51).</summary>
+    /// <summary>Voids the booking's current invoice, if any, and detaches its payments (D8, D39, D44).</summary>
     internal async Task VoidCurrentAsync(AppDbContext db, int bookingId, InvoiceVoidCause cause, string? reason)
     {
         var invoice = await CurrentAsync(db, bookingId);
@@ -238,7 +238,7 @@ public class Invoicing
         }
     }
 
-    /// <summary>Recomputes subtotal, tax (once over the taxable lines, D27), total and paid status.</summary>
+    /// <summary>Recomputes subtotal, tax (once over the taxable lines, D39), total and paid status.</summary>
     internal static void Recalculate(Invoice invoice, IEnumerable<Payment> bookingPayments)
     {
         var lines = invoice.Lines.Where(l => !l.IsDeleted).ToList();
@@ -336,6 +336,6 @@ public class Invoicing
 /// <summary>
 /// Due = current invoice total (or the booking total while Pending); NetPaid = Payment + DepositApplied −
 /// Refund; BalanceDue and RefundDue are the shortfall and the excess; DepositHeld is the deposit still held;
-/// OnlineToRefund is online money flagged NeedsRefund (D45), apart from all of these.
+/// OnlineToRefund is online money flagged NeedsRefund (D34), apart from all of these.
 /// </summary>
 public sealed record BookingMoney(decimal Due, decimal NetPaid, decimal BalanceDue, decimal RefundDue, decimal DepositHeld, decimal OnlineToRefund);

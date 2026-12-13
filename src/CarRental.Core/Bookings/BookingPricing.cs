@@ -9,7 +9,7 @@ public sealed record CancellationCharge(decimal Fee, decimal Tax)
     public decimal Total => Fee + Tax;
 }
 
-/// <summary>Pricing rules (D25, D26, D27). Pure: no database, no clock.</summary>
+/// <summary>Pricing rules (D25, D16, D39). Pure: no database, no clock.</summary>
 public static class BookingPricing
 {
     private const int MinutesPerDay = 24 * 60;
@@ -46,7 +46,7 @@ public static class BookingPricing
 
     /// <summary>
     /// Subtotal = days × (daily price + driver fee when chosen) + the delivery and collection fees
-    /// (<paramref name="tripFees"/>, D66); tax on the subtotal (D26, D27).
+    /// (<paramref name="tripFees"/>, D66); tax on the subtotal (D16, D39).
     /// </summary>
     public static PriceQuote Quote(int rentalDays, decimal dailyPrice, bool withDriver, decimal driverDailyFee, decimal taxPercent,
         decimal tripFees = 0m)
@@ -95,6 +95,6 @@ public static class BookingPricing
         return (hours, Round(fee));
     }
 
-    /// <summary>Money rounding (D27): 2 decimals, halves away from zero.</summary>
+    /// <summary>Money rounding (D39): 2 decimals, halves away from zero.</summary>
     public static decimal Round(decimal amount) => Math.Round(amount, 2, MidpointRounding.AwayFromZero);
 }

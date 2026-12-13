@@ -5,7 +5,7 @@ using CarRental.Core.Tests.Infrastructure;
 namespace CarRental.Core.Tests.Bookings;
 
 /// <summary>
-/// D16 + D26: with the driver service on, a renter whose licence would block the rental (incomplete, expiring
+/// D16: with the driver service on, a renter whose licence would block the rental (incomplete, expiring
 /// before the return, under age) gets a forced driver, and a booking with driver skips the licence and age rules at
 /// confirm and pickup; the blacklist always applies. With the service off the licence rules block as before.
 /// </summary>

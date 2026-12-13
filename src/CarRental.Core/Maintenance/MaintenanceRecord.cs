@@ -13,8 +13,8 @@ public enum MaintenanceType
 
 /// <summary>
 /// A period when a car is in maintenance (D31, D32). It blocks bookings from <see cref="StartDate"/> to
-/// <see cref="EndDate"/> plus the turnaround (D41); an open record (no end date) blocks from its start
-/// until it is closed. Files are private <c>Attachment</c> rows (D12).
+/// <see cref="EndDate"/> plus the turnaround (D31); an open record (no end date) blocks from its start
+/// until it is closed. Files are private <c>Attachment</c> rows (D17).
 /// </summary>
 public class MaintenanceRecord : BaseEntity<int>
 {

@@ -10,7 +10,7 @@ namespace CarRental.Core.Notifications;
 /// <summary>
 /// Writes outbox rows (D33). Callers pass their own <see cref="AppDbContext"/> and save it themselves,
 /// so the row commits in the same transaction as the business change (D46a). The email is rendered here,
-/// once: the plain-text template inside the fixed branded layout, every value HTML-encoded (D57).
+/// once: the plain-text template inside the fixed branded layout, every value HTML-encoded (D33).
 /// </summary>
 public class NotificationOutbox
 {

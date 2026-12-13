@@ -27,7 +27,7 @@ try
     var migrateOnly = StartupTasks.IsMigrateCommand(args);
     var builder = WebApplication.CreateBuilder(StartupTasks.HostArguments(args));
 
-    // D54: browser checks run against a throwaway E2E database (scripts/e2e.ps1), never the dev one.
+    // D37: browser checks run against a throwaway E2E database (scripts/e2e.ps1), never the dev one.
     E2EDatabase.Apply(builder);
 
     // Emails need the public address for links and the logo; required outside Development.

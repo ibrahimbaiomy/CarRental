@@ -3,7 +3,7 @@
 Car rental management web app (Blazor, .NET 10, SQL Server). Arabic (default) and English.
 
 Project rules and decisions: `CLAUDE.md`, `docs/decisions.md`, `docs/Instructions.md`, `docs/progress.md`.
-Deployment with Docker Compose (app, SQL Server Express, Caddy), backups and the demo reset: `deploy/README.md` (D61).
+Deployment with Docker Compose (app, SQL Server Express, Caddy), backups and the demo reset: `deploy/README.md` (D38).
 Browser check of every screen: `docs/browser-checklist.md`.
 
 ## Quick start (development)
@@ -22,7 +22,7 @@ scripts\run.bat
 
 The first build downloads the pinned Tailwind CSS standalone CLI (about 110 MB, checked against its SHA-256)
 into `.tools/` and builds the stylesheet; later builds reuse it and rebuild the CSS only when markup or
-styles change (D62). No Node is needed.
+styles change (D1). No Node is needed.
 
 `dotnet tool restore` installs smtp4dev and `dotnet-ef` from the repo's tool manifest
 (`.config/dotnet-tools.json`); it only needs to run once.
@@ -34,14 +34,14 @@ The connection string and the first Admin account come from user-secrets (`Seed:
 
 Set them as environment variables (`__` separates sections: `Smtp__Host` is `Smtp:Host`) or in a settings file
 outside source control. **Secrets** (marked 🔒) never go in `appsettings.json` or any committed file (D18); in
-Development they live in user-secrets, on a server in `deploy/.env` (D61). With Docker Compose the variables are
+Development they live in user-secrets, on a server in `deploy/.env` (D38). With Docker Compose the variables are
 set by `deploy/docker-compose.yml` from `deploy/.env` (see `deploy/.env.example`).
 
 **Required outside Development**
 
 | Variable | Example | What it does |
 |---|---|---|
-| `ConnectionStrings__DefaultConnection` 🔒 | `Server=db,1433;Database=CarRental;User Id=carrental_app;Password=…;Encrypt=True;TrustServerCertificate=True` | SQL Server database. The login needs `dbcreator` for the first migration and, on the demo, the nightly reset (D61). |
+| `ConnectionStrings__DefaultConnection` 🔒 | `Server=db,1433;Database=CarRental;User Id=carrental_app;Password=…;Encrypt=True;TrustServerCertificate=True` | SQL Server database. The login needs `dbcreator` for the first migration and, on the demo, the nightly reset (D38). |
 | `App__PublicBaseUrl` | `https://cars.example.com/` | Public https address of the site, for every link and the logo in emails, also from the background worker. Startup stops if missing or not https (D18). |
 | `Smtp__Host` | `smtp.example.com` (demo: `sandbox.smtp.mailtrap.io`) | Outgoing mail server (D15, D33). |
 | `Smtp__FromAddress` | `no-reply@cars.example.com` | Sender address of every email. |
@@ -59,7 +59,7 @@ set by `deploy/docker-compose.yml` from `deploy/.env` (see `deploy/.env.example`
 | `Seed__Admin__Email` | empty | `owner@cars.example.com` | First Admin, created at a start when no Admin exists (D38); not needed afterwards. |
 | `Seed__Admin__Password` 🔒 | empty | | Password of that first Admin (8+ characters, upper and lower case, digit). Change it after the first sign-in. |
 | `Seed__Admin__FullName` | `Administrator` | `Ahmed Ali` | Its display name. |
-| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `false` | `true` | Behind a reverse proxy: the client IP for rate limiting and https for cookies and HSTS (D18). Only when the proxy alone can reach the app port (D61). |
+| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `false` | `true` | Behind a reverse proxy: the client IP for rate limiting and https for cookies and HSTS (D18). Only when the proxy alone can reach the app port (D38). |
 | `Storage__DataRoot` | `App_Data` (image: `/data`) | `/data` | Folder of `public/` (car images, logo), `private/` (documents, handover and incident photos) and `keys/` (Data Protection). Back it up with the database (D17, D38). |
 
 **Optional**
@@ -85,7 +85,7 @@ set by `deploy/docker-compose.yml` from `deploy/.env` (see `deploy/.env.example`
 | `Demo__PhotosPath` | `../../seed/demo-photos` (image: `/app/seed/demo-photos`) | Demo car photos, one folder per car. |
 
 **Development only:** `Dev__SeedRoleUsers` and `Dev__RoleUsersPassword` 🔒 (one user per staff role), `E2E__Database`
-(set by `scripts/e2e.ps1`, D54).
+(set by `scripts/e2e.ps1`, D37).
 
 ## Database migrations (D38)
 
@@ -103,7 +103,7 @@ Update procedure: backup, then migrate, then start (`deploy/README.md`).
 ```
 dotnet build
 dotnet test                 # Core tests and web page-flow tests, on LocalDB by default
-./scripts/e2e.ps1           # browser checks on a throwaway CarRental_E2E database (D54)
+./scripts/e2e.ps1           # browser checks on a throwaway CarRental_E2E database (D37)
 ```
 
 Tests use LocalDB unless the environment variable `CARRENTAL_TEST_SQLSERVER` points to another SQL Server

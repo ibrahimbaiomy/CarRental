@@ -11,7 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace CarRental.Core.Tests.Billing;
 
-// D51 with cash/card payments: settings switched to payment after confirmation with a 24 h deadline for the
+// D44 with cash/card payments: settings switched to payment after confirmation with a 24 h deadline for the
 // class, restored at the end. Bookings are 1000 + 14 % tax = 1140. Tests run one at a time.
 public class PaymentDeadlineTests : IClassFixture<BookingFixture>, IAsyncLifetime
 {
@@ -82,7 +82,7 @@ public class PaymentDeadlineTests : IClassFixture<BookingFixture>, IAsyncLifetim
         Assert.True((await Pay(id, 1140m)).IsSuccess);
 
         var booking = await _data.LoadAsync(id);
-        Assert.Equal((BookingStatus.Pending, (DateTimeOffset?)null), (booking.Status, booking.ExpiresAt)); // waits for staff (D50)
+        Assert.Equal((BookingStatus.Pending, (DateTimeOffset?)null), (booking.Status, booking.ExpiresAt)); // waits for staff (D44)
         await using var db = await _data.DbAsync();
         Assert.True(await db.Notifications.AnyAsync(n => n.RelatedEntityType == nameof(Booking) && n.RelatedEntityId == id
             && n.TemplateKey == NotificationTemplateKeys.BookingPaidAwaitingConfirmation));

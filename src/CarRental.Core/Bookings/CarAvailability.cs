@@ -35,7 +35,7 @@ internal static class CarAvailability
     }
 
     /// <summary>
-    /// Bookings that hold a car (D31, D44, D51): Pending and Confirmed until their <c>ExpiresAt</c> passes
+    /// Bookings that hold a car (D31, D44): Pending and Confirmed until their <c>ExpiresAt</c> passes
     /// (no deadline = no expiry), and PickedUp always.
     /// </summary>
     public static IQueryable<Booking> Holding(AppDbContext db, DateTimeOffset now) =>
@@ -46,7 +46,7 @@ internal static class CarAvailability
 
     /// <summary>
     /// True when another holding booking or a maintenance record overlaps [start, end] including the
-    /// turnaround buffer (D41): conflict when NewStart &lt; ExistingEnd + T and NewEnd + T &gt; ExistingStart.
+    /// turnaround buffer (D31): conflict when NewStart &lt; ExistingEnd + T and NewEnd + T &gt; ExistingStart.
     /// A PickedUp booking past its return date holds the car until now (effective end = later of ReturnDate
     /// and now); an open maintenance record (no end date) holds it from its start until it is closed.
     /// </summary>
@@ -105,7 +105,7 @@ internal static class CarAvailability
     }
 
     /// <summary>
-    /// Maintenance records of any car that overlap [start, end] with the turnaround (D41), same condition
+    /// Maintenance records of any car that overlap [start, end] with the turnaround (D31), same condition
     /// as bookings (the maintenance part of <see cref="HasConflictAsync"/>); an open record blocks
     /// everything after its start.
     /// </summary>
@@ -127,7 +127,7 @@ internal static class CarAvailability
 
     /// <summary>
     /// When the car is taken between now and <paramref name="until"/>, for display to the renter (D31):
-    /// each holding booking and maintenance record widened by the turnaround on both sides (D41), so a new
+    /// each holding booking and maintenance record widened by the turnaround on both sides (D31), so a new
     /// booking may end at a period's start or begin at its end; an open maintenance record runs to
     /// <paramref name="until"/>. Overlapping periods are merged and starts before now (or before <paramref name="from"/>,
     /// when later) are clipped to it. <paramref name="excludeBookingId"/> leaves one booking out (for its own extension).

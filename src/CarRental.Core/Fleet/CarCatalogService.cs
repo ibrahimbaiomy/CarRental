@@ -13,7 +13,7 @@ public sealed record HomeCarsDto(
     IReadOnlyList<PublicCarDto> MostRequested);
 
 /// <summary>
-/// The home hero (D71): <see cref="ImagePath"/> is the picture to show (null: the hero without a photo);
+/// The home hero (D64): <see cref="ImagePath"/> is the picture to show (null: the hero without a photo);
 /// <see cref="Car"/> is set when the picture is that car's photo, so the hero shows its plate tag.
 /// </summary>
 public sealed record HomeHeroDto(string? ImagePath, PublicCarDto? Car)
@@ -26,13 +26,13 @@ public sealed record PublicCategoryDto(string Slug, string NameAr, string NameEn
 /// <summary>A model name in the public filter and the makes that have it.</summary>
 public sealed record PublicModelOptionDto(string Name, IReadOnlyList<string> Makes);
 
-/// <summary>Values for the public filters, built from the visible cars (D1). Colors are the fixed <see cref="CarColor"/> list.</summary>
+/// <summary>Values for the public filters, built from the visible cars (D64). Colors are the fixed <see cref="CarColor"/> list.</summary>
 public sealed record PublicCarFilterOptionsDto(
     IReadOnlyList<PublicCategoryDto> Categories,
     IReadOnlyList<string> Makes,
     IReadOnlyList<PublicModelOptionDto> Models)
 {
-    /// <summary>The models to offer for the selected makes: all of them when no make is selected (D1).</summary>
+    /// <summary>The models to offer for the selected makes: all of them when no make is selected (D64).</summary>
     public IReadOnlyList<PublicModelOptionDto> ModelsOf(IEnumerable<string?>? makes)
     {
         var selected = CarCatalogService.Clean(makes);
@@ -55,7 +55,7 @@ public class CarCatalogService
     /// <summary>"Most requested" counts bookings confirmed in this many days (D64).</summary>
     public const int MostRequestedDays = 90;
 
-    /// <summary>A featured car's photo becomes the home hero only from this width in pixels (D71).</summary>
+    /// <summary>A featured car's photo becomes the home hero only from this width in pixels (D64).</summary>
     public const int HeroPhotoMinWidth = 1200;
 
     private readonly IDbContextFactory<AppDbContext> _contextFactory;
@@ -70,7 +70,7 @@ public class CarCatalogService
     }
 
     /// <summary>
-    /// The home hero picture (D71), in this order: the hero image set in Settings; else the primary photo of the
+    /// The home hero picture (D64), in this order: the hero image set in Settings; else the primary photo of the
     /// first featured car (the first card of the Featured section) when its stored width is at least
     /// <see cref="HeroPhotoMinWidth"/>; else none. A narrower photo, or one stored before sizes were recorded,
     /// gives the hero without a photo; later featured cars are not tried.
@@ -98,7 +98,7 @@ public class CarCatalogService
             : HomeHeroDto.None;
     }
 
-    /// <summary>Order of the Featured section, shared by the hero (D64, D71).</summary>
+    /// <summary>Order of the Featured section, shared by the hero (D64).</summary>
     private static IQueryable<Car> FeaturedOrder(IQueryable<Car> cars) => cars.OrderBy(c => c.DailyPrice).ThenBy(c => c.Id);
 
     /// <summary>
@@ -134,7 +134,7 @@ public class CarCatalogService
         return new HomeCarsDto(featured, lowest, most);
     }
 
-    /// <summary>The public card of a car (D1); shared with the car search.</summary>
+    /// <summary>The public card of a car (D64); shared with the car search.</summary>
     internal static readonly Expression<Func<Car, PublicCarDto>> PublicCar = c => new PublicCarDto(
         c.Id,
         c.Make,
@@ -194,7 +194,7 @@ public class CarCatalogService
     }
 
     /// <summary>
-    /// The selected models that belong to the selected makes (D1): with no make selected every model is
+    /// The selected models that belong to the selected makes (D64): with no make selected every model is
     /// kept; otherwise a model left over from a make that is no longer selected is dropped.
     /// </summary>
     internal static async Task<IReadOnlyList<string>> KeepModelsOfMakesAsync(AppDbContext db, IReadOnlyList<string> makes, IReadOnlyList<string> models)

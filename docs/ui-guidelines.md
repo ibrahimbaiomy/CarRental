@@ -1,6 +1,6 @@
 # UI guidelines
 
-Every screen follows this file (D62). When a screen needs something this file does not cover, add the rule here first, then build it.
+Every screen follows this file (D1). When a screen needs something this file does not cover, add the rule here first, then build it.
 
 Stack: Tailwind CSS 4.3 + daisyUI 5.8.3, no Bootstrap, no Node at build time. Arabic (RTL) is the default language; English is LTR. Light theme only.
 
@@ -223,7 +223,7 @@ card bg-base-100 border border-base-300 shadow-xs
 - Typed text that is never Arabic is `dir="ltr"` (left-aligned in Arabic too, so it never changes direction while typing): email, phone, password, plate digits, URLs.
 - Password fields (sign in, register, reset password, which is also the staff invitation's set-password page): the input inside `PasswordReveal For="<id>"`, with `dir="ltr"` and `pe-11`. The wrapper is left-to-right, so its eye / eye-off toggle sits at the field's inline end (the right side) in both languages and the text never runs under it. The button is `type="button"`, reachable by keyboard, with `aria-pressed` and `aria-label` "Show password" / "Hide password" (`Password_Show` / `Password_Hide`). The account pages are static SSR, so wwwroot/js/password-toggle.js does the work from `data-*` attributes (no inline handlers) and masks the field again before the form is sent; without JavaScript the button is not shown and the field stays masked.
 - Layout: `grid gap-4 sm:grid-cols-2`; long text, addresses and file areas span both columns (`sm:col-span-2`). Long forms are split into titled sections (`h3 text-sm font-semibold` + `divider`), e.g. Settings: Company, Branding, Pricing, Booking rules, Payments, Notifications. The staff editors that came from Bootstrap use a 12-column grid (`grid grid-cols-12 gap-4`, fields `col-span-12 md:col-span-6` and so on, `NumberField` defaults to `col-span-12 sm:col-span-6 lg:col-span-4`); new forms use the two-column grid above.
-- Settings save on change (D70): no Save/Cancel; a short status in the page header (`role="status"`). Typed fields use the `Live*` inputs (or `NumberField Live`) and save after a pause. An option that would make an invalid combination is `disabled` with a one-line reason under the select; a setting moved automatically gets a one-line `text-info` note.
+- Settings save on change (D22): no Save/Cancel; a short status in the page header (`role="status"`). Typed fields use the `Live*` inputs (or `NumberField Live`) and save after a pause. An option that would make an invalid combination is `disabled` with a one-line reason under the select; a setting moved automatically gets a one-line `text-info` note.
 - On/off settings: `toggle toggle-primary` with the label at the start. Multi-choice lists: `checkbox checkbox-sm`. One of few: `radio` or a `join` of buttons.
 - Numbers and money: `NumberField`, `text-end` only in tables, not inputs; currency shown as a `join` suffix ("EGP").
 - Form-level errors (`ResultErrors`): `alert alert-soft alert-error` with icon, above the form actions.
@@ -274,7 +274,7 @@ The public pages carry the bold part of the design; the staff area stays calm (�
 
 ### 10.1 Home (`/`)
 
-1. **Hero** (`HomeHero`, D71) on `bg-neutral text-neutral-content`. The picture, in this order: the hero image from Settings → Branding; else the primary photo of the first featured car (the first Featured card) when its stored width is at least 1200 px; else none. Layout:
+1. **Hero** (`HomeHero`, D64) on `bg-neutral text-neutral-content`. The picture, in this order: the hero image from Settings → Branding; else the primary photo of the first featured car (the first Featured card) when its stored width is at least 1200 px; else none. Layout:
    - **Photo** at the end side (left in Arabic), 57% wide from `md`, full height, `object-cover`, fading into the neutral colour on its start edge (`md:rtl:bg-linear-to-l md:ltr:bg-linear-to-r from-neutral to-transparent to-30%`); on phones above the text, 240–320 px high, fading downwards. The headline always sits on solid neutral, so its contrast does not depend on the photo.
    - **Plate tag** (only with a featured car's photo): a link to `/book/{slug}`, `rounded-box border-3 border-base-content bg-base-100 shadow-2xl`, a top strip in `bg-highlight text-highlight-content` with the category and year, then make and model (`text-2xl font-bold`, in `<bdi>`) and the daily price (`text-3xl font-bold`, compact) + "/ day". Over the photo's lower end corner from `md`; overlapping the photo's bottom on phones. It names a real car; never invent one, never imitate an official plate (no country text, no plate number layout).
    - **Text**: h1, one intro sentence, "Browse cars" as an underlined link (`decoration-highlight decoration-2 underline-offset-8`), no arrow. Without a photo the text column widens and the hero is shorter (`md:min-h-[30rem]`).
@@ -313,7 +313,7 @@ One link over the whole card to `/book/{slug}` with the search dates (one tab st
 - Nothing scrolls sideways except the inside of a table card.
 - Touch targets at least 40 px (`btn`, not `btn-sm`, for standalone buttons and the row "⋯").
 - Popups are bottom sheets; their footer buttons stay visible.
-- The cars filter is a drawer from the start side behind a "Filter (n)" button (D1).
+- The cars filter is a drawer from the start side behind a "Filter (n)" button (D64).
 - Text never smaller than `text-xs` (12 px); body in staff tables `text-sm`.
 
 ## 12. Accessibility

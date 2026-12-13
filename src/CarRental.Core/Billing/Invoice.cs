@@ -50,7 +50,7 @@ public enum InvoiceLineKind
 /// <summary>
 /// An invoice (D39). The customer and company details are copied at issue time (D11). Amounts never
 /// include the security deposit (D40). Tax = the booking's saved <see cref="TaxPercent"/> × the sum of the
-/// taxable lines, rounded once (D27), recalculated whenever a line is added. Final once the booking is
+/// taxable lines, rounded once (D39), recalculated whenever a line is added. Final once the booking is
 /// Completed; corrections are a void plus a new invoice (D8).
 /// </summary>
 public class Invoice : BaseEntity<int>

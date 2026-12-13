@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Runs the web app against a throwaway E2E database for browser checks (D54). Never touches the dev database.
+    Runs the web app against a throwaway E2E database for browser checks (D37). Never touches the dev database.
 
 .DESCRIPTION
     - Database: the dev connection string's server and credentials (from user-secrets, unchanged) with

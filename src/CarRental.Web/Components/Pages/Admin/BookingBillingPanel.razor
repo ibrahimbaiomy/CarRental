@@ -227,7 +227,7 @@
         _notes = null;
         var money = _billing!.Money;
 
-        // D45: online money flagged for a refund is given back through the gateway, so that refund is Online.
+        // D34: online money flagged for a refund is given back through the gateway, so that refund is Online.
         _method = form == Form.Refund && money.OnlineToRefund > 0 ? PaymentMethod.Online : PaymentMethod.Cash;
         _amount = form == Form.Payment ? money.BalanceDue : money.RefundDue + (_method == PaymentMethod.Online ? money.OnlineToRefund : 0m);
     }

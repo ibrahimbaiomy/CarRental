@@ -4,7 +4,7 @@ namespace CarRental.Core.Billing;
 /// The online payment provider (D34). Implemented in CarRental.Web: today only the fake gateway for Development
 /// and the demo; a real provider (Paymob) is added when a client signs up. Nothing here trusts a webhook
 /// payload: the webhook only says which transaction to look at, and <see cref="GetTransactionAsync"/> gives
-/// its status, amount and currency from the gateway itself (D45).
+/// its status, amount and currency from the gateway itself (D34).
 /// </summary>
 public interface IPaymentGateway
 {
@@ -28,7 +28,7 @@ public static class PaymentCurrency
 }
 
 /// <param name="Reference">The payment row's random reference (D48), never the booking id.</param>
-/// <param name="ExpiresAt">The checkout stops accepting payment at this time (D45: at most PendingExpiryMinutes from now).</param>
+/// <param name="ExpiresAt">The checkout stops accepting payment at this time (D34: at most PendingExpiryMinutes from now).</param>
 /// <param name="ReturnPath">App-relative path the renter comes back to.</param>
 public sealed record PaymentSessionRequestDto(Guid Reference, decimal Amount, string Currency, DateTimeOffset ExpiresAt, string Description, string ReturnPath);
 

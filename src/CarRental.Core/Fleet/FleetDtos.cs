@@ -108,7 +108,7 @@ public class CarEditDto
 
 public sealed record CarImageDto(int Id, string Path, string ThumbnailPath, bool IsPrimary, int SortOrder);
 
-/// <summary>Public listing card (D1: Static SSR page). Mileage in km.</summary>
+/// <summary>Public listing card (D64: Static SSR page, D1). Mileage in km.</summary>
 public sealed record PublicCarDto(
     int Id,
     string Make,

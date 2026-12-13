@@ -17,7 +17,7 @@ public enum CalendarDayState
 }
 
 /// <summary>
-/// Day states from the car's busy periods (D31, D41, turnaround included), in company-local time (D65).
+/// Day states from the car's busy periods (D31, turnaround included), in company-local time (D65).
 /// A hint for choosing dates; sending the booking decides under the lock.
 /// </summary>
 public static class CarCalendar

@@ -28,13 +28,12 @@ Car rental management web app (MVP). Arabic (default, RTL) + English. One deploy
 - Booking overlap protection: transaction + row lock (single helper, see D31) + overlap check that includes the turnaround buffer, covered by a concurrency test. Extension and reassign use the same check. A car must also be active and not OutOfService; an overdue PickedUp booking occupies the car until now; damage at return opens a maintenance record (D31).
 - The security deposit is held money: collected by staff at pickup, never online, never part of invoice totals or tax (D40, D23). Online payments are `Advance` or `Total` and go to the invoice. Extension is staff only and uses the booking's saved prices (D28).
 - Child tables are soft deleted too; invoices are final at Completed, corrections via Void + new invoice (D8).
-- Pending bookings awaiting online payment expire (D44): availability queries ignore them once `ExpiresAt` passes; the BackgroundService only marks them `Expired`. Cancellation fees follow D24; paid-Pending and payment-deadline rules follow D50-D51.
+- Payment deadlines (D44): availability queries ignore a booking once its `ExpiresAt` passes; the BackgroundService then marks it `Expired`, voids the invoice of one that expired from Confirmed and notifies the renter, but never decides availability. Paid-Pending and the deadline after confirmation are in D44 too; cancellation fees follow D24; late online payments follow D34.
 - Ids are `int`, except `Notification`, `Attachment` and `StaffAlert` (`long`); Identity uses `int` keys (D47). **No entity ids in URLs**: detail screens open as popups (D48).
 - Customer-facing service methods always filter by the current user's `CustomerId` inside the service (D14, D48).
 
 ## Working agreement
 - Work one session at a time as listed in `docs/progress.md`. Do not start the next session's work early.
-- Billing arrives in Session 6: earlier sessions store calculated amounts on the booking and write outbox rows for their events (D33), but create no invoices or payments.
 - Demo data only behind `Demo:Seed`; never enabled in a client deployment (D53).
 - Before marking a phase done, run `dotnet build --no-incremental`, then `dotnet test`, so a stale build can never hide a change.
 - At the end of every session update `docs/progress.md` (status per phase, short notes, anything left open). Mark `done` only when the phase's acceptance criteria are met.
@@ -42,7 +41,7 @@ Car rental management web app (MVP). Arabic (default, RTL) + English. One deploy
 - If something is unclear or missing from `docs/Instructions.md`, ask before inventing business rules.
 - Keep changes small and focused; add or update tests in `CarRental.Core.Tests` for booking, pricing, and billing logic, and in `CarRental.Web.Tests` for public page flows.
 - Do not use Chrome or browser automation unless the user asks for it. Verify with `dotnet build` and `dotnet test`; the user does the browser checks.
-- When the user asks for a browser check, run the app against the separate E2E database (`scripts/e2e.ps1`, D54), never the dev database.
+- When the user asks for a browser check, run the app against the separate E2E database (`scripts/e2e.ps1`, D37), never the dev database.
 - Never change the user's user-secrets without asking first.
 
 ## Commands
@@ -53,6 +52,6 @@ dotnet test
 dotnet ef migrations add <Name> --project src/CarRental.Core --startup-project src/CarRental.Web
 dotnet ef database update --project src/CarRental.Core --startup-project src/CarRental.Web
 dotnet run --project src/CarRental.Web
-./scripts/e2e.ps1          # browser checks: throwaway CarRental_E2E database, dropped on exit (D54)
+./scripts/e2e.ps1          # browser checks: throwaway CarRental_E2E database, dropped on exit (D37)
 node scripts/resx-upsert.mjs < strings.json   # add/update UI strings in ar + en together: {"Key": ["ar", "en"], "Old": null}
 ```

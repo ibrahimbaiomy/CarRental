@@ -144,7 +144,7 @@ public partial class BookingService
             settings.DeliveryEnabled, settings.DeliveryFee, settings.CollectionFee);
     }
 
-    /// <summary>Staff actions by status and time (D24, D28, D30, D43, D45); none for Accountant.</summary>
+    /// <summary>Staff actions by status and time (D24, D28, D30, D43, D34); none for Accountant.</summary>
     private BookingActionsDto StaffActions(BookingDetailsDto b, RentalSettings settings, DateTimeOffset now)
     {
         if (!IsStaff)
@@ -164,7 +164,7 @@ public partial class BookingService
             Reassign: open,
             Pickup: b.Status == BookingStatus.Confirmed && !b.IsLapsed && _clock.Today >= LocalDay(b.PickupDate),
             Return: b.Status == BookingStatus.PickedUp,
-            Deadline: open && b.ExpiresAt is not null && !b.IsLapsed, // D51: extend or waive while it still runs
+            Deadline: open && b.ExpiresAt is not null && !b.IsLapsed, // D44: extend or waive while it still runs
             EditDeliveryAddress: b.WithDelivery && open, // D66: until pickup
             EditCollectionAddress: b.WithCollection && (open || b.Status == BookingStatus.PickedUp)); // D66: until return
     }

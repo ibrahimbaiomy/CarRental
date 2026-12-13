@@ -13,7 +13,7 @@ namespace CarRental.Core.Reports;
 /// <summary>Fixed dashboard thresholds (not client settings).</summary>
 public static class DashboardRules
 {
-    /// <summary>An unpaid Pending request waiting longer than this is flagged (D31, D44); a paid one is highlighted (D50).</summary>
+    /// <summary>An unpaid Pending request waiting longer than this is flagged; a paid one is highlighted (D31, D44).</summary>
     public const int OldPendingHours = 24;
 
     /// <summary>An overdue rental puts the car's next booking at risk when that pickup minus the turnaround is within this many hours.</summary>
@@ -178,7 +178,7 @@ public class DashboardService
 
     /// <summary>
     /// Pending requests with no payment awaited (no ExpiresAt; one with a running deadline expires on its own,
-    /// D44). Paid (D50): what was paid toward the booking reaches the required payment (D23, D51); listed
+    /// D44). Paid (D44): what was paid toward the booking reaches the required payment (D23, D44); listed
     /// always, old ones highlighted. Unpaid: listed only once older than <see cref="DashboardRules.OldPendingHours"/>.
     /// </summary>
     private static async Task<(IReadOnlyList<PendingRequestDto> Paid, IReadOnlyList<PendingRequestDto> Old)> PendingRequestsAsync(

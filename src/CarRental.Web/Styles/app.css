@@ -1,4 +1,4 @@
-/* Source of wwwroot/css/app.css, built by the Tailwind standalone CLI inside dotnet build (Tailwind.targets, D62).
+/* Source of wwwroot/css/app.css, built by the Tailwind standalone CLI inside dotnet build (Tailwind.targets, D1).
    Rules for the markup: docs/ui-guidelines.md. Colours are not here: ThemeStyle renders the chosen
    BrandTheme's palette from Core as CSS variables (D63). */
 
@@ -220,7 +220,7 @@ html.top-tooltips .tooltip[data-tip]::after {
   }
 }
 
-/* /cars filter panel (D1); restyled with the public screens. */
+/* /cars filter panel (D64); restyled with the public screens. */
 .car-filters .filter-options {
   max-block-size: 12rem;
   overflow-y: auto;

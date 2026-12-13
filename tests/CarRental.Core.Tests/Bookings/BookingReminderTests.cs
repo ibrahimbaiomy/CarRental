@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace CarRental.Core.Tests.Bookings;
 
-// Scheduled reminders (D58, D51): payment deadline at half the window, return 24 h before, overdue after the
+// Scheduled reminders (D58, D44): payment deadline at half the window, return 24 h before, overdue after the
 // saved grace. One database and one fake clock (only moves forward); tests run one at a time.
 public class BookingReminderTests : IClassFixture<BookingFixture>, IAsyncLifetime
 {
@@ -43,7 +43,7 @@ public class BookingReminderTests : IClassFixture<BookingFixture>, IAsyncLifetim
         Assert.Equal(1, await RemindersAsync(id, NotificationTemplateKeys.BookingPaymentReminder));
         Assert.Equal(version, (await _data.LoadAsync(id)).RowVersion); // the job never touches the booking (D55)
 
-        // Staff move the deadline 4 h later (D51): a new reminder is due at the new midpoint (+14 h).
+        // Staff move the deadline 4 h later (D44): a new reminder is due at the new midpoint (+14 h).
         await ChangeAsync(id, b => b.ExpiresAt = b.ExpiresAt!.Value.AddHours(4));
         await SendAsync();
         Assert.Equal(1, await RemindersAsync(id, NotificationTemplateKeys.BookingPaymentReminder));

@@ -27,7 +27,7 @@ public class IncidentService
     private static readonly string[] CreateRoles = [AppRoles.Admin, AppRoles.Operations, AppRoles.Reception];
     private static readonly string[] ManageRoles = [AppRoles.Admin, AppRoles.Operations];
 
-    /// <summary>The staff incidents page, linked from the new-incident email (D57).</summary>
+    /// <summary>The staff incidents page, linked from the new-incident email (D33).</summary>
     public const string OperationsPage = "admin/incidents";
 
     private readonly IDbContextFactory<AppDbContext> _contextFactory;
@@ -462,7 +462,7 @@ public class IncidentService
 
     /// <summary>
     /// Stores a private file: a photo (jpg/png/webp, as uploaded) or a PDF such as the police report
-    /// (D12, D17); at most <see cref="UploadOptions.MaxFilesPerIncident"/>.
+    /// (D17); at most <see cref="UploadOptions.MaxFilesPerIncident"/>.
     /// </summary>
     public async Task<Result<AttachmentDto>> UploadFileAsync(int id, string? fileName, Stream content, CancellationToken cancellationToken = default)
     {

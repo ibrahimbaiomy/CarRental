@@ -45,7 +45,7 @@ public class Booking : BaseEntity<int>
 
     public DateTimeOffset ReturnDate { get; set; }
 
-    // ---- price snapshot (D11, D25-D27, D40) ----
+    // ---- price snapshot (D11, D25, D16, D39, D40) ----
     public decimal DailyPrice { get; set; }
 
     public bool WithDriver { get; set; }
@@ -96,12 +96,12 @@ public class Booking : BaseEntity<int>
     // ---- status ----
     public BookingStatus Status { get; set; } = BookingStatus.Pending;
 
-    /// <summary>Status the booking expired from (Pending or Confirmed), set when it expires (D45).</summary>
+    /// <summary>Status the booking expired from (Pending or Confirmed), set when it expires (D34).</summary>
     public BookingStatus? ExpiredFromStatus { get; set; }
 
     public BookingSource Source { get; set; }
 
-    /// <summary>Set while a required online payment is awaited (D44, D51); availability ignores the booking after it.</summary>
+    /// <summary>Set while a required online payment is awaited (D44); availability ignores the booking after it.</summary>
     public DateTimeOffset? ExpiresAt { get; set; }
 
     public DateTimeOffset? ConfirmedAt { get; set; }

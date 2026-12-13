@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 namespace CarRental.Core.Data.Interceptors;
 
 /// <summary>
-/// Fills audit columns and turns deletes of <see cref="ISoftDelete"/> entities into updates (D8, D9).
+/// Fills audit columns and turns deletes of <see cref="ISoftDelete"/> entities into updates (D8, D47).
 /// Registered as scoped so it sees the scoped <see cref="ICurrentUser"/> (D46).
 /// </summary>
 public sealed class AuditSoftDeleteInterceptor : SaveChangesInterceptor

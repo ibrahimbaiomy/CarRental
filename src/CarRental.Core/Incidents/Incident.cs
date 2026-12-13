@@ -22,7 +22,7 @@ public enum IncidentStatus
 /// <summary>
 /// An incident report for a car (accident, damage, theft...), optionally linked to the rental it happened
 /// in (D59). Information only: it never blocks the car by itself; staff may open a Repair maintenance
-/// record from it (D31). Files (photos, police report) are private <c>Attachment</c> rows (D12).
+/// record from it (D31). Files (photos, police report) are private <c>Attachment</c> rows (D17).
 /// </summary>
 public class Incident : BaseEntity<int>
 {

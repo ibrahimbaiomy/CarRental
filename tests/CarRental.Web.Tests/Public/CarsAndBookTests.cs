@@ -399,7 +399,7 @@ public class CarsAndBookTests : IClassFixture<CarRentalWebFactory>
             var cars = await browser.GetStringAsync($"cars?make={make}&pickup={Param(pickup)}&return={Param(ret)}");
             var page = await browser.GetStringAsync(BookLink(cars, "Drive"));
 
-            // D26: checked and locked, explained; the licence warning card is not shown. CreateAsync forces it too (Core tests).
+            // D16: checked and locked, explained; the licence warning card is not shown. CreateAsync forces it too (Core tests).
             Assert.Matches("<input id=\"b-driver\"[^>]*checked[^>]*disabled", page);
             Assert.Contains(Text("Public_Book_DriverForced"), page);
             Assert.DoesNotContain(Text("Public_Book_LicenseWarning"), page);

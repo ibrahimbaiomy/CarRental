@@ -108,7 +108,7 @@ public sealed record PaymentMethodTotalsDto(PaymentMethod Method, decimal Paymen
 
 /// <summary>
 /// Collected money by method (the dashboard's "collected", D39); the deposit as held money (collected,
-/// applied to invoices, returned, D40); online money flagged NeedsRefund, listed and never counted (D45).
+/// applied to invoices, returned, D40); online money flagged NeedsRefund, listed and never counted (D34).
 /// </summary>
 public sealed record PaymentsSummaryDto(
     IReadOnlyList<PaymentMethodTotalsDto> ByMethod,

@@ -8,9 +8,9 @@ using Microsoft.Extensions.Logging;
 namespace CarRental.Core.Bookings;
 
 /// <summary>
-/// Scheduled reminders (D58, D51, Instructions §7), run by the background worker each cycle after expiry:
+/// Scheduled reminders (D58, D44, Instructions §7), run by the background worker each cycle after expiry:
 /// <list type="bullet">
-/// <item>Payment deadline (renter): a Confirmed booking with a running deadline (D51), once half the window from
+/// <item>Payment deadline (renter): a Confirmed booking with a running deadline (D44), once half the window from
 /// confirmation to the deadline has passed. One per deadline value: moving it later makes a new one due, sent at once
 /// if its midpoint has passed. Only while the deadline is still ahead.</item>
 /// <item>Return (renter): a PickedUp booking from 24 hours before its return until the return, skipped when the

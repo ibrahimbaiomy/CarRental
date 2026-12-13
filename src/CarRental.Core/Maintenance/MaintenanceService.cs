@@ -23,7 +23,7 @@ public class MaintenanceService
     private static readonly string[] ViewRoles = [AppRoles.Admin, AppRoles.Operations, AppRoles.Reception];
     private static readonly string[] ManageRoles = [AppRoles.Admin, AppRoles.Operations];
 
-    /// <summary>The staff maintenance page, linked from the overlap email (D57).</summary>
+    /// <summary>The staff maintenance page, linked from the overlap email (D33).</summary>
     public const string OperationsPage = "admin/maintenance";
 
     private readonly IDbContextFactory<AppDbContext> _contextFactory;
@@ -263,7 +263,7 @@ public class MaintenanceService
         return record.Id;
     }
 
-    /// <summary>Closes an open record now; the car is free again after the turnaround (D41).</summary>
+    /// <summary>Closes an open record now; the car is free again after the turnaround (D31).</summary>
     public async Task<Result> CloseAsync(int id, byte[] rowVersion)
     {
         if (!CanManage)

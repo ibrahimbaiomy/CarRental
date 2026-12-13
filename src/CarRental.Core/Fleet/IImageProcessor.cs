@@ -22,6 +22,6 @@ public static class ImageSizes
     public const int CarThumbnailMax = 400;
     public const int LogoMax = 600;
 
-    /// <summary>The home hero image from Settings (D71).</summary>
+    /// <summary>The home hero image from Settings (D64).</summary>
     public const int HeroImageMax = 2400;
 }

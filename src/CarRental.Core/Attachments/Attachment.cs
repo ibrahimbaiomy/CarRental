@@ -3,7 +3,7 @@ using CarRental.Core.Common;
 namespace CarRental.Core.Attachments;
 
 /// <summary>
-/// Any file other than the public car gallery (D12): renter documents, handover and incident photos,
+/// Any file other than the public car gallery (D17): renter documents, handover and incident photos,
 /// maintenance files. Polymorphic owner (<see cref="EntityType"/>, <see cref="EntityId"/>) without a real FK.
 /// Soft deleted; files are never removed from disk (D8).
 /// </summary>

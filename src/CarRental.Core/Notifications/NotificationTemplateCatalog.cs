@@ -11,7 +11,7 @@ public enum TemplateAudience
     Operations,
 }
 
-/// <summary>What a template key accepts (D57): its placeholders, the required ones, the button label and sample values.</summary>
+/// <summary>What a template key accepts (D33): its placeholders, the required ones, the button label and sample values.</summary>
 public sealed record NotificationTemplateInfo(
     string Key,
     TemplateAudience Audience,

@@ -21,7 +21,7 @@ public enum FuelLevel
 /// <summary>
 /// The car given to the renter (Pickup) or taken back (Return), D56. One per booking and type; final once
 /// saved (photos can still be added). <see cref="HandledAt"/> is the actual pickup or return time; photos
-/// are private <c>Attachment</c> rows (D12).
+/// are private <c>Attachment</c> rows (D17).
 /// </summary>
 public class Handover : BaseEntity<int>
 {

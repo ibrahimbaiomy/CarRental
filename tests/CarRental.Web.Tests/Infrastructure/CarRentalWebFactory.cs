@@ -31,7 +31,7 @@ public class CarRentalWebFactory : WebApplicationFactory<Program>, IAsyncLifetim
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        // Not Development: no user-secrets, no dev role users, no E2E database switch (D54).
+        // Not Development: no user-secrets, no dev role users, no E2E database switch (D37).
         builder.UseEnvironment("Testing");
         // Component-library files (_content/BlazorKit/..., D65) are served from their projects as in Development;
         // a published app has them copied into wwwroot.

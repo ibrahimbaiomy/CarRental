@@ -19,7 +19,7 @@ public class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.Property(x => x.Notes).HasMaxLength(2000);
         builder.Property(x => x.BlacklistReason).HasMaxLength(500);
 
-        // D49: national ID and license number are stored normalized and unique among non-deleted customers.
+        // D15: national ID and license number are stored normalized and unique among non-deleted customers.
         builder.HasIndex(x => x.NationalId)
             .IsUnique()
             .HasFilter("[IsDeleted] = 0 AND [NationalId] IS NOT NULL");
@@ -27,7 +27,7 @@ public class CustomerConfiguration : IEntityTypeConfiguration<Customer>
             .IsUnique()
             .HasFilter("[IsDeleted] = 0 AND [LicenseNumber] IS NOT NULL");
 
-        // D49: one non-deleted customer per email. Filter syntax is SQL Server specific (D7).
+        // D15: one non-deleted customer per email. Filter syntax is SQL Server specific (D7).
         builder.HasIndex(x => x.NormalizedEmail)
             .IsUnique()
             .HasFilter("[IsDeleted] = 0 AND [NormalizedEmail] IS NOT NULL");

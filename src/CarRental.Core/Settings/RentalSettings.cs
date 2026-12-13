@@ -93,7 +93,7 @@ public class RentalSettings : BaseEntity<int>
     /// <summary>Public file path of the logo (D17); set by the logo upload.</summary>
     public string? LogoPath { get; set; }
 
-    /// <summary>Public file path of the home hero image (D71); set by its upload in Settings → Branding.</summary>
+    /// <summary>Public file path of the home hero image (D64); set by its upload in Settings → Branding.</summary>
     public string? HeroImagePath { get; set; }
 }
 
@@ -110,6 +110,6 @@ public static class AppSettingKeys
     /// <summary>Comma-separated emails of operations staff for alerts (D22, D33).</summary>
     public const string OpsEmails = "Notifications.OpsEmails";
 
-    /// <summary>Format of the stored notification templates (D57); the template seeder replaces older ones.</summary>
+    /// <summary>Format of the stored notification templates (D33); the template seeder replaces older ones.</summary>
     public const string TemplateFormat = "Notifications.TemplateFormat";
 }

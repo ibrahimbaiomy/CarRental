@@ -2,7 +2,7 @@ using CarRental.Core.Notifications;
 
 namespace CarRental.Core.Tests.Notifications;
 
-/// <summary>Plain-text templates in the fixed layout; nothing user-entered can add HTML or links (D57).</summary>
+/// <summary>Plain-text templates in the fixed layout; nothing user-entered can add HTML or links (D33).</summary>
 public class EmailRendererTests
 {
     private static readonly EmailBrandingDto Branding = new("Nile Cars", "https://cars.test/media/logo.webp", "0100", "info@cars.test", "Cairo");

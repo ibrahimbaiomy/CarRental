@@ -9,7 +9,7 @@ namespace CarRental.Core.Bookings;
 public partial class BookingService
 {
     /// <summary>
-    /// The confirm rules for a booking whose online payment just succeeded (D23 <c>AutoOnPayment</c>, D45), checked
+    /// The confirm rules for a booking whose online payment just succeeded (D23 <c>AutoOnPayment</c>, D34), checked
     /// inside the webhook's transaction under the car lock it holds: those of <see cref="ConfirmAsync"/>, and for a
     /// late payment (<paramref name="late"/>) the pickup still ahead by at least <c>MinLeadTimeMinutes</c>, so paying
     /// late never gets a better result than paying on time. Changes nothing.
@@ -37,13 +37,13 @@ public partial class BookingService
         return errors;
     }
 
-    /// <summary>D45: the checks a late online payment must pass (the full confirm rules, lead time included).</summary>
+    /// <summary>D34: the checks a late online payment must pass (the full confirm rules, lead time included).</summary>
     internal Task<List<Error>> LatePaymentRuleErrorsAsync(AppDbContext db, Booking booking, Car? car, RentalSettings settings) =>
         ConfirmRuleErrorsForPaymentAsync(db, booking, car, settings, late: true);
 
     /// <summary>
     /// Confirms a paid booking after <see cref="ConfirmRuleErrorsForPaymentAsync"/> passed. It is paid, so no
-    /// payment deadline is set; a booking without a current invoice gets one, which takes its payments (D39, D45).
+    /// payment deadline is set; a booking without a current invoice gets one, which takes its payments (D39, D34).
     /// </summary>
     internal async Task ConfirmAfterPaymentAsync(AppDbContext db, Booking booking)
     {
@@ -59,7 +59,7 @@ public partial class BookingService
         await _notifications.ToRenterAsync(db, booking, NotificationTemplateKeys.BookingConfirmed);
     }
 
-    /// <summary>D45: operations are told that an online payment must be refunded in the gateway dashboard.</summary>
+    /// <summary>D34: operations are told that an online payment must be refunded in the gateway dashboard.</summary>
     internal Task NotifyPaymentNeedsRefundAsync(AppDbContext db, Booking booking, decimal amount) =>
         _notifications.ToOperationsAsync(db, booking, NotificationTemplateKeys.PaymentNeedsRefund, amount);
 

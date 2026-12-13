@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Core.Bookings;
 
-/// <summary>The driver option for a renter and dates (D16, D26), for the booking forms.</summary>
+/// <summary>The driver option for a renter and dates (D16), for the booking forms.</summary>
 public partial class BookingService
 {
     /// <summary>

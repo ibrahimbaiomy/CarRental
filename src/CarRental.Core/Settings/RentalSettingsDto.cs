@@ -112,7 +112,7 @@ public class RentalSettingsDto
     /// <summary>Read-only on this form; changed by the logo upload.</summary>
     public string? LogoPath { get; set; }
 
-    /// <summary>Read-only on this form; changed by the hero image upload (D71).</summary>
+    /// <summary>Read-only on this form; changed by the hero image upload (D64).</summary>
     public string? HeroImagePath { get; set; }
 
     /// <summary>Comma-separated emails (AppSetting <c>Notifications.OpsEmails</c>).</summary>

@@ -4,7 +4,7 @@ using CarRental.Core.Settings;
 namespace CarRental.Web.Components.Shared;
 
 /// <summary>
-/// The CSS variables of a <see cref="BrandTheme"/> (D63, D71): daisyUI's colour and radius variables plus the sidebar layers.
+/// The CSS variables of a <see cref="BrandTheme"/> (D63, D64): daisyUI's colour and radius variables plus the sidebar layers.
 /// App.razor puts them on <c>:root</c>; the theme preview in Settings puts them on one element. The values
 /// come only from the fixed catalog in Core, never from user input.
 /// </summary>

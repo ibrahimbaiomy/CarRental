@@ -83,8 +83,8 @@ public class BillingService
     /// <summary>
     /// A cash or card payment toward what the booking owes now (D39): its current invoice, or its total while
     /// Pending (allocated when the invoice is issued). At most the balance due. Once the payments reach the
-    /// required amount (D23: the advance percent or the total), a running payment deadline is cleared (D50,
-    /// D51). Refused while a deadline has passed: the booking no longer holds the car (D44, D45).
+    /// required amount (D23: the advance percent or the total), a running payment deadline is cleared (D44,
+    /// D44). Refused while a deadline has passed: the booking no longer holds the car (D44, D34).
     /// </summary>
     public async Task<Result> RecordPaymentAsync(int bookingId, PaymentRecordDto dto, byte[] bookingRowVersion)
     {
@@ -142,7 +142,7 @@ public class BillingService
     }
 
     /// <summary>
-    /// A manual refund of paid money (D24, D50): at most what was paid beyond what the booking owes now (for
+    /// A manual refund of paid money (D24, D44): at most what was paid beyond what the booking owes now (for
     /// a cancelled booking: everything the fee did not take). Online = refunded in the gateway dashboard.
     /// </summary>
     public async Task<Result> RecordRefundAsync(int bookingId, RefundRecordDto dto, byte[] bookingRowVersion)
@@ -170,7 +170,7 @@ public class BillingService
             return Result.Failure([error]);
         }
 
-        // D45: an Online refund first gives back online money flagged NeedsRefund, whole payments oldest first;
+        // D34: an Online refund first gives back online money flagged NeedsRefund, whole payments oldest first;
         // the rest (or a cash/card refund) comes out of what was paid beyond what the booking owes.
         var money = Invoicing.Money(booking!, invoice, payments!);
         var flagged = dto.Method == PaymentMethod.Online

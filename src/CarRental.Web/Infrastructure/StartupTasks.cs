@@ -64,7 +64,7 @@ public static class StartupTasks
     {
         if (!string.IsNullOrWhiteSpace(E2EDatabase.Name(app.Configuration)))
         {
-            // D54: fresh throwaway database for browser checks, dropped when the app stops.
+            // D37: fresh throwaway database for browser checks, dropped when the app stops.
             await E2EDatabase.RecreateAndDropOnShutdownAsync(app);
         }
         else

@@ -4,7 +4,7 @@ namespace CarRental.Core.Bookings;
 
 public enum BookingReminderKind
 {
-    /// <summary>To the renter, at half the D51 payment window.</summary>
+    /// <summary>To the renter, at half the D44 payment window.</summary>
     PaymentDeadline,
 
     /// <summary>To the renter, one day before the return.</summary>

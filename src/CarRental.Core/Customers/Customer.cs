@@ -4,7 +4,7 @@ using CarRental.Core.Users;
 namespace CarRental.Core.Customers;
 
 /// <summary>
-/// Business data about a renter (D13). The login is <see cref="ApplicationUser"/>, linked optionally
+/// Business data about a renter (D15). The login is <see cref="ApplicationUser"/>, linked optionally
 /// through <see cref="ApplicationUserId"/> so staff can book for people without an account.
 /// </summary>
 public class Customer : BaseEntity<int>
@@ -30,13 +30,13 @@ public class Customer : BaseEntity<int>
     /// <summary>Optional. Set through <see cref="SetEmail"/> so <see cref="NormalizedEmail"/> stays in sync.</summary>
     public string? Email { get; private set; }
 
-    /// <summary>Trimmed, upper-invariant email; carries the filtered unique index (D49).</summary>
+    /// <summary>Trimmed, upper-invariant email; carries the filtered unique index (D15).</summary>
     public string? NormalizedEmail { get; private set; }
 
-    /// <summary>National ID or passport number, stored normalized (<see cref="NormalizeDocumentNumber"/>); unique when present (D49).</summary>
+    /// <summary>National ID or passport number, stored normalized (<see cref="NormalizeDocumentNumber"/>); unique when present (D15).</summary>
     public string? NationalId { get; set; }
 
-    /// <summary>Driving license number, stored normalized; unique when present (D49).</summary>
+    /// <summary>Driving license number, stored normalized; unique when present (D15).</summary>
     public string? LicenseNumber { get; set; }
 
     public DateOnly? LicenseExpiry { get; set; }
@@ -65,13 +65,13 @@ public class Customer : BaseEntity<int>
         NormalizedEmail = NormalizeEmail(email);
     }
 
-    /// <summary>D49: trimmed, case-insensitive (upper invariant); null when empty.</summary>
+    /// <summary>D15: trimmed, case-insensitive (upper invariant); null when empty.</summary>
     public static string? NormalizeEmail(string? email) =>
         string.IsNullOrWhiteSpace(email) ? null : email.Trim().ToUpperInvariant();
 
     /// <summary>
     /// National ID / passport and license numbers: spaces and hyphens removed, upper-invariant; null when
-    /// empty. Stored this way so the unique indexes compare like for like (D49).
+    /// empty. Stored this way so the unique indexes compare like for like (D15).
     /// </summary>
     public static string? NormalizeDocumentNumber(string? value)
     {
@@ -84,7 +84,7 @@ public class Customer : BaseEntity<int>
         return normalized.Length == 0 ? null : normalized;
     }
 
-    /// <summary>Digits and a leading "+" only, for the duplicate-phone warning (D49).</summary>
+    /// <summary>Digits and a leading "+" only, for the duplicate-phone warning (D15).</summary>
     public static string NormalizePhone(string? phone) =>
         string.Concat((phone ?? string.Empty).Where(c => char.IsAsciiDigit(c) || c == '+'));
 }

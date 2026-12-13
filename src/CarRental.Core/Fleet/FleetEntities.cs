@@ -116,7 +116,7 @@ public class Car : BaseEntity<int>
         string.Concat((plate ?? string.Empty).Where(c => !char.IsWhiteSpace(c))).ToUpperInvariant();
 }
 
-/// <summary>Public gallery image (D12): webp re-encoded at most 1600 px plus a 400 px thumbnail (D17).</summary>
+/// <summary>Public gallery image (D17): webp re-encoded at most 1600 px plus a 400 px thumbnail.</summary>
 public class CarImage : BaseEntity<int>
 {
     public int CarId { get; set; }
@@ -129,7 +129,7 @@ public class CarImage : BaseEntity<int>
     /// <summary>Public storage path of the listing thumbnail.</summary>
     public string ThumbnailPath { get; set; } = string.Empty;
 
-    /// <summary>Size in pixels of the large image (D71); null for images stored before sizes were recorded.</summary>
+    /// <summary>Size in pixels of the large image (D64); null for images stored before sizes were recorded.</summary>
     public int? Width { get; set; }
 
     public int? Height { get; set; }

@@ -5,7 +5,7 @@ using CarRental.Core.Settings;
 
 namespace CarRental.Core.Bookings;
 
-/// <summary>Order of the public car list (D1): renters choose it; cheapest first unless they do.</summary>
+/// <summary>Order of the public car list (D64): renters choose it; cheapest first unless they do.</summary>
 public enum CarSearchSort
 {
     PriceLowToHigh,
@@ -14,7 +14,7 @@ public enum CarSearchSort
 }
 
 /// <summary>
-/// Public car search (D1): every filter is optional. Category, make and model take several values (any of
+/// Public car search (D64): every filter is optional. Category, make and model take several values (any of
 /// them matches; empty = all). Models that do not belong to the selected makes are dropped. Pickup and
 /// return are company-local times and go together: with both, only cars free for those dates are listed,
 /// with the total for that period.
@@ -60,7 +60,7 @@ public sealed class CarSearchDto
 public sealed record CarOfferDto(PublicCarDto Car, int? RentalDays, decimal? Subtotal, decimal? TaxAmount, decimal? TotalAmount);
 
 /// <summary>
-/// A time when the car is taken, in company-local time, turnaround included on both sides (D41): a new
+/// A time when the car is taken, in company-local time, turnaround included on both sides (D31): a new
 /// booking may return at <see cref="FromLocal"/> or pick up at <see cref="ToLocal"/>, not in between.
 /// No booking or customer data (D14).
 /// </summary>
@@ -70,10 +70,10 @@ public sealed record BusyPeriodDto(DateTime FromLocal, DateTime ToLocal);
 public sealed record CancellationPolicyDto(CancellationFeeMode Mode, decimal Value, int FreeHours, bool Taxable, decimal TaxPercent);
 
 /// <summary>
-/// The booking page before sending (anyone may look; only a renter can send, D1). Values come from current settings (D11). The dates are
+/// The booking page before sending (anyone may look; only a renter can send, D67). Values come from current settings (D11). The dates are
 /// editable on the page: <see cref="Quote"/> is null until both dates are chosen and valid, and
 /// <see cref="DateErrors"/> says why they are not (limits, D42, or a conflict, D31). <see cref="DriverForced"/>: the
-/// licence would block the rental, so the driver is included and cannot be removed (D26). <see cref="License"/> is the
+/// licence would block the rental, so the driver is included and cannot be removed (D16). <see cref="License"/> is the
 /// signed-in renter's licence status, null for visitors and staff (no customer record to check).
 /// </summary>
 public sealed record BookingReviewDto(

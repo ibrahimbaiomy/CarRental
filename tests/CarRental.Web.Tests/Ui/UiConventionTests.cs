@@ -4,7 +4,7 @@ using CarRental.Web.Components.Shared;
 namespace CarRental.Web.Tests.Ui;
 
 /// <summary>
-/// UI guidelines (D62): only logical direction utilities, no Bootstrap left in converted folders, no class names
+/// UI guidelines (D1): only logical direction utilities, no Bootstrap left in converted folders, no class names
 /// built from pieces (Tailwind cannot find them), and every icon name exists. Reads the source tree.
 /// </summary>
 public partial class UiConventionTests
@@ -13,7 +13,7 @@ public partial class UiConventionTests
     private static readonly string Components = Path.Combine(Repo, "src", "CarRental.Web", "Components");
     private static readonly string BlazorKit = Path.Combine(Repo, "src", "BlazorKit");
 
-    /// <summary>Every screen is on Tailwind + daisyUI (D62): the whole Components tree is checked.</summary>
+    /// <summary>Every screen is on Tailwind + daisyUI (D1): the whole Components tree is checked.</summary>
     private static readonly string[] Converted = ["."];
 
     [Fact]
@@ -36,7 +36,7 @@ public partial class UiConventionTests
                 .Concat(File.ReadAllText(f).Contains("data-bs-", StringComparison.Ordinal) ? [$"{Rel(f)}: data-bs-*"] : []))
             .ToList();
 
-        Assert.True(findings.Count == 0, "Bootstrap classes in converted folders (D62):\n" + string.Join('\n', findings));
+        Assert.True(findings.Count == 0, "Bootstrap classes in converted folders (D1):\n" + string.Join('\n', findings));
     }
 
     /// <summary>

@@ -79,7 +79,7 @@
 
                     @if (r.DriverForced)
                     {
-                        @* D26: the licence would block these dates, so the driver is included and locked. *@
+                        @* D16: the licence would block these dates, so the driver is included and locked. *@
                         <div>
                             <label class="flex items-center gap-3 rounded-field border border-base-300 px-4 py-3" for="b-driver">
                                 <input id="b-driver" type="checkbox" class="toggle toggle-primary" checked disabled aria-describedby="b-driver-forced" />
@@ -208,7 +208,7 @@
                                 </button>
                                 @if (!CurrentUser.IsAuthenticated)
                                 {
-                                    @* Only sending needs an account (D1); the choices wait in this browser meanwhile. *@
+                                    @* Only sending needs an account (D67); the choices wait in this browser meanwhile. *@
                                     <p id="b-send-signin" class="mt-2 text-xs text-base-content/70">
                                         @L["Public_Book_SignInToSend"]
                                         <a class="link font-medium" href="@AccountLink("Account/Register")">@L["Account_Register_Title"]</a>
@@ -490,7 +490,7 @@
 
         if (!CurrentUser.IsAuthenticated)
         {
-            // D1: only sending needs an account. Sign in (or register from there) and come back here; the choices
+            // D67: only sending needs an account. Sign in (or register from there) and come back here; the choices
             // wait in this browser (BookingDraft), nothing personal goes in the URL.
             await SaveDraftAsync();
             Navigation.NavigateTo(AccountLink("Account/Login"), forceLoad: true);
@@ -542,7 +542,7 @@
             ? string.Format(L["Public_Book_WhatsAppDates"], CarName(r), Local(_dates.Start!.Value), Local(_dates.End!.Value))
             : string.Format(L["Public_Book_WhatsApp"], CarName(r));
 
-    /// <summary>How confirmation works with the current settings (D23, D44, D51).</summary>
+    /// <summary>How confirmation works with the current settings (D23, D44).</summary>
     private string ConfirmationText(BookingReviewDto r)
     {
         var t = r.Terms;

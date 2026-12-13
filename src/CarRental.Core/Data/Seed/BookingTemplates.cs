@@ -4,7 +4,7 @@ using static CarRental.Core.Data.Seed.NotificationTemplateSeeder;
 namespace CarRental.Core.Data.Seed;
 
 /// <summary>
-/// Default ar/en templates for booking and payment events (D33, D57; Instructions §7), plain text, one paragraph
+/// Default ar/en templates for booking and payment events (D33; Instructions §7), plain text, one paragraph
 /// per line. Placeholders: see <see cref="NotificationTemplateCatalog.BookingPlaceholders"/> (dates in company-local time).
 /// </summary>
 internal static class BookingTemplates
