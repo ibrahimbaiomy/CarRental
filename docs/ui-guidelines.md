@@ -78,6 +78,11 @@ Tailwind finds classes by scanning `.razor` and `.cs` files, so a class must app
 
 ---
 
+### 1.7 Tooltips
+
+- Icon-only buttons get a tooltip from daisyUI markup: `<div class="tooltip" data-tip="...">` around the button, plus the same text as the button's `aria-label`. No placement classes (`tooltip-top`, `-bottom`, `-start`, `-end`): placement is shared.
+- `wwwroot/js/tooltips.js` shows every tooltip in one element in the browser's **top layer**, so a sticky table header, a scrolling table card or a dropdown never covers or clips it. It sits above the button, flips below when there is no room above, lines up with the button's end edge (it grows toward the content: leftward in English, rightward in Arabic) and stays inside the screen. It shows on hover and keyboard focus (not on touch, where row menus show labels), and hides on leave, blur, click, scroll and Escape. Without JavaScript daisyUI's CSS tooltip is used as before.
+
 ## 2. Status colours (one map for the whole app)
 
 Rendered by one `StatusBadge` component: `badge badge-soft badge-sm` + tone, with the status text (never colour alone). Badges also render `data-status="<EnumValue>"` so tests do not depend on colours.

@@ -51,6 +51,22 @@
   --color-highlight-content: var(--color-sidebar-active-content);
 }
 
+/* Shared tooltips in the top layer (UI guidelines §1.7, wwwroot/js/tooltips.js): daisyUI's own CSS tooltip is off while
+   the script runs, because a sticky header or a scrolling box can cover or clip it. */
+html.top-tooltips .tooltip[data-tip]::before,
+html.top-tooltips .tooltip[data-tip]::after {
+  display: none;
+}
+
+.app-tooltip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: min(18rem, calc(100vw - 1rem));
+  pointer-events: none;
+  @apply rounded-field border-0 bg-neutral px-2 py-1 text-xs leading-snug text-neutral-content shadow-sm;
+}
+
 /* Road marking (UI guidelines §10): a dashed line in the current text colour, e.g. "lane-line text-highlight". */
 @utility lane-line {
   block-size: 6px;

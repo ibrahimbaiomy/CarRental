@@ -51,7 +51,7 @@
                         }
                     </button>
                     @* Read alerts: Mark as unread; unread ones: Mark as read. Stays in the dropdown. *@
-                    <div class="tooltip tooltip-bottom tooltip-end shrink-0 py-1.5 pe-2" data-tip="@ReadLabel(alert)">
+                    <div class="tooltip shrink-0 py-1.5 pe-2" data-tip="@ReadLabel(alert)">
                         <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label="@ReadLabel(alert)" data-alert-read-toggle
                                 @onclick="() => ToggleReadAsync(alert)">
                             <Icon Name="@(alert.IsRead ? "mail" : "mail-open")" Size="16" />
