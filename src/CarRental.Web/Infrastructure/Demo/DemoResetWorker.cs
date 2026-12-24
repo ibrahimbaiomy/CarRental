@@ -86,6 +86,13 @@ public sealed class DemoResetWorker : BackgroundService
                 return;
             }
 
+            if (!await CanCreateDatabaseAsync(db, cancellationToken))
+            {
+                // Shared hosting (D73): the login may drop its database but could not create it again.
+                _logger.LogWarning("Demo reset skipped: the SQL login cannot create databases. Turn {Flag} off on this host", DemoSeeder.ResetFlag);
+                return;
+            }
+
             _logger.LogInformation("Demo reset: recreating the database");
             await db.Database.EnsureDeletedAsync(cancellationToken);
             await db.Database.MigrateAsync(cancellationToken);
@@ -96,6 +103,12 @@ public sealed class DemoResetWorker : BackgroundService
         await StartupTasks.SeedAsync(_services, _environment.IsDevelopment(), cancellationToken);
         _logger.LogInformation("Demo reset done");
     }
+
+    /// <summary>True when the login could create the database again after it is dropped (dbcreator or sysadmin).</summary>
+    internal static async Task<bool> CanCreateDatabaseAsync(AppDbContext db, CancellationToken cancellationToken = default) =>
+        await db.Database.SqlQueryRaw<int>(
+            "SELECT CASE WHEN HAS_PERMS_BY_NAME(NULL, NULL, 'CREATE ANY DATABASE') = 1 OR IS_SRVROLEMEMBER('dbcreator') = 1 THEN 1 ELSE 0 END AS [Value]")
+            .SingleAsync(cancellationToken) == 1;
 
     /// <summary>Removes the demo's uploaded files; the data protection keys live elsewhere and stay.</summary>
     private void Empty(string root)

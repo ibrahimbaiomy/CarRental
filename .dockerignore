@@ -13,3 +13,5 @@ deploy/
 **/.env
 **/.tools/
 src/CarRental.Web/wwwroot/css/
+
+**/appsettings.Production.json

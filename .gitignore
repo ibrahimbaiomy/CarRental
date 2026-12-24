@@ -489,3 +489,6 @@ logs/
 # Tailwind standalone CLI cache and the generated CSS (D1, Tailwind.targets)
 .tools/
 src/CarRental.Web/wwwroot/css/
+
+# Server settings with secrets (D73)
+appsettings.Production.json
