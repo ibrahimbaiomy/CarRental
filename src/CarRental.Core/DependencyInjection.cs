@@ -107,6 +107,7 @@ public static class DependencyInjection
                 }
 
                 options.UseSqlServer(connectionString);
+                options.ReplaceService<Microsoft.EntityFrameworkCore.Migrations.IMigrationsSqlGenerator, IdempotentScriptSqlGenerator>();
                 options.AddInterceptors(
                     serviceProvider.GetRequiredService<AuditSoftDeleteInterceptor>(),
                     serviceProvider.GetRequiredService<StaffAlertPublishInterceptor>());

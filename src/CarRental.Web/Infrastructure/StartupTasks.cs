@@ -52,7 +52,7 @@ public static class StartupTasks
             ? null
             : $"The database is not up to date: {pending.Count} migration(s) pending ({string.Join(", ", pending)}). " +
               $"Take a backup, run the migration step (dotnet CarRental.Web.dll {MigrateArgument}; with Docker Compose: " +
-              "docker compose run --rm migrate), then start the app again. Only Development and the demo migrate at startup (D38).";
+              "docker compose run --rm migrate; without a shell on the server: deploy/iis/migrate.sql), then start the app again. Only Development and the demo migrate at startup (D38).";
     }
 
     /// <summary>
