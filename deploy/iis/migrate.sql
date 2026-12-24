@@ -192,7 +192,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261123083609_InitialIdentity', N'10.0.15');
+    VALUES (N'20261123083609_InitialIdentity', N'10.0.16');
 END;
 
 COMMIT;
@@ -261,7 +261,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261123084950_AddCustomers', N'10.0.15');
+    VALUES (N'20261123084950_AddCustomers', N'10.0.16');
 END;
 
 COMMIT;
@@ -345,7 +345,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261123085210_AddNotifications', N'10.0.15');
+    VALUES (N'20261123085210_AddNotifications', N'10.0.16');
 END;
 
 COMMIT;
@@ -448,7 +448,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261123173104_AddSettings', N'10.0.15');
+    VALUES (N'20261123173104_AddSettings', N'10.0.16');
 END;
 
 COMMIT;
@@ -496,7 +496,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261123173939_AddAttachments', N'10.0.15');
+    VALUES (N'20261123173939_AddAttachments', N'10.0.16');
 END;
 
 COMMIT;
@@ -611,7 +611,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261123174826_AddFleet', N'10.0.15');
+    VALUES (N'20261123174826_AddFleet', N'10.0.16');
 END;
 
 COMMIT;
@@ -648,7 +648,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261124115328_AddCategorySlug', N'10.0.15');
+    VALUES (N'20261124115328_AddCategorySlug', N'10.0.16');
 END;
 
 COMMIT;
@@ -717,7 +717,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261126164645_CustomerDocumentsAndBlacklist', N'10.0.15');
+    VALUES (N'20261126164645_CustomerDocumentsAndBlacklist', N'10.0.16');
 END;
 
 COMMIT;
@@ -839,7 +839,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261126200834_AddBookings', N'10.0.15');
+    VALUES (N'20261126200834_AddBookings', N'10.0.16');
 END;
 
 COMMIT;
@@ -886,7 +886,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261128112530_MaintenanceRecords', N'10.0.15');
+    VALUES (N'20261128112530_MaintenanceRecords', N'10.0.16');
 END;
 
 COMMIT;
@@ -984,7 +984,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261128123750_Handovers', N'10.0.15');
+    VALUES (N'20261128123750_Handovers', N'10.0.16');
 END;
 
 COMMIT;
@@ -1180,7 +1180,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261128155120_Billing', N'10.0.15');
+    VALUES (N'20261128155120_Billing', N'10.0.16');
 END;
 
 COMMIT;
@@ -1227,7 +1227,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261128182421_CarColorList', N'10.0.15');
+    VALUES (N'20261128182421_CarColorList', N'10.0.16');
 END;
 
 COMMIT;
@@ -1264,7 +1264,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261128184854_OnlinePaymentReference', N'10.0.15');
+    VALUES (N'20261128184854_OnlinePaymentReference', N'10.0.16');
 END;
 
 COMMIT;
@@ -1309,7 +1309,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261128211133_BookingReminders', N'10.0.15');
+    VALUES (N'20261128211133_BookingReminders', N'10.0.16');
 END;
 
 COMMIT;
@@ -1404,7 +1404,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261128214906_Incidents', N'10.0.15');
+    VALUES (N'20261128214906_Incidents', N'10.0.16');
 END;
 
 COMMIT;
@@ -1425,7 +1425,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261202073542_NotificationDemoSeed', N'10.0.15');
+    VALUES (N'20261202073542_NotificationDemoSeed', N'10.0.16');
 END;
 
 COMMIT;
@@ -1456,7 +1456,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261206062856_BrandTheme', N'10.0.15');
+    VALUES (N'20261206062856_BrandTheme', N'10.0.16');
 END;
 
 COMMIT;
@@ -1477,7 +1477,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261206081844_CarIsFeatured', N'10.0.15');
+    VALUES (N'20261206081844_CarIsFeatured', N'10.0.16');
 END;
 
 COMMIT;
@@ -1572,7 +1572,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261208152649_DeliveryService', N'10.0.15');
+    VALUES (N'20261208152649_DeliveryService', N'10.0.16');
 END;
 
 COMMIT;
@@ -1611,7 +1611,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261208153542_RentalTerms', N'10.0.15');
+    VALUES (N'20261208153542_RentalTerms', N'10.0.16');
 END;
 
 COMMIT;
@@ -1720,7 +1720,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261208175857_ArabicSearch', N'10.0.15');
+    VALUES (N'20261208175857_ArabicSearch', N'10.0.16');
 END;
 
 COMMIT;
@@ -1751,7 +1751,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261208181438_DefaultPageSize', N'10.0.15');
+    VALUES (N'20261208181438_DefaultPageSize', N'10.0.16');
 END;
 
 COMMIT;
@@ -1826,7 +1826,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261209144746_CarSlug', N'10.0.15');
+    VALUES (N'20261209144746_CarSlug', N'10.0.16');
 END;
 
 COMMIT;
@@ -1851,7 +1851,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261212121751_ThreeBrandThemes', N'10.0.15');
+    VALUES (N'20261212121751_ThreeBrandThemes', N'10.0.16');
 END;
 
 COMMIT;
@@ -1898,7 +1898,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261212123102_HeroImage', N'10.0.15');
+    VALUES (N'20261212123102_HeroImage', N'10.0.16');
 END;
 
 COMMIT;
@@ -1967,7 +1967,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261212195136_StaffAlerts', N'10.0.15');
+    VALUES (N'20261212195136_StaffAlerts', N'10.0.16');
 END;
 
 COMMIT;
@@ -1996,7 +1996,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261213081147_AdditionalRentalTerms', N'10.0.15');
+    VALUES (N'20261213081147_AdditionalRentalTerms', N'10.0.16');
 END;
 
 COMMIT;
