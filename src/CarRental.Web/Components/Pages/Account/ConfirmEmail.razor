@@ -12,7 +12,7 @@
 }
 else if (_result.IsSuccess)
 {
-    <div class="alert alert-soft alert-success items-start text-sm" role="status"><Icon Name="circle-check" Size="20" /><div>@L["Account_ConfirmEmail_Success"]</div></div>
+    <div class="alert alert-soft alert-success items-start text-sm" role="status"><Icon Name="circle-check" Size="20" /><div>@L[_result.Value == EmailConfirmationOutcome.AlreadyConfirmed ? "Account_ConfirmEmail_Already" : "Account_ConfirmEmail_Success"]</div></div>
     @* The link often opens in a new tab: the booking page draft kept in this browser (js/book-draft.js) becomes the
        sign-in ReturnUrl, so a visitor who registered from /book comes back to it. *@
     <a class="btn btn-primary btn-block" href="Account/Login" data-book-resume="Account/Login">@L["Account_Login_Submit"]</a>
@@ -20,11 +20,12 @@ else if (_result.IsSuccess)
 else
 {
     <ResultErrors Errors="_result.Errors" />
+    <p class="text-sm">@L["Account_ConfirmEmail_InvalidHint"] <a class="link font-medium" href="Account/Login">@L["Account_Login_Submit"]</a></p>
     <a class="btn btn-outline btn-block" href="Account/ResendEmailConfirmation">@L["Account_Resend_Link"]</a>
 }
 
 @code {
-    private Result? _result;
+    private Result<EmailConfirmationOutcome>? _result;
 
     [SupplyParameterFromQuery]
     private string? UserId { get; set; }
@@ -36,6 +37,6 @@ else
     {
         _result = int.TryParse(UserId, out var userId)
             ? await AccountEmails.ConfirmEmailAsync(userId, Code)
-            : Result.Failure(AccountErrors.InvalidLink);
+            : Result<EmailConfirmationOutcome>.Failure(AccountErrors.InvalidLink);
     }
 }

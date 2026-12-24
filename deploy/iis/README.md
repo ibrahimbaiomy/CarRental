@@ -29,11 +29,18 @@ runs as `Production` unless `ASPNETCORE_ENVIRONMENT` says otherwise. Every other
 | `Smtp:Port`, `Smtp:Security`, `Smtp:UserName`, `Smtp:Password` 🔒 | as the mail provider says | |
 | `Storage:DataRoot` | always on this host | Absolute path outside the site folder. Holds uploads and keys. |
 | `DataProtection:UseDpapi` | `false` on this host | See "Keys". |
-| `Seed:Admin:Email`, `Seed:Admin:Password` 🔒 | first start of a client site | Remove both after the first sign-in. |
+| `Seed:Admin:Email`, `Seed:Admin:Password` 🔒 | first start of a client site | Startup stops while no Admin exists and they are empty. Remove both after the first sign-in. |
 | `Payments:Gateway` | demo: `Fake` | Client site: `None`. |
-| `Demo:Seed`, `Demo:Password` 🔒 | demo only | `Demo:ResetDaily` stays `false` on this host. |
+| `Demo:Seed`, `Demo:Password` 🔒 | demo only | Startup stops when the seed is on without the password. |
+| `Demo:ResetDaily` | never on this host | The SQL login cannot recreate the database. |
 
 Do not set `ASPNETCORE_FORWARDEDHEADERS_ENABLED` here: IIS already passes the client address, and visitors could forge it.
+
+## Demo email: Mailtrap Sandbox
+
+Only settings, no special code (D53). In Mailtrap open the inbox's SMTP settings and set `Smtp:Host` =
+`sandbox.smtp.mailtrap.io`, `Smtp:Port` = `587` (or `2525` if the host blocks 587), `Smtp:Security` = `StartTls`, and
+`Smtp:UserName` / `Smtp:Password` from the inbox. Mail never reaches visitors, so the demo confirms new accounts at once.
 
 ## First deployment
 

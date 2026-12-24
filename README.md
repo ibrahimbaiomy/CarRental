@@ -36,7 +36,7 @@ The connection string and the first Admin account come from user-secrets (`Seed:
 Set them as environment variables (`__` separates sections: `Smtp__Host` is `Smtp:Host`) or in a settings file
 outside source control. **Secrets** (marked 🔒) never go in `appsettings.json` or any committed file (D18); in
 Development they live in user-secrets, on a server in `deploy/.env` (D38). With Docker Compose the variables are
-set by `deploy/docker-compose.yml` from `deploy/.env` (see `deploy/.env.example`).
+set by `deploy/docker-compose.yml` from `deploy/.env` (see `deploy/.env.example`, or `deploy/.env.demo.example` for a demo).
 
 **Required outside Development**
 
@@ -57,7 +57,7 @@ set by `deploy/docker-compose.yml` from `deploy/.env` (see `deploy/.env.example`
 | `Smtp__UserName` | empty | `apikey` | SMTP login; empty = no authentication. |
 | `Smtp__Password` 🔒 | empty | | SMTP password. |
 | `Smtp__FromName` | empty | `Nile Cars` | Sender name. |
-| `Seed__Admin__Email` | empty | `owner@cars.example.com` | First Admin, created at a start when no Admin exists (D38); not needed afterwards. |
+| `Seed__Admin__Email` | empty | `owner@cars.example.com` | First Admin, created at a start when no Admin exists (D38). Required then: startup stops without it (not in Development or the demo). Not needed afterwards. |
 | `Seed__Admin__Password` 🔒 | empty | | Password of that first Admin (8+ characters, upper and lower case, digit). Change it after the first sign-in. |
 | `Seed__Admin__FullName` | `Administrator` | `Ahmed Ali` | Its display name. |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `false` | `true` | Behind a reverse proxy: the client IP for rate limiting and https for cookies and HSTS (D18). Only when the proxy alone can reach the app port (D38). |
@@ -81,7 +81,7 @@ set by `deploy/docker-compose.yml` from `deploy/.env` (see `deploy/.env.example`
 | Variable | Default | What it does |
 |---|---|---|
 | `Demo__Seed` | `false` | Fills an empty database with the demo data and migrates at startup. Needs `Payments__Gateway=Fake`. |
-| `Demo__Password` 🔒 | empty | Password of every `demo-*@example.com` account; nothing is seeded without it. |
+| `Demo__Password` 🔒 | empty | Password of every `demo-*@example.com` account; required with `Demo__Seed` outside Development. |
 | `Demo__ResetDaily` | `false` | Rebuilds the demo every night (needs `Demo__Seed` and a SQL login that can create databases; not on shared hosting, D73). |
 | `Demo__ResetTime` | `03:00` | Company-local time of the reset (`HH:mm`). |
 | `Demo__PhotosPath` | `../../seed/demo-photos` (image: `/app/seed/demo-photos`) | Demo car photos, one folder per car. |

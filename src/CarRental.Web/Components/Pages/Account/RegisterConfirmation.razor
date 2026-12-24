@@ -1,17 +1,33 @@
 @page "/Account/RegisterConfirmation"
+@inject CarRental.Core.Demo.DemoMode DemoMode
 
-<PageTitle>@L["Account_RegisterConfirmation_Title"]</PageTitle>
+@* D53: the demo confirms new accounts at once, so there is no link to wait for. *@
+<PageTitle>@L[_demo ? "Account_RegisterConfirmation_DemoTitle" : "Account_RegisterConfirmation_Title"]</PageTitle>
 
-<h1 class="text-2xl font-semibold" tabindex="-1">@L["Account_RegisterConfirmation_Title"]</h1>
-<div class="alert alert-soft alert-info items-start text-sm" role="status"><Icon Name="mail" Size="20" /><div>@L["Account_RegisterConfirmation_Message"]</div></div>
+<h1 class="text-2xl font-semibold" tabindex="-1">@L[_demo ? "Account_RegisterConfirmation_DemoTitle" : "Account_RegisterConfirmation_Title"]</h1>
+@if (_demo)
+{
+    <div class="alert alert-soft alert-success items-start text-sm" role="status"><Icon Name="circle-check" Size="20" /><div>@L["Account_RegisterConfirmation_DemoMessage"]</div></div>
+}
+else
+{
+    <div class="alert alert-soft alert-info items-start text-sm" role="status"><Icon Name="mail" Size="20" /><div>@L["Account_RegisterConfirmation_Message"]</div></div>
+}
 @* Sign in, then back to the page the visitor came from (ReturnUrl, e.g. /book), else to the newest booking page
    draft kept in this browser (js/book-draft.js). *@
 <a class="btn btn-primary btn-block" href="@LoginLink" data-book-resume="@(HasReturnUrl ? null : "Account/Login")">@L["Account_Login_Submit"]</a>
-<p class="text-center text-sm"><a class="link" href="Account/ResendEmailConfirmation">@L["Account_Resend_Link"]</a></p>
+@if (!_demo)
+{
+    <p class="text-center text-sm"><a class="link" href="Account/ResendEmailConfirmation">@L["Account_Resend_Link"]</a></p>
+}
 
 @code {
+    private bool _demo;
+
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync() => _demo = await DemoMode.IsActiveAsync();
 
     private bool HasReturnUrl => LocalUrl.OrEmpty(ReturnUrl).Length > 0;
 

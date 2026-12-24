@@ -15,6 +15,15 @@ public static class AccountErrors
     public const string InvalidLink = "Account.InvalidLink";
 }
 
+/// <summary>What opening a valid confirmation link did.</summary>
+public enum EmailConfirmationOutcome
+{
+    Confirmed,
+
+    /// <summary>The account was confirmed before: the link was opened again, or the demo confirmed it at registration (D53).</summary>
+    AlreadyConfirmed,
+}
+
 /// <summary>
 /// Email confirmation and password reset (D15). Emails go through the outbox (D33); the language is
 /// chosen when the row is written: the linked customer's PreferredLanguage, else the caller's page
@@ -82,12 +91,16 @@ public class AccountEmailService
         return Result.Success();
     }
 
-    public async Task<Result> ConfirmEmailAsync(int userId, string? code)
+    /// <summary>
+    /// Confirms the account. A link that is not valid fails the same way whether or not the account is confirmed, so
+    /// guessing user ids reveals nothing.
+    /// </summary>
+    public async Task<Result<EmailConfirmationOutcome>> ConfirmEmailAsync(int userId, string? code)
     {
         var token = AccountTokens.TryDecode(code);
         if (token is null)
         {
-            return Result.Failure(AccountErrors.InvalidLink);
+            return Result<EmailConfirmationOutcome>.Failure(AccountErrors.InvalidLink);
         }
 
         await using var scope = _scopeFactory.CreateAsyncScope();
@@ -96,11 +109,17 @@ public class AccountEmailService
         var user = await userManager.FindByIdAsync(userId.ToString(CultureInfo.InvariantCulture));
         if (user is null)
         {
-            return Result.Failure(AccountErrors.InvalidLink);
+            return Result<EmailConfirmationOutcome>.Failure(AccountErrors.InvalidLink);
         }
 
+        var before = user.EmailConfirmed;
         var result = await userManager.ConfirmEmailAsync(user, token);
-        return result.Succeeded ? Result.Success() : Result.Failure(AccountErrors.InvalidLink);
+        if (!result.Succeeded)
+        {
+            return Result<EmailConfirmationOutcome>.Failure(AccountErrors.InvalidLink);
+        }
+
+        return before ? EmailConfirmationOutcome.AlreadyConfirmed : EmailConfirmationOutcome.Confirmed;
     }
 
     /// <summary>Resets the password. An unknown email returns success (does not reveal accounts).</summary>

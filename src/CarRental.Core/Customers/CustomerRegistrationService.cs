@@ -1,5 +1,6 @@
 using CarRental.Core.Common;
 using CarRental.Core.Data;
+using CarRental.Core.Demo;
 using CarRental.Core.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -37,14 +38,17 @@ public static class CustomerErrors
 /// <summary>
 /// Renter self-registration (D15): creates the account (role Customer) and links an existing
 /// unlinked customer with the same normalized email, or creates a new customer, in one transaction.
+/// In demo mode the account is confirmed at once (D53); the confirmation email is written all the same.
 /// </summary>
 public class CustomerRegistrationService
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly AccountEmailService _accountEmails;
+    private readonly DemoMode _demoMode;
 
-    public CustomerRegistrationService(IServiceScopeFactory scopeFactory, AccountEmailService accountEmails)
+    public CustomerRegistrationService(IServiceScopeFactory scopeFactory, AccountEmailService accountEmails, DemoMode demoMode)
     {
+        _demoMode = demoMode;
         _scopeFactory = scopeFactory;
         _accountEmails = accountEmails;
     }
@@ -53,6 +57,9 @@ public class CustomerRegistrationService
     public async Task<Result<RegistrationResultDto>> RegisterAsync(RegisterCustomerDto dto, string preferredLanguage)
     {
         ArgumentNullException.ThrowIfNull(dto);
+
+        // D53: the demo's emails go to a test inbox, so a visitor could never open the link.
+        var demo = await _demoMode.IsActiveAsync();
 
         // D46(g): Identity and business rows share the scope's context, so one transaction covers both.
         await using var scope = _scopeFactory.CreateAsyncScope();
@@ -81,6 +88,7 @@ public class CustomerRegistrationService
             FullName = dto.FullName.Trim(),
             PhoneNumber = dto.Phone.Trim(),
             IsActive = true,
+            EmailConfirmed = demo,
         };
 
         var created = await userManager.CreateAsync(user, dto.Password);

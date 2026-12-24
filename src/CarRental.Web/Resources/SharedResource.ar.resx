@@ -10,6 +10,12 @@
   <data name="Account_AccessDenied_Title" xml:space="preserve">
     <value>غير مسموح</value>
   </data>
+  <data name="Account_ConfirmEmail_Already" xml:space="preserve">
+    <value>حسابك مؤكد بالفعل. يمكنك تسجيل الدخول.</value>
+  </data>
+  <data name="Account_ConfirmEmail_InvalidHint" xml:space="preserve">
+    <value>هل أكدت حسابك من قبل؟</value>
+  </data>
   <data name="Account_ConfirmEmail_Success" xml:space="preserve">
     <value>تم تأكيد بريدك الإلكتروني. يمكنك الآن تسجيل الدخول.</value>
   </data>
@@ -69,6 +75,12 @@
   </data>
   <data name="Account_Register_Title" xml:space="preserve">
     <value>إنشاء حساب</value>
+  </data>
+  <data name="Account_RegisterConfirmation_DemoMessage" xml:space="preserve">
+    <value>هذا موقع تجريبي، لذلك تم تأكيد حسابك تلقائيًا ولن تصلك رسالة بريد إلكتروني. يمكنك تسجيل الدخول الآن.</value>
+  </data>
+  <data name="Account_RegisterConfirmation_DemoTitle" xml:space="preserve">
+    <value>حسابك جاهز</value>
   </data>
   <data name="Account_RegisterConfirmation_Message" xml:space="preserve">
     <value>أرسلنا رابط تأكيد إلى بريدك الإلكتروني. افتح الرابط لتفعيل حسابك ثم سجّل الدخول.</value>

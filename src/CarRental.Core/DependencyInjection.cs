@@ -73,6 +73,7 @@ public static class DependencyInjection
 
         // D53: runs only with Demo:Seed; the host then provides DemoTimeProvider, IActingUser and IDemoPhotoSource.
         services.AddTransient<Demo.DemoSeeder>();
+        services.AddScoped<Demo.DemoMode>();
 
         return services;
     }

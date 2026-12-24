@@ -46,6 +46,17 @@ public class AccountEmailTests : IClassFixture<AccountEmailFixture>
         Assert.True((await FindUserAsync("confirm.flow@test.local")).EmailConfirmed);
     }
 
+    [Fact]
+    public async Task Outside_the_demo_a_new_account_is_unconfirmed_and_a_second_click_on_the_link_says_so_kindly()
+    {
+        var registered = await RegisterAsync("second.click@test.local");
+        Assert.False((await FindUserAsync("second.click@test.local")).EmailConfirmed);
+        var code = TestAccountLinkBuilder.ExtractCode(await LastBodyAsync("second.click@test.local"));
+
+        Assert.Equal(EmailConfirmationOutcome.Confirmed, (await Service().ConfirmEmailAsync(registered.UserId, code)).Value);
+        Assert.Equal(EmailConfirmationOutcome.AlreadyConfirmed, (await Service().ConfirmEmailAsync(registered.UserId, code)).Value);
+    }
+
     [Theory]
     [InlineData("not-base64!!")]
     [InlineData("")]
