@@ -78,6 +78,7 @@ try
             options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
         })
         .AddIdentityCookies();
+    builder.Services.AddCookieOnlySignIn();
     builder.Services.AddAuthorization();
     builder.Services.AddAppRateLimiting(builder.Configuration);
     builder.Services.AddAppHsts();
