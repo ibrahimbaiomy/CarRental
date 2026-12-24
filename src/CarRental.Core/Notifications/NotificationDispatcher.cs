@@ -10,11 +10,16 @@ namespace CarRental.Core.Notifications;
 /// fresh scope. Logs ids, keys and errors only, never <see cref="Notification.Body"/> or recipients.
 /// A transient failure is retried after a backoff up to <see cref="MaxAttempts"/>; a missing sender or a
 /// <see cref="PermanentNotificationException"/> fails the row at once. Failed rows wait for an Admin retry.
+/// Each row is claimed (saved with its row version) before it is sent, so two overlapping workers never send it twice
+/// (D33). A row whose worker died while sending becomes due again after <see cref="ClaimDuration"/>.
 /// </summary>
 public class NotificationDispatcher
 {
     public const int BatchSize = 20;
     public const int MaxAttempts = 5;
+
+    /// <summary>How long a claimed row is left to the worker that is sending it.</summary>
+    public static readonly TimeSpan ClaimDuration = TimeSpan.FromMinutes(10);
 
     /// <summary>Wait before attempt n+1 after n failures.</summary>
     private static readonly TimeSpan[] Backoff =
@@ -56,27 +61,40 @@ public class NotificationDispatcher
 
         foreach (var notification in batch)
         {
+            notification.Attempts++;
+            notification.NextAttemptAt = _clock.UtcNow.Add(ClaimDuration);
+            if (!await TrySaveAsync(db, notification, cancellationToken))
+            {
+                continue; // another worker has it
+            }
+
             await SendOneAsync(notification, cancellationToken);
 
-            try
-            {
-                await db.SaveChangesAsync(cancellationToken);
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                // Another worker or a staff action changed the row; it will be picked up again if still pending.
-                _logger.LogWarning("Notification {NotificationId} changed concurrently; skipped", notification.Id);
-                db.Entry(notification).State = EntityState.Detached;
-            }
+            // Not cancellable: once the email is out, a shutdown must not lose the result and send it again.
+            await TrySaveAsync(db, notification, CancellationToken.None);
         }
 
         return batch.Count;
     }
 
+    /// <returns>False when another worker or a staff action changed the row first.</returns>
+    private async Task<bool> TrySaveAsync(AppDbContext db, Notification notification, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            _logger.LogInformation("Notification {NotificationId} changed concurrently; skipped", notification.Id);
+            db.Entry(notification).State = EntityState.Detached;
+            return false;
+        }
+    }
+
     private async Task SendOneAsync(Notification notification, CancellationToken cancellationToken)
     {
-        notification.Attempts++;
-
         var sender = _senders.FirstOrDefault(s => s.Channel == notification.Channel);
         if (sender is null)
         {

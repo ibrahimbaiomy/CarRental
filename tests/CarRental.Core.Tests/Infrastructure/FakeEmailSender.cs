@@ -13,10 +13,18 @@ public sealed class FakeEmailSender : INotificationSender
     /// <summary>Fail with a <see cref="PermanentNotificationException"/> (for example an address the server refuses).</summary>
     public bool FailPermanently { get; set; }
 
+    /// <summary>How long a send takes, so two workers overlap (a real SMTP server is slow).</summary>
+    public TimeSpan Delay { get; set; }
+
     public NotificationChannel Channel => NotificationChannel.Email;
 
-    public Task SendAsync(OutgoingMessage message, CancellationToken cancellationToken)
+    public async Task SendAsync(OutgoingMessage message, CancellationToken cancellationToken)
     {
+        if (Delay > TimeSpan.Zero)
+        {
+            await Task.Delay(Delay, cancellationToken);
+        }
+
         if (FailPermanently)
         {
             throw new PermanentNotificationException("Recipient refused");
@@ -28,6 +36,5 @@ public sealed class FakeEmailSender : INotificationSender
         }
 
         Sent.Enqueue(message);
-        return Task.CompletedTask;
     }
 }

@@ -223,15 +223,22 @@ public partial class BookingService
     {
         await using var db = await _contextFactory.CreateDbContextAsync(cancellationToken);
         var now = _clock.UtcNow;
-        var due = await db.Bookings
-            .Where(b => (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed) && b.ExpiresAt != null && b.ExpiresAt <= now)
-            .OrderBy(b => b.ExpiresAt)
-            .Take(batchSize)
-            .ToListAsync(cancellationToken);
+        var dueBookings = db.Bookings
+            .Where(b => (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed) && b.ExpiresAt != null && b.ExpiresAt <= now);
+        var ids = await dueBookings.OrderBy(b => b.ExpiresAt).Select(b => b.Id).Take(batchSize).ToListAsync(cancellationToken);
 
         var expired = 0;
-        foreach (var booking in due)
+        foreach (var id in ids)
         {
+            // Read one at a time, still due: an overlapping run may have expired it already, and a conflict on
+            // one booking must not leave the next ones untracked (their email would go out without the change).
+            db.ChangeTracker.Clear();
+            var booking = await dueBookings.SingleOrDefaultAsync(b => b.Id == id, cancellationToken);
+            if (booking is null)
+            {
+                continue;
+            }
+
             if (booking.Status == BookingStatus.Confirmed)
             {
                 await _invoicing.VoidCurrentAsync(db, booking.Id, InvoiceVoidCause.Expiry, reason: null); // D44, no fee
@@ -247,8 +254,7 @@ public partial class BookingService
             }
             catch (DbUpdateConcurrencyException)
             {
-                // Confirmed, paid or cancelled at the same moment: leave it; the next run re-reads it.
-                db.ChangeTracker.Clear();
+                // Confirmed, paid, cancelled or expired at the same moment: leave it; the next run re-reads it.
             }
         }
 

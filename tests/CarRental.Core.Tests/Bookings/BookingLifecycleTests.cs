@@ -408,6 +408,29 @@ public class BookingLifecycleTests : IClassFixture<BookingFixture>
     }
 
     [Fact]
+    public async Task Overlapping_expiry_runs_expire_and_email_each_booking_once()
+    {
+        // Several deadlines passed while the app was stopped, and two processes catch up at the same time (D73).
+        var customer = await _data.LicensedCustomerAsync(email: Email());
+        var start = Now.AddDays(4);
+        var ids = new List<int>();
+        for (var i = 0; i < 12; i++)
+        {
+            ids.Add(await _data.RawBookingAsync(await _data.CarAsync(), customer, start, start.AddDays(1),
+                i % 2 == 0 ? BookingStatus.Pending : BookingStatus.Confirmed, Now.AddHours(-10 + (i * 0.5))));
+        }
+
+        await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Task.Run(() => _data.Bookings().ExpireDueAsync())));
+        await _data.Bookings().ExpireDueAsync(); // whatever a run skipped
+
+        foreach (var id in ids)
+        {
+            Assert.Equal(BookingStatus.Expired, (await _data.LoadAsync(id)).Status);
+            Assert.Equal(1, await EmailCountAsync(id, NotificationTemplateKeys.BookingExpired));
+        }
+    }
+
+    [Fact]
     public async Task Required_payment_clears_the_deadline_and_tells_operations_about_a_paid_pending_booking()
     {
         await _data.SetOpsEmailsAsync("ops1@test.local, ops2@test.local");

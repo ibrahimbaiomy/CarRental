@@ -226,6 +226,56 @@ public class NotificationOutboxTests : IClassFixture<NotificationFixture>
     }
 
     [Fact]
+    public async Task Overlapping_workers_send_each_email_once()
+    {
+        // IIS starts the new process before the old one ends (D73): both workers read the same pending rows.
+        var recipients = Enumerable.Range(0, 5).Select(i => $"overlap{i}.{Guid.NewGuid():N}@test.local").ToList();
+        foreach (var recipient in recipients)
+        {
+            await EnqueueAndSaveAsync(recipient);
+        }
+
+        _fixture.Sender.Delay = TimeSpan.FromMilliseconds(200);
+        try
+        {
+            await Task.WhenAll(Enumerable.Range(0, 3).Select(_ => Task.Run(DispatchAsync)));
+        }
+        finally
+        {
+            _fixture.Sender.Delay = TimeSpan.Zero;
+        }
+
+        await DispatchAsync(); // whatever a worker skipped
+        Assert.All(recipients, r => Assert.Equal(1, _fixture.Sender.Sent.Count(m => m.Recipient == r)));
+    }
+
+    [Fact]
+    public async Task A_row_whose_worker_stopped_while_sending_is_sent_again_after_the_claim_ends()
+    {
+        var id = await EnqueueAndSaveAsync("stopped@test.local");
+        _fixture.Sender.Delay = TimeSpan.FromSeconds(30);
+        try
+        {
+            using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(1));
+            await using var scope = _core.CreateScope();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                scope.ServiceProvider.GetRequiredService<NotificationDispatcher>().DispatchPendingAsync(stop.Token));
+        }
+        finally
+        {
+            _fixture.Sender.Delay = TimeSpan.Zero;
+        }
+
+        await DispatchAsync(); // still claimed
+        Assert.Equal(NotificationStatus.Pending, (await LoadAsync(id)).Status);
+
+        _core.Time.Advance(NotificationDispatcher.ClaimDuration);
+        await DispatchAsync();
+        Assert.Equal(NotificationStatus.Sent, (await LoadAsync(id)).Status);
+        Assert.Single(_fixture.Sender.Sent, m => m.Recipient == "stopped@test.local");
+    }
+
+    [Fact]
     public async Task Failed_send_is_retried_after_backoff_and_fails_permanently_after_max_attempts()
     {
         var id = await EnqueueAndSaveAsync("send.fail@test.local");
