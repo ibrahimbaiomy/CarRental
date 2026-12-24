@@ -2,6 +2,7 @@ using CarRental.Core.Attachments;
 using CarRental.Core.Common;
 using CarRental.Core.Common.Validation;
 using CarRental.Core.Data;
+using CarRental.Core.Demo;
 using CarRental.Core.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -52,13 +53,16 @@ public class CustomerSelfService
     private readonly ICurrentUser _currentUser;
     private readonly IClock _clock;
     private readonly AttachmentService _attachments;
+    private readonly DemoMode _demoMode;
 
     public CustomerSelfService(
         IDbContextFactory<AppDbContext> contextFactory,
         ICurrentUser currentUser,
         IClock clock,
-        AttachmentService attachments)
+        AttachmentService attachments,
+        DemoMode demoMode)
     {
+        _demoMode = demoMode;
         _contextFactory = contextFactory;
         _currentUser = currentUser;
         _clock = clock;
@@ -111,6 +115,11 @@ public class CustomerSelfService
 
         var c = customer.Value;
         db.Entry(c).Property(x => x.RowVersion).OriginalValue = dto.RowVersion;
+
+        if (await CustomerService.IsProtectedNameChangeAsync(_demoMode, c, dto.FullName))
+        {
+            return Result.Failure(UserErrors.DemoAccountProtected, nameof(dto.FullName));
+        }
 
         var nationalId = Customer.NormalizeDocumentNumber(dto.NationalId);
         var licenseNumber = Customer.NormalizeDocumentNumber(dto.LicenseNumber);

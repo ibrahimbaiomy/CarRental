@@ -229,9 +229,10 @@ public class UserManagementService
         }
 
         var roleChanged = currentRole != dto.Role;
-        if (roleChanged && await _demoMode.IsProtectedAccountAsync(user))
+        var nameChanged = user.FullName != dto.FullName.Trim();
+        if ((roleChanged || nameChanged) && await _demoMode.IsProtectedAccountAsync(user.Email))
         {
-            return Result.Failure(UserErrors.DemoAccountProtected, nameof(dto.Role));
+            return Result.Failure(UserErrors.DemoAccountProtected, roleChanged ? nameof(dto.Role) : nameof(dto.FullName));
         }
 
         if (roleChanged && currentRole == AppRoles.Admin)

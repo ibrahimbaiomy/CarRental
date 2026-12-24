@@ -1361,7 +1361,7 @@
     <value>لا يمكنك إيقاف حسابك.</value>
   </data>
   <data name="Error.Users.DemoAccountProtected" xml:space="preserve">
-    <value>هذا حساب تجريبي مشترك بين كل الزوار، لذلك لا يمكن تغيير كلمة مروره أو دوره أو إيقافه.</value>
+    <value>هذا حساب تجريبي مشترك بين كل الزوار، لذلك لا يمكن تغيير اسمه أو كلمة مروره أو دوره أو إيقافه.</value>
   </data>
   <data name="Error.Users.InactiveUser" xml:space="preserve">
     <value>الحساب موقوف. أعد تفعيله أولاً.</value>

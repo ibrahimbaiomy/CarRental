@@ -35,15 +35,28 @@ public class DemoAccountProtectionTests : IClassFixture<DemoFixture>
         if (email.Contains("customer", StringComparison.Ordinal))
         {
             Assert.Equal(UserErrors.DemoAccountProtected, await actions.DeactivateRenterAsync(email));
+            Assert.Equal(UserErrors.DemoAccountProtected, await actions.EditCustomerAsync(email, name: "Renamed"));
+            Assert.Equal(UserErrors.DemoAccountProtected, await actions.EditOwnProfileAsync(email, name: "Renamed"));
         }
         else
         {
             Assert.Equal(UserErrors.DemoAccountProtected, await actions.ChangeRoleAsync(email));
+            Assert.Equal(UserErrors.DemoAccountProtected, await actions.RenameStaffAsync(email));
             Assert.Equal(UserErrors.DemoAccountProtected, await actions.SendResetFromStaffScreenAsync(email));
         }
 
         Assert.Equal(before, await actions.SnapshotAsync(email));
         Assert.True(await actions.HasPasswordAsync(email, DemoFixture.Password));
+    }
+
+    [Fact]
+    public async Task The_demo_renter_can_still_edit_the_rest_of_the_profile()
+    {
+        const string email = "demo-customer@example.com";
+        await using var scope = _core.CreateScope();
+        var actions = await AccountActions.AsVisitorAdminAsync(_core, scope);
+        Assert.Null(await actions.EditOwnProfileAsync(email, phone: "01099999901"));
+        Assert.Null(await actions.EditCustomerAsync(email, phone: "01099999902"));
     }
 
     [Fact]
@@ -53,6 +66,7 @@ public class DemoAccountProtectionTests : IClassFixture<DemoFixture>
         var actions = await AccountActions.AsVisitorAdminAsync(_core, scope);
         await actions.CreateAsync("visitor.staff@visitor.test", AppRoles.Reception);
         await actions.AssertEverythingWorksAsync("visitor.staff@visitor.test");
+        await actions.AssertRenterCanBeRenamedAsync("visitor.renter@visitor.test");
     }
 }
 
@@ -83,6 +97,7 @@ public class ClientAccountsAreNotProtectedTests
             var actions = await AccountActions.AsVisitorAdminAsync(core, scope);
             await actions.CreateAsync("demo-operations@example.com", AppRoles.Operations);
             await actions.AssertEverythingWorksAsync("demo-operations@example.com");
+            await actions.AssertRenterCanBeRenamedAsync("demo-customer@example.com");
         }
         finally
         {
@@ -133,6 +148,8 @@ internal sealed class AccountActions
     public async Task AssertEverythingWorksAsync(string email)
     {
         Assert.Null(await ChangeRoleAsync(email));
+        Assert.Null(await RenameStaffAsync(email));
+        Assert.Contains("Renamed", await SnapshotAsync(email), StringComparison.Ordinal);
         Assert.Null(await RequestResetAsync(email));
         Assert.Null(await SendResetFromStaffScreenAsync(email));
         Assert.Null(await ResetPasswordAsync(email));
@@ -141,16 +158,70 @@ internal sealed class AccountActions
         Assert.Contains("IsActive=False", await SnapshotAsync(email), StringComparison.Ordinal);
     }
 
-    public async Task<string?> DeactivateAsync(string email) =>
-        Code(await Accounts.SetActiveAsync((await FindAsync(email)).Id, isActive: false));
+    /// <summary>Registers a renter, then renames them from the customers screen and from their own profile.</summary>
+    public async Task AssertRenterCanBeRenamedAsync(string email)
+    {
+        Assert.True((await _services.GetRequiredService<CustomerRegistrationService>().RegisterAsync(new RegisterCustomerDto
+        {
+            FullName = "Renter",
+            Email = email,
+            Phone = "01088888801",
+            Password = "First-Passw0rd",
+            ConfirmPassword = "First-Passw0rd",
+        }, "en")).IsSuccess);
+        Assert.Null(await EditCustomerAsync(email, name: "Renamed by staff"));
+        Assert.Contains("Renamed by staff", await SnapshotAsync(email), StringComparison.Ordinal);
+        Assert.Null(await EditOwnProfileAsync(email, name: "Renamed by renter"));
+        Assert.Contains("Renamed by renter", await SnapshotAsync(email), StringComparison.Ordinal);
+    }
 
-    public async Task<string?> DeactivateRenterAsync(string email)
+    public async Task<string?> RenameStaffAsync(string email)
+    {
+        var dto = (await Management.GetStaffAsync((await FindAsync(email)).Id)).Value;
+        dto.FullName = "Renamed";
+        return Code(await Management.UpdateStaffAsync(dto));
+    }
+
+    public async Task<string?> EditCustomerAsync(string email, string? name = null, string? phone = null)
+    {
+        var customers = _services.GetRequiredService<CustomerService>();
+        var form = (await customers.GetAsync(await CustomerIdAsync(email))).Value.Form;
+        form.FullName = name ?? form.FullName;
+        form.Phone = phone ?? form.Phone;
+        return Code(await customers.SaveAsync(form));
+    }
+
+    /// <summary>As the renter, then back to the Admin.</summary>
+    public async Task<string?> EditOwnProfileAsync(string email, string? name = null, string? phone = null)
+    {
+        var admin = _core.CurrentUser.UserId!.Value;
+        _core.CurrentUser.ActAs((await FindAsync(email)).Id, [AppRoles.Customer]);
+        try
+        {
+            var profile = _services.GetRequiredService<CustomerSelfService>();
+            var form = (await profile.GetAsync()).Value.Form;
+            form.FullName = name ?? form.FullName;
+            form.Phone = phone ?? form.Phone;
+            return Code(await profile.UpdateAsync(form));
+        }
+        finally
+        {
+            _core.CurrentUser.ActAs(admin, [AppRoles.Admin]);
+        }
+    }
+
+    private async Task<int> CustomerIdAsync(string email)
     {
         var userId = (await FindAsync(email)).Id;
         await using var db = await _core.CreateDbContextAsync();
-        var customerId = await db.Customers.Where(c => c.ApplicationUserId == userId).Select(c => c.Id).SingleAsync();
-        return Code(await _services.GetRequiredService<CustomerService>().SetAccountActiveAsync(customerId, active: false));
+        return await db.Customers.Where(c => c.ApplicationUserId == userId).Select(c => c.Id).SingleAsync();
     }
+
+    public async Task<string?> DeactivateAsync(string email) =>
+        Code(await Accounts.SetActiveAsync((await FindAsync(email)).Id, isActive: false));
+
+    public async Task<string?> DeactivateRenterAsync(string email) =>
+        Code(await _services.GetRequiredService<CustomerService>().SetAccountActiveAsync(await CustomerIdAsync(email), active: false));
 
     public async Task<string?> ChangeRoleAsync(string email)
     {
@@ -182,7 +253,8 @@ internal sealed class AccountActions
         var user = await FindAsync(email);
         await using var db = await _core.CreateDbContextAsync();
         var roles = await db.UserRoles.Where(r => r.UserId == user.Id).Select(r => r.RoleId).ToListAsync();
-        return $"{user.Email}|{user.PasswordHash}|{user.SecurityStamp}|{user.TwoFactorEnabled}|IsActive={user.IsActive}|{string.Join(',', roles)}";
+        var customerName = await db.Customers.Where(c => c.ApplicationUserId == user.Id).Select(c => c.FullName).SingleOrDefaultAsync();
+        return $"{user.FullName}|{customerName}|{user.Email}|{user.PasswordHash}|{user.SecurityStamp}|{user.TwoFactorEnabled}|IsActive={user.IsActive}|{string.Join(',', roles)}";
     }
 
     /// <summary>A fresh read: the services change users in scopes of their own.</summary>

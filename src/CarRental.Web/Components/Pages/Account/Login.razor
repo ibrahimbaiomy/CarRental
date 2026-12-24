@@ -4,6 +4,7 @@
 @using Microsoft.AspNetCore.Identity
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
+@inject CarRental.Core.Demo.DemoMode DemoMode
 @inject NavigationManager Navigation
 @inject ILogger<Login> Logger
 
@@ -84,8 +85,9 @@
     {
         var email = Input.Email.Trim();
 
-        // lockoutOnFailure: repeated wrong passwords lock the account (D18).
-        var result = await SignInManager.PasswordSignInAsync(email, Input.Password, Input.RememberMe, lockoutOnFailure: true);
+        // lockoutOnFailure: repeated wrong passwords lock the account, except the demo's shared accounts (D18).
+        var locks = !await DemoMode.IsProtectedAccountAsync(email);
+        var result = await SignInManager.PasswordSignInAsync(email, Input.Password, Input.RememberMe, lockoutOnFailure: locks);
 
         if (result.Succeeded)
         {

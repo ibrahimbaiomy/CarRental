@@ -1,5 +1,4 @@
 using CarRental.Core.Data;
-using CarRental.Core.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
@@ -21,15 +20,12 @@ public class DemoMode
     }
 
     /// <summary>
-    /// True for the seeded accounts every visitor shares, on the demo only: their password, email, role and two-factor
-    /// settings cannot change and they cannot be deactivated, or one visitor would lock out the next (D53). Any new
-    /// service method that changes one of these must check this first.
+    /// True for the seeded accounts every visitor shares, on the demo only: their name, password, email, role and
+    /// two-factor settings cannot change, they cannot be deactivated, and wrong passwords do not lock them (D18), or one
+    /// visitor would lock out the next (D53). Any new service method that changes one of these must check this first.
     /// </summary>
-    public async Task<bool> IsProtectedAccountAsync(ApplicationUser user)
-    {
-        ArgumentNullException.ThrowIfNull(user);
-        return DemoCatalog.AccountEmails.Contains(user.Email ?? string.Empty) && await IsActiveAsync();
-    }
+    public async Task<bool> IsProtectedAccountAsync(string? email) =>
+        email is not null && DemoCatalog.AccountEmails.Contains(email) && await IsActiveAsync();
 
     public async Task<bool> IsActiveAsync()
     {

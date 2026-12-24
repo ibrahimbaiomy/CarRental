@@ -1361,7 +1361,7 @@
     <value>You cannot deactivate your own account.</value>
   </data>
   <data name="Error.Users.DemoAccountProtected" xml:space="preserve">
-    <value>This demo account is shared by all visitors, so its password and role cannot be changed and it cannot be deactivated.</value>
+    <value>This demo account is shared by all visitors, so its name, password and role cannot be changed and it cannot be deactivated.</value>
   </data>
   <data name="Error.Users.InactiveUser" xml:space="preserve">
     <value>The account is deactivated. Reactivate it first.</value>

@@ -77,7 +77,7 @@ public class AccountEmailService
             return Result.Success();
         }
 
-        if (await _demoMode.IsProtectedAccountAsync(user))
+        if (await _demoMode.IsProtectedAccountAsync(user.Email))
         {
             return Result.Failure(UserErrors.DemoAccountProtected);
         }
@@ -149,7 +149,7 @@ public class AccountEmailService
             return Result.Success();
         }
 
-        if (await _demoMode.IsProtectedAccountAsync(user))
+        if (await _demoMode.IsProtectedAccountAsync(user.Email))
         {
             return Result.Failure(UserErrors.DemoAccountProtected);
         }

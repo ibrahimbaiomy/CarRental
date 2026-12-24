@@ -1,6 +1,7 @@
 using CarRental.Core.Attachments;
 using CarRental.Core.Common;
 using CarRental.Core.Data;
+using CarRental.Core.Demo;
 using CarRental.Core.Settings;
 using CarRental.Core.Users;
 using Microsoft.EntityFrameworkCore;
@@ -23,14 +24,17 @@ public class CustomerService
     private readonly IClock _clock;
     private readonly AttachmentService _attachments;
     private readonly UserAccountService _accounts;
+    private readonly DemoMode _demoMode;
 
     public CustomerService(
         IDbContextFactory<AppDbContext> contextFactory,
         ICurrentUser currentUser,
         IClock clock,
         AttachmentService attachments,
-        UserAccountService accounts)
+        UserAccountService accounts,
+        DemoMode demoMode)
     {
+        _demoMode = demoMode;
         _contextFactory = contextFactory;
         _currentUser = currentUser;
         _clock = clock;
@@ -174,6 +178,11 @@ public class CustomerService
 
             customer = existing;
             db.Entry(customer).Property(c => c.RowVersion).OriginalValue = dto.RowVersion;
+
+            if (await IsProtectedNameChangeAsync(_demoMode, customer, dto.FullName))
+            {
+                return Result<int>.Failure(UserErrors.DemoAccountProtected, nameof(dto.FullName));
+            }
         }
 
         // The email of a customer with an account is its login: never changed here (D15).
@@ -227,6 +236,12 @@ public class CustomerService
             return Result<int>.Failure(CustomerErrors.DuplicateDocument);
         }
     }
+
+    /// <summary>D53: the demo renter's name stays; the rest of the profile can be edited. A linked customer's email is its login.</summary>
+    internal static async Task<bool> IsProtectedNameChangeAsync(DemoMode demoMode, Customer customer, string newName) =>
+        customer.ApplicationUserId is not null
+        && customer.FullName != newName.Trim()
+        && await demoMode.IsProtectedAccountAsync(customer.Email);
 
     /// <summary>Soft delete with the customer's documents (D8). Blocked while linked to a login account.</summary>
     public async Task<Result> DeleteAsync(int id)

@@ -61,7 +61,7 @@ public class UserAccountService
             return Result.Success();
         }
 
-        if (!isActive && await _demoMode.IsProtectedAccountAsync(user))
+        if (!isActive && await _demoMode.IsProtectedAccountAsync(user.Email))
         {
             return Result.Failure(UserErrors.DemoAccountProtected);
         }
