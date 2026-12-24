@@ -42,6 +42,9 @@ public sealed class SmtpEmailSender : INotificationSender
         _options = options;
     }
 
+    /// <summary>Tests only: trusts the test server's own certificate. Null = MailKit's normal checks.</summary>
+    internal System.Net.Security.RemoteCertificateValidationCallback? CertificateValidation { get; init; }
+
     public NotificationChannel Channel => NotificationChannel.Email;
 
     public async Task SendAsync(OutgoingMessage message, CancellationToken cancellationToken)
@@ -59,7 +62,7 @@ public sealed class SmtpEmailSender : INotificationSender
         mime.Subject = message.Subject;
         mime.Body = new BodyBuilder { HtmlBody = message.Body }.ToMessageBody();
 
-        using var client = new SmtpClient();
+        using var client = new SmtpClient { ServerCertificateValidationCallback = CertificateValidation };
         await client.ConnectAsync(options.Host, options.Port, options.Security, cancellationToken);
 
         if (!string.IsNullOrEmpty(options.UserName))
