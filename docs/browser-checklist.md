@@ -197,6 +197,7 @@ On **every** screen below, check:
 
 - [ ] `http://` redirects to `https://`; the certificate is valid; the browser shows no mixed content.
 - [ ] Sign in with each demo account; the Interactive Server pages stay connected (no reconnect banner).
+- [ ] As `demo-admin@`, try to change another demo account's role, deactivate it and send it a password reset: each shows that the account is shared, and nothing changes. "Forgot password" for a demo account says the same.
 - [ ] Pay a booking online through the fake checkout as `demo-customer@`; the payment shows on the booking.
 - [ ] Register a new account: it can sign in at once, and the link in the Mailtrap email says the account is already confirmed.
 - [ ] Emails arrive in the Mailtrap inbox.

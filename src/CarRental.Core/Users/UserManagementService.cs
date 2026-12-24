@@ -1,6 +1,7 @@
 using System.Globalization;
 using CarRental.Core.Common;
 using CarRental.Core.Data;
+using CarRental.Core.Demo;
 using CarRental.Core.Notifications;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -31,6 +32,7 @@ public class UserManagementService
     private readonly NotificationOutbox _outbox;
     private readonly IAccountLinkBuilder _links;
     private readonly AccountEmailService _accountEmails;
+    private readonly DemoMode _demoMode;
 
     public UserManagementService(
         IServiceScopeFactory scopeFactory,
@@ -39,8 +41,10 @@ public class UserManagementService
         IClock clock,
         NotificationOutbox outbox,
         IAccountLinkBuilder links,
-        AccountEmailService accountEmails)
+        AccountEmailService accountEmails,
+        DemoMode demoMode)
     {
+        _demoMode = demoMode;
         _scopeFactory = scopeFactory;
         _contextFactory = contextFactory;
         _currentUser = currentUser;
@@ -225,6 +229,11 @@ public class UserManagementService
         }
 
         var roleChanged = currentRole != dto.Role;
+        if (roleChanged && await _demoMode.IsProtectedAccountAsync(user))
+        {
+            return Result.Failure(UserErrors.DemoAccountProtected, nameof(dto.Role));
+        }
+
         if (roleChanged && currentRole == AppRoles.Admin)
         {
             if (user.Id == _currentUser.UserId)

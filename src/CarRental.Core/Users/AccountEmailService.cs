@@ -2,6 +2,7 @@ using System.Globalization;
 using CarRental.Core.Common;
 using CarRental.Core.Customers;
 using CarRental.Core.Data;
+using CarRental.Core.Demo;
 using CarRental.Core.Notifications;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -27,16 +28,19 @@ public enum EmailConfirmationOutcome
 /// <summary>
 /// Email confirmation and password reset (D15). Emails go through the outbox (D33); the language is
 /// chosen when the row is written: the linked customer's PreferredLanguage, else the caller's page
-/// language (staff). Results never reveal whether an email has an account.
+/// language (staff). Results never reveal whether an email has an account, except the demo's shared accounts, which are
+/// public anyway (D53).
 /// </summary>
 public class AccountEmailService
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly NotificationOutbox _outbox;
     private readonly IAccountLinkBuilder _links;
+    private readonly DemoMode _demoMode;
 
-    public AccountEmailService(IServiceScopeFactory scopeFactory, NotificationOutbox outbox, IAccountLinkBuilder links)
+    public AccountEmailService(IServiceScopeFactory scopeFactory, NotificationOutbox outbox, IAccountLinkBuilder links, DemoMode demoMode)
     {
+        _demoMode = demoMode;
         _scopeFactory = scopeFactory;
         _outbox = outbox;
         _links = links;
@@ -71,6 +75,11 @@ public class AccountEmailService
         if (user is null || !user.EmailConfirmed || !user.IsActive)
         {
             return Result.Success();
+        }
+
+        if (await _demoMode.IsProtectedAccountAsync(user))
+        {
+            return Result.Failure(UserErrors.DemoAccountProtected);
         }
 
         var token = await userManager.GeneratePasswordResetTokenAsync(user);
@@ -138,6 +147,11 @@ public class AccountEmailService
         if (user is null)
         {
             return Result.Success();
+        }
+
+        if (await _demoMode.IsProtectedAccountAsync(user))
+        {
+            return Result.Failure(UserErrors.DemoAccountProtected);
         }
 
         var result = await userManager.ResetPasswordAsync(user, token, dto.Password);

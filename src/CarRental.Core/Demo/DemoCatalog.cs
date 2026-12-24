@@ -73,6 +73,10 @@ internal static class DemoCatalog
         new(AppRoles.Reception, $"demo-reception@{EmailDomain}", "هبة علي"),
     ];
 
+    /// <summary>Every seeded login: one per staff role and the demo renter.</summary>
+    public static readonly IReadOnlySet<string> AccountEmails =
+        Staff.Select(s => s.Email).Append(Customers[0].Email).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
     public const string CompanyNameAr = "تأجير السيارات — نسخة تجريبية";
     public const string CompanyNameEn = "Car Rental — Demo";
     public const string CompanyPhone = "01000000100";

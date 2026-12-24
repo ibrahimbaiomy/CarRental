@@ -1,4 +1,5 @@
 using CarRental.Core.Common;
+using CarRental.Core.Demo;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -8,6 +9,9 @@ public static class UserErrors
 {
     public const string CannotDeactivateSelf = "Users.CannotDeactivateSelf";
     public const string InactiveUser = "Users.InactiveUser";
+
+    /// <summary>A shared account of the public demo (D53).</summary>
+    public const string DemoAccountProtected = "Users.DemoAccountProtected";
 }
 
 /// <summary>
@@ -18,9 +22,11 @@ public class UserAccountService
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ICurrentUser _currentUser;
+    private readonly DemoMode _demoMode;
 
-    public UserAccountService(IServiceScopeFactory scopeFactory, ICurrentUser currentUser)
+    public UserAccountService(IServiceScopeFactory scopeFactory, ICurrentUser currentUser, DemoMode demoMode)
     {
+        _demoMode = demoMode;
         _scopeFactory = scopeFactory;
         _currentUser = currentUser;
     }
@@ -53,6 +59,11 @@ public class UserAccountService
         if (user.IsActive == isActive)
         {
             return Result.Success();
+        }
+
+        if (!isActive && await _demoMode.IsProtectedAccountAsync(user))
+        {
+            return Result.Failure(UserErrors.DemoAccountProtected);
         }
 
         // D14: at least one active Admin must always remain.

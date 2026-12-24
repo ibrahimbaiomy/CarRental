@@ -35,6 +35,17 @@ public class DemoRegistrationTests : IClassFixture<DemoWebFactory>
     }
 
     [Fact]
+    public async Task Forgot_password_on_a_shared_demo_account_shows_a_friendly_message()
+    {
+        var response = await RegistrationSteps.ForgotPasswordAsync(_app, "demo-admin@example.com");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("This demo account is shared by all visitors", WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()), StringComparison.Ordinal);
+
+        // Any other address, known or not, gets the usual answer.
+        Assert.Equal(HttpStatusCode.Redirect, (await RegistrationSteps.ForgotPasswordAsync(_app, "nobody@visitor.test")).StatusCode);
+    }
+
+    [Fact]
     public void The_demo_without_its_password_stops_startup_with_the_setting_to_fill()
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Production" });
@@ -79,6 +90,18 @@ public class ClientRegistrationTests : IClassFixture<CarRentalWebFactory>
     }
 
     [Fact]
+    public async Task Forgot_password_on_a_client_site_answers_the_same_for_every_address()
+    {
+        var known = await _app.StaffAsync(CarRental.Core.Users.AppRoles.Reception);
+        foreach (var email in new[] { known, "demo-admin@example.com" })
+        {
+            var response = await RegistrationSteps.ForgotPasswordAsync(_app, email);
+            Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+            Assert.Contains("ForgotPasswordConfirmation", response.Headers.Location?.ToString(), StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public async Task The_demo_flag_alone_does_not_make_a_client_database_a_demo()
     {
         await using var db = await _app.DbAsync();
@@ -96,6 +119,16 @@ public class ClientRegistrationTests : IClassFixture<CarRentalWebFactory>
 
 internal static class RegistrationSteps
 {
+    /// <summary>Sends the "forgot password" form in English.</summary>
+    public static async Task<HttpResponseMessage> ForgotPasswordAsync(CarRentalWebFactory app, string email)
+    {
+        var browser = app.CreateBrowser();
+        browser.DefaultRequestHeaders.Add("Cookie", ".AspNetCore.Culture=c%3Den-US%7Cuic%3Den-US");
+        var fields = HiddenFields(Form(await browser.GetStringAsync("Account/ForgotPassword"), "Input.Email"));
+        fields["Input.Email"] = email;
+        return await PostAsync(browser, "Account/ForgotPassword", fields);
+    }
+
     /// <summary>Registers in English through the form; returns the browser, the email and the page shown afterwards.</summary>
     public static async Task<(HttpClient Browser, string Email, string Confirmation)> RegisterAsync(CarRentalWebFactory app)
     {
