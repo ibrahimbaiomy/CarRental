@@ -34,11 +34,10 @@ public sealed class FolderDemoPhotoSource : IDemoPhotoSource
                         .Where(f => Extensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
                         .Select(f => new DemoPhoto(Path.GetFileName(f), () => File.OpenRead(f)))
                         .ToList()))
-                .Where(f => f.Photos.Count > 0)
                 .ToList()
             : [];
 
-        if (folders.Count > 0)
+        if (folders.Any(f => f.Photos.Count > 0))
         {
             return folders;
         }

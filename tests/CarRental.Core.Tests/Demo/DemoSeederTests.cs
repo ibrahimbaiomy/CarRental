@@ -77,9 +77,16 @@ public sealed class FakeDemoPhotos : IDemoPhotoSource
 
     public ConcurrentQueue<string> Opened { get; } = new();
 
+    /// <summary>How many of the demo cars have a folder.</summary>
+    public int Folders { get; init; } = int.MaxValue;
+
+    /// <summary>A folder that is there but holds no photo.</summary>
+    public string? Empty { get; init; }
+
     public IReadOnlyList<DemoCarFolder> Load(IReadOnlyList<string> placeholderNames) =>
         placeholderNames
-            .Select(name => new DemoCarFolder(name, new[] { "b.png", "a.png" }
+            .Take(Folders)
+            .Select(name => new DemoCarFolder(name, (name == Empty ? [] : new[] { "b.png", "a.png" })
                 .Select(file => new DemoPhoto(file, () =>
                 {
                     Opened.Enqueue($"{name}/{file}");

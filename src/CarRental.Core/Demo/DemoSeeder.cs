@@ -62,6 +62,30 @@ public sealed class DemoSeeder
     public static Task<bool> IsDemoDatabaseAsync(AppDbContext db, CancellationToken cancellationToken = default) =>
         db.AppSettings.IgnoreQueryFilters().AnyAsync(s => s.Key == MarkerKey, cancellationToken);
 
+    /// <summary>
+    /// Why the seed cannot fill this database, or null when it can (empty) or already did (marker). Accounts and
+    /// categories count too: they are the first things a seed that stopped part way leaves behind.
+    /// </summary>
+    public static async Task<string?> LeftoverDataRefusalAsync(AppDbContext db, CancellationToken cancellationToken = default)
+    {
+        if (await IsDemoDatabaseAsync(db, cancellationToken))
+        {
+            return null;
+        }
+
+        var staffEmails = DemoCatalog.Staff.Select(s => s.Email).ToList();
+        var hasData = await db.Cars.IgnoreQueryFilters().AnyAsync(cancellationToken)
+            || await db.Customers.IgnoreQueryFilters().AnyAsync(cancellationToken)
+            || await db.Bookings.IgnoreQueryFilters().AnyAsync(cancellationToken)
+            || await db.CarCategories.IgnoreQueryFilters().AnyAsync(cancellationToken)
+            || await db.Users.AnyAsync(u => u.Email != null && staffEmails.Contains(u.Email), cancellationToken);
+        return hasData
+            ? $"{SeedFlag} is on, but this database has data and no finished demo seed (AppSetting {MarkerKey} is missing). " +
+              "Either an earlier demo seed stopped part way (its error is in the log of that start), or this is not a demo database. " +
+              $"For the demo: fix that error, replace the database with an empty one, and start again. For any other site: turn {SeedFlag} off. Nothing was changed (D53)."
+            : null;
+    }
+
     /// <returns>True when demo data was created; false when the flag is off, data exists or the password is missing.</returns>
     /// <remarks>
     /// Runs inside <see cref="DemoSeedScope"/>: every email the services write meanwhile is stored as sent and marked
@@ -114,14 +138,15 @@ public sealed class DemoSeeder
                 return false;
             }
 
-            if (await db.Cars.IgnoreQueryFilters().AnyAsync(cancellationToken)
-                || await db.Customers.IgnoreQueryFilters().AnyAsync(cancellationToken)
-                || await db.Bookings.IgnoreQueryFilters().AnyAsync(cancellationToken))
+            if (await LeftoverDataRefusalAsync(db, cancellationToken) is { } refusal)
             {
-                _logger.LogWarning("{Flag} is on but the database already has business data; demo data not seeded", SeedFlag);
+                _logger.LogWarning("Demo data not seeded: {Reason}", refusal);
                 return false;
             }
         }
+
+        // Before anything is written, so an unreadable photo folder leaves no partial data.
+        var folders = LoadFolders();
 
         _today = DateOnly.FromDateTime(_clock.ToLocal(_time.RealUtcNow).DateTime);
         try
@@ -130,7 +155,7 @@ public sealed class DemoSeeder
             _time.TravelTo(Instant(-50, 9));
             await SeedAccountsAsync(password);
             await SeedSettingsAsync();
-            await SeedFleetAsync();
+            await SeedFleetAsync(folders);
             await SeedCustomersAsync();
 
             PlanBookings();
@@ -200,9 +225,8 @@ public sealed class DemoSeeder
         });
     }
 
-    private async Task SeedFleetAsync()
+    private async Task SeedFleetAsync(List<(DemoCarFolder Folder, DemoCarName Name)> folders)
     {
-        var folders = LoadFolders();
         await AsAsync(Operations, async sp =>
         {
             var fleet = sp.GetRequiredService<FleetService>();
@@ -216,7 +240,7 @@ public sealed class DemoSeeder
             var spare = 0;
             foreach (var (folder, name) in folders)
             {
-                var key = $"{name.Make} {name.Model}".ToLowerInvariant();
+                var key = CarKey(name);
                 var spec = DemoCatalog.Cars.FirstOrDefault(s => s.Key == key);
                 spare++;
                 var carId = Must(await fleet.SaveCarAsync(new CarEditDto
@@ -262,6 +286,8 @@ public sealed class DemoSeeder
         using var scope = _scopeFactory.CreateScope();
         var source = scope.ServiceProvider.GetRequiredService<IDemoPhotoSource>();
         var result = new List<(DemoCarFolder, DemoCarName)>();
+        var found = new HashSet<string>(StringComparer.Ordinal);
+        var empty = new List<string>();
         foreach (var folder in source.Load(DemoCatalog.Cars.Select(c => c.Folder).ToList()).OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase))
         {
             var name = DemoCarNames.Parse(folder.Name);
@@ -271,11 +297,31 @@ public sealed class DemoSeeder
                 continue;
             }
 
+            found.Add(CarKey(name));
+            if (folder.Photos.Count == 0)
+            {
+                empty.Add(folder.Name);
+                continue;
+            }
+
             result.Add((folder, name));
+        }
+
+        var missing = DemoCatalog.Cars.Where(c => !found.Contains(c.Key)).Select(c => c.Folder).ToList();
+        if (missing.Count > 0)
+        {
+            _logger.LogWarning("Demo car folders missing: {Folders}. These cars, and the bookings that need them, are left out", string.Join(", ", missing));
+        }
+
+        if (empty.Count > 0)
+        {
+            _logger.LogWarning("Demo car folders without photos: {Folders}. These cars, and the bookings that need them, are left out", string.Join(", ", empty));
         }
 
         return result;
     }
+
+    private static string CarKey(DemoCarName name) => $"{name.Make} {name.Model}".ToLowerInvariant();
 
     private async Task SeedCustomersAsync()
     {
@@ -326,8 +372,8 @@ public sealed class DemoSeeder
 
     /// <summary>
     /// One scenario per status and money case. Cars are slots by price (0 = cheapest); times are days from
-    /// today at a company-local hour, or hours before now for today's steps. A scenario whose car slot does
-    /// not exist (fewer photo folders) is left out.
+    /// today at a company-local hour, or hours before now for today's steps. A scenario that uses any car slot
+    /// that does not exist (fewer photo folders) is left out whole.
     /// </summary>
     private void PlanBookings()
     {
@@ -445,10 +491,11 @@ public sealed class DemoSeeder
             Step(now.AddHours(-4), "renter cancels", () => CancelAsync(b, null, null)));
 
         // Confirmed with an advance, then moved to a dearer car with the price recalculated (old invoice voided).
-        Scenario(slot: 6, customer: 5, created: Instant(-2, 11), pickup: Local(10, 10), ret: Local(12, 10), confirm: true, b =>
+        const int dearerCar = 7;
+        Scenario(slot: 6, customer: 5, created: Instant(-2, 11), pickup: Local(10, 10), ret: Local(12, 10), confirm: true, secondSlot: dearerCar, setup: b =>
         {
             Step(Instant(-2, 12), "pay advance", () => PayAsync(b, Reception, full: false, PaymentMethod.Cash));
-            Step(now.AddHours(-6), "change car", () => ReassignAsync(b, slot: 7));
+            Step(now.AddHours(-6), "change car", () => ReassignAsync(b, dearerCar));
         });
 
         // Pending for a customer whose license data is still missing.
@@ -486,12 +533,12 @@ public sealed class DemoSeeder
     }
 
     private void Scenario(int slot, int customer, DateTimeOffset created, DateTime pickup, DateTime ret, bool confirm, Action<DemoBooking> setup) =>
-        Scenario(slot, customer, created, pickup, ret, confirm, driver: false, byRenter: false, setup);
+        Scenario(slot, customer, created, pickup, ret, confirm, driver: false, byRenter: false, setup: setup);
 
     private void Scenario(int slot, int customer, DateTimeOffset created, DateTime pickup, DateTime ret, bool confirm,
-        bool driver = false, bool byRenter = false, Action<DemoBooking>? setup = null)
+        bool driver = false, bool byRenter = false, int? secondSlot = null, Action<DemoBooking>? setup = null)
     {
-        if (slot >= _cars.Count)
+        if (Math.Max(slot, secondSlot ?? slot) >= _cars.Count)
         {
             return;
         }

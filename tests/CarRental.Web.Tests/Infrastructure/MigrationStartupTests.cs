@@ -17,6 +17,12 @@ public sealed class UnmigratedWebFactory : CarRentalWebFactory
     public string DataFolder => DataRoot;
 }
 
+/// <summary>The hosted demo on a database an earlier seed left half filled.</summary>
+public sealed class UnfinishedDemoWebFactory : CarRental.Web.Tests.Demo.DemoWebFactory
+{
+    public string DataFolder => DataRoot;
+}
+
 /// <summary>A migrated client site whose first Admin was not set.</summary>
 public sealed class NoAdminWebFactory : CarRentalWebFactory
 {
@@ -162,6 +168,31 @@ public class MigrationStartupTests
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(3));
         await process.WaitForExitAsync(timeout.Token);
         return (process.ExitCode, await stdout + await stderr);
+    }
+
+    [Fact]
+    public async Task After_a_demo_seed_that_stopped_part_way_startup_stops_and_says_how_to_start_over()
+    {
+        var factory = new UnfinishedDemoWebFactory();
+        try
+        {
+            await using (var db = Plain(factory.ConnectionString))
+            {
+                await db.Database.MigrateAsync();
+                db.CarCategories.Add(new CarRental.Core.Fleet.CarCategory { NameAr = "فئة", NameEn = "Economy", Slug = "economy", DepositAmount = 1000m });
+                await db.SaveChangesAsync();
+            }
+
+            var message = Flatten(await Assert.ThrowsAnyAsync<Exception>(((IAsyncLifetime)factory).InitializeAsync));
+            Assert.Contains("an earlier demo seed stopped part way", message, StringComparison.Ordinal);
+            Assert.Contains("replace the database with an empty one", message, StringComparison.Ordinal);
+        }
+        finally
+        {
+            await using var db = Plain(factory.ConnectionString);
+            await db.Database.EnsureDeletedAsync();
+            DisposeQuietly(factory, factory.DataFolder);
+        }
     }
 
     private static AppDbContext Plain(string connectionString) =>

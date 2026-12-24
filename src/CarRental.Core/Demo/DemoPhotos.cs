@@ -12,6 +12,7 @@ public sealed record DemoCarFolder(string Name, IReadOnlyList<DemoPhoto> Photos)
 /// <summary>
 /// Demo car photos (D53). Implemented in CarRental.Web: one subfolder per car in <c>seed/demo-photos/</c>;
 /// when that folder holds no car photos, drawn placeholders for <paramref name="placeholderNames"/>.
+/// A folder without photos is returned too, so the seed can name it in the log.
 /// </summary>
 public interface IDemoPhotoSource
 {

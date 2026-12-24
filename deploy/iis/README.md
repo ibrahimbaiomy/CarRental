@@ -53,10 +53,20 @@ Only settings, no special code (D53). In Mailtrap open the inbox's SMTP settings
    ```
 
 4. Demo: also upload `seed/demo-photos` and set `Demo:PhotosPath` to its absolute path, otherwise placeholders are drawn.
+   Upload all eight folders: the log names each missing or empty one, and its car and some bookings are left out.
 5. Open the site and sign in. Client site: the first Admin. Demo: `demo-admin@example.com`. Then clear `Seed:Admin`.
 
 If the site does not start, read `logs/` in the site folder; for errors before logging starts, set
 `stdoutLogEnabled="true"` in `web.config` for a moment.
+
+### The demo seed stopped part way
+
+The next start then stops with "this database has data and no finished demo seed". The app never wipes the data itself.
+
+1. Find the first error in `logs/`, from the start that failed, and fix it.
+2. In the control panel, delete the demo database and create it again empty. This removes everything in it, so check that
+   it is the demo database. Update the connection string if its name or login changed.
+3. Start the site: it migrates and seeds again.
 
 ## Update
 

@@ -85,6 +85,11 @@ public static class StartupTasks
         }
 
         await SeedAsync(app.Services, app.Environment.IsDevelopment());
+        if (DemoSeeder.IsEnabled(app.Configuration) && !app.Environment.IsDevelopment())
+        {
+            await EnsureDemoSeedFinishedAsync(app.Services);
+        }
+
         if (!MigratesAtStartup(app.Environment, app.Configuration))
         {
             await EnsureAdminExistsAsync(app.Services);
@@ -92,6 +97,17 @@ public static class StartupTasks
 
         // D34: the fake gateway only in Development or on the demo database; otherwise startup stops here.
         await PaymentGatewaySetup.EnsureAllowedAsync(app.Services, app.Environment);
+    }
+
+    /// <summary>A demo seed that stopped part way is never continued: startup stops and says how to start over (D53).</summary>
+    private static async Task EnsureDemoSeedFinishedAsync(IServiceProvider services)
+    {
+        await using var scope = services.CreateAsyncScope();
+        await using var db = await scope.ServiceProvider.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContextAsync();
+        if (await DemoSeeder.LeftoverDataRefusalAsync(db) is { } refusal)
+        {
+            throw new InvalidOperationException(refusal);
+        }
     }
 
     /// <summary>A client site nobody can manage must not start: the first start needs the first Admin's login (D38).</summary>

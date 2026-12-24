@@ -32,7 +32,7 @@ public sealed class DemoInfrastructureTests : IDisposable
     }
 
     [Fact]
-    public void Car_folders_give_their_image_files_and_folders_without_images_are_left_out()
+    public void Car_folders_give_their_image_files_and_an_empty_folder_comes_without_photos()
     {
         var car = Directory.CreateDirectory(Path.Combine(_root, "BMW_320i_2024")).FullName;
         File.WriteAllBytes(Path.Combine(car, "large.jpeg"), Png());
@@ -40,9 +40,11 @@ public sealed class DemoInfrastructureTests : IDisposable
         File.WriteAllText(Path.Combine(car, "notes.txt"), "not a photo");
         Directory.CreateDirectory(Path.Combine(_root, "Empty_Car"));
 
-        var folder = Assert.Single(Source().Load(["Toyota_Corolla"]));
+        var folders = Source().Load(["Toyota_Corolla"]);
 
-        Assert.Equal("BMW_320i_2024", folder.Name);
+        Assert.Equal(["BMW_320i_2024", "Empty_Car"], folders.Select(f => f.Name).Order(StringComparer.Ordinal));
+        Assert.Empty(folders.Single(f => f.Name == "Empty_Car").Photos); // the seed names it in the log and leaves it out
+        var folder = folders.Single(f => f.Name == "BMW_320i_2024");
         Assert.Equal(["large.jpeg", "side.WEBP"], folder.Photos.Select(p => p.FileName).Order(StringComparer.Ordinal));
     }
 
