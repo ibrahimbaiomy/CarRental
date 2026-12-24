@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using CarRental.Core.Data;
 using CarRental.Web.Infrastructure;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
@@ -14,6 +15,18 @@ public sealed class UnmigratedWebFactory : CarRentalWebFactory
     protected override bool MigrateBeforeStart => false;
 
     public string DataFolder => DataRoot;
+}
+
+/// <summary>A migrated client site whose first Admin was not set.</summary>
+public sealed class NoAdminWebFactory : CarRentalWebFactory
+{
+    public string DataFolder => DataRoot;
+
+    protected override void AddSettings(Microsoft.AspNetCore.Hosting.IWebHostBuilder builder)
+    {
+        builder.UseSetting("Seed:Admin:Email", "");
+        builder.UseSetting("Seed:Admin:Password", "");
+    }
 }
 
 /// <summary>
@@ -41,7 +54,7 @@ public class MigrationStartupTests
         }
         finally
         {
-            DisposeQuietly(factory);
+            DisposeQuietly(factory, factory.DataFolder);
         }
     }
 
@@ -73,6 +86,24 @@ public class MigrationStartupTests
         finally
         {
             await lifetime.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task A_first_start_without_the_first_admin_stops_with_the_settings_to_fill()
+    {
+        var factory = new NoAdminWebFactory();
+        try
+        {
+            var error = await Assert.ThrowsAnyAsync<Exception>(((IAsyncLifetime)factory).InitializeAsync);
+            Assert.Contains("Seed:Admin:Email", Flatten(error), StringComparison.Ordinal);
+            Assert.Contains("SEED_ADMIN_PASSWORD", Flatten(error), StringComparison.Ordinal);
+        }
+        finally
+        {
+            await using var db = Plain(factory.ConnectionString);
+            await db.Database.EnsureDeletedAsync();
+            DisposeQuietly(factory, factory.DataFolder);
         }
     }
 
@@ -147,7 +178,7 @@ public class MigrationStartupTests
         return string.Join(" | ", parts);
     }
 
-    private static void DisposeQuietly(UnmigratedWebFactory factory)
+    private static void DisposeQuietly(CarRentalWebFactory factory, string dataFolder)
     {
         try
         {
@@ -158,9 +189,16 @@ public class MigrationStartupTests
             // the host never started
         }
 
-        if (Directory.Exists(factory.DataFolder))
+        try
         {
-            Directory.Delete(factory.DataFolder, recursive: true);
+            if (Directory.Exists(dataFolder))
+            {
+                Directory.Delete(dataFolder, recursive: true);
+            }
+        }
+        catch (IOException)
+        {
+            // Log files may still be open; the temp folder is cleaned by the OS.
         }
     }
 

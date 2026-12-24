@@ -4,15 +4,16 @@ The default for every real client site (D38): one Linux VPS (4 GB RAM) with thre
 Express and Caddy (HTTPS, Let's Encrypt). The public demo runs on shared Windows hosting instead
 (`deploy/iis/README.md`, D73).
 
-`.env.example` starts with demo values, for running a demo on this setup. **For a client site use the "Client
-deployment" values at its end.** The demo steps below (Mailtrap, seed, nightly reset) do not apply to a client site.
+`.env.example` holds the client values: demo off, no fake payments, and required values empty until you fill them in.
+To run a demo on this setup, start from `.env.demo.example` instead; only then do the demo steps below apply.
 
 | File | Purpose |
 |---|---|
 | `../Dockerfile`, `../.dockerignore` | App image: .NET 10 SDK 10.0.4xx build, `aspnet:10.0` runtime, non-root, demo photos included |
 | `docker-compose.yml` | `db`, `db-init` (app login), `app`, `caddy`; only Caddy publishes ports (80, 443) |
 | `Caddyfile` | HTTPS for `DOMAIN`, http → https, reverse proxy with WebSockets |
-| `.env.example` | Every setting and secret; copy to `.env` on the server |
+| `.env.example` | Client site: every setting and secret; copy to `.env` on the server |
+| `.env.demo.example` | The same for a demo on this setup (D53); never for a client site |
 | `sql/init-db.sql` | Creates the `carrental_app` login (dbcreator), never sa for the app |
 | `backup.sh`, `restore.sh` | Database + `volumes/data` (uploads and Data Protection keys, D38) |
 | `systemd/carrental-backup.*` | Nightly backup at 02:30 Cairo time, 30 minutes before the demo reset |
@@ -54,14 +55,16 @@ chown -R 10001:0 volumes/mssql backups/db
 chown -R 1654:1654 volumes/data volumes/logs
 chmod 700 backups
 
-cp .env.example .env && chmod 600 .env
-nano .env        # DOMAIN, ACME_EMAIL, the passwords, the Mailtrap SMTP user and password
+cp .env.example .env && chmod 600 .env        # a demo: cp .env.demo.example .env
+nano .env        # everything marked REQUIRED; docker compose names each value that is still missing
 ```
 
-Mailtrap: **Email Testing → Inboxes → (inbox) → SMTP Settings** gives host `sandbox.smtp.mailtrap.io`, port 587
+Client site: the client's SMTP provider gives the mail values, and `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` are the
+first Admin's login. Clear both after the first sign-in.
+
+Demo, Mailtrap: **Email Testing → Inboxes → (inbox) → SMTP Settings** gives host `sandbox.smtp.mailtrap.io`, port 587
 (STARTTLS) and the user name and password for `.env`. Every email the demo sends lands in that inbox, whatever
-the address, so visitors never receive mail: they use the demo accounts, and registering a new account cannot be
-confirmed by them.
+the address, so visitors never receive mail. New accounts are therefore confirmed at once in the demo (D53).
 
 ## 3. Start
 
@@ -69,12 +72,12 @@ confirmed by them.
 docker compose build app                 # the image (a few minutes)
 docker compose run --rm migrate          # creates the database from the migrations (D38)
 docker compose up -d
-docker compose logs -f app               # wait for "Demo data seeded" and "Now listening on: http://[::]:8080"
+docker compose logs -f app               # wait for "Now listening on: http://[::]:8080" (demo: first "Demo data seeded")
 ```
 
 The demo would also migrate at startup by itself; a client deployment must run the `migrate` step, or the app
-refuses to start and logs the pending migrations. The first start seeds the demo (about 10 seconds) and gets the
-certificate. Open `https://<DOMAIN>/` and sign in as
+refuses to start and logs the pending migrations. The first start gets the certificate, and the demo seeds its data
+(about 10 seconds). Open `https://<DOMAIN>/` and sign in: a client site as the first Admin, a demo as
 `demo-admin@example.com` with `DEMO_PASSWORD`.
 
 ## 4. Nightly backup
@@ -150,5 +153,4 @@ du -sh volumes/* backups                  # disk use (the private folder grows w
   accept the failed rows.
 - **SQL Server Express** limits a database to 10 GB; uploads are files, not database rows, so the demo stays far
   below that.
-- **Client deployment.** Use the "Client deployment" values at the end of `.env.example`, and the same start and
-  update steps (the `migrate` step is required there).
+- **Client site.** The `migrate` step is required on the first start and on every update.

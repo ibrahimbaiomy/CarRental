@@ -2,7 +2,9 @@ using CarRental.Core.Data;
 using CarRental.Core.Data.Seed;
 using CarRental.Core.Demo;
 using CarRental.Core.Settings;
+using CarRental.Core.Users;
 using CarRental.Web.Infrastructure.Payments;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Web.Infrastructure;
@@ -83,9 +85,26 @@ public static class StartupTasks
         }
 
         await SeedAsync(app.Services, app.Environment.IsDevelopment());
+        if (!MigratesAtStartup(app.Environment, app.Configuration))
+        {
+            await EnsureAdminExistsAsync(app.Services);
+        }
 
         // D34: the fake gateway only in Development or on the demo database; otherwise startup stops here.
         await PaymentGatewaySetup.EnsureAllowedAsync(app.Services, app.Environment);
+    }
+
+    /// <summary>A client site nobody can manage must not start: the first start needs the first Admin's login (D38).</summary>
+    private static async Task EnsureAdminExistsAsync(IServiceProvider services)
+    {
+        await using var scope = services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        if ((await users.GetUsersInRoleAsync(AppRoles.Admin)).Count == 0)
+        {
+            throw new InvalidOperationException(
+                $"No Admin user exists. Set {IdentitySeeder.AdminSection}:Email and {IdentitySeeder.AdminSection}:Password " +
+                "(with Docker Compose: SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD in .env) for the first start, and clear them after the first sign-in (D38).");
+        }
     }
 
     /// <summary>Startup seed on a migrated database; also run by the nightly demo reset.</summary>

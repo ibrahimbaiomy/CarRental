@@ -18,6 +18,12 @@ public static class DemoSetup
             return;
         }
 
+        if (!builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(builder.Configuration[DemoSeeder.PasswordKey]))
+        {
+            throw new InvalidOperationException(
+                $"{DemoSeeder.SeedFlag} is on but {DemoSeeder.PasswordKey} is not set (with Docker Compose: DEMO_PASSWORD in .env). It is the password of every demo account (D53).");
+        }
+
         builder.Services.AddSingleton<TimeProvider>(new DemoTimeProvider(TimeProvider.System));
         builder.Services.AddSingleton<IDemoPhotoSource, FolderDemoPhotoSource>();
         if (builder.Configuration.GetValue<bool>(DemoSeeder.ResetFlag))

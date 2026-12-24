@@ -43,6 +43,8 @@ public class CarRentalWebFactory : WebApplicationFactory<Program>, IAsyncLifetim
         builder.UseSetting("Smtp:Host", "localhost");
         builder.UseSetting("Smtp:FromAddress", "noreply@test.local");
         builder.UseSetting("App:PublicBaseUrl", "https://localhost");
+        builder.UseSetting("Seed:Admin:Email", "first.admin@test.local"); // required on a first start (D38)
+        builder.UseSetting("Seed:Admin:Password", RenterPassword);
         AddSettings(builder);
 
         builder.ConfigureTestServices(services =>
