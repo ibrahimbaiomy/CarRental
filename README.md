@@ -3,7 +3,8 @@
 Car rental management web app (Blazor, .NET 10, SQL Server). Arabic (default) and English.
 
 Project rules and decisions: `CLAUDE.md`, `docs/decisions.md`, `docs/Instructions.md`, `docs/progress.md`.
-Deployment with Docker Compose (app, SQL Server Express, Caddy), backups and the demo reset: `deploy/README.md` (D38).
+Client sites (default): a VPS with Docker Compose (app, SQL Server Express, Caddy) and backups: `deploy/README.md` (D38).
+Public demo only: shared Windows IIS hosting (SmarterASP.NET): `deploy/iis/README.md` (D73).
 Browser check of every screen: `docs/browser-checklist.md`.
 
 ## Quick start (development)
@@ -67,6 +68,7 @@ set by `deploy/docker-compose.yml` from `deploy/.env` (see `deploy/.env.example`
 | Variable | Default | What it does |
 |---|---|---|
 | `Storage__PublicRoot`, `Storage__PrivateRoot`, `DataProtection__KeysPath` | under `Storage__DataRoot` | Put one of the three folders elsewhere. |
+| `DataProtection__UseDpapi` | `true` | Windows only: encrypts the key files for the current Windows account. `false` on shared IIS (D73). |
 | `Payments__Gateway` | `None` | `Fake` only in Development or on the demo database (D34); a real gateway comes with a client (Paymob). |
 | `Uploads__ImageMaxBytes`, `Uploads__DocumentMaxBytes`, `Uploads__HandoverPhotoMaxBytes` | 5 MB, 10 MB, 8 MB | Upload size limits (D17). |
 | `Uploads__MaxImagesPerCar`, `Uploads__MaxPhotosPerHandover`, `Uploads__MaxFilesPerIncident` | 12 each | Upload count limits. |
@@ -80,7 +82,7 @@ set by `deploy/docker-compose.yml` from `deploy/.env` (see `deploy/.env.example`
 |---|---|---|
 | `Demo__Seed` | `false` | Fills an empty database with the demo data and migrates at startup. Needs `Payments__Gateway=Fake`. |
 | `Demo__Password` 🔒 | empty | Password of every `demo-*@example.com` account; nothing is seeded without it. |
-| `Demo__ResetDaily` | `false` | Rebuilds the demo every night (needs `Demo__Seed`). |
+| `Demo__ResetDaily` | `false` | Rebuilds the demo every night (needs `Demo__Seed` and a SQL login that can create databases; not on shared hosting, D73). |
 | `Demo__ResetTime` | `03:00` | Company-local time of the reset (`HH:mm`). |
 | `Demo__PhotosPath` | `../../seed/demo-photos` (image: `/app/seed/demo-photos`) | Demo car photos, one folder per car. |
 
@@ -95,6 +97,9 @@ app refuses to start while migrations are pending (the log names them and the st
 ```
 dotnet CarRental.Web.dll --migrate          # or, with Docker Compose: docker compose run --rm migrate
 ```
+
+On a server without a shell run `deploy/iis/migrate.sql` instead: the same migrations as one idempotent script, written by
+`scripts/migration-script.ps1` after each new migration (D73).
 
 Update procedure: backup, then migrate, then start (`deploy/README.md`).
 

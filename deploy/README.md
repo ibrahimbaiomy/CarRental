@@ -1,8 +1,11 @@
 # Deployment: one Linux VPS with Docker Compose (D38)
 
-The public demo runs on one Linux VPS (4 GB RAM) with three containers: the app, SQL Server 2022 Express and
-Caddy (HTTPS, Let's Encrypt). Email goes to a Mailtrap sandbox inbox. The same files serve a client deployment
-with the demo values switched off (see `.env.example`).
+The default for every real client site (D38): one Linux VPS (4 GB RAM) with three containers: the app, SQL Server 2022
+Express and Caddy (HTTPS, Let's Encrypt). The public demo runs on shared Windows hosting instead
+(`deploy/iis/README.md`, D73).
+
+`.env.example` starts with demo values, for running a demo on this setup. **For a client site use the "Client
+deployment" values at its end.** The demo steps below (Mailtrap, seed, nightly reset) do not apply to a client site.
 
 | File | Purpose |
 |---|---|

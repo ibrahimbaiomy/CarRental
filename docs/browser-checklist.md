@@ -193,10 +193,10 @@ On **every** screen below, check:
 - [ ] With `./scripts/e2e.ps1 -Demo`: car photos, every booking status, invoices, the dashboard per role, in Arabic and English.
 - [ ] Take the Mostaql / Khamsat screenshots (desktop and phone).
 
-## 7. Public demo server (after deployment, `deploy/README.md`)
+## 7. Public demo server (after deployment, `deploy/iis/README.md`)
 
 - [ ] `http://` redirects to `https://`; the certificate is valid; the browser shows no mixed content.
 - [ ] Sign in with each demo account; the Interactive Server pages stay connected (no reconnect banner).
 - [ ] Pay a booking online through the fake checkout as `demo-customer@`; the payment shows on the booking.
 - [ ] Emails arrive in the Mailtrap inbox.
-- [ ] The next morning: data back to the seeded state, visitors signed out, last night's backup in `deploy/backups/`.
+- [ ] After the site has been idle, and after a redeploy: it starts again, the sign-in still holds, and photos are still there (no nightly reset on this host, D73).
